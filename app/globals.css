@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* ── Enhancv Exact Tokens ── */
+  --color-brand-green: #2DC08D;
+  --color-brand-green-hover: #25A87A;
+  --color-brand-purple: #5F4DC7;
+  --color-brand-purple-dark: #44327B;
+  --color-brand-charcoal: #2D3639;
+  --color-brand-slate: #384347;
+  --color-brand-bg: #FAFBFD;
+  --color-brand-card: #FFFFFF;
+  --color-brand-lilac: #F3F2FB;
+  --color-brand-muted: #6B7B82;
+  --color-brand-border: #E8ECF0;
+  --color-brand-dark-navy: #0B0F19;
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Rubik', 'Inter', system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 80px; }
+
+  body {
+    background-color: var(--color-brand-bg);
+    color: var(--color-brand-charcoal);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── 3D Utilities ── */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.rotate-y-0 {
+  transform: rotateY(0deg);
+}
+
+.rotate-y-90 {
+  transform: rotateY(90deg);
+}
+
+/* ── Animations ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(1deg); }
+}
+
+.animate-float { animation: float 5s ease-in-out infinite; }
+.animate-float-slow { animation: float-slow 7s ease-in-out infinite; }
+
+/* ── Gradient text utility ── */
+.text-gradient-purple {
+  background: linear-gradient(270deg, #604CC7, #44327B);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-green {
+  background: linear-gradient(135deg, #2DC08D, #00D4AA);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
