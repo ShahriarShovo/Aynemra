@@ -214,7 +214,7 @@ export default function Templates() {
             return (
               <div
                 key={t.uniqueId}
-                className={`group/card w-[300px] sm:w-[340px] shrink-0 snap-center bg-[#EEF2F6] rounded-[24px] p-4 sm:p-6 transition-all duration-500 relative flex flex-col justify-center items-center cursor-pointer ${isActive ? 'scale-100 shadow-xl' : 'scale-95 opacity-80'}`}
+                className={`group/card w-[300px] sm:w-[340px] shrink-0 snap-center bg-[#EEF2F6] hover:bg-[#E5F5F1] rounded-[24px] p-4 sm:p-6 transition-all duration-500 relative flex flex-col justify-center items-center cursor-pointer ${isActive ? 'scale-100 shadow-xl' : 'scale-95 opacity-80'}`}
               >
                 {/* Paper Resume Document */}
                 <div className="relative w-full aspect-[1/1.414] bg-white rounded-md shadow-[0_5px_15px_-3px_rgba(0,0,0,0.1)] overflow-hidden">

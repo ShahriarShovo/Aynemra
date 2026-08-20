@@ -62,7 +62,7 @@ export default function Navbar() {
             {/* Logo */}
             <a href="/" className="flex items-center gap-2.5 text-xl font-extrabold text-brand-charcoal no-underline font-heading">
               <AccoladeIcon className="w-8 h-8" />
-              <span>Resume<span className="text-brand-purple">st</span></span>
+              <span>Aynem<span className="text-brand-purple">ra</span></span>
             </a>
 
             {/* Desktop Links */}
