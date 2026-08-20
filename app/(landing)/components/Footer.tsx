@@ -33,7 +33,7 @@ export default function Footer() {
           <div className="md:col-span-2 space-y-4">
             <a href="/" className="flex items-center gap-2.5 text-xl font-extrabold text-white no-underline font-heading">
               <AccoladeIcon className="w-8 h-8" />
-              <span>Resume<span className="text-brand-green">st</span></span>
+              <span>Aynem<span className="text-brand-green">ra</span></span>
             </a>
             <p className="text-gray-300 text-xs sm:text-sm leading-relaxed max-w-sm">
               Aynemra helps job seekers write, format, and optimize their resumes with real-time ATS scoring and AI assistance.

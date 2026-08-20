@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   icons: {
-    icon: "/resumest-meta.ico",
+    icon: "/aynemra-meta.ico",
   },
 };
 
