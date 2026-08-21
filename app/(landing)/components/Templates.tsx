@@ -17,12 +17,12 @@ const ChevronRightIcon = () => (
 );
 
 const originalTemplates = [
-  { id: 1, src: "/templates/template-1.png", name: "Executive Pro" },
-  { id: 2, src: "/templates/template-2.png", name: "Modern Tech" },
-  { id: 3, src: "/templates/template-3.png", name: "Classic Finance" },
-  { id: 4, src: "/templates/template-4.png", name: "Creative Design" },
-  { id: 5, src: "/templates/template-5.png", name: "Minimal Data" },
-  { id: 6, src: "/templates/template-6.png", name: "Director Elite" },
+  { id: 1, src: "/landing_page/templates/template-1.png", name: "Executive Pro" },
+  { id: 2, src: "/landing_page/templates/template-2.png", name: "Modern Tech" },
+  { id: 3, src: "/landing_page/templates/template-3.png", name: "Classic Finance" },
+  { id: 4, src: "/landing_page/templates/template-4.png", name: "Creative Design" },
+  { id: 5, src: "/landing_page/templates/template-5.png", name: "Minimal Data" },
+  { id: 6, src: "/landing_page/templates/template-6.png", name: "Director Elite" },
 ];
 
 const MULTIPLIER = 100; // Massive array for seamless infinite looping
@@ -44,7 +44,7 @@ export default function Templates() {
   useEffect(() => {
     if (scrollRef.current) {
       const container = scrollRef.current;
-      const cardWidth = window.innerWidth < 640 ? 300 : 340;
+      const cardWidth = window.innerWidth < 640 ? 260 : 300;
       const gap = 32;
       
       container.scrollLeft = activeIndex * (cardWidth + gap);
@@ -83,7 +83,7 @@ export default function Templates() {
       
       setTimeout(() => {
         if (container) {
-          const cardWidth = window.innerWidth < 640 ? 300 : 340;
+          const cardWidth = window.innerWidth < 640 ? 260 : 300;
           const gap = 32;
           
           isProgrammaticScroll.current = true;
@@ -103,7 +103,7 @@ export default function Templates() {
     if (scrollRef.current) {
       lockManualScrollEvent();
       const container = scrollRef.current;
-      const cardWidth = window.innerWidth < 640 ? 300 : 340;
+      const cardWidth = window.innerWidth < 640 ? 260 : 300;
       const gap = 32; 
       
       const nextIndex = activeIndex + 1;
@@ -117,7 +117,7 @@ export default function Templates() {
     if (scrollRef.current) {
       lockManualScrollEvent();
       const container = scrollRef.current;
-      const cardWidth = window.innerWidth < 640 ? 300 : 340;
+      const cardWidth = window.innerWidth < 640 ? 260 : 300;
       const gap = 32;
       
       const prevIndex = activeIndex - 1;
@@ -131,7 +131,7 @@ export default function Templates() {
     // Only process native scroll events if we didn't just trigger a programmatic scroll
     if (scrollRef.current && !isProgrammaticScroll.current) {
       const scrollLeft = scrollRef.current.scrollLeft;
-      const cardWidth = window.innerWidth < 640 ? 300 : 340;
+      const cardWidth = window.innerWidth < 640 ? 260 : 300;
       const gap = 32;
       const newIndex = Math.round(scrollLeft / (cardWidth + gap));
       
@@ -154,7 +154,7 @@ export default function Templates() {
     
     if (scrollRef.current) {
        const container = scrollRef.current;
-       const cardWidth = window.innerWidth < 640 ? 300 : 340;
+       const cardWidth = window.innerWidth < 640 ? 260 : 300;
        const gap = 32;
        container.scrollTo({ left: targetIndex * (cardWidth + gap), behavior: 'smooth' });
        setActiveIndex(targetIndex);
@@ -204,8 +204,8 @@ export default function Templates() {
         <div 
           ref={scrollRef}
           onScroll={handleManualScroll}
-          className="flex gap-8 overflow-x-auto snap-x snap-mandatory hide-scrollbar px-[50vw] sm:px-[calc(50vw-170px)] pb-12"
-          style={{ paddingLeft: 'max(16px, calc(50vw - 170px))', paddingRight: 'max(16px, calc(50vw - 170px))' }}
+          className="flex gap-8 overflow-x-auto snap-x snap-mandatory hide-scrollbar px-[calc(50vw-130px)] sm:px-[calc(50vw-150px)] pb-12"
+          style={{ paddingLeft: 'max(16px, calc(50vw - 150px))', paddingRight: 'max(16px, calc(50vw - 150px))' }}
         >
           {infiniteTemplates.map((t, index) => {
             const isActive = index === activeIndex;
@@ -214,7 +214,7 @@ export default function Templates() {
             return (
               <div
                 key={t.uniqueId}
-                className={`group/card w-[300px] sm:w-[340px] shrink-0 snap-center bg-[#EEF2F6] hover:bg-[#E5F5F1] rounded-[24px] p-4 sm:p-6 transition-all duration-500 relative flex flex-col justify-center items-center cursor-pointer ${isActive ? 'scale-100 shadow-xl' : 'scale-95 opacity-80'}`}
+                className={`group/card w-[260px] sm:w-[300px] shrink-0 snap-center bg-[#EEF2F6] hover:bg-[#E5F5F1] rounded-[24px] p-4 sm:p-6 transition-all duration-500 relative flex flex-col justify-center items-center cursor-pointer ${isActive ? 'scale-100 shadow-xl' : 'scale-95 opacity-80'}`}
               >
                 {/* Paper Resume Document */}
                 <div className="relative w-full aspect-[1/1.414] bg-white rounded-md shadow-[0_5px_15px_-3px_rgba(0,0,0,0.1)] overflow-hidden">
@@ -222,7 +222,7 @@ export default function Templates() {
                     src={t.src}
                     alt={`${t.name} template`}
                     fill
-                    sizes="(max-width: 640px) 300px, 340px"
+                    sizes="(max-width: 640px) 260px, 300px"
                     className="object-cover object-top"
                     unoptimized 
                     priority={isPriority}

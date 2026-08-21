@@ -5,13 +5,14 @@ import Stats from "./components/Stats";
 import Features from "./components/Features";
 import HowItWorks from "./components/HowItWorks";
 import Testimonials from "./components/Testimonials";
+import SupportSection from "./components/SupportSection";
 import FAQ from "./components/FAQ";
 import CTA from "./components/CTA";
 import Footer from "./components/Footer";
 
 export default function Home() {
   return (
-    <>
+    <main className="overflow-x-hidden w-full relative">
       <Navbar />
       <Hero />
       <Templates />
@@ -19,9 +20,10 @@ export default function Home() {
       <Features />
       <HowItWorks />
       <Testimonials />
-      <FAQ />
       <CTA />
+      <FAQ />
+      <SupportSection />
       <Footer />
-    </>
+    </main>
   );
 }
