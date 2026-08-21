@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 const CheckIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3 text-brand-green">
@@ -31,6 +32,7 @@ const infiniteTemplates = Array.from({ length: MULTIPLIER }, (_, i) =>
 ).flat();
 
 export default function Templates() {
+  const router = useRouter();
   const scrollRef = useRef<HTMLDivElement>(null);
   const isProgrammaticScroll = useRef(false);
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -233,7 +235,10 @@ export default function Templates() {
 
                 {/* Hover Action Button */}
                 <div className="absolute bottom-10 left-1/2 -translate-x-1/2 transition-all duration-300 opacity-0 translate-y-4 group-hover/card:opacity-100 group-hover/card:translate-y-0">
-                  <button className="bg-[#2DC08D] hover:bg-[#25A175] text-white font-bold py-3 px-6 rounded-md shadow-lg text-[15px] whitespace-nowrap transition-colors">
+                  <button
+                    onClick={() => router.push(`/builder/${t.originalIndex + 1}`)}
+                    className="bg-[#2DC08D] hover:bg-[#25A175] text-white font-bold py-3 px-6 rounded-md shadow-lg text-[15px] whitespace-nowrap transition-colors"
+                  >
                     Start With This Template
                   </button>
                 </div>

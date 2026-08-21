@@ -111,7 +111,7 @@ export default function Features() {
           {cards.map((card, idx) => (
             <div 
               key={idx}
-              className={`flex items-center gap-4 p-2 pr-5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] w-max transition-all duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] transform ${isInView ? 'translate-x-0 opacity-100' : 'translate-x-[100vw] opacity-0'} ${card.align}`}
+              className={`flex items-center gap-4 p-2 pr-5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] w-max transition-all duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] transform transform-gpu will-change-transform backface-hidden ${isInView ? 'translate-x-0 opacity-100' : 'translate-x-[100vw] opacity-0'} ${card.align}`}
               style={{ transitionDelay: card.delay }}
             >
               <div className="bg-white p-3.5 rounded-[12px] shadow-sm">

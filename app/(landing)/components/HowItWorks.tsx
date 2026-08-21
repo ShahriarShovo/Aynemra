@@ -44,7 +44,7 @@ export default function HowItWorks() {
             {/* Animating grid lines with dots */}
             <div className="absolute left-[-15%] sm:left-[-10%] top-[0%] w-[50%] h-[100%] z-0 pointer-events-none">
               <div 
-                className="w-full h-full animate-grid-scale origin-center opacity-100"
+                className="w-full h-full animate-grid-scale origin-center opacity-100 transform-gpu will-change-transform"
                 style={{
                   backgroundImage: 'radial-gradient(circle, #D4BCE0 2px, transparent 2px)',
                   backgroundSize: '32px 32px',
@@ -140,7 +140,7 @@ export default function HowItWorks() {
             {/* Animating grid lines with dots (flipped to right) */}
             <div className="absolute right-[-15%] sm:right-[-10%] top-[0%] w-[50%] h-[100%] z-0 pointer-events-none">
               <div 
-                className="w-full h-full animate-grid-scale origin-center opacity-100"
+                className="w-full h-full animate-grid-scale origin-center opacity-100 transform-gpu will-change-transform"
                 style={{
                   backgroundImage: 'radial-gradient(circle, #D4BCE0 2px, transparent 2px)',
                   backgroundSize: '32px 32px',

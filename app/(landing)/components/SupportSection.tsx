@@ -70,15 +70,15 @@ export default function SupportSection() {
       />
       
       {/* Left Resumes (Animated) */}
-      <div className={`hidden lg:block absolute left-[8%] top-[15%] w-[240px] xl:w-[280px] transition-all duration-1000 delay-300 transform ${isVisible ? 'translate-x-0 rotate-[-8deg] opacity-100' : '-translate-x-20 rotate-[-20deg] opacity-0'} z-10`}>
+      <div className={`hidden lg:block absolute left-[8%] top-[15%] w-[240px] xl:w-[280px] transition-all duration-1000 delay-300 transform transform-gpu will-change-transform backface-hidden ${isVisible ? 'translate-x-0 rotate-[-8deg] opacity-100' : '-translate-x-20 rotate-[-20deg] opacity-0'} z-10`}>
          <Image src="/landing_page/templates/template-1.png" width={450} height={600} alt="Resume" className="w-full h-auto rounded-lg shadow-2xl" unoptimized />
       </div>
-      <div className={`hidden lg:block absolute left-[0%] top-[25%] w-[240px] xl:w-[280px] transition-all duration-1000 delay-100 transform ${isVisible ? 'translate-x-0 rotate-[-15deg] opacity-100' : '-translate-x-20 rotate-[-30deg] opacity-0'} z-0`}>
+      <div className={`hidden lg:block absolute left-[0%] top-[25%] w-[240px] xl:w-[280px] transition-all duration-1000 delay-100 transform transform-gpu will-change-transform backface-hidden ${isVisible ? 'translate-x-0 rotate-[-15deg] opacity-100' : '-translate-x-20 rotate-[-30deg] opacity-0'} z-0`}>
          <Image src="/landing_page/templates/template-2.png" width={450} height={600} alt="Resume" className="w-full h-auto rounded-lg shadow-xl opacity-80" unoptimized />
       </div>
       
       {/* Right Resume & Props (Animated) */}
-      <div className={`hidden lg:block absolute right-[8%] top-[18%] w-[240px] xl:w-[280px] transition-all duration-1000 delay-300 transform ${isVisible ? 'translate-x-0 rotate-[8deg] opacity-100' : 'translate-x-20 rotate-[20deg] opacity-0'} z-10`}>
+      <div className={`hidden lg:block absolute right-[8%] top-[18%] w-[240px] xl:w-[280px] transition-all duration-1000 delay-300 transform transform-gpu will-change-transform backface-hidden ${isVisible ? 'translate-x-0 rotate-[8deg] opacity-100' : 'translate-x-20 rotate-[20deg] opacity-0'} z-10`}>
          <Image src="/landing_page/templates/template-3.png" width={450} height={600} alt="Resume" className="w-full h-auto rounded-lg shadow-2xl" unoptimized />
          
          {/* Pen */}
@@ -93,7 +93,7 @@ export default function SupportSection() {
       </div>
 
       {/* Central Black Box */}
-      <div className={`relative z-30 w-[90%] max-w-[420px] bg-[#2A3036] rounded-[24px] p-6 md:p-8 text-white shadow-2xl transition-all duration-1000 transform ${isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-16 scale-95'}`}>
+      <div className={`relative z-30 w-[90%] max-w-[420px] bg-[#2A3036] rounded-[24px] p-6 md:p-8 text-white shadow-2xl transition-all duration-1000 transform transform-gpu will-change-transform backface-hidden ${isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-16 scale-95'}`}>
         <h2 className="text-[24px] md:text-[28px] font-semibold mb-4 tracking-tight">Support that helps</h2>
         <p className="text-[#E2E8F0] text-[14px] leading-[1.6] mb-4">
           Stuck with something? Our team is here Monday to Friday to answer your questions and solve issues reliably.
@@ -114,11 +114,11 @@ export default function SupportSection() {
       </div>
       
       {/* Hands - Anchored to bottom of section */}
-      <div className={`absolute bottom-0 left-[50%] -translate-x-[240px] md:-translate-x-[320px] w-[190px] md:w-[270px] transition-all duration-1000 delay-[600ms] transform ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-32 opacity-0'} pointer-events-none z-40`}>
+      <div className={`absolute bottom-0 left-[50%] -translate-x-[240px] md:-translate-x-[320px] w-[190px] md:w-[270px] transition-all duration-1000 delay-[600ms] transform transform-gpu will-change-transform backface-hidden ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-32 opacity-0'} pointer-events-none z-40`}>
         <Image src="/landing_page/support_sections/left-hand.png" alt="Left hand pointing" width={300} height={400} className="w-full h-auto object-contain" unoptimized />
       </div>
       
-      <div className={`absolute bottom-0 left-[50%] translate-x-[60px] md:translate-x-[120px] w-[160px] md:w-[240px] transition-all duration-1000 delay-[800ms] transform ${isVisible ? 'translate-y-0 opacity-100 -rotate-[10deg]' : 'translate-y-32 opacity-0 -rotate-[10deg]'} pointer-events-none z-40 origin-bottom-right`}>
+      <div className={`absolute bottom-0 left-[50%] translate-x-[60px] md:translate-x-[120px] w-[160px] md:w-[240px] transition-all duration-1000 delay-[800ms] transform transform-gpu will-change-transform backface-hidden ${isVisible ? 'translate-y-0 opacity-100 -rotate-[10deg]' : 'translate-y-32 opacity-0 -rotate-[10deg]'} pointer-events-none z-40 origin-bottom-right`}>
         <Image src="/landing_page/support_sections/right-hand.png" alt="Right hand pointing" width={300} height={400} className="w-full h-auto object-contain" unoptimized />
       </div>
       

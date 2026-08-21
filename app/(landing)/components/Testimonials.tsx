@@ -17,7 +17,7 @@ const GrayStar = () => (
 
 const ReviewCard = ({ rating, time, text, name, className, delay }: { rating: number, time: string, text: string, name: string, className?: string, delay: string }) => (
   <div 
-    className={`bg-white p-6 rounded-[12px] shadow-[0_8px_30px_rgba(0,0,0,0.06)] w-full sm:w-[330px] flex flex-col gap-3.5 z-10 hover:shadow-[0_12px_40px_rgba(0,0,0,0.12)] transition-shadow ${className}`}
+    className={`bg-white p-6 rounded-[12px] shadow-[0_8px_30px_rgba(0,0,0,0.06)] w-full sm:w-[330px] flex flex-col gap-3.5 z-10 hover:shadow-[0_12px_40px_rgba(0,0,0,0.12)] transition-shadow backface-hidden transform-gpu ${className}`}
     style={{ animation: `float-card 10s ease-in-out infinite`, animationDelay: delay }}
   >
     <div className="flex gap-[4px]">
@@ -34,18 +34,18 @@ export default function Testimonials() {
     <section className="relative overflow-hidden bg-[#FAFBFC] min-h-[900px] flex items-center justify-center py-20 border-b border-[#E8ECF0]" id="reviews">
       <style>{`
         @keyframes float-card {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-15px); }
+          0%, 100% { transform: translateY(0) translateZ(0); }
+          50% { transform: translateY(-15px) translateZ(0); }
         }
         @keyframes blob1 {
-          0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
-          33% { transform: translate(30px, -50px) scale(1.1) rotate(5deg); }
-          66% { transform: translate(-20px, 20px) scale(0.9) rotate(-5deg); }
+          0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg) translateZ(0); }
+          33% { transform: translate(30px, -50px) scale(1.1) rotate(5deg) translateZ(0); }
+          66% { transform: translate(-20px, 20px) scale(0.9) rotate(-5deg) translateZ(0); }
         }
         @keyframes blob2 {
-          0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
-          33% { transform: translate(-40px, 60px) scale(1.15) rotate(-5deg); }
-          66% { transform: translate(30px, -30px) scale(0.85) rotate(5deg); }
+          0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg) translateZ(0); }
+          33% { transform: translate(-40px, 60px) scale(1.15) rotate(-5deg) translateZ(0); }
+          66% { transform: translate(30px, -30px) scale(0.85) rotate(5deg) translateZ(0); }
         }
         .animate-blob1 { animation: blob1 18s infinite alternate ease-in-out; }
         .animate-blob2 { animation: blob2 22s infinite alternate ease-in-out; }
@@ -55,12 +55,12 @@ export default function Testimonials() {
       <div className="absolute inset-0 w-full h-full pointer-events-none flex justify-center items-center z-0 overflow-hidden">
         {/* Top-Right Blob (Pink/Purple) */}
         <div 
-          className="absolute right-[-5%] sm:right-[10%] top-[15%] w-[650px] h-[550px] rounded-[50%_50%_40%_60%] opacity-90 blur-[40px] animate-blob1"
+          className="absolute right-[-5%] sm:right-[10%] top-[15%] w-[650px] h-[550px] rounded-[50%_50%_40%_60%] opacity-90 blur-[40px] animate-blob1 transform-gpu will-change-transform backface-hidden"
           style={{ background: 'linear-gradient(135deg, #F3C4AD, #E4A6B9, #B791C7)' }}
         />
         {/* Bottom-Left Blob (Blue/Indigo) */}
         <div 
-          className="absolute left-[-5%] sm:left-[10%] bottom-[15%] w-[600px] h-[500px] rounded-[40%_60%_70%_30%] opacity-90 blur-[40px] animate-blob2"
+          className="absolute left-[-5%] sm:left-[10%] bottom-[15%] w-[600px] h-[500px] rounded-[40%_60%_70%_30%] opacity-90 blur-[40px] animate-blob2 transform-gpu will-change-transform backface-hidden"
           style={{ background: 'linear-gradient(135deg, #9DB4DA, #C5B6DF, #ECC0CB)' }}
         />
       </div>
@@ -78,7 +78,7 @@ export default function Testimonials() {
         <div className="lg:hidden flex flex-col gap-6 items-center w-full z-20">
           <ReviewCard rating={5} time="3 hours ago" text="Good templates to choose from" name="Anonymous" delay="0s" />
           
-          <div className="bg-white/40 backdrop-blur-md border border-white/50 p-6 rounded-[12px] w-full max-w-[330px] shadow-sm">
+          <div className="bg-white/95 border border-white/50 p-6 rounded-[12px] w-full max-w-[330px] shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
             <div className="flex items-center gap-2 mb-3">
               <div className="flex gap-[4px]"><GreenStar/><GreenStar/><GreenStar/><GreenStar/><GrayStar/></div>
               <span className="text-[13px] font-extrabold text-gray-800">4.5 <span className="font-semibold text-gray-600">Rating</span></span>
@@ -92,7 +92,7 @@ export default function Testimonials() {
           <ReviewCard rating={5} time="23 hours ago" text="Fantastic product from great people. I used this service and got the job I was hoping for. When I needed to ask questions the people at Aynemra were..." name="'Elisa'" delay="0s" />
           <ReviewCard rating={5} time="5 days ago" text="Thank you very much" name="Sarah" delay="0s" />
           
-          <div className="mt-4 bg-white/50 backdrop-blur-md text-center py-5 px-8 rounded-[12px] border border-white/60 shadow-sm w-full max-w-[330px]">
+          <div className="mt-4 bg-white/95 text-center py-5 px-8 rounded-[12px] border border-white/60 shadow-[0_8px_30px_rgba(0,0,0,0.06)] w-full max-w-[330px]">
             <p className="text-[#4B5563] text-[15px] font-medium">Read reviews or leave yours at:</p>
             <a href="#" className="text-[#5F4DC7] font-bold mt-1 inline-flex items-center gap-1 hover:underline">
               Reviews.io 
@@ -118,7 +118,7 @@ export default function Testimonials() {
 
           {/* Center Glass Card (5,321 happy customers) */}
           <div 
-            className="absolute top-[25%] left-[36%] bg-white/30 backdrop-blur-md border border-white/50 p-6 rounded-[12px] w-[300px] shadow-[0_8px_32px_rgba(0,0,0,0.05)] z-10 hover:bg-white/40 transition-colors"
+            className="absolute top-[25%] left-[36%] bg-white/95 border border-white/50 p-6 rounded-[12px] w-[300px] shadow-[0_12px_40px_rgba(0,0,0,0.08)] z-10 hover:bg-white transition-colors backface-hidden transform-gpu"
             style={{ animation: `float-card 11s ease-in-out infinite`, animationDelay: '2s' }}
           >
             <div className="flex items-center gap-2 mb-3">
@@ -150,7 +150,7 @@ export default function Testimonials() {
 
           {/* Reviews.io Link Bottom Center */}
           <div 
-            className="absolute bottom-[2%] left-[36%] bg-white/40 backdrop-blur-md text-center py-5 px-10 rounded-[12px] border border-white/60 shadow-[0_4px_20px_rgba(0,0,0,0.03)] z-10"
+            className="absolute bottom-[2%] left-[36%] bg-white/95 text-center py-5 px-10 rounded-[12px] border border-white/60 shadow-[0_12px_40px_rgba(0,0,0,0.08)] z-10 backface-hidden transform-gpu"
             style={{ animation: `float-card 9s ease-in-out infinite`, animationDelay: '1.5s' }}
           >
             <p className="text-[#4B5563] text-[15px] font-medium">Read reviews or leave yours at:</p>
