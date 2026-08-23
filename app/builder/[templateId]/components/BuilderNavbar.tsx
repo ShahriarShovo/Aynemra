@@ -53,6 +53,10 @@ const ChevronDownIcon = () => (
 
 interface BuilderNavbarProps {
   onRearrange: () => void;
+  onFixResume: () => void;
+  onCheckTailor: () => void;
+  onTemplates: () => void;
+  onDesign: () => void;
 }
 
 const NavItem = ({ icon, label, onClick, badge }: { icon: React.ReactNode; label: string; onClick?: () => void; badge?: string }) => (
@@ -66,7 +70,7 @@ const NavItem = ({ icon, label, onClick, badge }: { icon: React.ReactNode; label
   </button>
 );
 
-export default function BuilderNavbar({ onRearrange }: BuilderNavbarProps) {
+export default function BuilderNavbar({ onRearrange, onFixResume, onCheckTailor, onTemplates, onDesign }: BuilderNavbarProps) {
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
       {/* Warning bar */}
@@ -91,17 +95,17 @@ export default function BuilderNavbar({ onRearrange }: BuilderNavbarProps) {
 
       {/* Main toolbar */}
       <div className="px-4 py-1.5 flex items-center gap-1 overflow-x-auto">
-        <NavItem icon={<WrenchIcon />} label="Fix Resume" />
-        <NavItem icon={<CheckCircleIcon />} label="Check & Tailor" />
+        <NavItem icon={<WrenchIcon />} label="Fix Resume" onClick={onFixResume} />
+        <NavItem icon={<CheckCircleIcon />} label="Check & Tailor" onClick={onCheckTailor} />
         <NavItem icon={<ArrowUpDownIcon />} label="Rearrange" onClick={onRearrange} />
-        <NavItem icon={<LayoutIcon />} label="Templates" />
-        <NavItem icon={<SunMoonIcon />} label="Design & Font" />
+        <NavItem icon={<LayoutIcon />} label="Templates" onClick={onTemplates} />
+        <NavItem icon={<SunMoonIcon />} label="Design & Font" onClick={onDesign} />
 
         <div className="flex items-center gap-1 ml-auto">
-          <button className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors">
+          <button className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors" aria-label="Undo">
             <UndoIcon />
           </button>
-          <button className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors">
+          <button className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors" aria-label="Redo">
             <RedoIcon />
           </button>
           <div className="w-px h-5 bg-gray-200 mx-1" />

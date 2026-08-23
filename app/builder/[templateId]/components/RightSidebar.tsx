@@ -27,6 +27,14 @@ const StarIcon = () => (
   </svg>
 );
 
+interface RightSidebarProps {
+  onPreview: () => void;
+  onDownload: () => void;
+  onShareLink: () => void;
+  onShare: () => void;
+  onPremium: () => void;
+}
+
 const SIDEBAR_ACTIONS = [
   { Icon: EyeIcon, label: 'Preview', color: 'text-gray-600' },
   { Icon: DownloadIcon, label: 'Download', color: 'text-gray-600' },
@@ -35,13 +43,23 @@ const SIDEBAR_ACTIONS = [
   { Icon: StarIcon, label: 'Premium', color: 'text-orange-500' },
 ];
 
-export default function RightSidebar() {
+export default function RightSidebar({ onPreview, onDownload, onShareLink, onShare, onPremium }: RightSidebarProps) {
+  const handlers: Record<string, () => void> = {
+    Preview: onPreview,
+    Download: onDownload,
+    'Share Link': onShareLink,
+    Share: onShare,
+    Premium: onPremium,
+  };
+
   return (
     <aside className="flex flex-col items-center gap-2 py-4 px-1 bg-white border-l border-gray-200 w-14">
       {SIDEBAR_ACTIONS.map(({ Icon, label, color }) => (
         <button
           key={label}
           title={label}
+          type="button"
+          onClick={handlers[label]}
           className={`w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors ${color}`}
         >
           <Icon />
