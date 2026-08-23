@@ -364,12 +364,6 @@ export default function Hero() {
     const endAngle = baseAngle - 12;   // End drifting at -12
     const nextStartAngle = (flipCount + 1) * -180 + 12; // Flip targets the start of the next slide
 
-    if (flipCount === 0) {
-      // Force initial position without transition on very first load
-      setTransitionStyle("none");
-      setTargetRotation(startAngle);
-    }
-
     // Phase 1: Slow Drift (lasts for the 3.8s idle time)
     const driftTimeout = setTimeout(() => {
       setTransitionStyle("transform 3800ms linear");
