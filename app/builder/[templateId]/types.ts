@@ -1,14 +1,7 @@
 // ─── Resume Builder Shared Types ───────────────────────────────────────────
 
-export type SectionId =
-  | 'header'
-  | 'summary'
-  | 'experience'
-  | 'education'
-  | 'keyAchievements'
-  | 'skills'
-  | 'certification'
-  | 'projects';
+// SectionId is a string to allow dynamic custom sections
+export type SectionId = string;
 
 export interface ExperienceEntry {
   id: string;
@@ -47,13 +40,25 @@ export interface ProjectEntry {
   outcome: string;
 }
 
+export interface SkillGroup {
+  id: string;
+  label: string;
+  skills: string[];
+}
+
 export interface ResumeData {
   header: {
     name: string;
     role: string;
     email: string;
+    phone: string;
     linkedin: string;
+    extraLink: string;
     location: string;
+    extraField: string;
+    dateOfBirth: string;
+    nationality: string;
+    photoUrl?: string | null;
   };
   headerSettings: {
     title: boolean;
@@ -73,6 +78,7 @@ export interface ResumeData {
   education: EducationEntry[];
   keyAchievements: AchievementEntry[];
   skills: string[];
+  skillGroups: SkillGroup[];
   certification: CertificationEntry[];
   projects: ProjectEntry[];
 }

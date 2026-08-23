@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { AccoladeIcon } from "./LogoIcon";
 
 const ChevronDown = () => (
@@ -60,10 +61,10 @@ export default function Navbar() {
           {/* Left Section: Logo + Nav */}
           <div className="flex items-center gap-6 lg:gap-10">
             {/* Logo */}
-            <a href="/" className="flex items-center gap-2.5 text-xl font-extrabold text-brand-charcoal no-underline font-heading">
+            <Link href="/" className="flex items-center gap-2.5 text-xl font-extrabold text-brand-charcoal no-underline font-heading">
               <AccoladeIcon className="w-8 h-8" />
               <span>Aynem<span className="text-brand-purple">ra</span></span>
-            </a>
+            </Link>
 
             {/* Desktop Links */}
             <nav className="hidden lg:flex items-center gap-2">

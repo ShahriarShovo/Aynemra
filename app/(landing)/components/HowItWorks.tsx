@@ -74,7 +74,7 @@ export default function HowItWorks() {
               Sharpen your writing as you type
             </h3>
             <p className="text-[#4B5563] text-[15px] leading-relaxed mb-6">
-              Improve Text suggests stronger wording as you write, in whatever language your resume is written in. You stay in control: switch any check on or off, and when a line needs a number the tool can't know, it drops in a placeholder instead of inventing the figure.
+              Improve Text suggests stronger wording as you write, in whatever language your resume is written in. You stay in control: switch any check on or off, and when a line needs a number the tool cannot know, it drops in a placeholder instead of inventing the figure.
             </p>
             
             <ul className="space-y-3">
