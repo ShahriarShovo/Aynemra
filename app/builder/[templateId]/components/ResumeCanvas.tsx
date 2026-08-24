@@ -290,13 +290,31 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     up({ skillGroups: groups, skills: groups.flatMap(g => g.skills) });
   };
 
-  const addSkillEntry = () => {
+  const addSkillEntry = (targetGroupId?: string) => {
     if (skillsAreGrouped) {
       const groups = [...skillGroups];
-      const activeIdx = groups.findIndex(g => g.id === activeEntry);
-      const idx = activeIdx >= 0 ? activeIdx : groups.length - 1;
-      groups[idx] = { ...groups[idx], skills: [...groups[idx].skills, 'New Skill'] };
-      syncSkillGroups(groups);
+      let idx = groups.length - 1;
+      
+      if (targetGroupId) {
+        idx = groups.findIndex(g => g.id === targetGroupId);
+      } else if (activeEntry) {
+        let activeGroupId: string | null = null;
+        if (activeEntry.startsWith('grp-')) {
+          activeGroupId = activeEntry.replace('grp-', '');
+        } else if (activeEntry.startsWith('sk-grp-')) {
+          activeGroupId = activeEntry.split('-')[2];
+        }
+        
+        if (activeGroupId) {
+          const foundIdx = groups.findIndex(g => g.id === activeGroupId);
+          if (foundIdx >= 0) idx = foundIdx;
+        }
+      }
+      
+      if (idx >= 0 && idx < groups.length) {
+        groups[idx] = { ...groups[idx], skills: [...groups[idx].skills, 'New Skill'] };
+        syncSkillGroups(groups);
+      }
       return;
     }
     up({ skills: [...data.skills, 'New Skill'] });
@@ -641,29 +659,177 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     </div>
   );
 
+  const handleDragStart = (e: React.DragEvent, type: 'group' | 'skill', index: number, groupId?: string) => {
+    dragSkillRef.current = { type, index, groupId };
+    e.dataTransfer.effectAllowed = 'move';
+    setTimeout(() => { (e.target as HTMLElement).style.opacity = '0.5'; }, 0);
+  };
+  const handleDragEnd = (e: React.DragEvent) => {
+    (e.target as HTMLElement).style.opacity = '1';
+    dragSkillRef.current = null;
+  };
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  };
+  const handleDrop = (e: React.DragEvent, dropType: 'group' | 'skill', dropIndex: number, dropGroupId?: string) => {
+    e.preventDefault();
+    const dragItem = dragSkillRef.current;
+    if (!dragItem) return;
+    if (dragItem.type === 'group' && dropType === 'group') {
+      reorderSkillGroups(dragItem.index, dropIndex);
+    } else if (dragItem.type === 'skill' && dropType === 'skill') {
+      if (dragItem.groupId && dropGroupId && dragItem.groupId === dropGroupId) {
+        reorderSkillInGroup(dragItem.groupId, dragItem.index, dropIndex);
+      } else if (!dragItem.groupId && !dropGroupId) {
+        reorderFlatSkill(dragItem.index, dropIndex);
+      }
+    }
+    dragSkillRef.current = null;
+  };
+
+  const handleDeleteSkillItem = () => {
+    if (!activeEntry) return;
+    if (activeEntry.startsWith('sk-flat-')) {
+      const idx = parseInt(activeEntry.replace('sk-flat-', ''));
+      if (!isNaN(idx)) up({ skills: data.skills.filter((_, i) => i !== idx) });
+    } else if (activeEntry.startsWith('grp-')) {
+      const groupId = activeEntry.replace('grp-', '');
+      syncSkillGroups(skillGroups.filter(g => g.id !== groupId));
+    } else if (activeEntry.startsWith('sk-grp-')) {
+      const parts = activeEntry.replace('sk-grp-', '').split('-');
+      const groupId = parts[0];
+      const idx = parseInt(parts[1]);
+      if (groupId && !isNaN(idx)) deleteGroupedSkill(groupId, idx);
+    }
+  };
+
   const renderSkills = () => (
     <div className={secCls('skills')} onClick={() => clickSection('skills')}>
       <SecHead label={labels.skills} onChange={v => setLabel('skills', v)} />
-      {activeSection === 'skills' && <Toolbar onAdd={() => up({ skills: [...data.skills, 'New Skill'] })} onDelete={() => { const i = data.skills.findIndex((_, idx) => `sk-${idx}` === activeEntry); if (i >= 0) up({ skills: data.skills.filter((_, j) => j !== i) }); }} onSettings={() => {}} showCal={false} />}
-      <div className="flex flex-wrap gap-1.5 py-1 px-1">
-        {data.skills.map((s, i) => {
-          const key = `sk-${i}`;
-          const visibleChipControls = activeEntry === key;
-          return (
-            <div key={key} className="relative">
-              <div onClick={e => { e.stopPropagation(); setActiveEntry(key); }} className={`rounded px-2 py-0.5 transition-all border ${activeEntry === key ? 'border-brand-green/70 bg-green-50/40' : 'border-transparent bg-gray-100'}`}>
-                <Editable value={s} onChange={v => { const arr = [...data.skills]; arr[i] = v; up({ skills: arr }); }} placeholder="Skill" className="text-[10px] text-gray-700" />
+      {activeSection === 'skills' && (
+        <div className="flex justify-center my-2 select-none" onClick={e => e.stopPropagation()}>
+          <div className="inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden h-9">
+            <button
+              type="button"
+              onMouseDown={e => { e.preventDefault(); addSkillEntry(); }}
+              className="flex items-center gap-1.5 h-full bg-[#2DC08D] hover:bg-[#25A175] text-white font-bold text-[13px] px-4 transition-colors whitespace-nowrap"
+            >
+              <Ic.Plus /> Skill
+            </button>
+            <button
+              type="button"
+              onMouseDown={e => { e.preventDefault(); addSkillGroup(); }}
+              className="flex items-center gap-1.5 h-full bg-[#6B5EE1] hover:bg-[#5A4ED0] text-white font-bold text-[13px] px-4 transition-colors whitespace-nowrap"
+            >
+              <Ic.Plus /> Group
+            </button>
+            <div className="w-px h-6 bg-gray-200" />
+            <button
+              type="button"
+              title="Rearrange Skills"
+              onMouseDown={e => { e.preventDefault(); setSkillsRearrangeMode(!skillsRearrangeMode); }}
+              className={`px-3 h-full flex items-center transition-colors ${skillsRearrangeMode ? 'bg-gray-100 text-[#2DC08D]' : 'hover:bg-gray-50 text-gray-700'}`}
+            >
+              <Ic.Grip />
+            </button>
+            <button
+              type="button"
+              title={activeEntry && (activeEntry.startsWith('sk-') || activeEntry.startsWith('grp-')) ? 'Delete selected' : 'Select a skill or group to delete'}
+              onMouseDown={e => { e.preventDefault(); handleDeleteSkillItem(); }}
+              className={`px-3 h-full flex items-center transition-colors ${(activeEntry && (activeEntry.startsWith('sk-') || activeEntry.startsWith('grp-'))) ? 'text-gray-700 hover:bg-red-50 hover:text-red-500' : 'text-gray-300 cursor-default'}`}
+            >
+              <Ic.Trash />
+            </button>
+            <button
+              type="button"
+              title="Section settings"
+              onMouseDown={e => { e.preventDefault(); setSectionSettingsOpen(prev => ({ ...prev, skills: !prev.skills })); }}
+              className="px-3 h-full flex items-center hover:bg-gray-50 text-gray-700 transition-colors"
+            >
+              <SettingsIcon />
+            </button>
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col gap-2 py-1 px-1">
+        {skillsAreGrouped ? (
+          skillGroups.map((g, gIdx) => (
+            <div 
+              key={g.id} 
+              className="flex flex-wrap items-center gap-1.5"
+              draggable={skillsRearrangeMode}
+              onDragStart={(e) => handleDragStart(e, 'group', gIdx)}
+              onDragEnd={handleDragEnd}
+              onDragOver={handleDragOver}
+              onDrop={(e) => handleDrop(e, 'group', gIdx)}
+            >
+              {skillsRearrangeMode && (
+                <div className="cursor-move text-gray-400 hover:text-gray-700 pr-1 select-none flex items-center"><Ic.Grip /></div>
+              )}
+              <div 
+                onClick={(e) => { e.stopPropagation(); setActiveEntry(`grp-${g.id}`); }}
+                className={`font-semibold text-[11px] text-gray-800 mr-1 border-b-2 transition-colors ${activeEntry === `grp-${g.id}` ? 'border-[#6B5EE1]' : 'border-transparent'}`}
+              >
+                <Editable value={g.label} onChange={v => updateSkillGroup(g.id, { label: v })} placeholder="Group Name" className="text-[11px] font-bold" />
+                <span className="ml-1">:</span>
               </div>
-              <div className={`absolute -right-2 -top-2 transition-opacity ${visibleChipControls ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
-                <div className="pointer-events-auto flex items-center gap-1 bg-white rounded-full border border-gray-200 shadow-sm p-1">
-                  <button type="button" onClick={e => { e.stopPropagation(); moveEntryByIndex('skills', i, -1); }} title="Move up" className="text-xs text-gray-600 hover:text-gray-800 px-1">↑</button>
-                  <button type="button" onClick={e => { e.stopPropagation(); moveEntryByIndex('skills', i, 1); }} title="Move down" className="text-xs text-gray-600 hover:text-gray-800 px-1">↓</button>
-                  <button type="button" onClick={e => { e.stopPropagation(); deleteEntryByIndex('skills', i); }} title="Delete" className="text-xs text-red-500 hover:text-red-600 px-1">✕</button>
-                </div>
-              </div>
+              {g.skills.map((s, i) => {
+                const key = `sk-grp-${g.id}-${i}`;
+                const isActive = activeEntry === key;
+                return (
+                  <div 
+                    key={key} 
+                    className={`flex items-center gap-1 ${skillsRearrangeMode ? 'cursor-move' : ''}`}
+                    draggable={skillsRearrangeMode}
+                    onDragStart={(e) => { e.stopPropagation(); handleDragStart(e, 'skill', i, g.id); }}
+                    onDragEnd={handleDragEnd}
+                    onDragOver={handleDragOver}
+                    onDrop={(e) => { e.stopPropagation(); handleDrop(e, 'skill', i, g.id); }}
+                  >
+                    <div onClick={e => { e.stopPropagation(); setActiveEntry(key); }} className={`rounded px-1.5 py-0.5 transition-all border ${isActive ? 'border-brand-green/70 bg-green-50/40' : 'border-transparent bg-gray-100 hover:bg-gray-200'}`}>
+                      <Editable value={s} onChange={v => updateGroupedSkill(g.id, i, v)} placeholder="Skill" className="text-[10px] text-gray-700" />
+                    </div>
+                    {i < g.skills.length - 1 && <span className="text-[10px] text-gray-400 select-none">•</span>}
+                  </div>
+                );
+              })}
+              {activeSection === 'skills' && !skillsRearrangeMode && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); addSkillEntry(g.id); }}
+                  className="w-5 h-5 ml-1 rounded-full border border-gray-200 text-gray-400 flex items-center justify-center hover:border-brand-green hover:text-brand-green hover:bg-green-50 transition-colors text-[14px]"
+                  title="Add skill to this group"
+                >
+                  +
+                </button>
+              )}
             </div>
-          );
-        })}
+          ))
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {data.skills.map((s, i) => {
+              const key = `sk-flat-${i}`;
+              const isActive = activeEntry === key;
+              return (
+                <div 
+                  key={key} 
+                  className={`flex items-center gap-1 ${skillsRearrangeMode ? 'cursor-move' : ''}`}
+                  draggable={skillsRearrangeMode}
+                  onDragStart={(e) => handleDragStart(e, 'skill', i)}
+                  onDragEnd={handleDragEnd}
+                  onDragOver={handleDragOver}
+                  onDrop={(e) => handleDrop(e, 'skill', i)}
+                >
+                  <div onClick={e => { e.stopPropagation(); setActiveEntry(key); }} className={`rounded px-2 py-0.5 transition-all border ${isActive ? 'border-brand-green/70 bg-green-50/40' : 'border-transparent bg-gray-100'}`}>
+                    <Editable value={s} onChange={v => { const arr = [...data.skills]; arr[i] = v; up({ skills: arr }); }} placeholder="Skill" className="text-[10px] text-gray-700" />
+                  </div>
+                  {i < data.skills.length - 1 && <span className="text-[10px] text-gray-400 select-none">•</span>}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
