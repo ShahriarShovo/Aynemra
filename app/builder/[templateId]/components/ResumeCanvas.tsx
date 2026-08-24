@@ -6,6 +6,7 @@ import { Editable, SettingsIcon } from './BuilderUI';
 import HeaderSettingsPanel from './HeaderSettingsPanel';
 import SectionDivider from './SectionDivider';
 import DatePickerModal from './DatePickerModal';
+import AddSectionModal from './AddSectionModal';
 
 const Ic = {
   Camera: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,
@@ -122,31 +123,80 @@ type EntryProps = {
   onDateOpen?: () => void;
   onTextDecorate?: (cmd: string) => void;
   onSettings?: () => void;
+  arrKey?: string;
+  onReorder?: (fromIndex: number, toIndex: number) => void;
+  isPreviewMode?: boolean;
 };
 
-const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, onDelete, canDelete = true, onDateOpen, onTextDecorate, onSettings }: EntryProps) => {
-  const visible = active === id;
+const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, onDelete, canDelete = true, onDateOpen, onTextDecorate, onSettings, arrKey, onReorder, isPreviewMode }: EntryProps) => {
+  const visible = !isPreviewMode && active === id;
+  const isDraggable = index !== undefined && arrKey !== undefined && onReorder !== undefined;
+
+  const handleDragStart = (e: React.DragEvent) => {
+    if (isDraggable) {
+      e.dataTransfer.setData('application/json', JSON.stringify({ index, arrKey }));
+      e.dataTransfer.effectAllowed = 'move';
+      setTimeout(() => { (e.target as HTMLElement).style.opacity = '0.5'; }, 0);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    if (isDraggable) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    if (isDraggable) {
+      e.preventDefault();
+      const dataStr = e.dataTransfer.getData('application/json');
+      if (dataStr) {
+        try {
+          const payload = JSON.parse(dataStr);
+          if (payload.arrKey === arrKey && payload.index !== index) {
+            onReorder(payload.index, index!);
+          }
+        } catch (err) {}
+      }
+      (e.currentTarget as HTMLElement).style.opacity = '1';
+    }
+  };
+
+  const handleDragEnd = (e: React.DragEvent) => {
+    if (isDraggable) (e.target as HTMLElement).style.opacity = '1';
+  };
+
   return (
     <div
-      onClick={e => { e.stopPropagation(); onActivate(id); }}
+      onClick={e => { if (!isPreviewMode) { e.stopPropagation(); onActivate(id); } }}
       data-entry-id={id}
-      className={`relative p-1.5 mb-2 rounded transition-all cursor-pointer border ${active === id ? 'border-brand-green/60 bg-green-50/30 z-40' : 'border-transparent hover:border-gray-200 hover:bg-gray-50/40 z-10'}`}
+      draggable={isDraggable}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+      onDragEnd={handleDragEnd}
+      className={
+        isPreviewMode 
+          ? `relative mb-2` 
+          : `relative p-1.5 mb-2 rounded transition-all cursor-move border ${active === id ? 'border-brand-green/60 bg-green-50/30 z-40' : 'border-transparent hover:border-gray-200 hover:bg-gray-50/40 z-10'}`
+      }
     >
       {/* Floating entry controls (up/down/delete etc) - visible only when entry is active (clicked) */}
-      <div className={`absolute -right-2 -top-2 z-30 transition-opacity ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+      {visible && (<div className={`absolute -right-2 -top-2 z-30 transition-opacity ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
         <div className="pointer-events-auto flex items-center gap-1 bg-white rounded-full border border-gray-200 shadow-sm p-1">
-          <button type="button" onClick={e => { e.stopPropagation(); onMoveUp?.(); }} title="Move up" className="text-xs text-gray-600 hover:text-gray-800 px-1">↑</button>
-          <button type="button" onClick={e => { e.stopPropagation(); onMoveDown?.(); }} title="Move down" className="text-xs text-gray-600 hover:text-gray-800 px-1">↓</button>
-          <button type="button" onClick={e => { e.stopPropagation(); onTextDecorate?.('bold'); }} title="Bold" className="text-xs text-gray-600 hover:text-gray-800 px-1">T</button>
+          <button type="button" onClick={e => { e.stopPropagation(); onMoveUp?.(); }} title="Move up" className="text-xs text-gray-500 hover:text-blue-600 hover:bg-blue-50 p-1 rounded transition">↑</button>
+          <button type="button" onClick={e => { e.stopPropagation(); onMoveDown?.(); }} title="Move down" className="text-xs text-gray-500 hover:text-blue-600 hover:bg-blue-50 p-1 rounded transition">↓</button>
+          <button type="button" onClick={e => { e.stopPropagation(); onTextDecorate?.('bold'); }} title="Bold" className="text-xs text-gray-500 hover:text-gray-800 hover:bg-gray-100 p-1 rounded transition">T</button>
           {onDateOpen && (
-            <button type="button" onClick={e => { e.stopPropagation(); onDateOpen(); }} title="Date period" className="text-xs text-gray-600 hover:text-gray-800 px-1">📅</button>
+            <button type="button" onClick={e => { e.stopPropagation(); onDateOpen(); }} title="Date period" className="text-gray-500 hover:text-brand-green hover:bg-green-50 p-1 rounded transition flex items-center justify-center"><Ic.Cal /></button>
           )}
           {canDelete && (
-            <button type="button" onClick={e => { e.stopPropagation(); onDelete?.(); }} title="Delete" className="text-xs text-red-500 hover:text-red-600 px-1">✕</button>
+            <button type="button" onClick={e => { e.stopPropagation(); onDelete?.(); }} title="Delete" className="text-red-400 hover:text-red-600 hover:bg-red-50 p-1 flex items-center justify-center rounded transition"><Ic.Trash /></button>
           )}
-          <button type="button" onClick={e => { e.stopPropagation(); onSettings?.(); }} title="Settings" className="text-xs text-gray-600 hover:text-gray-800 px-1">⚙</button>
+          <button type="button" onClick={e => { e.stopPropagation(); onSettings?.(); }} title="Settings" className="text-xs text-gray-500 hover:text-gray-800 hover:bg-gray-100 p-1 rounded transition">⚙</button>
         </div>
-      </div>
+      </div>)}
 
       {children}
     </div>
@@ -195,15 +245,39 @@ const DatePeriodField = ({
     )}
   </div>
 );
-interface Props { data:ResumeData; sectionOrder:string[]; activeSection:string|null; onSectionClick:(id:string)=>void; onChange:(d:ResumeData)=>void; onSectionsChange:(s:string[])=>void; isAtsMode?: boolean; }
+interface Props { data:ResumeData; sectionOrder:string[]; activeSection:string|null; onSectionClick:(id:string)=>void; onChange:(d:ResumeData)=>void; onSectionsChange:(s:string[])=>void; isAtsMode?: boolean; isPreviewMode?: boolean; }
 
-export default function ResumeCanvas({ data, sectionOrder, activeSection, onSectionClick, onChange, onSectionsChange, isAtsMode = true }: Props) {
+export default function ResumeCanvas({ data, sectionOrder, activeSection, onSectionClick, onChange, onSectionsChange, isAtsMode = true, isPreviewMode = false }: Props) {
   const [showHdrSettings, setShowHdrSettings] = useState(false);
   const [activeEntry, setActiveEntry] = useState<string|null>(null);
   const [labels, setLabels] = useState<Record<string,string>>({ summary:'Summary', experience:'Experience', education:'Education', keyAchievements:'Key Achievements', skills:'Skills', certification:'Certification', projects:'Projects' });
   const [datePickerId, setDatePickerId] = useState<string | null>(null);
-  const [summaryComposerOpen, setSummaryComposerOpen] = useState(false);
+
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
+  const [sectionModalOpen, setSectionModalOpen] = useState(false);
+  const [insertIndex, setInsertIndex] = useState<number | null>(null);
+
+  const handleOpenAddSectionModal = (index: number) => {
+    setInsertIndex(index);
+    setSectionModalOpen(true);
+  };
+
+  const handleAddSectionFromModal = (type: string, title: string) => {
+    let id = type;
+    if (type === 'custom' || sectionOrder.includes(type)) {
+      id = `custom-${nanoid(6)}`;
+    }
+    
+    const idx = insertIndex !== null ? insertIndex : sectionOrder.length;
+    
+    const nextOrder = [...sectionOrder];
+    nextOrder.splice(idx, 0, id);
+    onSectionsChange(nextOrder);
+    setLabels(p => ({ ...p, [id]: title }));
+    
+    setSectionModalOpen(false);
+    setInsertIndex(null);
+  };
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [skillsRearrangeMode, setSkillsRearrangeMode] = useState(false);
   const dragSkillRef = useRef<{ type: 'group' | 'skill'; groupId?: string; index: number } | null>(null);
@@ -239,7 +313,6 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   const clickSection = (id:string) => {
     onSectionClick(id);
     setSectionToolbarOpen(id);
-    if (id === 'summary') setSummaryComposerOpen(true);
     if (activeSection !== id) setActiveEntry(null);
   };
 
@@ -275,7 +348,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     );
   };
 
-  const secCls = (id:string) => `mb-4 rounded-lg border border-transparent transition-all duration-200 ${activeSection===id ? 'border-brand-green/30 bg-green-50/10' : 'hover:border-gray-200'} ${isAtsMode ? 'px-1' : ''}`;
+  const secCls = (id:string) => `mb-4 rounded-lg border border-transparent transition-all duration-200 ${!isPreviewMode && activeSection===id ? 'border-brand-green/30 bg-green-50/10' : (!isPreviewMode ? 'hover:border-gray-200' : '')} ${isAtsMode ? 'px-1' : ''}`;
 
   const expUp = (i:number, p:Partial<ExperienceEntry>) => up({ experience: data.experience.map((e,j) => j === i ? { ...e, ...p } : e) });
   const eduUp = (i:number, p:Partial<EducationEntry>) => up({ education: data.education.map((e,j) => j === i ? { ...e, ...p } : e) });
@@ -290,13 +363,31 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     up({ skillGroups: groups, skills: groups.flatMap(g => g.skills) });
   };
 
-  const addSkillEntry = () => {
+  const addSkillEntry = (targetGroupId?: string) => {
     if (skillsAreGrouped) {
       const groups = [...skillGroups];
-      const activeIdx = groups.findIndex(g => g.id === activeEntry);
-      const idx = activeIdx >= 0 ? activeIdx : groups.length - 1;
-      groups[idx] = { ...groups[idx], skills: [...groups[idx].skills, 'New Skill'] };
-      syncSkillGroups(groups);
+      let idx = groups.length - 1;
+      
+      if (targetGroupId) {
+        idx = groups.findIndex(g => g.id === targetGroupId);
+      } else if (activeEntry) {
+        let activeGroupId: string | null = null;
+        if (activeEntry.startsWith('grp-')) {
+          activeGroupId = activeEntry.replace('grp-', '');
+        } else if (activeEntry.startsWith('sk-grp-')) {
+          activeGroupId = activeEntry.split('-')[2];
+        }
+        
+        if (activeGroupId) {
+          const foundIdx = groups.findIndex(g => g.id === activeGroupId);
+          if (foundIdx >= 0) idx = foundIdx;
+        }
+      }
+      
+      if (idx >= 0 && idx < groups.length) {
+        groups[idx] = { ...groups[idx], skills: [...groups[idx].skills, 'New Skill'] };
+        syncSkillGroups(groups);
+      }
       return;
     }
     up({ skills: [...data.skills, 'New Skill'] });
@@ -374,6 +465,16 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     if (!arr || fromIndex < 0 || fromIndex >= arr.length) return;
     const toIndex = fromIndex + direction;
     if (toIndex < 0 || toIndex >= arr.length) return;
+    const next = [...arr];
+    const [item] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, item);
+    up({ [arrKey]: next } as Partial<ResumeData>);
+  };
+
+  const reorderEntryByIndex = (arrKey: keyof ResumeData, fromIndex: number, toIndex: number) => {
+    const arr = data[arrKey] as any[];
+    if (!arr || fromIndex < 0 || fromIndex >= arr.length || toIndex < 0 || toIndex >= arr.length) return;
+    if (fromIndex === toIndex) return;
     const next = [...arr];
     const [item] = next.splice(fromIndex, 1);
     next.splice(toIndex, 0, item);
@@ -470,37 +571,26 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   };
 
   const renderSummary = () => {
-    const showEditor = activeSection === 'summary' && (summaryComposerOpen || !data.summary.trim());
-
     return (
       <div className={secCls('summary')} onClick={() => clickSection('summary')}>
         <SecHead label={labels.summary} onChange={v => setLabel('summary', v)} />
-        {activeSection === 'summary' && <Toolbar onAdd={() => {}} onDelete={() => up({ summary: '' })} onSettings={() => {}} showCal={false} />}
+        {activeSection === 'summary' && !isPreviewMode && <Toolbar onAdd={() => {}} onDelete={() => up({ summary: '' })} onSettings={() => {}} showCal={false} />}
 
-        {showEditor ? (
-          <div className="rounded-xl border border-brand-green/40 bg-emerald-50/20 p-3 shadow-sm">
-            <textarea
-              value={data.summary}
-              onChange={(e) => {
-                up({ summary: e.target.value });
-                setSummaryComposerOpen(true);
-              }}
-              rows={5}
-              placeholder="Write a concise professional summary tailored to the job you're applying for..."
-              className="w-full resize-none rounded-md border border-gray-200 bg-white px-2.5 py-2 text-[10px] leading-relaxed text-gray-700 outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/10"
+        <div className={`${isPreviewMode ? '' : `border rounded-md min-h-[50px] ${isAtsMode ? 'border-gray-200 bg-gray-50/60' : 'border-brand-green/40 bg-white'}`} px-3 py-2 mt-1`}>
+          {isPreviewMode ? (
+            <div className="block text-[10px] text-gray-600 leading-relaxed w-full whitespace-pre-wrap">
+              {data.summary}
+            </div>
+          ) : (
+            <Editable 
+              value={data.summary} 
+              onChange={v => up({ summary: v })} 
+              multiline 
+              placeholder="Write a concise professional summary tailored to the job you're applying for..." 
+              className="block text-[10px] text-gray-600 leading-relaxed w-full min-h-[40px]" 
             />
-          </div>
-        ) : (
-          <div className={`border rounded-md px-3 py-2 min-h-[50px] ${isAtsMode ? 'border-gray-200 bg-gray-50/60' : 'border-brand-green/40 bg-white'}`}>
-            <Editable value={data.summary} onChange={v => up({ summary: v })} multiline placeholder="Briefly explain why you're a great fit for the role — tailor this for each job posting." className="block text-[10px] text-gray-600 leading-relaxed w-full" />
-          </div>
-        )}
-
-        {activeSection === 'summary' && (
-          <div className="flex justify-center mt-1">
-            <button type="button" onClick={() => setSummaryComposerOpen(true)} className="w-5 h-5 rounded-full border border-gray-300 text-gray-400 flex items-center justify-center hover:border-brand-green hover:text-brand-green transition-colors text-xs">+</button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     );
   };
@@ -535,6 +625,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onMoveDown={() => moveEntryByIndex('experience', i, 1)}
           onDelete={() => deleteEntryByIndex('experience', i)}
           canDelete={true}
+          arrKey="experience"
+          onReorder={(from, to) => reorderEntryByIndex('experience', from, to)}
+          isPreviewMode={isPreviewMode}
         >
           <div className="flex justify-between items-baseline gap-2">
             <Editable value={exp.company} onChange={v => expUp(i, { company: v })} placeholder="Company Name" showFocusLine className="text-[11px] font-bold text-gray-800 flex-1 min-w-0" />
@@ -595,6 +688,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onMoveDown={() => moveEntryByIndex('education', i, 1)}
           onDelete={() => deleteEntryByIndex('education', i)}
           canDelete={true}
+          arrKey="education"
+          onReorder={(from, to) => reorderEntryByIndex('education', from, to)}
+          isPreviewMode={isPreviewMode}
         >
           <div className="flex justify-between items-baseline gap-2">
             <Editable value={edu.school} onChange={v => eduUp(i, { school: v })} placeholder="School or University" showFocusLine className="text-[11px] text-gray-700 flex-1 min-w-0" />
@@ -632,6 +728,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             onMoveDown={() => moveEntryByIndex('keyAchievements', i, 1)}
             onDelete={() => deleteEntryByIndex('keyAchievements', i)}
             canDelete={true}
+            arrKey="keyAchievements"
+            onReorder={(from, to) => reorderEntryByIndex('keyAchievements', from, to)}
+            isPreviewMode={isPreviewMode}
           >
             <Editable value={a.title} onChange={v => achUp(i, { title: v })} placeholder="Your Achievement" className="text-[10px] font-bold text-gray-700 block" />
             <Editable value={a.description} onChange={v => achUp(i, { description: v })} multiline placeholder="Describe the impact." className="text-[9px] text-gray-600 block leading-relaxed mt-0.5" />
@@ -641,29 +740,177 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     </div>
   );
 
+  const handleDragStart = (e: React.DragEvent, type: 'group' | 'skill', index: number, groupId?: string) => {
+    dragSkillRef.current = { type, index, groupId };
+    e.dataTransfer.effectAllowed = 'move';
+    setTimeout(() => { (e.target as HTMLElement).style.opacity = '0.5'; }, 0);
+  };
+  const handleDragEnd = (e: React.DragEvent) => {
+    (e.target as HTMLElement).style.opacity = '1';
+    dragSkillRef.current = null;
+  };
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  };
+  const handleDrop = (e: React.DragEvent, dropType: 'group' | 'skill', dropIndex: number, dropGroupId?: string) => {
+    e.preventDefault();
+    const dragItem = dragSkillRef.current;
+    if (!dragItem) return;
+    if (dragItem.type === 'group' && dropType === 'group') {
+      reorderSkillGroups(dragItem.index, dropIndex);
+    } else if (dragItem.type === 'skill' && dropType === 'skill') {
+      if (dragItem.groupId && dropGroupId && dragItem.groupId === dropGroupId) {
+        reorderSkillInGroup(dragItem.groupId, dragItem.index, dropIndex);
+      } else if (!dragItem.groupId && !dropGroupId) {
+        reorderFlatSkill(dragItem.index, dropIndex);
+      }
+    }
+    dragSkillRef.current = null;
+  };
+
+  const handleDeleteSkillItem = () => {
+    if (!activeEntry) return;
+    if (activeEntry.startsWith('sk-flat-')) {
+      const idx = parseInt(activeEntry.replace('sk-flat-', ''));
+      if (!isNaN(idx)) up({ skills: data.skills.filter((_, i) => i !== idx) });
+    } else if (activeEntry.startsWith('grp-')) {
+      const groupId = activeEntry.replace('grp-', '');
+      syncSkillGroups(skillGroups.filter(g => g.id !== groupId));
+    } else if (activeEntry.startsWith('sk-grp-')) {
+      const parts = activeEntry.replace('sk-grp-', '').split('-');
+      const groupId = parts[0];
+      const idx = parseInt(parts[1]);
+      if (groupId && !isNaN(idx)) deleteGroupedSkill(groupId, idx);
+    }
+  };
+
   const renderSkills = () => (
     <div className={secCls('skills')} onClick={() => clickSection('skills')}>
       <SecHead label={labels.skills} onChange={v => setLabel('skills', v)} />
-      {activeSection === 'skills' && <Toolbar onAdd={() => up({ skills: [...data.skills, 'New Skill'] })} onDelete={() => { const i = data.skills.findIndex((_, idx) => `sk-${idx}` === activeEntry); if (i >= 0) up({ skills: data.skills.filter((_, j) => j !== i) }); }} onSettings={() => {}} showCal={false} />}
-      <div className="flex flex-wrap gap-1.5 py-1 px-1">
-        {data.skills.map((s, i) => {
-          const key = `sk-${i}`;
-          const visibleChipControls = activeEntry === key;
-          return (
-            <div key={key} className="relative">
-              <div onClick={e => { e.stopPropagation(); setActiveEntry(key); }} className={`rounded px-2 py-0.5 transition-all border ${activeEntry === key ? 'border-brand-green/70 bg-green-50/40' : 'border-transparent bg-gray-100'}`}>
-                <Editable value={s} onChange={v => { const arr = [...data.skills]; arr[i] = v; up({ skills: arr }); }} placeholder="Skill" className="text-[10px] text-gray-700" />
+      {activeSection === 'skills' && (
+        <div className="flex justify-center my-2 select-none" onClick={e => e.stopPropagation()}>
+          <div className="inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden h-9">
+            <button
+              type="button"
+              onMouseDown={e => { e.preventDefault(); addSkillEntry(); }}
+              className="flex items-center gap-1.5 h-full bg-[#2DC08D] hover:bg-[#25A175] text-white font-bold text-[13px] px-4 transition-colors whitespace-nowrap"
+            >
+              <Ic.Plus /> Skill
+            </button>
+            <button
+              type="button"
+              onMouseDown={e => { e.preventDefault(); addSkillGroup(); }}
+              className="flex items-center gap-1.5 h-full bg-[#6B5EE1] hover:bg-[#5A4ED0] text-white font-bold text-[13px] px-4 transition-colors whitespace-nowrap"
+            >
+              <Ic.Plus /> Group
+            </button>
+            <div className="w-px h-6 bg-gray-200" />
+            <button
+              type="button"
+              title="Rearrange Skills"
+              onMouseDown={e => { e.preventDefault(); setSkillsRearrangeMode(!skillsRearrangeMode); }}
+              className={`px-3 h-full flex items-center transition-colors ${skillsRearrangeMode ? 'bg-gray-100 text-[#2DC08D]' : 'hover:bg-gray-50 text-gray-700'}`}
+            >
+              <Ic.Grip />
+            </button>
+            <button
+              type="button"
+              title={activeEntry && (activeEntry.startsWith('sk-') || activeEntry.startsWith('grp-')) ? 'Delete selected' : 'Select a skill or group to delete'}
+              onMouseDown={e => { e.preventDefault(); handleDeleteSkillItem(); }}
+              className={`px-3 h-full flex items-center transition-colors ${(activeEntry && (activeEntry.startsWith('sk-') || activeEntry.startsWith('grp-'))) ? 'text-gray-700 hover:bg-red-50 hover:text-red-500' : 'text-gray-300 cursor-default'}`}
+            >
+              <Ic.Trash />
+            </button>
+            <button
+              type="button"
+              title="Section settings"
+              onMouseDown={e => { e.preventDefault(); setSectionSettingsOpen(prev => ({ ...prev, skills: !prev.skills })); }}
+              className="px-3 h-full flex items-center hover:bg-gray-50 text-gray-700 transition-colors"
+            >
+              <SettingsIcon />
+            </button>
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col gap-2 py-1 px-1">
+        {skillsAreGrouped ? (
+          skillGroups.map((g, gIdx) => (
+            <div 
+              key={g.id} 
+              className="flex flex-wrap items-center gap-1.5"
+              draggable={skillsRearrangeMode}
+              onDragStart={(e) => handleDragStart(e, 'group', gIdx)}
+              onDragEnd={handleDragEnd}
+              onDragOver={handleDragOver}
+              onDrop={(e) => handleDrop(e, 'group', gIdx)}
+            >
+              {skillsRearrangeMode && (
+                <div className="cursor-move text-gray-400 hover:text-gray-700 pr-1 select-none flex items-center"><Ic.Grip /></div>
+              )}
+              <div 
+                onClick={(e) => { e.stopPropagation(); setActiveEntry(`grp-${g.id}`); }}
+                className={`font-semibold text-[11px] text-gray-800 mr-1 border-b-2 transition-colors ${activeEntry === `grp-${g.id}` ? 'border-[#6B5EE1]' : 'border-transparent'}`}
+              >
+                <Editable value={g.label} onChange={v => updateSkillGroup(g.id, { label: v })} placeholder="Group Name" className="text-[11px] font-bold" />
+                <span className="ml-1">:</span>
               </div>
-              <div className={`absolute -right-2 -top-2 transition-opacity ${visibleChipControls ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
-                <div className="pointer-events-auto flex items-center gap-1 bg-white rounded-full border border-gray-200 shadow-sm p-1">
-                  <button type="button" onClick={e => { e.stopPropagation(); moveEntryByIndex('skills', i, -1); }} title="Move up" className="text-xs text-gray-600 hover:text-gray-800 px-1">↑</button>
-                  <button type="button" onClick={e => { e.stopPropagation(); moveEntryByIndex('skills', i, 1); }} title="Move down" className="text-xs text-gray-600 hover:text-gray-800 px-1">↓</button>
-                  <button type="button" onClick={e => { e.stopPropagation(); deleteEntryByIndex('skills', i); }} title="Delete" className="text-xs text-red-500 hover:text-red-600 px-1">✕</button>
-                </div>
-              </div>
+              {g.skills.map((s, i) => {
+                const key = `sk-grp-${g.id}-${i}`;
+                const isActive = activeEntry === key;
+                return (
+                  <div 
+                    key={key} 
+                    className={`flex items-center gap-1 ${skillsRearrangeMode ? 'cursor-move' : ''}`}
+                    draggable={skillsRearrangeMode}
+                    onDragStart={(e) => { e.stopPropagation(); handleDragStart(e, 'skill', i, g.id); }}
+                    onDragEnd={handleDragEnd}
+                    onDragOver={handleDragOver}
+                    onDrop={(e) => { e.stopPropagation(); handleDrop(e, 'skill', i, g.id); }}
+                  >
+                    <div onClick={e => { e.stopPropagation(); setActiveEntry(key); }} className={`rounded px-1.5 py-0.5 transition-all border ${isActive ? 'border-brand-green/70 bg-green-50/40' : 'border-transparent bg-gray-100 hover:bg-gray-200'}`}>
+                      <Editable value={s} onChange={v => updateGroupedSkill(g.id, i, v)} placeholder="Skill" className="text-[10px] text-gray-700" />
+                    </div>
+                    {i < g.skills.length - 1 && <span className="text-[10px] text-gray-400 select-none">•</span>}
+                  </div>
+                );
+              })}
+              {activeSection === 'skills' && !skillsRearrangeMode && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); addSkillEntry(g.id); }}
+                  className="w-5 h-5 ml-1 rounded-full border border-gray-200 text-gray-400 flex items-center justify-center hover:border-brand-green hover:text-brand-green hover:bg-green-50 transition-colors text-[14px]"
+                  title="Add skill to this group"
+                >
+                  +
+                </button>
+              )}
             </div>
-          );
-        })}
+          ))
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {data.skills.map((s, i) => {
+              const key = `sk-flat-${i}`;
+              const isActive = activeEntry === key;
+              return (
+                <div 
+                  key={key} 
+                  className={`flex items-center gap-1 ${skillsRearrangeMode ? 'cursor-move' : ''}`}
+                  draggable={skillsRearrangeMode}
+                  onDragStart={(e) => handleDragStart(e, 'skill', i)}
+                  onDragEnd={handleDragEnd}
+                  onDragOver={handleDragOver}
+                  onDrop={(e) => handleDrop(e, 'skill', i)}
+                >
+                  <div onClick={e => { e.stopPropagation(); setActiveEntry(key); }} className={`rounded px-2 py-0.5 transition-all border ${isActive ? 'border-brand-green/70 bg-green-50/40' : 'border-transparent bg-gray-100'}`}>
+                    <Editable value={s} onChange={v => { const arr = [...data.skills]; arr[i] = v; up({ skills: arr }); }} placeholder="Skill" className="text-[10px] text-gray-700" />
+                  </div>
+                  {i < data.skills.length - 1 && <span className="text-[10px] text-gray-400 select-none">•</span>}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -683,6 +930,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onMoveDown={() => moveEntryByIndex('certification', i, 1)}
           onDelete={() => deleteEntryByIndex('certification', i)}
           canDelete={true}
+          arrKey="certification"
+          onReorder={(from, to) => reorderEntryByIndex('certification', from, to)}
+          isPreviewMode={isPreviewMode}
         >
           <div className="flex items-center gap-1.5 flex-wrap">
             <Editable value={c.courseTitle} onChange={v => certUp(i, { courseTitle: v })} placeholder="Course Title" className="text-[10px] text-brand-green font-semibold" />
@@ -716,6 +966,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onMoveDown={() => moveEntryByIndex('projects', i, 1)}
           onDelete={() => deleteEntryByIndex('projects', i)}
           canDelete={true}
+          arrKey="projects"
+          onReorder={(from, to) => reorderEntryByIndex('projects', from, to)}
+          isPreviewMode={isPreviewMode}
         >
           <div className="flex justify-between items-baseline gap-2">
             <Editable value={p.name} onChange={v => projUp(i, { name: v })} placeholder="Project Name" className="text-[11px] text-gray-700 flex-1 min-w-0" />
@@ -760,11 +1013,6 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     }
 
     onSectionClick(sectionId);
-    if (sectionId === 'summary') {
-      setSummaryComposerOpen(true);
-    } else {
-      setSummaryComposerOpen(false);
-    }
     setActiveEntry(null);
   };
 
@@ -772,7 +1020,6 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     switch (sectionId) {
       case 'summary':
         onSectionClick('summary');
-        setSummaryComposerOpen(true);
         break;
       case 'experience':
         up({ experience: [...data.experience, { id: nanoid(), company: 'Company Name', title: 'Title', location: 'Location', datePeriod: 'Date period', bullets: ['Highlight your accomplishments, using numbers if possible.'] }] });
@@ -807,18 +1054,15 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
         addSectionAtIndex('summary', index);
       } else {
         onSectionClick('summary');
-        setSummaryComposerOpen(true);
+        
       }
       return;
     }
-
     if (!sectionOrder.includes(targetId)) {
       addSectionAtIndex(targetId, index);
       return;
     }
-
     onSectionClick(targetId);
-    setSummaryComposerOpen(false);
   };
 
   const renderers: Record<string, () => React.ReactNode> = {
@@ -859,6 +1103,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   };
 
   const renderSectionActionBar = (sectionId: string) => {
+    if (isPreviewMode) return null;
     const index = sectionOrder.indexOf(sectionId);
     const isRequired = REQUIRED_SECTION_IDS.has(sectionId);
     const showControls = hoveredSection === sectionId || activeSection === sectionId;
@@ -875,7 +1120,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             title="Move section up"
             onClick={(e) => { e.stopPropagation(); moveSection(sectionId, -1); }}
             disabled={index <= 0}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
+            className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-gray-500 transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-30"
           >
             ↑
           </button>
@@ -884,7 +1129,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             title="Move section down"
             onClick={(e) => { e.stopPropagation(); moveSection(sectionId, 1); }}
             disabled={index >= sectionOrder.length - 1}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
+            className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-gray-500 transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-30"
           >
             ↓
           </button>
@@ -893,9 +1138,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
               type="button"
               title="Delete section"
               onClick={(e) => { e.stopPropagation(); removeSection(sectionId); }}
-              className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-red-500 transition hover:bg-red-50"
+              className="flex h-6 w-6 items-center justify-center rounded-full text-red-500 transition hover:bg-red-50"
             >
-              ×
+              <Ic.Trash />
             </button>
           )}
         </div>
@@ -909,7 +1154,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
         {sectionOrder.map((id, idx) => {
           const render = renderers[id];
           const summaryIndex = sectionOrder.indexOf('summary');
-          const shouldShowDivider = summaryIndex >= 0 ? idx >= summaryIndex && idx < sectionOrder.length - 1 : false;
+          const shouldShowDivider = !isPreviewMode && (summaryIndex >= 0 ? idx >= summaryIndex && idx < sectionOrder.length - 1 : false);
           const nextSectionId = shouldShowDivider ? sectionOrder[idx + 1] : null;
           const nextSectionLabel = nextSectionId ? getSectionLabel(nextSectionId) : 'Section';
 
@@ -932,7 +1177,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
               {shouldShowDivider && nextSectionId && (
                 <SectionDivider
                   nextSectionLabel={nextSectionLabel}
-                  onAddSection={handleAddSection}
+                  onAddSection={() => handleOpenAddSectionModal(idx + 1)}
                   onAddNextSection={() => handleAddSpecificSection(nextSectionId, idx)}
                 />
               )}
@@ -944,6 +1189,11 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
         <span className="text-[9px] text-gray-400">www.aynemra.com</span>
         <span className="text-[9px] text-gray-400">Powered by Aynemra</span>
       </div>
+      <AddSectionModal
+        isOpen={sectionModalOpen}
+        onClose={() => setSectionModalOpen(false)}
+        onAdd={handleAddSectionFromModal}
+      />
     </div>
   );
 }
