@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const BASE_YEAR = 2018;
@@ -16,6 +16,20 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right' }:
   const [toYear,   setToYear]   = useState<number | null>(null);
   const [from, setFrom]       = useState<Sel | null>(null);
   const [to,   setTo]         = useState<Sel | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (modalRef.current && !modalRef.current.contains(target)) {
+        if (!target.closest('.group\\/date')) {
+          onClose();
+        }
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [onClose]);
 
   const years = Array.from({ length: PER_PAGE }, (_, i) => BASE_YEAR + page * PER_PAGE + i);
   const fmt   = (s: Sel) => `${MONTHS[s.month]} ${s.year}`;
@@ -41,6 +55,7 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right' }:
 
   return (
     <div
+      ref={modalRef}
       className={`absolute z-50 top-full mt-1 bg-white rounded-2xl shadow-2xl border border-gray-100 w-60 p-4 ${align === 'right' ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}
       onClick={e => e.stopPropagation()}
     >

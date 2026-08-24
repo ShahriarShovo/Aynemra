@@ -130,7 +130,7 @@ const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, 
     <div
       onClick={e => { e.stopPropagation(); onActivate(id); }}
       data-entry-id={id}
-      className={`relative p-1.5 mb-2 rounded transition-all cursor-pointer border ${active === id ? 'border-brand-green/60 bg-green-50/30' : 'border-transparent hover:border-gray-200 hover:bg-gray-50/40'}`}
+      className={`relative p-1.5 mb-2 rounded transition-all cursor-pointer border ${active === id ? 'border-brand-green/60 bg-green-50/30 z-40' : 'border-transparent hover:border-gray-200 hover:bg-gray-50/40 z-10'}`}
     >
       {/* Floating entry controls (up/down/delete etc) - visible only when entry is active (clicked) */}
       <div className={`absolute -right-2 -top-2 z-30 transition-opacity ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
@@ -168,8 +168,8 @@ const DatePeriodField = ({
   onClosePicker: () => void;
   onConfirm: (v: string) => void;
 }) => (
-  <div className="relative shrink-0" onClick={e => e.stopPropagation()}>
-    {/* Added onClick here and cursor-pointer to show it's clickable */}
+  <div className="relative shrink-0">
+    {/* Removed stopPropagation so clicking date activates the entry */}
     <div 
       className="group/date flex items-center justify-end cursor-pointer" 
       onClick={onOpenPicker}
@@ -180,7 +180,6 @@ const DatePeriodField = ({
         placeholder="Date period"
         showFocusLine
         className="text-[10px] text-gray-500 shrink-0 text-right"
-        onClick={onOpenPicker} // Optional: Add here too if Editable blocks bubbling
       />
     </div>
     
