@@ -24,7 +24,7 @@ export default function BuilderPage() {
   const showStatus = useCallback((message: string) => setStatusMessage(message), []);
 
   const handleSectionClick = useCallback((id: string) => {
-    setActiveSection(prev => prev === id ? null : id);
+    setActiveSection(id);
   }, []);
 
   const handleChangeData = useCallback((data: ResumeData) => {
@@ -90,7 +90,9 @@ export default function BuilderPage() {
     <div
       className="flex flex-col min-h-screen bg-[#F5F5F5]"
       onClick={(e) => {
-        if ((e.target as HTMLElement).closest('.resume-canvas-wrapper') === null) {
+        const target = e.target as HTMLElement;
+        if (!document.body.contains(target)) return;
+        if (target.closest('.resume-canvas-wrapper') === null) {
           setActiveSection(null);
         }
       }}
