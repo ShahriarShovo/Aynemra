@@ -74,3 +74,14 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+/* ── PDF Export & Preview Overrides ── */
+.exporting-pdf [data-placeholder]:empty::before,
+.preview-mode [data-placeholder]:empty::before {
+  content: none !important;
+}
+
+.exporting-pdf .group:hover .action-bar,
+.preview-mode .group:hover .action-bar {
+  display: none !important;
+}
