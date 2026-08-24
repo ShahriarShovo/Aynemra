@@ -122,15 +122,59 @@ type EntryProps = {
   onDateOpen?: () => void;
   onTextDecorate?: (cmd: string) => void;
   onSettings?: () => void;
+  arrKey?: string;
+  onReorder?: (fromIndex: number, toIndex: number) => void;
 };
 
-const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, onDelete, canDelete = true, onDateOpen, onTextDecorate, onSettings }: EntryProps) => {
+const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, onDelete, canDelete = true, onDateOpen, onTextDecorate, onSettings, arrKey, onReorder }: EntryProps) => {
   const visible = active === id;
+  const isDraggable = index !== undefined && arrKey !== undefined && onReorder !== undefined;
+
+  const handleDragStart = (e: React.DragEvent) => {
+    if (isDraggable) {
+      e.dataTransfer.setData('application/json', JSON.stringify({ index, arrKey }));
+      e.dataTransfer.effectAllowed = 'move';
+      setTimeout(() => { (e.target as HTMLElement).style.opacity = '0.5'; }, 0);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    if (isDraggable) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    if (isDraggable) {
+      e.preventDefault();
+      const dataStr = e.dataTransfer.getData('application/json');
+      if (dataStr) {
+        try {
+          const payload = JSON.parse(dataStr);
+          if (payload.arrKey === arrKey && payload.index !== index) {
+            onReorder(payload.index, index!);
+          }
+        } catch (err) {}
+      }
+      (e.currentTarget as HTMLElement).style.opacity = '1';
+    }
+  };
+
+  const handleDragEnd = (e: React.DragEvent) => {
+    if (isDraggable) (e.target as HTMLElement).style.opacity = '1';
+  };
+
   return (
     <div
       onClick={e => { e.stopPropagation(); onActivate(id); }}
       data-entry-id={id}
-      className={`relative p-1.5 mb-2 rounded transition-all cursor-pointer border ${active === id ? 'border-brand-green/60 bg-green-50/30 z-40' : 'border-transparent hover:border-gray-200 hover:bg-gray-50/40 z-10'}`}
+      draggable={isDraggable}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+      onDragEnd={handleDragEnd}
+      className={`relative p-1.5 mb-2 rounded transition-all cursor-move border ${active === id ? 'border-brand-green/60 bg-green-50/30 z-40' : 'border-transparent hover:border-gray-200 hover:bg-gray-50/40 z-10'}`}
     >
       {/* Floating entry controls (up/down/delete etc) - visible only when entry is active (clicked) */}
       <div className={`absolute -right-2 -top-2 z-30 transition-opacity ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
@@ -398,6 +442,16 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     up({ [arrKey]: next } as Partial<ResumeData>);
   };
 
+  const reorderEntryByIndex = (arrKey: keyof ResumeData, fromIndex: number, toIndex: number) => {
+    const arr = data[arrKey] as any[];
+    if (!arr || fromIndex < 0 || fromIndex >= arr.length || toIndex < 0 || toIndex >= arr.length) return;
+    if (fromIndex === toIndex) return;
+    const next = [...arr];
+    const [item] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, item);
+    up({ [arrKey]: next } as Partial<ResumeData>);
+  };
+
   const deleteEntryByIndex = (arrKey: keyof ResumeData, index: number) => {
     const arr = data[arrKey] as any[];
     if (!arr || index < 0 || index >= arr.length) return;
@@ -553,6 +607,8 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onMoveDown={() => moveEntryByIndex('experience', i, 1)}
           onDelete={() => deleteEntryByIndex('experience', i)}
           canDelete={true}
+          arrKey="experience"
+          onReorder={(from, to) => reorderEntryByIndex('experience', from, to)}
         >
           <div className="flex justify-between items-baseline gap-2">
             <Editable value={exp.company} onChange={v => expUp(i, { company: v })} placeholder="Company Name" showFocusLine className="text-[11px] font-bold text-gray-800 flex-1 min-w-0" />
@@ -613,6 +669,8 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onMoveDown={() => moveEntryByIndex('education', i, 1)}
           onDelete={() => deleteEntryByIndex('education', i)}
           canDelete={true}
+          arrKey="education"
+          onReorder={(from, to) => reorderEntryByIndex('education', from, to)}
         >
           <div className="flex justify-between items-baseline gap-2">
             <Editable value={edu.school} onChange={v => eduUp(i, { school: v })} placeholder="School or University" showFocusLine className="text-[11px] text-gray-700 flex-1 min-w-0" />
@@ -650,6 +708,8 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             onMoveDown={() => moveEntryByIndex('keyAchievements', i, 1)}
             onDelete={() => deleteEntryByIndex('keyAchievements', i)}
             canDelete={true}
+            arrKey="keyAchievements"
+            onReorder={(from, to) => reorderEntryByIndex('keyAchievements', from, to)}
           >
             <Editable value={a.title} onChange={v => achUp(i, { title: v })} placeholder="Your Achievement" className="text-[10px] font-bold text-gray-700 block" />
             <Editable value={a.description} onChange={v => achUp(i, { description: v })} multiline placeholder="Describe the impact." className="text-[9px] text-gray-600 block leading-relaxed mt-0.5" />
@@ -849,6 +909,8 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onMoveDown={() => moveEntryByIndex('certification', i, 1)}
           onDelete={() => deleteEntryByIndex('certification', i)}
           canDelete={true}
+          arrKey="certification"
+          onReorder={(from, to) => reorderEntryByIndex('certification', from, to)}
         >
           <div className="flex items-center gap-1.5 flex-wrap">
             <Editable value={c.courseTitle} onChange={v => certUp(i, { courseTitle: v })} placeholder="Course Title" className="text-[10px] text-brand-green font-semibold" />
@@ -882,6 +944,8 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onMoveDown={() => moveEntryByIndex('projects', i, 1)}
           onDelete={() => deleteEntryByIndex('projects', i)}
           canDelete={true}
+          arrKey="projects"
+          onReorder={(from, to) => reorderEntryByIndex('projects', from, to)}
         >
           <div className="flex justify-between items-baseline gap-2">
             <Editable value={p.name} onChange={v => projUp(i, { name: v })} placeholder="Project Name" className="text-[11px] text-gray-700 flex-1 min-w-0" />
