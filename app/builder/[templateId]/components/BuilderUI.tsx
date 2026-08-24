@@ -67,10 +67,11 @@ interface EditableProps {
   multiline?: boolean;
   /** When true, renders a subtle animated bottom-border on focus */
   showFocusLine?: boolean;
+  onClick?: () => void;
 }
 
 export const Editable = ({
-  value, onChange, placeholder, className = '', multiline = false, showFocusLine = false,
+  value, onChange, placeholder, className = '', multiline = false, showFocusLine = false, onClick
 }: EditableProps) => {
   const ref = useRef<HTMLSpanElement>(null);
   const isUserTyping = useRef(false);
@@ -103,6 +104,7 @@ export const Editable = ({
       onInput={handleInput}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
+      onClick={onClick}
       data-placeholder={placeholder}
       dir="ltr"
       className={`
