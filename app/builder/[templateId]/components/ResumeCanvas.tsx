@@ -1013,11 +1013,6 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     }
 
     onSectionClick(sectionId);
-    if (sectionId === 'summary') {
-      setSummaryComposerOpen(true);
-    } else {
-      setSummaryComposerOpen(false);
-    }
     setActiveEntry(null);
   };
 
@@ -1025,7 +1020,6 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     switch (sectionId) {
       case 'summary':
         onSectionClick('summary');
-        setSummaryComposerOpen(true);
         break;
       case 'experience':
         up({ experience: [...data.experience, { id: nanoid(), company: 'Company Name', title: 'Title', location: 'Location', datePeriod: 'Date period', bullets: ['Highlight your accomplishments, using numbers if possible.'] }] });
@@ -1060,18 +1054,15 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
         addSectionAtIndex('summary', index);
       } else {
         onSectionClick('summary');
-        setSummaryComposerOpen(true);
+        
       }
       return;
     }
-
     if (!sectionOrder.includes(targetId)) {
       addSectionAtIndex(targetId, index);
       return;
     }
-
     onSectionClick(targetId);
-    setSummaryComposerOpen(false);
   };
 
   const renderers: Record<string, () => React.ReactNode> = {
