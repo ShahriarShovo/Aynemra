@@ -88,3 +88,15 @@ export interface Section {
   label: string;
   locked?: boolean;
 }
+
+export interface DesignSettings {
+  pageMargins: number; // 1 to 5
+  sectionSpacing: number; // 1 to 5
+  themeColor: string; // hex color
+  fontFamily: string;
+  fontSize: number; // 1 to 3 (small, medium, large)
+  lineHeight: number; // 1 to 3 (condensed, normal, spacious)
+  backgroundPattern: string; // none, hexagons, waves, etc.
+  showBranding: boolean;
+  signatureUrl?: string | null;
+}

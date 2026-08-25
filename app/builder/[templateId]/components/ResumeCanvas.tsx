@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { nanoid } from 'nanoid';
-import { ResumeData, ExperienceEntry, EducationEntry, AchievementEntry, CertificationEntry, ProjectEntry, SkillGroup } from '../types';
+import { ResumeData, ExperienceEntry, EducationEntry, AchievementEntry, CertificationEntry, ProjectEntry, SkillGroup, DesignSettings } from '../types';
 import { Editable, SettingsIcon } from './BuilderUI';
 import HeaderSettingsPanel from './HeaderSettingsPanel';
 import SectionDivider from './SectionDivider';
@@ -16,21 +16,26 @@ const Ic = {
   Cal: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
   List: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>,
   ChevDown: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>,
+  ChevUp: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15"/></svg>,
   Grip: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="6" r="1.4"/><circle cx="16" cy="6" r="1.4"/><circle cx="8" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/><circle cx="8" cy="18" r="1.4"/><circle cx="16" cy="18" r="1.4"/></svg>,
 };
 
 interface ToolbarProps {
   onAdd: () => void;
-  onDelete?: () => void;
+  onDeleteSection?: () => void;
   onSettings?: () => void;
   onCalendar?: () => void;
   onAddBullet?: () => void;
   showCal?: boolean;
   hasActiveEntry?: boolean;
   extraActions?: React.ReactNode;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  isFirst?: boolean;
+  isLast?: boolean;
 }
 
-const Toolbar = ({ onAdd, onDelete, onSettings, onCalendar, onAddBullet, showCal = true, hasActiveEntry = false, extraActions }: ToolbarProps) => (
+const Toolbar = ({ onAdd, onDeleteSection, onSettings, onCalendar, onAddBullet, showCal = true, hasActiveEntry = false, extraActions, onMoveUp, onMoveDown, isFirst, isLast }: ToolbarProps) => (
   <div className="flex justify-center my-2 select-none" onClick={e => e.stopPropagation()}>
     <div className="inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden">
       <button
@@ -43,9 +48,16 @@ const Toolbar = ({ onAdd, onDelete, onSettings, onCalendar, onAddBullet, showCal
       {extraActions}
       <div className="w-px h-5 bg-gray-200" />
 
-      <button type="button" title="Entry options" className="px-2.5 py-1.5 hover:bg-gray-50 text-gray-500 transition-colors">
-        <Ic.ChevDown />
-      </button>
+      {!isFirst && onMoveUp && (
+        <button type="button" title="Move section up" onMouseDown={e => { e.preventDefault(); onMoveUp(); }} className="px-2.5 py-1.5 hover:bg-gray-50 text-gray-500 transition-colors flex items-center justify-center">
+          <Ic.ChevUp />
+        </button>
+      )}
+      {!isLast && onMoveDown && (
+        <button type="button" title="Move section down" onMouseDown={e => { e.preventDefault(); onMoveDown(); }} className="px-2.5 py-1.5 hover:bg-gray-50 text-gray-500 transition-colors flex items-center justify-center">
+          <Ic.ChevDown />
+        </button>
+      )}
 
       <button
         type="button"
@@ -78,16 +90,16 @@ const Toolbar = ({ onAdd, onDelete, onSettings, onCalendar, onAddBullet, showCal
         <Ic.List />
       </button>
 
-      <button
-        type="button"
-        title={hasActiveEntry ? 'Delete selected entry' : 'Select an entry to delete'}
-        onMouseDown={e => { e.preventDefault(); if (hasActiveEntry) onDelete?.(); }}
-        className={`px-2.5 py-1.5 transition-colors ${
-          hasActiveEntry ? 'text-gray-500 hover:bg-red-50 hover:text-red-500' : 'text-gray-300 cursor-default'
-        }`}
-      >
-        <Ic.Trash />
-      </button>
+      {onDeleteSection && (
+        <button
+          type="button"
+          title="Delete Section"
+          onMouseDown={e => { e.preventDefault(); onDeleteSection(); }}
+          className="px-2.5 py-1.5 transition-colors text-gray-500 hover:bg-red-50 hover:text-red-500 flex items-center justify-center"
+        >
+          <Ic.Trash />
+        </button>
+      )}
 
       <button
         type="button"
@@ -126,9 +138,12 @@ type EntryProps = {
   arrKey?: string;
   onReorder?: (fromIndex: number, toIndex: number) => void;
   isPreviewMode?: boolean;
+  onAddEntry?: () => void;
+  isFirst?: boolean;
+  isLast?: boolean;
 };
 
-const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, onDelete, canDelete = true, onDateOpen, onTextDecorate, onSettings, arrKey, onReorder, isPreviewMode }: EntryProps) => {
+const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, onDelete, canDelete = true, onDateOpen, onTextDecorate, onSettings, arrKey, onReorder, isPreviewMode, onAddEntry, isFirst, isLast }: EntryProps) => {
   const visible = !isPreviewMode && active === id;
   const isDraggable = index !== undefined && arrKey !== undefined && onReorder !== undefined;
 
@@ -183,20 +198,44 @@ const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, 
       }
     >
       {/* Floating entry controls (up/down/delete etc) - visible only when entry is active (clicked) */}
-      {visible && (<div className={`absolute -right-2 -top-2 z-30 transition-opacity ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
-        <div className="pointer-events-auto flex items-center gap-1 bg-white rounded-full border border-gray-200 shadow-sm p-1">
-          <button type="button" onClick={e => { e.stopPropagation(); onMoveUp?.(); }} title="Move up" className="text-xs text-gray-500 hover:text-blue-600 hover:bg-blue-50 p-1 rounded transition">↑</button>
-          <button type="button" onClick={e => { e.stopPropagation(); onMoveDown?.(); }} title="Move down" className="text-xs text-gray-500 hover:text-blue-600 hover:bg-blue-50 p-1 rounded transition">↓</button>
-          <button type="button" onClick={e => { e.stopPropagation(); onTextDecorate?.('bold'); }} title="Bold" className="text-xs text-gray-500 hover:text-gray-800 hover:bg-gray-100 p-1 rounded transition">T</button>
-          {onDateOpen && (
-            <button type="button" onClick={e => { e.stopPropagation(); onDateOpen(); }} title="Date period" className="text-gray-500 hover:text-brand-green hover:bg-green-50 p-1 rounded transition flex items-center justify-center"><Ic.Cal /></button>
-          )}
-          {canDelete && (
-            <button type="button" onClick={e => { e.stopPropagation(); onDelete?.(); }} title="Delete" className="text-red-400 hover:text-red-600 hover:bg-red-50 p-1 flex items-center justify-center rounded transition"><Ic.Trash /></button>
-          )}
-          <button type="button" onClick={e => { e.stopPropagation(); onSettings?.(); }} title="Settings" className="text-xs text-gray-500 hover:text-gray-800 hover:bg-gray-100 p-1 rounded transition">⚙</button>
+      {visible && (
+        <div className={`absolute -top-10 left-1/2 -translate-x-1/2 z-30 transition-opacity ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+          <div className="pointer-events-auto inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden h-8">
+            {onAddEntry && (
+              <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onAddEntry(); }} className="flex items-center gap-1.5 h-full bg-brand-green hover:bg-brand-green-hover text-white font-bold text-[12px] px-3.5 transition-colors whitespace-nowrap">
+                <Ic.Plus /> Entry
+              </button>
+            )}
+            {!isFirst && onMoveUp && (
+              <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onMoveUp?.(); }} title="Move up" className="px-2.5 py-1.5 hover:bg-gray-50 text-gray-500 hover:text-gray-800 transition-colors h-full flex items-center justify-center">
+                <Ic.ChevUp />
+              </button>
+            )}
+            {!isLast && onMoveDown && (
+              <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onMoveDown?.(); }} title="Move down" className="px-2.5 py-1.5 hover:bg-gray-50 text-gray-500 hover:text-gray-800 transition-colors h-full flex items-center justify-center">
+                <Ic.ChevDown />
+              </button>
+            )}
+            <div className="w-px h-5 bg-gray-200 mx-1" />
+            <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onTextDecorate?.('bold'); }} title="Bold" className="px-2.5 py-1.5 hover:bg-gray-50 text-gray-500 hover:text-gray-800 transition-colors h-full flex items-center justify-center">
+              <Ic.Text />
+            </button>
+            {onDateOpen && (
+              <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onDateOpen(); }} title="Date period" className="px-2.5 py-1.5 hover:bg-green-50 text-brand-green transition-colors h-full flex items-center justify-center">
+                <Ic.Cal />
+              </button>
+            )}
+            {canDelete && (
+              <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onDelete?.(); }} title="Delete" className="px-2.5 py-1.5 transition-colors text-gray-500 hover:bg-red-50 hover:text-red-500 h-full flex items-center justify-center">
+                <Ic.Trash />
+              </button>
+            )}
+            <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onSettings?.(); }} title="Settings" className="px-2.5 py-1.5 hover:bg-gray-50 text-gray-500 hover:text-gray-700 transition-colors h-full flex items-center justify-center">
+              <SettingsIcon />
+            </button>
+          </div>
         </div>
-      </div>)}
+      )}
 
       {children}
     </div>
@@ -245,9 +284,9 @@ const DatePeriodField = ({
     )}
   </div>
 );
-interface Props { data:ResumeData; sectionOrder:string[]; activeSection:string|null; onSectionClick:(id:string)=>void; onChange:(d:ResumeData)=>void; onSectionsChange:(s:string[])=>void; isAtsMode?: boolean; isPreviewMode?: boolean; }
+interface Props { data:ResumeData; sectionOrder:string[]; activeSection:string|null; onSectionClick:(id:string)=>void; onChange:(d:ResumeData)=>void; onSectionsChange:(s:string[])=>void; isAtsMode?: boolean; isPreviewMode?: boolean; designSettings?: DesignSettings; }
 
-export default function ResumeCanvas({ data, sectionOrder, activeSection, onSectionClick, onChange, onSectionsChange, isAtsMode = true, isPreviewMode = false }: Props) {
+export default function ResumeCanvas({ data, sectionOrder, activeSection, onSectionClick, onChange, onSectionsChange, isAtsMode = true, isPreviewMode = false, designSettings }: Props) {
   const [showHdrSettings, setShowHdrSettings] = useState(false);
   const [activeEntry, setActiveEntry] = useState<string|null>(null);
   const [labels, setLabels] = useState<Record<string,string>>({ summary:'Summary', experience:'Experience', education:'Education', keyAchievements:'Key Achievements', skills:'Skills', certification:'Certification', projects:'Projects' });
@@ -348,7 +387,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     );
   };
 
-  const secCls = (id:string) => `mb-4 rounded-lg border border-transparent transition-all duration-200 ${!isPreviewMode && activeSection===id ? 'border-brand-green/30 bg-green-50/10' : (!isPreviewMode ? 'hover:border-gray-200' : '')} ${isAtsMode ? 'px-1' : ''}`;
+  const secCls = (id:string) => `sec-wrapper rounded-lg border border-transparent transition-all duration-200 ${!isPreviewMode && activeSection===id ? 'active-section-style border-brand-green/30 bg-green-50/10' : (!isPreviewMode ? 'hover:border-gray-200' : '')} ${isAtsMode ? 'px-1' : ''}`;
 
   const expUp = (i:number, p:Partial<ExperienceEntry>) => up({ experience: data.experience.map((e,j) => j === i ? { ...e, ...p } : e) });
   const eduUp = (i:number, p:Partial<EducationEntry>) => up({ education: data.education.map((e,j) => j === i ? { ...e, ...p } : e) });
@@ -544,7 +583,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             )}
             <div className="text-center">
               <Editable value={data.header.name} onChange={v => upH({ name: v })} placeholder="YOUR NAME" className={`block text-[22px] font-bold text-gray-800 ${data.headerSettings.uppercaseName ? 'uppercase tracking-widest' : ''}`} />
-              {data.headerSettings.title && <Editable value={data.header.role} onChange={v => upH({ role: v })} placeholder="The role you are applying for?" className="block text-[11px] text-gray-500 mt-0.5" />}
+              {data.headerSettings.title && <Editable value={data.header.role} onChange={v => upH({ role: v })} placeholder="The role you are applying for?" className="block text-[11px] text-brand-green mt-0.5" />}
             </div>
           </div>
 
@@ -574,7 +613,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     return (
       <div className={secCls('summary')} onClick={() => clickSection('summary')}>
         <SecHead label={labels.summary} onChange={v => setLabel('summary', v)} />
-        {activeSection === 'summary' && !isPreviewMode && <Toolbar onAdd={() => {}} onDelete={() => up({ summary: '' })} onSettings={() => {}} showCal={false} />}
+        {activeSection === 'summary' && !isPreviewMode && <Toolbar onAdd={() => {}} onSettings={() => {}} showCal={false} onMoveUp={() => moveSection('summary', -1)} onMoveDown={() => moveSection('summary', 1)} isFirst={sectionOrder.indexOf('summary') === 0} isLast={sectionOrder.indexOf('summary') === sectionOrder.length - 1} />}
 
         <div className={`${isPreviewMode ? '' : `border rounded-md min-h-[50px] ${isAtsMode ? 'border-gray-200 bg-gray-50/60' : 'border-brand-green/40 bg-white'}`} px-3 py-2 mt-1`}>
           {isPreviewMode ? (
@@ -601,7 +640,6 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       {activeSection === 'experience' && (
         <Toolbar
           onAdd={() => up({ experience: [...data.experience, { id: nanoid(), company: 'Company Name', title: 'Title', location: 'Location', datePeriod: 'Date period', bullets: ['Highlight your accomplishments, using numbers if possible.'] }] })}
-          onDelete={() => deleteActive('experience')}
           onAddBullet={() => {
             const i = data.experience.findIndex(e => e.id === activeEntry);
             if (i >= 0) {
@@ -612,6 +650,10 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onSettings={() => {}}
           hasActiveEntry={!!activeEntry}
           showCal={false}
+          onMoveUp={() => moveSection('experience', -1)}
+          onMoveDown={() => moveSection('experience', 1)}
+          isFirst={sectionOrder.indexOf('experience') === 0}
+          isLast={sectionOrder.indexOf('experience') === sectionOrder.length - 1}
         />
       )}
       {data.experience.map((exp, i) => (
@@ -628,13 +670,16 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           arrKey="experience"
           onReorder={(from, to) => reorderEntryByIndex('experience', from, to)}
           isPreviewMode={isPreviewMode}
+          isFirst={i === 0}
+          isLast={i === data.experience.length - 1}
+          onAddEntry={() => up({ experience: [...data.experience, { id: nanoid(), company: 'Company Name', title: 'Title', location: 'Location', datePeriod: 'Date period', bullets: ['Highlight your accomplishments, using numbers if possible.'] }] })}
         >
           <div className="flex justify-between items-baseline gap-2">
-            <Editable value={exp.company} onChange={v => expUp(i, { company: v })} placeholder="Company Name" showFocusLine className="text-[11px] font-bold text-gray-800 flex-1 min-w-0" />
+            <Editable value={exp.company} onChange={v => expUp(i, { company: v })} placeholder="Company Name" showFocusLine className="text-[11px] font-bold text-brand-green flex-1 min-w-0" />
             <Editable value={exp.location} onChange={v => expUp(i, { location: v })} placeholder="Location" showFocusLine className="text-[10px] text-gray-500 shrink-0 text-right" />
           </div>
           <div className="flex justify-between items-baseline gap-2">
-            <Editable value={exp.title} onChange={v => expUp(i, { title: v })} placeholder="Title" showFocusLine className="text-[10px] text-brand-green font-semibold flex-1 min-w-0" />
+            <Editable value={exp.title} onChange={v => expUp(i, { title: v })} placeholder="Title" showFocusLine className="text-[10px] text-gray-800 font-semibold flex-1 min-w-0" />
             <DatePeriodField
               value={exp.datePeriod}
               onChange={v => expUp(i, { datePeriod: v })}
@@ -671,10 +716,13 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       {activeSection === 'education' && (
         <Toolbar
           onAdd={() => up({ education: [...data.education, { id: nanoid(), school: 'School or University', degree: 'Degree and Field of Study', location: 'Location', datePeriod: 'Date period' }] })}
-          onDelete={() => deleteActive('education')}
           onSettings={() => {}}
           hasActiveEntry={!!activeEntry}
           showCal={false}
+          onMoveUp={() => moveSection('education', -1)}
+          onMoveDown={() => moveSection('education', 1)}
+          isFirst={sectionOrder.indexOf('education') === 0}
+          isLast={sectionOrder.indexOf('education') === sectionOrder.length - 1}
         />
       )}
       {data.education.map((edu, i) => (
@@ -691,13 +739,16 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           arrKey="education"
           onReorder={(from, to) => reorderEntryByIndex('education', from, to)}
           isPreviewMode={isPreviewMode}
+          isFirst={i === 0}
+          isLast={i === data.education.length - 1}
+          onAddEntry={() => up({ education: [...data.education, { id: nanoid(), school: 'School or University', degree: 'Degree and Field of Study', location: 'Location', datePeriod: 'Date period' }] })}
         >
           <div className="flex justify-between items-baseline gap-2">
-            <Editable value={edu.school} onChange={v => eduUp(i, { school: v })} placeholder="School or University" showFocusLine className="text-[11px] text-gray-700 flex-1 min-w-0" />
+            <Editable value={edu.school} onChange={v => eduUp(i, { school: v })} placeholder="School or University" showFocusLine className="text-[11px] text-brand-green flex-1 min-w-0" />
             <Editable value={edu.location} onChange={v => eduUp(i, { location: v })} placeholder="Location" showFocusLine className="text-[10px] text-gray-500 shrink-0 text-right" />
           </div>
           <div className="flex justify-between items-baseline gap-2">
-            <Editable value={edu.degree} onChange={v => eduUp(i, { degree: v })} placeholder="Degree and Field of Study" showFocusLine className="text-[10px] text-brand-green font-semibold flex-1 min-w-0" />
+            <Editable value={edu.degree} onChange={v => eduUp(i, { degree: v })} placeholder="Degree and Field of Study" showFocusLine className="text-[10px] text-gray-700 font-semibold flex-1 min-w-0" />
             <DatePeriodField
               value={edu.datePeriod}
               onChange={v => eduUp(i, { datePeriod: v })}
@@ -715,7 +766,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   const renderKeyAchievements = () => (
     <div className={secCls('keyAchievements')} onClick={() => clickSection('keyAchievements')}>
       <SecHead label={labels.keyAchievements} onChange={v => setLabel('keyAchievements', v)} />
-      {activeSection === 'keyAchievements' && <Toolbar onAdd={() => up({ keyAchievements: [...data.keyAchievements, { id: nanoid(), title: 'Your Achievement', description: 'Describe what you did and the impact it had.' }] })} onDelete={() => deleteActive('keyAchievements')} onSettings={() => {}} showCal={false} />}
+      {activeSection === 'keyAchievements' && <Toolbar onAdd={() => up({ keyAchievements: [...data.keyAchievements, { id: nanoid(), title: 'Your Achievement', description: 'Describe what you did and the impact it had.' }] })} onSettings={() => {}} showCal={false} onMoveUp={() => moveSection('keyAchievements', -1)} onMoveDown={() => moveSection('keyAchievements', 1)} isFirst={sectionOrder.indexOf('keyAchievements') === 0} isLast={sectionOrder.indexOf('keyAchievements') === sectionOrder.length - 1} />}
       <div className="grid grid-cols-3 gap-2">
         {data.keyAchievements.map((a, i) => (
           <Entry
@@ -731,6 +782,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             arrKey="keyAchievements"
             onReorder={(from, to) => reorderEntryByIndex('keyAchievements', from, to)}
             isPreviewMode={isPreviewMode}
+            isFirst={i === 0}
+            isLast={i === data.keyAchievements.length - 1}
+            onAddEntry={() => up({ keyAchievements: [...data.keyAchievements, { id: nanoid(), title: 'Your Achievement', description: 'Describe what you did and the impact it had.' }] })}
           >
             <Editable value={a.title} onChange={v => achUp(i, { title: v })} placeholder="Your Achievement" className="text-[10px] font-bold text-gray-700 block" />
             <Editable value={a.description} onChange={v => achUp(i, { description: v })} multiline placeholder="Describe the impact." className="text-[9px] text-gray-600 block leading-relaxed mt-0.5" />
@@ -806,6 +860,17 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
               <Ic.Plus /> Group
             </button>
             <div className="w-px h-6 bg-gray-200" />
+            {sectionOrder.indexOf('skills') > 0 && (
+              <button type="button" title="Move section up" onMouseDown={e => { e.preventDefault(); moveSection('skills', -1); }} className="px-3 h-full flex items-center transition-colors hover:bg-gray-50 text-gray-700">
+                <Ic.ChevUp />
+              </button>
+            )}
+            {sectionOrder.indexOf('skills') < sectionOrder.length - 1 && (
+              <button type="button" title="Move section down" onMouseDown={e => { e.preventDefault(); moveSection('skills', 1); }} className="px-3 h-full flex items-center transition-colors hover:bg-gray-50 text-gray-700">
+                <Ic.ChevDown />
+              </button>
+            )}
+            <div className="w-px h-6 bg-gray-200" />
             <button
               type="button"
               title="Rearrange Skills"
@@ -868,7 +933,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
                     onDragOver={handleDragOver}
                     onDrop={(e) => { e.stopPropagation(); handleDrop(e, 'skill', i, g.id); }}
                   >
-                    <div onClick={e => { e.stopPropagation(); setActiveEntry(key); }} className={`rounded px-1.5 py-0.5 transition-all border ${isActive ? 'border-brand-green/70 bg-green-50/40' : 'border-transparent bg-gray-100 hover:bg-gray-200'}`}>
+                    <div onClick={e => { e.stopPropagation(); setActiveEntry(key); }} className={`rounded px-1.5 py-0.5 transition-all border ${isPreviewMode ? 'border-transparent' : isActive ? 'border-brand-green/70 bg-green-50/40' : 'border-transparent bg-gray-100 hover:bg-gray-200'}`}>
                       <Editable value={s} onChange={v => updateGroupedSkill(g.id, i, v)} placeholder="Skill" className="text-[10px] text-gray-700" />
                     </div>
                     {i < g.skills.length - 1 && <span className="text-[10px] text-gray-400 select-none">•</span>}
@@ -902,7 +967,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
                   onDragOver={handleDragOver}
                   onDrop={(e) => handleDrop(e, 'skill', i)}
                 >
-                  <div onClick={e => { e.stopPropagation(); setActiveEntry(key); }} className={`rounded px-2 py-0.5 transition-all border ${isActive ? 'border-brand-green/70 bg-green-50/40' : 'border-transparent bg-gray-100'}`}>
+                  <div onClick={e => { e.stopPropagation(); setActiveEntry(key); }} className={`rounded px-2 py-0.5 transition-all border ${isPreviewMode ? 'border-transparent' : isActive ? 'border-brand-green/70 bg-green-50/40' : 'border-transparent bg-gray-100 hover:bg-gray-200'}`}>
                     <Editable value={s} onChange={v => { const arr = [...data.skills]; arr[i] = v; up({ skills: arr }); }} placeholder="Skill" className="text-[10px] text-gray-700" />
                   </div>
                   {i < data.skills.length - 1 && <span className="text-[10px] text-gray-400 select-none">•</span>}
@@ -918,7 +983,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   const renderCertification = () => (
     <div className={secCls('certification')} onClick={() => clickSection('certification')}>
       <SecHead label={labels.certification} onChange={v => setLabel('certification', v)} />
-      {activeSection === 'certification' && <Toolbar onAdd={() => up({ certification: [...data.certification, { id: nanoid(), courseTitle: 'Course Title', institution: 'Which institution provided the course?' }] })} onDelete={() => deleteActive('certification')} onSettings={() => {}} showCal={false} />}
+      {activeSection === 'certification' && <Toolbar onAdd={() => up({ certification: [...data.certification, { id: nanoid(), courseTitle: 'Course Title', institution: 'Which institution provided the course?' }] })} onSettings={() => {}} showCal={false} onMoveUp={() => moveSection('certification', -1)} onMoveDown={() => moveSection('certification', 1)} isFirst={sectionOrder.indexOf('certification') === 0} isLast={sectionOrder.indexOf('certification') === sectionOrder.length - 1} />}
       {data.certification.map((c, i) => (
         <Entry
           key={c.id}
@@ -933,6 +998,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           arrKey="certification"
           onReorder={(from, to) => reorderEntryByIndex('certification', from, to)}
           isPreviewMode={isPreviewMode}
+          isFirst={i === 0}
+          isLast={i === data.certification.length - 1}
+          onAddEntry={() => up({ certification: [...data.certification, { id: nanoid(), courseTitle: 'Course Title', institution: 'Which institution provided the course?' }] })}
         >
           <div className="flex items-center gap-1.5 flex-wrap">
             <Editable value={c.courseTitle} onChange={v => certUp(i, { courseTitle: v })} placeholder="Course Title" className="text-[10px] text-brand-green font-semibold" />
@@ -950,9 +1018,12 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       {activeSection === 'projects' && (
         <Toolbar
           onAdd={() => up({ projects: [...data.projects, { id: nanoid(), name: 'Project Name', location: 'Location', datePeriod: 'Date period', outcome: 'What was a successful outcome of your work?' }] })}
-          onDelete={() => deleteActive('projects')}
           onSettings={() => {}}
           showCal={false}
+          onMoveUp={() => moveSection('projects', -1)}
+          onMoveDown={() => moveSection('projects', 1)}
+          isFirst={sectionOrder.indexOf('projects') === 0}
+          isLast={sectionOrder.indexOf('projects') === sectionOrder.length - 1}
         />
       )}
       {data.projects.map((p, i) => (
@@ -969,9 +1040,12 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           arrKey="projects"
           onReorder={(from, to) => reorderEntryByIndex('projects', from, to)}
           isPreviewMode={isPreviewMode}
+          isFirst={i === 0}
+          isLast={i === data.projects.length - 1}
+          onAddEntry={() => up({ projects: [...data.projects, { id: nanoid(), name: 'Project Name', location: 'Location', datePeriod: 'Date period', outcome: 'What was a successful outcome of your work?' }] })}
         >
           <div className="flex justify-between items-baseline gap-2">
-            <Editable value={p.name} onChange={v => projUp(i, { name: v })} placeholder="Project Name" className="text-[11px] text-gray-700 flex-1 min-w-0" />
+            <Editable value={p.name} onChange={v => projUp(i, { name: v })} placeholder="Project Name" className="text-[11px] text-brand-green flex-1 min-w-0" />
             <Editable value={p.location} onChange={v => projUp(i, { location: v })} placeholder="Location" className="text-[10px] text-gray-500 shrink-0 text-right" />
           </div>
           <div className="flex justify-end">
@@ -1102,55 +1176,60 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     if (activeSection === sectionId) onSectionClick('summary');
   };
 
-  const renderSectionActionBar = (sectionId: string) => {
-    if (isPreviewMode) return null;
-    const index = sectionOrder.indexOf(sectionId);
-    const isRequired = REQUIRED_SECTION_IDS.has(sectionId);
-    const showControls = hoveredSection === sectionId || activeSection === sectionId;
-
-    return (
-      <div
-        className={`pointer-events-none absolute -top-3 right-2 z-20 transition-all duration-200 ${showControls ? 'opacity-100' : 'opacity-0'}`}
-        onMouseEnter={() => setHoveredSection(sectionId)}
-        onMouseLeave={() => setHoveredSection(prev => prev === sectionId ? null : prev)}
-      >
-        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-gray-200 bg-white/95 px-1.5 py-1 shadow-lg backdrop-blur-sm">
-          <button
-            type="button"
-            title="Move section up"
-            onClick={(e) => { e.stopPropagation(); moveSection(sectionId, -1); }}
-            disabled={index <= 0}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-gray-500 transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            title="Move section down"
-            onClick={(e) => { e.stopPropagation(); moveSection(sectionId, 1); }}
-            disabled={index >= sectionOrder.length - 1}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-gray-500 transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            ↓
-          </button>
-          {!isRequired && (
-            <button
-              type="button"
-              title="Delete section"
-              onClick={(e) => { e.stopPropagation(); removeSection(sectionId); }}
-              className="flex h-6 w-6 items-center justify-center rounded-full text-red-500 transition hover:bg-red-50"
-            >
-              <Ic.Trash />
-            </button>
-          )}
-        </div>
-      </div>
-    );
+  const ds = designSettings || {
+    pageMargins: 3,
+    sectionSpacing: 3,
+    themeColor: '#2DC08D',
+    fontFamily: 'Inter',
+    fontSize: 2,
+    lineHeight: 2,
+    backgroundPattern: 'none',
+    showBranding: true
   };
 
+  const scale = ds.pageMargins / 3;
+  const secSpacingMap: Record<number, string> = { 1: '8px', 2: '12px', 3: '16px', 4: '24px', 5: '32px' };
+  
   return (
-    <div className="bg-white shadow-xl w-full" style={{ minHeight: '1100px' }}>
-      <div className="px-10 pt-12 pb-8">
+    <div 
+      className="canvas-container bg-white shadow-xl w-full relative" 
+      style={{ 
+        minHeight: '1100px',
+        fontFamily: `"${ds.fontFamily}", sans-serif`,
+        backgroundImage: ds.backgroundPattern !== 'none' ? `url('/patterns/${ds.backgroundPattern}.svg')` : 'none',
+        backgroundSize: '100% auto',
+        backgroundRepeat: 'repeat-y',
+        '--theme-color': ds.themeColor,
+        '--theme-color-10': `${ds.themeColor}1a`,
+        '--theme-color-30': `${ds.themeColor}4d`,
+        '--section-spacing': secSpacingMap[ds.sectionSpacing] || '16px',
+        '--font-scale': ds.fontSize === 1 ? '0.9' : ds.fontSize === 3 ? '1.1' : '1',
+      } as React.CSSProperties}
+    >
+      <style>{`
+        .canvas-container {
+          zoom: var(--font-scale);
+        }
+        .canvas-container .sec-wrapper {
+          margin-bottom: var(--section-spacing);
+        }
+        .canvas-container .text-brand-green { color: var(--theme-color) !important; }
+        .canvas-container .bg-brand-green { background-color: var(--theme-color) !important; }
+        .canvas-container .border-brand-green { border-color: var(--theme-color) !important; }
+        .canvas-container .border-brand-green\\/30 { border-color: var(--theme-color-30) !important; }
+        .canvas-container .border-brand-green\\/40 { border-color: var(--theme-color-30) !important; }
+        .canvas-container .border-brand-green\\/60 { border-color: var(--theme-color-60) !important; }
+        .canvas-container .border-brand-green\\/70 { border-color: var(--theme-color-60) !important; }
+        .canvas-container .bg-green-50\\/10 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .bg-green-50\\/30 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .bg-green-50\\/40 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .bg-green-50 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .hover\\:bg-brand-green-hover:hover { background-color: var(--theme-color-60) !important; }
+        .canvas-container .hover\\:bg-green-50:hover { background-color: var(--theme-color-10) !important; }
+        .canvas-container .hover\\:text-brand-green:hover { color: var(--theme-color) !important; }
+        ${ds.lineHeight !== 2 ? `.canvas-container * { line-height: ${ds.lineHeight === 1 ? '1.3' : '1.7'} !important; }` : ''}
+      `}</style>
+      <div style={{ paddingTop: `${48 * scale}px`, paddingBottom: `${32 * scale}px`, paddingLeft: `${40 * scale}px`, paddingRight: `${40 * scale}px` }}>
         {sectionOrder.map((id, idx) => {
           const render = renderers[id];
           const summaryIndex = sectionOrder.indexOf('summary');
@@ -1165,11 +1244,10 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
                 onMouseEnter={() => setHoveredSection(id)}
                 onMouseLeave={() => setHoveredSection(prev => prev === id ? null : prev)}
               >
-                {renderSectionActionBar(id)}
                 {render ? <div>{render()}</div> : (
                   <div className={secCls(id)} onClick={() => clickSection(id)}>
                     <SecHead label={labels[id] || 'New Section'} onChange={v => setLabel(id, v)} />
-                    {activeSection === id && <Toolbar onAdd={() => {}} onDelete={() => {}} onSettings={() => {}} showCal={false} />}
+                    {activeSection === id && <Toolbar onAdd={() => {}} onDeleteSection={() => removeSection(id)} onSettings={() => {}} showCal={false} onMoveUp={() => moveSection(id, -1)} onMoveDown={() => moveSection(id, 1)} isFirst={sectionOrder.indexOf(id) === 0} isLast={sectionOrder.indexOf(id) === sectionOrder.length - 1} />}
                     <p className="text-[10px] text-gray-400 text-center py-2">Click &quot;+ Entry&quot; to add content</p>
                   </div>
                 )}
@@ -1184,11 +1262,22 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             </React.Fragment>
           );
         })}
+        {ds.signatureUrl && (
+          <div className="mt-12 flex justify-end">
+            <div className="flex flex-col items-center">
+              <img src={ds.signatureUrl} alt="Signature" className="h-16 object-contain mix-blend-multiply" />
+              <div className="w-48 h-px bg-gray-300 mt-1 mb-2"></div>
+              <span className="text-[12px] text-gray-500 font-medium">Signature</span>
+            </div>
+          </div>
+        )}
       </div>
-      <div className="border-t border-gray-100 px-10 py-3 flex justify-between">
-        <span className="text-[9px] text-gray-400">www.aynemra.com</span>
-        <span className="text-[9px] text-gray-400">Powered by Aynemra</span>
-      </div>
+      {ds.showBranding && (
+        <div className="border-t border-gray-100 px-10 py-3 flex justify-between opacity-70 mt-4">
+          <span className="text-[9px] text-gray-400 font-medium">www.study-nest.com</span>
+          <span className="text-[9px] text-gray-400 font-medium tracking-wide">POWERED BY STUDYNEST</span>
+        </div>
+      )}
       <AddSectionModal
         isOpen={sectionModalOpen}
         onClose={() => setSectionModalOpen(false)}
