@@ -6,12 +6,26 @@ import RightSidebar from './components/RightSidebar';
 import RearrangeModal from './components/RearrangeModal';
 import PreviewModal from './components/PreviewModal';
 import AuthModal from './components/AuthModal';
-import { ResumeData, Section } from './types';
+import DesignSidebar from './components/DesignSidebar';
+import { ResumeData, Section, DesignSettings } from './types';
 import { defaultResumeData, defaultSections } from './defaults';
+
+const defaultDesignSettings: DesignSettings = {
+  pageMargins: 3,
+  sectionSpacing: 3,
+  themeColor: '#2DC08D',
+  fontFamily: 'Inter',
+  fontSize: 2,
+  lineHeight: 2,
+  backgroundPattern: 'none',
+  showBranding: true
+};
 
 export default function BuilderPage() {
   const [resumeData, setResumeData] = useState<ResumeData>(defaultResumeData);
   const [sections, setSections] = useState<Section[]>(defaultSections);
+  const [designSettings, setDesignSettings] = useState<DesignSettings>(defaultDesignSettings);
+  const [showDesignSidebar, setShowDesignSidebar] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [showRearrange, setShowRearrange] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -64,9 +78,13 @@ export default function BuilderPage() {
   }, [showStatus]);
 
   const handleDesign = useCallback(() => {
-    setIsAtsMode(prev => !prev);
-    showStatus(isAtsMode ? 'Visual editor mode enabled.' : 'ATS mode enabled.');
-  }, [isAtsMode, showStatus]);
+    const nextState = !showDesignSidebar;
+    setShowDesignSidebar(nextState);
+    if (nextState) {
+      setIsAtsMode(false);
+      showStatus('Design mode enabled.');
+    }
+  }, [showDesignSidebar, showStatus]);
 
   const handlePreview = useCallback(() => {
     setActiveSection(null);
@@ -158,7 +176,13 @@ export default function BuilderPage() {
         />
       </div>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden relative">
+        <DesignSidebar 
+          isOpen={showDesignSidebar} 
+          onClose={() => setShowDesignSidebar(false)} 
+          settings={designSettings} 
+          onChange={(patch) => setDesignSettings(p => ({ ...p, ...patch }))} 
+        />
         <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
           <div className={`resume-canvas-wrapper w-full max-w-[794px] ${isExportingPdf ? 'exporting-pdf' : ''}`}>
             <ResumeCanvas
@@ -170,6 +194,7 @@ export default function BuilderPage() {
               onSectionsChange={handleSectionsChange}
               isAtsMode={isAtsMode}
               isPreviewMode={isExportingPdf}
+              designSettings={designSettings}
             />
           </div>
         </main>

@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { nanoid } from 'nanoid';
-import { ResumeData, ExperienceEntry, EducationEntry, AchievementEntry, CertificationEntry, ProjectEntry, SkillGroup } from '../types';
+import { ResumeData, ExperienceEntry, EducationEntry, AchievementEntry, CertificationEntry, ProjectEntry, SkillGroup, DesignSettings } from '../types';
 import { Editable, SettingsIcon } from './BuilderUI';
 import HeaderSettingsPanel from './HeaderSettingsPanel';
 import SectionDivider from './SectionDivider';
@@ -284,9 +284,9 @@ const DatePeriodField = ({
     )}
   </div>
 );
-interface Props { data:ResumeData; sectionOrder:string[]; activeSection:string|null; onSectionClick:(id:string)=>void; onChange:(d:ResumeData)=>void; onSectionsChange:(s:string[])=>void; isAtsMode?: boolean; isPreviewMode?: boolean; }
+interface Props { data:ResumeData; sectionOrder:string[]; activeSection:string|null; onSectionClick:(id:string)=>void; onChange:(d:ResumeData)=>void; onSectionsChange:(s:string[])=>void; isAtsMode?: boolean; isPreviewMode?: boolean; designSettings?: DesignSettings; }
 
-export default function ResumeCanvas({ data, sectionOrder, activeSection, onSectionClick, onChange, onSectionsChange, isAtsMode = true, isPreviewMode = false }: Props) {
+export default function ResumeCanvas({ data, sectionOrder, activeSection, onSectionClick, onChange, onSectionsChange, isAtsMode = true, isPreviewMode = false, designSettings }: Props) {
   const [showHdrSettings, setShowHdrSettings] = useState(false);
   const [activeEntry, setActiveEntry] = useState<string|null>(null);
   const [labels, setLabels] = useState<Record<string,string>>({ summary:'Summary', experience:'Experience', education:'Education', keyAchievements:'Key Achievements', skills:'Skills', certification:'Certification', projects:'Projects' });
@@ -387,7 +387,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     );
   };
 
-  const secCls = (id:string) => `mb-4 rounded-lg border border-transparent transition-all duration-200 ${!isPreviewMode && activeSection===id ? 'border-brand-green/30 bg-green-50/10' : (!isPreviewMode ? 'hover:border-gray-200' : '')} ${isAtsMode ? 'px-1' : ''}`;
+  const secCls = (id:string) => `sec-wrapper rounded-lg border border-transparent transition-all duration-200 ${!isPreviewMode && activeSection===id ? 'active-section-style border-brand-green/30 bg-green-50/10' : (!isPreviewMode ? 'hover:border-gray-200' : '')} ${isAtsMode ? 'px-1' : ''}`;
 
   const expUp = (i:number, p:Partial<ExperienceEntry>) => up({ experience: data.experience.map((e,j) => j === i ? { ...e, ...p } : e) });
   const eduUp = (i:number, p:Partial<EducationEntry>) => up({ education: data.education.map((e,j) => j === i ? { ...e, ...p } : e) });
@@ -583,7 +583,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             )}
             <div className="text-center">
               <Editable value={data.header.name} onChange={v => upH({ name: v })} placeholder="YOUR NAME" className={`block text-[22px] font-bold text-gray-800 ${data.headerSettings.uppercaseName ? 'uppercase tracking-widest' : ''}`} />
-              {data.headerSettings.title && <Editable value={data.header.role} onChange={v => upH({ role: v })} placeholder="The role you are applying for?" className="block text-[11px] text-gray-500 mt-0.5" />}
+              {data.headerSettings.title && <Editable value={data.header.role} onChange={v => upH({ role: v })} placeholder="The role you are applying for?" className="block text-[11px] text-brand-green mt-0.5" />}
             </div>
           </div>
 
@@ -675,11 +675,11 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onAddEntry={() => up({ experience: [...data.experience, { id: nanoid(), company: 'Company Name', title: 'Title', location: 'Location', datePeriod: 'Date period', bullets: ['Highlight your accomplishments, using numbers if possible.'] }] })}
         >
           <div className="flex justify-between items-baseline gap-2">
-            <Editable value={exp.company} onChange={v => expUp(i, { company: v })} placeholder="Company Name" showFocusLine className="text-[11px] font-bold text-gray-800 flex-1 min-w-0" />
+            <Editable value={exp.company} onChange={v => expUp(i, { company: v })} placeholder="Company Name" showFocusLine className="text-[11px] font-bold text-brand-green flex-1 min-w-0" />
             <Editable value={exp.location} onChange={v => expUp(i, { location: v })} placeholder="Location" showFocusLine className="text-[10px] text-gray-500 shrink-0 text-right" />
           </div>
           <div className="flex justify-between items-baseline gap-2">
-            <Editable value={exp.title} onChange={v => expUp(i, { title: v })} placeholder="Title" showFocusLine className="text-[10px] text-brand-green font-semibold flex-1 min-w-0" />
+            <Editable value={exp.title} onChange={v => expUp(i, { title: v })} placeholder="Title" showFocusLine className="text-[10px] text-gray-800 font-semibold flex-1 min-w-0" />
             <DatePeriodField
               value={exp.datePeriod}
               onChange={v => expUp(i, { datePeriod: v })}
@@ -744,11 +744,11 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onAddEntry={() => up({ education: [...data.education, { id: nanoid(), school: 'School or University', degree: 'Degree and Field of Study', location: 'Location', datePeriod: 'Date period' }] })}
         >
           <div className="flex justify-between items-baseline gap-2">
-            <Editable value={edu.school} onChange={v => eduUp(i, { school: v })} placeholder="School or University" showFocusLine className="text-[11px] text-gray-700 flex-1 min-w-0" />
+            <Editable value={edu.school} onChange={v => eduUp(i, { school: v })} placeholder="School or University" showFocusLine className="text-[11px] text-brand-green flex-1 min-w-0" />
             <Editable value={edu.location} onChange={v => eduUp(i, { location: v })} placeholder="Location" showFocusLine className="text-[10px] text-gray-500 shrink-0 text-right" />
           </div>
           <div className="flex justify-between items-baseline gap-2">
-            <Editable value={edu.degree} onChange={v => eduUp(i, { degree: v })} placeholder="Degree and Field of Study" showFocusLine className="text-[10px] text-brand-green font-semibold flex-1 min-w-0" />
+            <Editable value={edu.degree} onChange={v => eduUp(i, { degree: v })} placeholder="Degree and Field of Study" showFocusLine className="text-[10px] text-gray-700 font-semibold flex-1 min-w-0" />
             <DatePeriodField
               value={edu.datePeriod}
               onChange={v => eduUp(i, { datePeriod: v })}
@@ -1045,7 +1045,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
           onAddEntry={() => up({ projects: [...data.projects, { id: nanoid(), name: 'Project Name', location: 'Location', datePeriod: 'Date period', outcome: 'What was a successful outcome of your work?' }] })}
         >
           <div className="flex justify-between items-baseline gap-2">
-            <Editable value={p.name} onChange={v => projUp(i, { name: v })} placeholder="Project Name" className="text-[11px] text-gray-700 flex-1 min-w-0" />
+            <Editable value={p.name} onChange={v => projUp(i, { name: v })} placeholder="Project Name" className="text-[11px] text-brand-green flex-1 min-w-0" />
             <Editable value={p.location} onChange={v => projUp(i, { location: v })} placeholder="Location" className="text-[10px] text-gray-500 shrink-0 text-right" />
           </div>
           <div className="flex justify-end">
@@ -1176,9 +1176,60 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     if (activeSection === sectionId) onSectionClick('summary');
   };
 
+  const ds = designSettings || {
+    pageMargins: 3,
+    sectionSpacing: 3,
+    themeColor: '#2DC08D',
+    fontFamily: 'Inter',
+    fontSize: 2,
+    lineHeight: 2,
+    backgroundPattern: 'none',
+    showBranding: true
+  };
+
+  const scale = ds.pageMargins / 3;
+  const secSpacingMap: Record<number, string> = { 1: '8px', 2: '12px', 3: '16px', 4: '24px', 5: '32px' };
+  
   return (
-    <div className="bg-white shadow-xl w-full" style={{ minHeight: '1100px' }}>
-      <div className="px-10 pt-12 pb-8">
+    <div 
+      className="canvas-container bg-white shadow-xl w-full relative" 
+      style={{ 
+        minHeight: '1100px',
+        fontFamily: `"${ds.fontFamily}", sans-serif`,
+        backgroundImage: ds.backgroundPattern !== 'none' ? `url('/patterns/${ds.backgroundPattern}.svg')` : 'none',
+        backgroundSize: '100% auto',
+        backgroundRepeat: 'repeat-y',
+        '--theme-color': ds.themeColor,
+        '--theme-color-10': `${ds.themeColor}1a`,
+        '--theme-color-30': `${ds.themeColor}4d`,
+        '--section-spacing': secSpacingMap[ds.sectionSpacing] || '16px',
+        '--font-scale': ds.fontSize === 1 ? '0.9' : ds.fontSize === 3 ? '1.1' : '1',
+      } as React.CSSProperties}
+    >
+      <style>{`
+        .canvas-container {
+          zoom: var(--font-scale);
+        }
+        .canvas-container .sec-wrapper {
+          margin-bottom: var(--section-spacing);
+        }
+        .canvas-container .text-brand-green { color: var(--theme-color) !important; }
+        .canvas-container .bg-brand-green { background-color: var(--theme-color) !important; }
+        .canvas-container .border-brand-green { border-color: var(--theme-color) !important; }
+        .canvas-container .border-brand-green\\/30 { border-color: var(--theme-color-30) !important; }
+        .canvas-container .border-brand-green\\/40 { border-color: var(--theme-color-30) !important; }
+        .canvas-container .border-brand-green\\/60 { border-color: var(--theme-color-60) !important; }
+        .canvas-container .border-brand-green\\/70 { border-color: var(--theme-color-60) !important; }
+        .canvas-container .bg-green-50\\/10 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .bg-green-50\\/30 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .bg-green-50\\/40 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .bg-green-50 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .hover\\:bg-brand-green-hover:hover { background-color: var(--theme-color-60) !important; }
+        .canvas-container .hover\\:bg-green-50:hover { background-color: var(--theme-color-10) !important; }
+        .canvas-container .hover\\:text-brand-green:hover { color: var(--theme-color) !important; }
+        ${ds.lineHeight !== 2 ? `.canvas-container * { line-height: ${ds.lineHeight === 1 ? '1.3' : '1.7'} !important; }` : ''}
+      `}</style>
+      <div style={{ paddingTop: `${48 * scale}px`, paddingBottom: `${32 * scale}px`, paddingLeft: `${40 * scale}px`, paddingRight: `${40 * scale}px` }}>
         {sectionOrder.map((id, idx) => {
           const render = renderers[id];
           const summaryIndex = sectionOrder.indexOf('summary');
@@ -1211,11 +1262,22 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             </React.Fragment>
           );
         })}
+        {ds.signatureUrl && (
+          <div className="mt-12 flex justify-end">
+            <div className="flex flex-col items-center">
+              <img src={ds.signatureUrl} alt="Signature" className="h-16 object-contain mix-blend-multiply" />
+              <div className="w-48 h-px bg-gray-300 mt-1 mb-2"></div>
+              <span className="text-[12px] text-gray-500 font-medium">Signature</span>
+            </div>
+          </div>
+        )}
       </div>
-      <div className="border-t border-gray-100 px-10 py-3 flex justify-between">
-        <span className="text-[9px] text-gray-400">www.aynemra.com</span>
-        <span className="text-[9px] text-gray-400">Powered by Aynemra</span>
-      </div>
+      {ds.showBranding && (
+        <div className="border-t border-gray-100 px-10 py-3 flex justify-between opacity-70 mt-4">
+          <span className="text-[9px] text-gray-400 font-medium">www.study-nest.com</span>
+          <span className="text-[9px] text-gray-400 font-medium tracking-wide">POWERED BY STUDYNEST</span>
+        </div>
+      )}
       <AddSectionModal
         isOpen={sectionModalOpen}
         onClose={() => setSectionModalOpen(false)}
