@@ -275,6 +275,7 @@ const DatePeriodField = ({
     {pickerOpen && (
       <DatePickerModal
         align="right"
+        initialValue={value}
         onConfirm={v => { 
           onConfirm(v); 
           onClosePicker(); 
@@ -1274,8 +1275,8 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       </div>
       {ds.showBranding && (
         <div className="border-t border-gray-100 px-10 py-3 flex justify-between opacity-70 mt-4">
-          <span className="text-[9px] text-gray-400 font-medium">www.study-nest.com</span>
-          <span className="text-[9px] text-gray-400 font-medium tracking-wide">POWERED BY STUDYNEST</span>
+          <span className="text-[9px] text-gray-400 font-medium">www.aynemra.site</span>
+          <span className="text-[9px] text-gray-400 font-medium tracking-wide">POWERED BY AYNEMRA</span>
         </div>
       )}
       <AddSectionModal
