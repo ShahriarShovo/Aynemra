@@ -57,7 +57,7 @@ export default function HowItWorks() {
             {/* Main Image */}
             <div className="relative z-10 w-[90%] lg:w-[90%] ml-auto rounded-[20px] overflow-hidden shadow-sm bg-[#F5F7FB]/50">
               <Image 
-                src="/landing_page/templates/how-enhcv-helps.png" 
+                src="/landing_page/support_sections/how-enhcv-helps.png" 
                 alt="How Aynemra helps"
                 width={800}
                 height={600}
@@ -153,7 +153,7 @@ export default function HowItWorks() {
             {/* Main Image (aligned left inside right column) */}
             <div className="relative z-10 w-[90%] lg:w-[90%] mr-auto rounded-[20px] overflow-hidden shadow-sm bg-[#F5F7FB]/50">
               <Image 
-                src="/landing_page/templates/choose-resume.png" 
+                src="/landing_page/support_sections/choose-resume.png" 
                 alt="Choose resume sections"
                 width={800}
                 height={600}
