@@ -79,20 +79,20 @@ export const Editable = ({
 
   // Set initial content once on mount
   React.useEffect(() => {
-    if (ref.current) ref.current.innerText = value;
+    if (ref.current) ref.current.innerHTML = value;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Sync external value changes without stomping cursor
   React.useEffect(() => {
     if (ref.current && !isUserTyping.current) {
-      if (ref.current.innerText !== value) ref.current.innerText = value;
+      if (ref.current.innerHTML !== value) ref.current.innerHTML = value;
     }
   }, [value]);
 
   const handleInput = () => {
     isUserTyping.current = true;
-    if (ref.current) onChange(ref.current.innerText);
+    if (ref.current) onChange(ref.current.innerHTML);
     setTimeout(() => { isUserTyping.current = false; }, 0);
   };
 

@@ -1,38 +1,10 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-
-const CheckIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3 text-brand-green">
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
-);
-
-const ChevronLeftIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-);
-
-const ChevronRightIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-);
-
-const originalTemplates = [
-  { id: 1, src: "/landing_page/templates/template-1.png", name: "Executive Pro" },
-  { id: 2, src: "/landing_page/templates/template-2.png", name: "Modern Tech" },
-  { id: 3, src: "/landing_page/templates/template-3.png", name: "Classic Finance" },
-  { id: 4, src: "/landing_page/templates/template-4.png", name: "Creative Design" },
-  { id: 5, src: "/landing_page/templates/template-5.png", name: "Minimal Data" },
-  { id: 6, src: "/landing_page/templates/template-6.png", name: "Director Elite" },
-];
-
-const MULTIPLIER = 100; // Massive array for seamless infinite looping
-const infiniteTemplates = Array.from({ length: MULTIPLIER }, (_, i) => 
-  originalTemplates.map(t => ({ ...t, uniqueId: `${i}-${t.id}`, originalIndex: t.id - 1 }))
-).flat();
+import { ChevronLeftIcon, ChevronRightIcon, CheckIcon } from "./templates/Icons";
+import { originalTemplates, infiniteTemplates, MULTIPLIER } from "./templates/template-data";
+import TemplateCard from "./templates/TemplateCard";
 
 export default function Templates() {
-  const router = useRouter();
   const scrollRef = useRef<HTMLDivElement>(null);
   const isProgrammaticScroll = useRef(false);
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -214,35 +186,12 @@ export default function Templates() {
             const isPriority = index >= middleStart - 1 && index <= middleStart + 3;
             
             return (
-              <div
-                key={t.uniqueId}
-                className={`group/card w-[260px] sm:w-[300px] shrink-0 snap-center bg-[#EEF2F6] hover:bg-[#E5F5F1] rounded-[24px] p-4 sm:p-6 transition-all duration-500 relative flex flex-col justify-center items-center cursor-pointer ${isActive ? 'scale-100 shadow-xl' : 'scale-95 opacity-80'}`}
-              >
-                {/* Paper Resume Document */}
-                <div className="relative w-full aspect-[1/1.414] bg-white rounded-md shadow-[0_5px_15px_-3px_rgba(0,0,0,0.1)] overflow-hidden">
-                  <Image
-                    src={t.src}
-                    alt={`${t.name} template`}
-                    fill
-                    sizes="(max-width: 640px) 260px, 300px"
-                    className="object-cover object-top"
-                    unoptimized 
-                    priority={isPriority}
-                  />
-                  {/* Overlay for inactive cards */}
-                  {!isActive && <div className="absolute inset-0 bg-white/20 transition-opacity"></div>}
-                </div>
-
-                {/* Hover Action Button */}
-                <div className="absolute bottom-10 left-1/2 -translate-x-1/2 transition-all duration-300 opacity-0 translate-y-4 group-hover/card:opacity-100 group-hover/card:translate-y-0">
-                  <button
-                    onClick={() => router.push(`/builder/${t.originalIndex + 1}`)}
-                    className="bg-[#2DC08D] hover:bg-[#25A175] text-white font-bold py-3 px-6 rounded-md shadow-lg text-[15px] whitespace-nowrap transition-colors"
-                  >
-                    Start With This Template
-                  </button>
-                </div>
-              </div>
+              <TemplateCard 
+                key={t.uniqueId} 
+                t={t as any} 
+                isActive={isActive} 
+                isPriority={isPriority} 
+              />
             );
           })}
         </div>

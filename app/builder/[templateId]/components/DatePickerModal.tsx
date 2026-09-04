@@ -7,15 +7,37 @@ const PER_PAGE = 12;
 type Tab = 'from' | 'to';
 interface Sel { month: number; year: number }
 
-interface Props { onConfirm: (v: string) => void; onClose: () => void; align?: 'center' | 'right'; }
+interface Props { onConfirm: (v: string) => void; onClose: () => void; align?: 'center' | 'right'; initialValue?: string; }
 
-export default function DatePickerModal({ onConfirm, onClose, align = 'right' }: Props) {
+export default function DatePickerModal({ onConfirm, onClose, align = 'right', initialValue }: Props) {
+  const parseSel = (s?: string): Sel | null => {
+    if (!s || s === 'Present') return null;
+    const p = s.split(' ');
+    if (p.length === 2) {
+      const month = MONTHS.indexOf(p[0]);
+      const year = parseInt(p[1]);
+      if (month !== -1 && !isNaN(year)) return { month, year };
+    }
+    return null;
+  };
+  
+  const initParts = initialValue ? initialValue.split(/\s*[-–]\s*/) : [];
+  const initFrom = parseSel(initParts[0]);
+  const initTo = parseSel(initParts[1]);
+
   const [tab, setTab]         = useState<Tab>('from');
-  const [page, setPage]       = useState(0);
-  const [fromYear, setFromYear] = useState<number | null>(null);
-  const [toYear,   setToYear]   = useState<number | null>(null);
-  const [from, setFrom]       = useState<Sel | null>(null);
-  const [to,   setTo]         = useState<Sel | null>(null);
+  const [page, setPage]       = useState(() => {
+    if (initFrom && initFrom.year >= BASE_YEAR) {
+      return Math.floor((initFrom.year - BASE_YEAR) / PER_PAGE);
+    }
+    return 0;
+  });
+  const currentYear = new Date().getFullYear();
+  const [fromYear, setFromYear] = useState<number>(initFrom?.year || currentYear);
+  const [toYear,   setToYear]   = useState<number>(initTo?.year || currentYear);
+  const [from, setFrom]       = useState<Sel | null>(initFrom);
+  const [to,   setTo]         = useState<Sel | null>(initTo);
+  const [error, setError]     = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -48,8 +70,14 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right' }:
   };
 
   const confirm = () => {
-    if (!from) return;
-    onConfirm(`${fmt(from)} – ${to ? fmt(to) : 'Present'}`);
+    if (!from) {
+      setError("Please select a 'From' month first.");
+      setTimeout(() => setError(null), 3000);
+      return;
+    }
+    
+    let result = `${fmt(from)} – ${to ? fmt(to) : 'Present'}`;
+    onConfirm(result);
     onClose();
   };
 
@@ -106,7 +134,23 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right' }:
         })}
       </div>
 
+      {tab === 'to' && (
+        <div className="mb-3">
+          <button 
+            onClick={() => setTo(null)} 
+            className={`w-full py-1.5 rounded-lg text-[11px] font-semibold transition-colors border ${to === null ? 'border-brand-green text-brand-green bg-green-50' : 'border-gray-200 text-gray-500 hover:bg-gray-50'}`}
+          >
+            Present
+          </button>
+        </div>
+      )}
+
       {/* Preview + Confirm */}
+      {error && (
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 bg-red-50 text-red-500 border border-red-100 px-3 py-1.5 rounded-lg shadow-sm text-[11px] font-semibold whitespace-nowrap z-10">
+          {error}
+        </div>
+      )}
       <div className="text-center mb-2 text-[11px] text-gray-500">
         {from ? fmt(from) : '—'} &nbsp;–&nbsp; {to ? fmt(to) : 'Present'}
       </div>
@@ -114,8 +158,8 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right' }:
         <button onClick={onClose} className="flex-1 py-1.5 border border-gray-200 text-gray-500 rounded-lg text-[12px] hover:bg-gray-50 transition-colors">
           Cancel
         </button>
-        <button onClick={confirm} disabled={!from}
-          className="flex-1 py-1.5 bg-brand-green disabled:opacity-40 text-white rounded-lg text-[12px] font-bold hover:bg-brand-green-hover transition-colors">
+        <button onClick={confirm} 
+          className="flex-1 py-1.5 bg-brand-green text-white rounded-lg text-[12px] font-bold hover:bg-[#25A87A] transition-colors">
           Apply
         </button>
       </div>
