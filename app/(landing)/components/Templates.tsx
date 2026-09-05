@@ -1,148 +1,12 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
-import { ChevronLeftIcon, ChevronRightIcon, CheckIcon } from "./templates/Icons";
-import { originalTemplates, infiniteTemplates, MULTIPLIER } from "./templates/template-data";
+import React from "react";
+import { CheckIcon } from "./templates/Icons";
+import { originalTemplates } from "./templates/template-data";
 import TemplateCard from "./templates/TemplateCard";
 
 export default function Templates() {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const isProgrammaticScroll = useRef(false);
-  const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
-  
-  // Start in the exact middle of the massive array
-  const middleStart = Math.floor(MULTIPLIER / 2) * originalTemplates.length;
-  const [activeIndex, setActiveIndex] = useState(middleStart);
-  const [isMounted, setIsMounted] = useState(false);
-
-  // Initialize instant scroll position to the middle on mount
-  useEffect(() => {
-    if (scrollRef.current) {
-      const container = scrollRef.current;
-      const cardWidth = window.innerWidth < 640 ? 260 : 300;
-      const gap = 32;
-      
-      container.scrollLeft = activeIndex * (cardWidth + gap);
-      
-      requestAnimationFrame(() => {
-        setIsMounted(true);
-      });
-    }
-  }, []);
-
-  // Auto-scroll logic (does not pause on hover to avoid mobile touch stickiness)
-  useEffect(() => {
-    if (!isMounted) return;
-    const timer = setInterval(() => {
-      handleNext();
-    }, 4500); // Slightly relaxed timing
-    return () => clearInterval(timer);
-  }, [activeIndex, isMounted]);
-
-  const lockManualScrollEvent = () => {
-    isProgrammaticScroll.current = true;
-    if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
-    scrollTimeout.current = setTimeout(() => {
-      isProgrammaticScroll.current = false;
-    }, 800); // Unlock after smooth scroll completes
-  };
-
-  const jumpToMiddleIfNeeded = (currentIndex: number) => {
-    if (!scrollRef.current) return;
-    const container = scrollRef.current;
-    
-    // Snaps back to middle invisibly if near edges
-    if (currentIndex < 10 || currentIndex > infiniteTemplates.length - 10) {
-      const currentOriginal = currentIndex % originalTemplates.length;
-      const newMiddleIndex = middleStart + currentOriginal;
-      
-      setTimeout(() => {
-        if (container) {
-          const cardWidth = window.innerWidth < 640 ? 260 : 300;
-          const gap = 32;
-          
-          isProgrammaticScroll.current = true;
-          container.scrollLeft = newMiddleIndex * (cardWidth + gap);
-          setActiveIndex(newMiddleIndex);
-          
-          if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
-          scrollTimeout.current = setTimeout(() => {
-            isProgrammaticScroll.current = false;
-          }, 100);
-        }
-      }, 700); // Wait for the smooth scroll animation to finish
-    }
-  };
-
-  const handleNext = () => {
-    if (scrollRef.current) {
-      lockManualScrollEvent();
-      const container = scrollRef.current;
-      const cardWidth = window.innerWidth < 640 ? 260 : 300;
-      const gap = 32; 
-      
-      const nextIndex = activeIndex + 1;
-      container.scrollBy({ left: cardWidth + gap, behavior: 'smooth' });
-      setActiveIndex(nextIndex);
-      jumpToMiddleIfNeeded(nextIndex);
-    }
-  };
-
-  const handlePrev = () => {
-    if (scrollRef.current) {
-      lockManualScrollEvent();
-      const container = scrollRef.current;
-      const cardWidth = window.innerWidth < 640 ? 260 : 300;
-      const gap = 32;
-      
-      const prevIndex = activeIndex - 1;
-      container.scrollBy({ left: -(cardWidth + gap), behavior: 'smooth' });
-      setActiveIndex(prevIndex);
-      jumpToMiddleIfNeeded(prevIndex);
-    }
-  };
-
-  const handleManualScroll = () => {
-    // Only process native scroll events if we didn't just trigger a programmatic scroll
-    if (scrollRef.current && !isProgrammaticScroll.current) {
-      const scrollLeft = scrollRef.current.scrollLeft;
-      const cardWidth = window.innerWidth < 640 ? 260 : 300;
-      const gap = 32;
-      const newIndex = Math.round(scrollLeft / (cardWidth + gap));
-      
-      if (newIndex !== activeIndex && newIndex >= 0 && newIndex < infiniteTemplates.length) {
-        setActiveIndex(newIndex);
-      }
-    }
-  };
-
-  const handleDotClick = (i: number) => {
-    lockManualScrollEvent();
-    const currentOriginal = activeIndex % originalTemplates.length;
-    let diff = i - currentOriginal;
-    
-    // Shortest path calculation
-    if (diff > originalTemplates.length / 2) diff -= originalTemplates.length;
-    if (diff < -originalTemplates.length / 2) diff += originalTemplates.length;
-
-    const targetIndex = activeIndex + diff;
-    
-    if (scrollRef.current) {
-       const container = scrollRef.current;
-       const cardWidth = window.innerWidth < 640 ? 260 : 300;
-       const gap = 32;
-       container.scrollTo({ left: targetIndex * (cardWidth + gap), behavior: 'smooth' });
-       setActiveIndex(targetIndex);
-       jumpToMiddleIfNeeded(targetIndex);
-    }
-  };
-
   return (
     <section className="py-24 bg-[#F9FAFB] border-b border-[#E8ECF0] overflow-hidden" id="templates">
-      <style>{`
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      `}</style>
-
       <div className="max-w-6xl mx-auto text-center mb-16 px-4 sm:px-8">
         <h2 className="text-[clamp(2rem,3.8vw,2.75rem)] font-bold text-brand-charcoal mb-4 tracking-tight font-heading">
           Pick a template and build your resume in minutes!
@@ -152,68 +16,20 @@ export default function Templates() {
         </p>
       </div>
 
-      {/* Slider Container */}
-      <div 
-        className="relative max-w-[1400px] mx-auto group"
-        style={{ opacity: isMounted ? 1 : 0, transition: 'opacity 0.6s ease-in-out' }}
-      >
-        
-        {/* Navigation Arrows */}
-        <button 
-          onClick={handlePrev}
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-brand-charcoal/40 hover:bg-brand-charcoal/60 text-white flex items-center justify-center backdrop-blur-md transition-all opacity-0 group-hover:opacity-100"
-          aria-label="Previous template"
-        >
-          <ChevronLeftIcon />
-        </button>
-        <button 
-          onClick={handleNext}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-brand-charcoal/40 hover:bg-brand-charcoal/60 text-white flex items-center justify-center backdrop-blur-md transition-all opacity-0 group-hover:opacity-100"
-          aria-label="Next template"
-        >
-          <ChevronRightIcon />
-        </button>
-
-        {/* Scrollable Track */}
-        <div 
-          ref={scrollRef}
-          onScroll={handleManualScroll}
-          className="flex gap-8 overflow-x-auto snap-x snap-mandatory hide-scrollbar px-[calc(50vw-130px)] sm:px-[calc(50vw-150px)] pb-12"
-          style={{ paddingLeft: 'max(16px, calc(50vw - 150px))', paddingRight: 'max(16px, calc(50vw - 150px))' }}
-        >
-          {infiniteTemplates.map((t, index) => {
-            const isActive = index === activeIndex;
-            const isPriority = index >= middleStart - 1 && index <= middleStart + 3;
-            
-            return (
-              <TemplateCard 
-                key={t.uniqueId} 
-                t={t as any} 
-                isActive={isActive} 
-                isPriority={isPriority} 
-              />
-            );
-          })}
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
+        <div className="grid gap-8 lg:grid-cols-3 md:grid-cols-2">
+          {originalTemplates.map((template) => (
+            <TemplateCard
+              key={template.id}
+              t={{ ...template, uniqueId: String(template.id), originalIndex: template.id - 1 }}
+              isActive={true}
+              isPriority={true}
+            />
+          ))}
         </div>
       </div>
 
-      {/* Pagination Dots */}
-      <div 
-        className="flex justify-center items-center gap-2 mt-4 mb-6"
-        style={{ opacity: isMounted ? 1 : 0, transition: 'opacity 0.6s ease-in-out' }}
-      >
-        {originalTemplates.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => handleDotClick(i)}
-            className={`rounded-full transition-all duration-300 ${activeIndex % originalTemplates.length === i ? 'w-3 h-3 bg-brand-purple' : 'w-2 h-2 bg-brand-purple/20 hover:bg-brand-purple/40'}`}
-            aria-label={`Go to slide ${i + 1}`}
-          />
-        ))}
-      </div>
-
-      {/* Value Bullets & Bottom Link */}
-      <div className="max-w-3xl mx-auto text-center space-y-6 pt-6 px-4">
+      <div className="max-w-3xl mx-auto text-center space-y-6 pt-10 px-4">
         <div className="flex justify-center items-center gap-6 sm:gap-10 text-xs sm:text-sm font-semibold text-brand-slate flex-wrap">
           <span className="flex items-center gap-1.5 text-brand-green">
             <span className="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
@@ -233,15 +49,6 @@ export default function Templates() {
             </span>
             Single & Multi-Column
           </span>
-        </div>
-
-        <div>
-          <a
-            href="#"
-            className="inline-flex items-center gap-2 text-brand-purple font-bold text-base hover:underline"
-          >
-            Browse All Resume Templates →
-          </a>
         </div>
       </div>
     </section>
