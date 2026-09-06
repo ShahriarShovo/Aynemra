@@ -135,6 +135,7 @@ export default function ResumeCanvasT7({ data, onChange, designSettings, isPrevi
   const secSpacingMap: Record<number, string> = { 1: '8px', 2: '14px', 3: '22px', 4: '30px', 5: '40px' };
   const marginScale = pageMargins / 3;
 
+
   const up = useCallback((patch: Partial<T7ResumeData>) => onChange({ ...data, ...patch }), [data, onChange]);
   const getLabel = (id: string) => data.sectionLabels?.[id] ?? id;
   const setLabel = (id: string, v: string) => up({ sectionLabels: { ...data.sectionLabels, [id]: v } });
@@ -208,7 +209,7 @@ export default function ResumeCanvasT7({ data, onChange, designSettings, isPrevi
     <div
       className="w-full bg-white shadow-xl t7-canvas-container"
       style={{
-        minHeight: 1122,
+        minHeight: Math.round(794 * 297 / 210),
         fontFamily: `"${fontFamily}", sans-serif`,
         '--section-spacing': secSpacingMap[sectionSpacing] ?? '22px',
         '--font-scale': fontScale.toString(),

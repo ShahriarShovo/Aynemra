@@ -110,7 +110,7 @@ export function MainSecHead({ label, onChange, accentColor, isPreview }: {
   label: string; onChange: (v: string) => void; accentColor: string; isPreview: boolean;
 }) {
   return (
-    <div className="mb-3">
+    <div className="mb-3" data-page-breakable>
       {isPreview
         ? <h3 className="text-[13px] font-bold text-gray-800 tracking-widest uppercase">{label}</h3>
         : <EdLight value={label} onChange={onChange} placeholder="Section Name"
@@ -129,7 +129,7 @@ export function SectionToolbar({ onAddEntry, onMoveUp, onMoveDown, onDelete, onS
   isFirst: boolean; isLast: boolean; canDelete: boolean;
 }) {
   return (
-    <div className="flex justify-center my-2 select-none" onClick={e => e.stopPropagation()}>
+    <div className="absolute left-1/2 -translate-x-1/2 -top-10 z-40 select-none" onClick={e => e.stopPropagation()}>
       <div className="inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden">
         {onAddEntry && (
           <button type="button" onMouseDown={e => { e.preventDefault(); onAddEntry(); }}

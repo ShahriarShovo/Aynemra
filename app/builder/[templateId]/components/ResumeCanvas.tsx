@@ -36,7 +36,7 @@ interface ToolbarProps {
 }
 
 const Toolbar = ({ onAdd, onDeleteSection, onSettings, onCalendar, onAddBullet, showCal = true, hasActiveEntry = false, extraActions, onMoveUp, onMoveDown, isFirst, isLast }: ToolbarProps) => (
-  <div className="flex justify-center my-2 select-none" onClick={e => e.stopPropagation()}>
+  <div className="absolute left-1/2 -translate-x-1/2 -top-10 z-40 select-none" onClick={e => e.stopPropagation()}>
     <div className="inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden">
       <button
         type="button"
@@ -114,7 +114,7 @@ const Toolbar = ({ onAdd, onDeleteSection, onSettings, onCalendar, onAddBullet, 
 );
 
 const SecHead = ({ label, onChange }: { label:string; onChange:(v:string)=>void }) => (
-  <div className="mb-2">
+  <div className="mb-2" data-page-breakable>
     <div className="text-center">
       <Editable value={label} onChange={onChange} className="text-[11px] font-bold text-gray-700 tracking-widest uppercase"/>
     </div>
@@ -186,17 +186,17 @@ const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, 
     <div
       onClick={e => { if (!isPreviewMode) { e.stopPropagation(); onActivate(id); } }}
       data-entry-id={id}
+      data-page-breakable
       draggable={isDraggable}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       onDragEnd={handleDragEnd}
-      className={
-        isPreviewMode 
-          ? `relative mb-2` 
-          : `relative p-1.5 mb-2 rounded transition-all cursor-move border ${active === id ? 'border-brand-green/60 bg-green-50/30 z-40' : 'border-transparent hover:border-gray-200 hover:bg-gray-50/40 z-10'}`
-      }
+      className={`relative mb-2 ${!isPreviewMode ? 'group cursor-move' : ''}`}
     >
+      {!isPreviewMode && (
+        <div className={`absolute -inset-1.5 rounded border pointer-events-none transition-all z-0 ${active === id ? 'border-brand-green/60 bg-green-50/30' : 'border-transparent group-hover:border-gray-200 group-hover:bg-gray-50/40'}`} />
+      )}
       {/* Floating entry controls (up/down/delete etc) - visible only when entry is active (clicked) */}
       {visible && (
         <div className={`absolute -top-10 left-1/2 -translate-x-1/2 z-30 transition-opacity ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
@@ -296,6 +296,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
   const [sectionModalOpen, setSectionModalOpen] = useState(false);
   const [insertIndex, setInsertIndex] = useState<number | null>(null);
+
 
   const handleOpenAddSectionModal = (index: number) => {
     setInsertIndex(index);
@@ -613,10 +614,10 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   const renderSummary = () => {
     return (
       <div className={secCls('summary')} onClick={() => clickSection('summary')}>
-        <SecHead label={labels.summary} onChange={v => setLabel('summary', v)} />
+        <SecHead data-page-breakable label={labels.summary} onChange={v => setLabel('summary', v)} />
         {activeSection === 'summary' && !isPreviewMode && <Toolbar onAdd={() => {}} onSettings={() => {}} showCal={false} onMoveUp={() => moveSection('summary', -1)} onMoveDown={() => moveSection('summary', 1)} isFirst={sectionOrder.indexOf('summary') === 0} isLast={sectionOrder.indexOf('summary') === sectionOrder.length - 1} />}
 
-        <div className={`${isPreviewMode ? '' : `border rounded-md min-h-[50px] ${isAtsMode ? 'border-gray-200 bg-gray-50/60' : 'border-brand-green/40 bg-white'}`} px-3 py-2 mt-1`}>
+        <div data-page-breakable className={`${isPreviewMode ? '' : `border rounded-md min-h-[50px] ${isAtsMode ? 'border-gray-200 bg-gray-50/60' : 'border-brand-green/40 bg-white'}`} px-3 py-2 mt-1`}>
           {isPreviewMode ? (
             <div className="block text-[10px] text-gray-600 leading-relaxed w-full whitespace-pre-wrap">
               {data.summary}
@@ -1195,7 +1196,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     <div 
       className="canvas-container bg-white shadow-xl w-full relative" 
       style={{ 
-        minHeight: '1100px',
+        minHeight: `${Math.round(794 * 297 / 210)}px`,
         fontFamily: `"${ds.fontFamily}", sans-serif`,
         backgroundImage: ds.backgroundPattern !== 'none' ? `url('/patterns/${ds.backgroundPattern}.svg')` : 'none',
         backgroundSize: '100% auto',
@@ -1203,6 +1204,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
         '--theme-color': ds.themeColor,
         '--theme-color-10': `${ds.themeColor}1a`,
         '--theme-color-30': `${ds.themeColor}4d`,
+        '--theme-color-60': `${ds.themeColor}99`,
         '--section-spacing': secSpacingMap[ds.sectionSpacing] || '16px',
         '--font-scale': ds.fontSize === 1 ? '0.9' : ds.fontSize === 3 ? '1.1' : '1',
       } as React.CSSProperties}
