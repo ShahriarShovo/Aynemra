@@ -28,6 +28,7 @@ export default function ResumeCanvasT1({ data, onChange, designSettings, isPrevi
   const photoRef = useRef<HTMLInputElement>(null);
   const { sidebarColor, accentColor, fontFamily, fontSize } = designSettings;
 
+
   const up = useCallback((patch: Partial<T1ResumeData>) => onChange({ ...data, ...patch }), [data, onChange]);
   const setLabel = (id: string, v: string) => up({ sectionLabels: { ...data.sectionLabels, [id]: v } });
   const getLabel = (id: string, fallback: string) => data.sectionLabels?.[id] ?? fallback;
@@ -131,7 +132,7 @@ export default function ResumeCanvasT1({ data, onChange, designSettings, isPrevi
   return (
     <div className="w-full shadow-xl flex flex-col overflow-hidden bg-white t1-canvas-container"
       style={{
-        minHeight: 1122,
+        minHeight: Math.round(794 * 297 / 210),
         fontFamily: `"${fontFamily}", sans-serif`,
         '--theme-color': accentColor,
         '--theme-color-10': `${accentColor}1a`,

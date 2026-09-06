@@ -35,12 +35,16 @@ export default function SectionDivider({ nextSectionLabel, onAddSection, onAddNe
   return (
     <div
       ref={ref}
-      className="relative my-5 flex items-center justify-center"
+      className="relative flex items-center justify-center z-20 w-full"
+      style={{ height: 0 }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => { if (!open) setHovered(false); }}
     >
+      {/* Invisible hit area for easier hovering without affecting layout height */}
+      <div className="absolute inset-x-0 -top-3 h-6" />
+
       {/* Dashed separator line — always visible */}
-      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-dashed border-gray-200" />
+      <div className="absolute inset-x-0 border-t border-dashed border-gray-200" />
 
       {/* + button — only visible on hover or when open */}
       <button

@@ -65,7 +65,7 @@ export function T7SectionHead({ label, onChange, isPreview }: {
   label: string; onChange: (v: string) => void; isPreview: boolean;
 }) {
   return (
-    <div className="t7-sec-head border border-black mb-2.5 py-1.5 text-center">
+    <div className="t7-sec-head border border-black mb-2.5 py-1.5 text-center" data-page-breakable>
       {isPreview
         ? <h3 className="t7-sec-head-text text-[11px] font-black text-black tracking-wider uppercase">{label}</h3>
         : <Ed7 value={label} onChange={onChange} placeholder="SECTION TITLE"
@@ -82,7 +82,7 @@ export function T7SectionToolbar({ onAddEntry, onMoveUp, onMoveDown, onDelete, o
   isFirst: boolean; isLast: boolean; canDelete: boolean;
 }) {
   return (
-    <div className="flex justify-center my-2 select-none" onClick={e => e.stopPropagation()}>
+    <div className="absolute left-1/2 -translate-x-1/2 -top-10 z-40 select-none" onClick={e => e.stopPropagation()}>
       <div className="inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden">
         {onAddEntry && (
           <button type="button" onMouseDown={e => { e.preventDefault(); onAddEntry(); }}

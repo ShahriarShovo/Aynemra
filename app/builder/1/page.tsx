@@ -13,6 +13,8 @@ import { T1ResumeData, T1DesignSettings, CustomSection } from './types';
 import { defaultT1Data, defaultT1DesignSettings } from './defaults';
 import { DesignSettings } from '../[templateId]/types';
 import { nanoid } from 'nanoid';
+import { exportToPdf } from '../[templateId]/components/pdfExport';
+import PagedEditorShell from '../[templateId]/components/PagedView';
 
 // ─── Type bridges ─────────────────────────────────────────────────────────────
 function t1ToAts(d: T1DesignSettings): DesignSettings {
@@ -118,16 +120,10 @@ export default function Template1BuilderPage() {
     setIsExporting(true);
     setTimeout(async () => {
       try {
-        const { toJpeg } = await import('html-to-image');
-        const { jsPDF } = await import('jspdf');
-        const el = document.querySelector('.t1-canvas-wrapper') as HTMLElement;
+        const el = document.querySelector('.t1-canvas-wrapper .t1-canvas-container') as HTMLElement
+          ?? document.querySelector('.t1-canvas-wrapper') as HTMLElement;
         if (!el) throw new Error('Canvas not found');
-        const dataUrl = await toJpeg(el, { quality: 0.88, pixelRatio: 2, backgroundColor: '#ffffff' });
-        const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: 'a4' });
-        const w = pdf.internal.pageSize.getWidth();
-        const h = (el.offsetHeight * w) / el.offsetWidth;
-        pdf.addImage(dataUrl, 'JPEG', 0, 0, w, h);
-        pdf.save('Resume_Executive_Pro.pdf');
+        await exportToPdf(el, 'Resume_Executive_Pro.pdf', (msg) => showMsg(msg));
         showMsg('✓ Download complete!');
       } catch { showMsg('Failed to generate PDF.'); }
       finally { setIsExporting(false); }
@@ -155,15 +151,17 @@ export default function Template1BuilderPage() {
         />
 
         <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
-          <div className={`t1-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
-            <ResumeCanvasT1
-              data={data}
-              onChange={setData}
-              designSettings={design}
-              isPreviewMode={isExporting}
-              onOpenAddSection={handleOpenAddSection}
-            />
-          </div>
+          <PagedEditorShell canvasSelector=".t1-canvas-container">
+            <div className={`t1-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
+              <ResumeCanvasT1
+                data={data}
+                onChange={setData}
+                designSettings={design}
+                isPreviewMode={isExporting}
+                onOpenAddSection={handleOpenAddSection}
+              />
+            </div>
+          </PagedEditorShell>
         </main>
 
         {/* ── Same RightSidebar as ATS ── */}

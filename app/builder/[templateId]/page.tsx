@@ -9,6 +9,8 @@ import AuthModal from './components/AuthModal';
 import DesignSidebar from './components/DesignSidebar';
 import { ResumeData, Section, DesignSettings } from './types';
 import { defaultResumeData, defaultSections } from './defaults';
+import { exportToPdf } from './components/pdfExport';
+import PagedEditorShell from './components/PagedView';
 
 const defaultDesignSettings: DesignSettings = {
   pageMargins: 3,
@@ -97,41 +99,21 @@ export default function BuilderPage() {
 
   const handleLogin = useCallback(async () => {
     setShowAuth(false);
-    showStatus('Preparing direct PDF download...');
-    
-    // Clear active section and enable preview mode to hide placeholders/borders
+    showStatus('Preparing PDF download…');
+
+    // Clear active section and enable preview/export mode to hide placeholders/borders
     setActiveSection(null);
     setIsExportingPdf(true);
-    
-    // Give React plenty of time (800ms) to flush the clean UI state
+
+    // Give React time (800 ms) to flush the clean export UI state
     setTimeout(async () => {
       try {
-        const { toJpeg } = await import('html-to-image');
-        const { jsPDF } = await import('jspdf');
-        
-        const element = document.querySelector('.resume-canvas-wrapper') as HTMLElement;
-        if (!element) throw new Error("Resume canvas not found");
-        
-        // Use JPEG with 0.85 quality to drastically reduce file size from 10MB+ to ~300KB
-        const dataUrl = await toJpeg(element, { 
-          quality: 0.85, 
-          pixelRatio: 2,
-          backgroundColor: '#ffffff'
-        });
-        
-        const pdf = new jsPDF({
-          orientation: 'portrait',
-          unit: 'px',
-          format: 'a4'
-        });
-        
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = (element.offsetHeight * pdfWidth) / element.offsetWidth;
-        
-        pdf.addImage(dataUrl, 'JPEG', 0, 0, pdfWidth, pdfHeight);
-        pdf.save('Professional_Resume.pdf');
-        
-        showStatus('Download complete!');
+        const element = document.querySelector('.resume-canvas-wrapper .canvas-container') as HTMLElement
+          ?? document.querySelector('.resume-canvas-wrapper') as HTMLElement;
+        if (!element) throw new Error('Resume canvas not found');
+
+        await exportToPdf(element, 'Professional_Resume.pdf', (msg) => showStatus(msg));
+        showStatus('✓ Download complete!');
       } catch (err) {
         console.error(err);
         showStatus('Failed to generate PDF.');
@@ -184,19 +166,21 @@ export default function BuilderPage() {
           onChange={(patch) => setDesignSettings(p => ({ ...p, ...patch }))} 
         />
         <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
-          <div className={`resume-canvas-wrapper w-full max-w-[794px] ${isExportingPdf ? 'exporting-pdf' : ''}`}>
-            <ResumeCanvas
-              data={resumeData}
-              sectionOrder={sectionOrder}
-              activeSection={activeSection}
-              onSectionClick={handleSectionClick}
-              onChange={handleChangeData}
-              onSectionsChange={handleSectionsChange}
-              isAtsMode={isAtsMode}
-              isPreviewMode={isExportingPdf}
-              designSettings={designSettings}
-            />
-          </div>
+          <PagedEditorShell canvasSelector=".canvas-container">
+            <div className={`resume-canvas-wrapper w-full max-w-[794px] ${isExportingPdf ? 'exporting-pdf' : ''}`}>
+              <ResumeCanvas
+                data={resumeData}
+                sectionOrder={sectionOrder}
+                activeSection={activeSection}
+                onSectionClick={handleSectionClick}
+                onChange={handleChangeData}
+                onSectionsChange={handleSectionsChange}
+                isAtsMode={isAtsMode}
+                isPreviewMode={isExportingPdf}
+                designSettings={designSettings}
+              />
+            </div>
+          </PagedEditorShell>
         </main>
 
         <div>

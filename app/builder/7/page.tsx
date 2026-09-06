@@ -11,6 +11,8 @@ import RearrangeModalT7 from './components/RearrangeModalT7';
 import { T7ResumeData, T7DesignSettings } from './types';
 import { defaultT7Data, defaultT7DesignSettings } from './defaults';
 import { DesignSettings } from '../[templateId]/types';
+import { exportToPdf } from '../[templateId]/components/pdfExport';
+import PagedEditorShell from '../[templateId]/components/PagedView';
 
 // ─── Type bridge between T7 and shared DesignSidebar ──────────────────────────
 function t7ToAts(d: T7DesignSettings): DesignSettings {
@@ -77,18 +79,10 @@ export default function Template7BuilderPage() {
     setIsExporting(true);
     setTimeout(async () => {
       try {
-        const { toJpeg } = await import('html-to-image');
-        const { jsPDF } = await import('jspdf');
-        // Target the inner resume canvas (not the scroll wrapper)
-        const el = document.querySelector('#t7-export-target .t7-canvas-container') as HTMLElement;
+        const el = document.querySelector('#t7-export-target .t7-canvas-container') as HTMLElement
+          ?? document.querySelector('#t7-export-target') as HTMLElement;
         if (!el) throw new Error('Canvas not found');
-        const dataUrl = await toJpeg(el, { quality: 0.92, pixelRatio: 2, backgroundColor: '#ffffff', skipFonts: false });
-        // A4 dimensions at 96dpi: 794 × 1123px
-        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth();
-        const pageH = pdf.internal.pageSize.getHeight();
-        pdf.addImage(dataUrl, 'JPEG', 0, 0, pageW, pageH);
-        pdf.save('Resume_ClassicPro.pdf');
+        await exportToPdf(el, 'Resume_ClassicPro.pdf', (msg) => showMsg(msg));
         showMsg('✓ Download complete!');
       } catch (err) {
         console.error(err);
@@ -123,14 +117,16 @@ export default function Template7BuilderPage() {
 
         {/* Canvas area — scrolls independently */}
         <main className="flex-1 h-full overflow-y-auto py-8 px-4 flex justify-center">
-          <div id="t7-export-target" className={`t7-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
-            <ResumeCanvasT7
-              data={data}
-              onChange={setData}
-              designSettings={design}
-              isPreviewMode={isExporting}
-            />
-          </div>
+          <PagedEditorShell canvasSelector=".t7-canvas-container">
+            <div id="t7-export-target" className={`t7-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
+              <ResumeCanvasT7
+                data={data}
+                onChange={setData}
+                designSettings={design}
+                isPreviewMode={isExporting}
+              />
+            </div>
+          </PagedEditorShell>
         </main>
 
         <RightSidebar

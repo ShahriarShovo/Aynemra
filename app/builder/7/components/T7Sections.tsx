@@ -78,9 +78,14 @@ export function T7ExperienceSection({ entries, onChange, label, onLabelChange, i
         return (
           <T7DraggableEntry key={exp.id} index={ei} arrKey="exp" onReorder={reorder} isActive={isEntryActive} isPreview={isPreview}>
             <div
-              className={`mb-3 p-1.5 rounded transition-all ${!isPreview ? (isEntryActive ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent hover:border-gray-100') : ''}`}
+              data-page-breakable
+              className={`relative mb-3 ${!isPreview ? 'group cursor-move' : ''}`}
               onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(exp.id); }}
             >
+              {!isPreview && (
+                <div className={`absolute -inset-1.5 rounded pointer-events-none transition-all z-0 ${isEntryActive ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent group-hover:border-gray-100'}`} />
+              )}
+              <div className="relative z-10">
               {isEntryActive && !isPreview && (
                 <T7EntryToolbar
                   onAddEntry={() => onChange([...entries.slice(0, ei + 1), newExp(), ...entries.slice(ei + 1)])}
@@ -154,8 +159,9 @@ export function T7ExperienceSection({ entries, onChange, label, onLabelChange, i
                   ))}
                 </div>
               ))}
+              </div>
             </div>
-            {ei < entries.length - 1 && <div className="border-b border-gray-100 my-1" />}
+            {ei < entries.length - 1 && <div className="border-b border-gray-100 my-1 relative z-10" />}
           </T7DraggableEntry>
         );
       })}
@@ -197,10 +203,14 @@ export function T7EducationSection({ entries, onChange, label, onLabelChange, is
         const isEntryActive = activeEntry === edu.id;
         return (
           <div key={edu.id}
-            className={`flex items-baseline gap-1 flex-wrap mb-1 px-1.5 py-1 rounded transition-all ${!isPreview ? (isEntryActive ? 'border border-brand-green/30 bg-green-50/10' : 'border border-transparent hover:border-gray-100') : ''}`}
+            data-page-breakable
+            className={`relative flex items-baseline gap-1 flex-wrap mb-1 ${!isPreview ? 'group cursor-move' : ''}`}
             onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(edu.id); }}>
+            {!isPreview && (
+              <div className={`absolute -inset-x-1.5 -inset-y-1 rounded pointer-events-none transition-all z-0 ${isEntryActive ? 'border border-brand-green/30 bg-green-50/10' : 'border border-transparent group-hover:border-gray-100'}`} />
+            )}
             {isEntryActive && !isPreview && (
-              <div className="relative w-full">
+              <div className="relative w-full z-20">
                 <T7EntryToolbar
                   onAddEntry={() => onChange([...entries.slice(0, i + 1), newEdu(), ...entries.slice(i + 1)])}
                   onMoveUp={() => { const a = [...entries]; [a[i], a[i-1]] = [a[i-1], a[i]]; onChange(a); }}
@@ -219,7 +229,7 @@ export function T7EducationSection({ entries, onChange, label, onLabelChange, is
               className="text-[10.5px] text-black" />
             <span className="text-[10.5px] text-black">|</span>
             <Ed7 value={edu.gpa} onChange={v => upEntry(i, { gpa: v })} placeholder="CGPA: 0.00/4"
-              className="text-[10.5px] text-black" />
+              className="relative z-10 text-[10.5px] text-black" />
           </div>
         );
       })}
@@ -335,9 +345,13 @@ export function T7LeadershipSection({ entries, onChange, label, onLabelChange, i
         const isEntryActive = activeEntry === ld.id;
         return (
           <div key={ld.id}
-            className={`flex gap-1 items-start mb-1 px-1 py-0.5 rounded transition-all ${!isPreview ? (isEntryActive ? 'border border-brand-green/30 bg-green-50/10' : 'border border-transparent hover:border-gray-100') : ''}`}
+            data-page-breakable
+            className={`relative flex gap-1 items-start mb-1 ${!isPreview ? 'group cursor-move' : ''}`}
             onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(ld.id); }}>
-            <div className="relative flex-1">
+            {!isPreview && (
+              <div className={`absolute -inset-x-1 -inset-y-0.5 rounded pointer-events-none transition-all z-0 ${isEntryActive ? 'border border-brand-green/30 bg-green-50/10' : 'border border-transparent group-hover:border-gray-100'}`} />
+            )}
+            <div className="relative z-10 flex-1">
               {isEntryActive && !isPreview && (
                 <T7EntryToolbar
                   onAddEntry={() => onChange([...entries.slice(0, i + 1), newLeadership(), ...entries.slice(i + 1)])}
@@ -385,8 +399,10 @@ export function T7CustomSection({ label, content, onLabelChange, onContentChange
         />
       )}
       <T7SectionHead label={label} onChange={onLabelChange} isPreview={isPreview} />
-      <Ed7 value={content} onChange={onContentChange} placeholder="Enter content..." multiline
-        className="text-[10px] text-gray-700 leading-relaxed block w-full" />
+      <div data-page-breakable>
+        <Ed7 value={content} onChange={onContentChange} placeholder="Enter content..." multiline
+          className="text-[10px] text-gray-700 leading-relaxed block w-full" />
+      </div>
     </T7SectionWrapper>
   );
 }
