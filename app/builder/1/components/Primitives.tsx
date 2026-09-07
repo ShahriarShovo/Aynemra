@@ -266,7 +266,7 @@ export function SectionWrapper({ id, isActive, isPreview, children, onClick }: {
   );
 }
 
-import DatePickerModal from '../../[templateId]/components/DatePickerModal';
+import DatePickerModal from '../../3/components/DatePickerModal';
 
 // ─── Date Picker Field ─────────────────────────────────────────────────────────
 export function T1DatePeriodField({

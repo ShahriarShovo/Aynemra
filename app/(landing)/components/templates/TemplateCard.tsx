@@ -12,14 +12,23 @@ interface TemplateCardProps {
 
 export default function TemplateCard({ t }: TemplateCardProps) {
   const router = useRouter();
+  const [isNavigating, setIsNavigating] = React.useState(false);
 
   const handleClick = () => {
     if (!t.isAvailable) return;
-    router.push(`/builder/${t.id}`);
+    setIsNavigating(true);
+    router.push(`/builder/template-${t.id}`);
   };
 
   return (
-    <div className="group/card relative w-[260px] sm:w-[300px] shrink-0 rounded-[26px] border border-[#E5ECF4] bg-[#F6F8FB] p-3 shadow-[0_18px_35px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#EFF4F8] hover:bg-[#EFF4F8] hover:shadow-[0_22px_45px_rgba(15,23,42,0.12)]">
+    <>
+      {isNavigating && (
+        <div className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white/70 backdrop-blur-md transition-all duration-300">
+          <span className="loader scale-150"></span>
+          <p className="mt-8 text-lg font-medium text-gray-700 animate-pulse">Loading template...</p>
+        </div>
+      )}
+      <div className="group/card relative w-[260px] sm:w-[300px] shrink-0 rounded-[26px] border border-[#E5ECF4] bg-[#F6F8FB] p-3 shadow-[0_18px_35px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#EFF4F8] hover:bg-[#EFF4F8] hover:shadow-[0_22px_45px_rgba(15,23,42,0.12)]">
       <div className="overflow-hidden rounded-[20px] border border-[#E5ECF4] bg-white p-2 transition-colors duration-300 group-hover/card:border-[#EFF4F8]">
         <div className="relative aspect-[1/1.42] w-full overflow-hidden rounded-[16px]">
           <Image
@@ -37,13 +46,15 @@ export default function TemplateCard({ t }: TemplateCardProps) {
           <div className="absolute inset-x-0 bottom-0 z-10 flex justify-center overflow-hidden pb-4">
             <button
               onClick={handleClick}
-              className="pointer-events-none translate-y-8 rounded-xl bg-[#2DC08D] px-5 py-2.5 text-[12px] font-bold text-white opacity-0 shadow-lg shadow-emerald-200 transition-all duration-300 group-hover/card:pointer-events-auto group-hover/card:translate-y-0 group-hover/card:opacity-100 hover:bg-[#25A175]"
+              disabled={isNavigating}
+              className="pointer-events-none translate-y-8 rounded-xl bg-[#2DC08D] px-5 py-2.5 text-[12px] font-bold text-white opacity-0 shadow-lg shadow-emerald-200 transition-all duration-300 group-hover/card:pointer-events-auto group-hover/card:translate-y-0 group-hover/card:opacity-100 hover:bg-[#25A175] flex items-center justify-center min-w-[170px]"
             >
-              Start With This Template
+              {isNavigating ? "Starting..." : "Start With This Template"}
             </button>
           </div>
         </div>
       </div>
     </div>
+    </>
   );
 }

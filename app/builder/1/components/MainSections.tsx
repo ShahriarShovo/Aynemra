@@ -79,13 +79,15 @@ export function ExperienceSection({ entries, onChange, onDelete, onMoveSection, 
           onMoveUp={() => onChange(moveArr(entries, i, -1))} onMoveDown={() => onChange(moveArr(entries, i, 1))}
           onDelete={() => { onChange(entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
           onAddEntry={addNew} onReorder={(f, t) => onChange(reorder(entries, f, t))}>
-          <div className="flex items-baseline justify-between gap-2">
-            <EdLight value={exp.title} onChange={v => up(i, { title: v })} placeholder="Job Title" className="text-[11px] font-bold text-gray-800 flex-1 min-w-0" />
-            <T1DatePeriodField value={exp.datePeriod} onChange={v => up(i, { datePeriod: v })} accentColor={accentColor} isPreview={isPreview} />
+          <div data-page-breakable>
+            <div className="flex items-baseline justify-between gap-2">
+              <EdLight value={exp.title} onChange={v => up(i, { title: v })} placeholder="Job Title" className="text-[11px] font-bold text-gray-800 flex-1 min-w-0" />
+              <T1DatePeriodField value={exp.datePeriod} onChange={v => up(i, { datePeriod: v })} accentColor={accentColor} isPreview={isPreview} />
+            </div>
+            <EdLight value={exp.company} onChange={v => up(i, { company: v })} placeholder="Company Name" className="text-[10px] font-semibold mb-1" style={{ color: accentColor }} />
           </div>
-          <EdLight value={exp.company} onChange={v => up(i, { company: v })} placeholder="Company Name" className="text-[10px] font-semibold mb-1" style={{ color: accentColor }} />
           {exp.bullets.map((b, bi) => (
-            <div key={bi} className="flex gap-1.5 items-start mt-0.5">
+            <div key={bi} data-page-breakable className="flex gap-1.5 items-start mt-0.5">
               <span className="text-[10px] mt-0.5 shrink-0" style={{ color: accentColor }}>•</span>
               <EdLight value={b} onChange={v => { const bl = [...exp.bullets]; bl[bi] = v; up(i, { bullets: bl }); }}
                 multiline placeholder="Describe your achievement..." className="text-[10px] text-gray-600 flex-1 leading-relaxed" />
@@ -134,13 +136,15 @@ export function EducationSection({ entries, onChange, onDelete, onMoveSection, i
           onMoveUp={() => onChange(moveArr(entries, i, -1))} onMoveDown={() => onChange(moveArr(entries, i, 1))}
           onDelete={() => { onChange(entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
           onAddEntry={addNew} onReorder={(f, t) => onChange(reorder(entries, f, t))}>
-          <div className="flex items-baseline justify-between gap-2">
-            <EdLight value={edu.degree} onChange={v => up(i, { degree: v })} placeholder="Degree / Field" className="text-[11px] font-bold text-gray-800 flex-1 min-w-0" />
-            <T1DatePeriodField value={edu.datePeriod} onChange={v => up(i, { datePeriod: v })} accentColor={accentColor} isPreview={isPreview} />
+          <div data-page-breakable>
+            <div className="flex items-baseline justify-between gap-2">
+              <EdLight value={edu.degree} onChange={v => up(i, { degree: v })} placeholder="Degree / Field" className="text-[11px] font-bold text-gray-800 flex-1 min-w-0" />
+              <T1DatePeriodField value={edu.datePeriod} onChange={v => up(i, { datePeriod: v })} accentColor={accentColor} isPreview={isPreview} />
+            </div>
+            <EdLight value={edu.school} onChange={v => up(i, { school: v })} placeholder="Institution" className="text-[10px] font-semibold mb-1" style={{ color: accentColor }} />
           </div>
-          <EdLight value={edu.school} onChange={v => up(i, { school: v })} placeholder="Institution" className="text-[10px] font-semibold mb-1" style={{ color: accentColor }} />
           {edu.bullets.map((b, bi) => (
-            <div key={bi} className="flex gap-1.5 items-start mt-0.5">
+            <div key={bi} data-page-breakable className="flex gap-1.5 items-start mt-0.5">
               <span className="text-[10px] mt-0.5 shrink-0" style={{ color: accentColor }}>•</span>
               <EdLight value={b} onChange={v => { const bl = [...edu.bullets]; bl[bi] = v; up(i, { bullets: bl }); }}
                 multiline placeholder="Achievement" className="text-[10px] text-gray-600 flex-1 leading-relaxed" />
@@ -211,17 +215,19 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
           onMoveUp={() => upEntries(moveArr(section.entries, i, -1))} onMoveDown={() => upEntries(moveArr(section.entries, i, 1))}
           onDelete={() => { upEntries(section.entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
           onAddEntry={addNew} onReorder={(f, t) => upEntries(reorder(section.entries, f, t))}>
-          <div className="flex items-baseline justify-between gap-2">
-            <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, title: v } : x))}
-              placeholder="Title" className="text-[11px] font-bold text-gray-800 flex-1" />
-            <T1DatePeriodField value={en.datePeriod ?? ''} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, datePeriod: v } : x))} accentColor={accentColor} isPreview={isPreview} />
+          <div data-page-breakable>
+            <div className="flex items-baseline justify-between gap-2">
+              <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, title: v } : x))}
+                placeholder="Title" className="text-[11px] font-bold text-gray-800 flex-1" />
+              <T1DatePeriodField value={en.datePeriod ?? ''} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, datePeriod: v } : x))} accentColor={accentColor} isPreview={isPreview} />
+            </div>
+            {en.subtitle !== undefined && (
+              <EdLight value={en.subtitle} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, subtitle: v } : x))}
+                placeholder="Subtitle" className="text-[10px] font-medium mb-1" style={{ color: accentColor }} />
+            )}
           </div>
-          {en.subtitle !== undefined && (
-            <EdLight value={en.subtitle} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, subtitle: v } : x))}
-              placeholder="Subtitle" className="text-[10px] font-medium mb-1" style={{ color: accentColor }} />
-          )}
           {en.bullets.map((b, bi) => (
-            <div key={bi} className="flex gap-1.5 items-start mt-0.5">
+            <div key={bi} data-page-breakable className="flex gap-1.5 items-start mt-0.5">
               <span className="text-[10px] mt-0.5 shrink-0" style={{ color: accentColor }}>•</span>
               <EdLight value={b} onChange={v => { const bl = [...en.bullets]; bl[bi] = v; upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: bl } : x)); }}
                 multiline placeholder="Detail" className="text-[10px] text-gray-600 flex-1 leading-relaxed" />
@@ -270,10 +276,10 @@ export function KeyAchievementsSection({ entries, onChange, onDelete, onMoveSect
           onMoveUp={() => onChange(moveArr(entries, i, -1))} onMoveDown={() => onChange(moveArr(entries, i, 1))}
           onDelete={() => { onChange(entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
           onAddEntry={addNew} onReorder={(f, t) => onChange(reorder(entries, f, t))}>
-          <div>
+          <div data-page-breakable>
             <EdLight value={ach.title} onChange={v => up(i, { title: v })} placeholder="Achievement Title" className="text-[11px] font-bold text-gray-800 mb-0.5" />
+            <EdLight value={ach.description} onChange={v => up(i, { description: v })} multiline placeholder="Description" className="text-[10px] text-gray-600 leading-relaxed" />
           </div>
-          <EdLight value={ach.description} onChange={v => up(i, { description: v })} multiline placeholder="Description" className="text-[10px] text-gray-600 leading-relaxed" />
         </EntryBlock>
       ))}
       {!isPreview && <AddBtn onClick={addNew} label="Add Achievement" />}
@@ -309,11 +315,13 @@ export function CertificationSection({ entries, onChange, onDelete, onMoveSectio
           onMoveUp={() => onChange(moveArr(entries, i, -1))} onMoveDown={() => onChange(moveArr(entries, i, 1))}
           onDelete={() => { onChange(entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
           onAddEntry={addNew} onReorder={(f, t) => onChange(reorder(entries, f, t))}>
-          <div>
-            <EdLight value={cert.courseTitle} onChange={v => up(i, { courseTitle: v })} placeholder="Course Title" className="text-[11px] font-bold text-gray-800" />
-          </div>
-          <div>
-            <EdLight value={cert.institution} onChange={v => up(i, { institution: v })} placeholder="Institution" className="text-[10px] font-semibold mt-0.5" style={{ color: accentColor }} />
+          <div data-page-breakable>
+            <div>
+              <EdLight value={cert.courseTitle} onChange={v => up(i, { courseTitle: v })} placeholder="Course Title" className="text-[11px] font-bold text-gray-800" />
+            </div>
+            <div>
+              <EdLight value={cert.institution} onChange={v => up(i, { institution: v })} placeholder="Institution" className="text-[10px] font-semibold mt-0.5" style={{ color: accentColor }} />
+            </div>
           </div>
         </EntryBlock>
       ))}

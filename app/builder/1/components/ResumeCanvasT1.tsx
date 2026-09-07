@@ -5,7 +5,7 @@ import { T1ResumeData, T1DesignSettings, CustomSection } from '../types';
 import { EdDark } from './Primitives';
 import { ContactSection, SkillsSection, LanguagesSection, HobbiesSection } from './SidebarSections';
 import { SummarySection, ExperienceSection, EducationSection, CustomSectionBlock, KeyAchievementsSection, CertificationSection } from './MainSections';
-import SectionDivider from '../../[templateId]/components/SectionDivider';
+import SectionDivider from '../../3/components/SectionDivider';
 
 
 import T1HeaderSettingsPanel from './T1HeaderSettingsPanel';
