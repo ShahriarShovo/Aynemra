@@ -1,0 +1,165 @@
+'use client';
+import React, { useState, useCallback, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import BuilderNavbar from '../template-3/components/BuilderNavbar';
+import RightSidebar from '../template-3/components/RightSidebar';
+import DesignSidebar from '../template-3/components/DesignSidebar';
+import AuthModal from '../template-3/components/AuthModal';
+import ResumeCanvasT2 from './components/ResumeCanvasT2';
+import PreviewModalT2 from './components/PreviewModalT2';
+import RearrangeModalT2 from './components/RearrangeModalT2';
+import { T2ResumeData, T2DesignSettings } from './types';
+import { defaultT2Data, defaultT2DesignSettings } from './defaults';
+import { DesignSettings } from '../template-3/types';
+import { exportToPdf } from '../template-3/components/pdfExport';
+import PagedEditorShell from '../template-3/components/PagedView';
+
+// ─── Type bridge between T2 and shared DesignSidebar ──────────────────────────
+function t2ToAts(d: T2DesignSettings): DesignSettings {
+  return {
+    pageMargins: d.pageMargins,
+    sectionSpacing: d.sectionSpacing,
+    themeColor: d.accentColor,
+    fontFamily: d.fontFamily,
+    fontSize: d.fontSize,
+    lineHeight: d.lineHeight,
+    backgroundPattern: d.backgroundPattern,
+    showBranding: d.showBranding,
+    signatureUrl: d.signatureUrl,
+  };
+}
+function applyAtsPatch(patch: Partial<DesignSettings>, prev: T2DesignSettings): T2DesignSettings {
+  return {
+    ...prev,
+    ...(patch.themeColor !== undefined && { accentColor: patch.themeColor }),
+    ...(patch.fontFamily !== undefined && { fontFamily: patch.fontFamily }),
+    ...(patch.fontSize !== undefined && { fontSize: patch.fontSize }),
+    ...(patch.pageMargins !== undefined && { pageMargins: patch.pageMargins }),
+    ...(patch.sectionSpacing !== undefined && { sectionSpacing: patch.sectionSpacing }),
+    ...(patch.lineHeight !== undefined && { lineHeight: patch.lineHeight }),
+    ...(patch.backgroundPattern !== undefined && { backgroundPattern: patch.backgroundPattern }),
+    ...(patch.showBranding !== undefined && { showBranding: patch.showBranding }),
+    ...(patch.signatureUrl !== undefined && { signatureUrl: patch.signatureUrl }),
+  };
+}
+
+// ─── Build rearrange sections ─────────────────────────────────────────────────
+function buildRearrangeSections(data: T2ResumeData) {
+  return data.sectionOrder.map(id => ({
+    id,
+    label: data.sectionLabels?.[id] ?? id,
+    locked: false,
+  }));
+}
+
+// ─── Page Component ───────────────────────────────────────────────────────────
+export default function Template7BuilderPage() {
+  const router = useRouter();
+  const [data, setData] = useState<T2ResumeData>(defaultT2Data);
+  const [design, setDesign] = useState<T2DesignSettings>(defaultT2DesignSettings);
+  const [showDesign, setShowDesign] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [showRearrange, setShowRearrange] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!status) return;
+    const t = setTimeout(() => setStatus(null), 2400);
+    return () => clearTimeout(t);
+  }, [status]);
+
+  const showMsg = useCallback((msg: string) => setStatus(msg), []);
+
+  // ─── PDF Export ─────────────────────────────────────────────────────────────
+  const handleDownload = useCallback(async () => {
+    setShowAuth(false);
+    showMsg('Preparing PDF download…');
+    setIsExporting(true);
+    setTimeout(async () => {
+      try {
+        const el = document.querySelector('#t2-export-target .t2-inner-canvas') as HTMLElement
+          ?? document.querySelector('#t2-export-target .t2-canvas-container') as HTMLElement
+          ?? document.querySelector('#t2-export-target') as HTMLElement;
+        if (!el) throw new Error('Canvas not found');
+        await exportToPdf(el, 'Resume_ClassicPro.pdf', (msg) => showMsg(msg));
+        showMsg('✓ Download complete!');
+      } catch (err) {
+        console.error(err);
+        showMsg('Failed to generate PDF — please try again.');
+      } finally { setIsExporting(false); }
+    }, 800);
+  }, [showMsg]);
+
+  return (
+    <div className="flex flex-col h-screen bg-[#F5F5F5] overflow-hidden">
+      <BuilderNavbar
+        onRearrange={() => setShowRearrange(true)}
+        onFixResume={() => showMsg('ATS check complete — template is clean.')}
+        onCheckTailor={() => showMsg('Review your summary against the role description.')}
+        onTemplates={() => router.push('/#templates')}
+        onDesign={() => setShowDesign(v => !v)}
+      />
+
+      {/* Main row — each column independently scrolls */}
+      <div className="flex flex-1 min-h-0">
+        {/* Design sidebar — scrolls independently */}
+        {showDesign && (
+          <aside className="h-full overflow-y-auto shrink-0">
+            <DesignSidebar
+              isOpen={showDesign}
+              onClose={() => setShowDesign(false)}
+              settings={t2ToAts(design)}
+              onChange={patch => setDesign(prev => applyAtsPatch(patch, prev))}
+            />
+          </aside>
+        )}
+
+        {/* Canvas area — scrolls independently */}
+        <main className="flex-1 h-full overflow-y-auto py-8 px-4 flex justify-center">
+          <PagedEditorShell canvasSelector=".t2-canvas-container">
+            <div id="t2-export-target" className={`t2-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
+              <ResumeCanvasT2
+                data={data}
+                onChange={setData}
+                designSettings={design}
+                isPreviewMode={isExporting}
+              />
+            </div>
+          </PagedEditorShell>
+        </main>
+
+        <RightSidebar
+          onPreview={() => setShowPreview(true)}
+          onDownload={() => setShowAuth(true)}
+          onShareLink={() => showMsg('Shareable link — coming soon.')}
+          onShare={() => showMsg('Share options — coming soon.')}
+          onPremium={() => showMsg('Premium features coming in the next release.')}
+        />
+      </div>
+
+      {/* Status Toast */}
+      {status && (
+        <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full border border-brand-green/15 bg-white/95 px-5 py-2 text-[12px] font-medium text-brand-charcoal shadow-lg backdrop-blur-sm whitespace-nowrap">
+          {status}
+        </div>
+      )}
+
+      {/* Modals */}
+      <PreviewModalT2 isOpen={showPreview} onClose={() => setShowPreview(false)} data={data} designSettings={design} />
+      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={handleDownload} />
+
+      {showRearrange && (
+        <RearrangeModalT2
+          sections={buildRearrangeSections(data)}
+          onReorder={reordered => setData(prev => ({
+            ...prev,
+            sectionOrder: reordered.map(s => s.id),
+          }))}
+          onClose={() => setShowRearrange(false)}
+        />
+      )}
+    </div>
+  );
+}

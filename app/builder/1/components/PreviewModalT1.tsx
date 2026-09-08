@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ResumeCanvasT1 from '../../1/components/ResumeCanvasT1';
 import { T1ResumeData, T1DesignSettings } from '../../1/types';
+import PagedEditorShell from '../../3/components/PagedView';
 
 const A4_PX = Math.round(794 * (297 / 210)); // ≈ 1123 px
 
@@ -15,6 +16,18 @@ interface Props {
 export default function PreviewModalT1({ isOpen, onClose, data, designSettings }: Props) {
   const measureRef = useRef<HTMLDivElement>(null);
   const [pageCount, setPageCount] = useState(1);
+  const [scale, setScale] = useState(1);
+
+  // Responsive scale
+  useEffect(() => {
+    const handleResize = () => {
+      const available = window.innerWidth - 32; // 16px padding on each side
+      setScale(Math.min(1, available / 794));
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
@@ -65,21 +78,23 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
         style={{ position: 'fixed', top: 0, left: '-900px', width: 794, visibility: 'hidden', pointerEvents: 'none' }}
         aria-hidden="true"
       >
-        <ResumeCanvasT1 data={data} onChange={() => {}} designSettings={designSettings} isPreviewMode />
+        <PagedEditorShell canvasSelector=".t1-canvas-container" showGaps={false}>
+          <ResumeCanvasT1 data={data} onChange={() => {}} designSettings={designSettings} isPreviewMode={true} />
+        </PagedEditorShell>
       </div>
 
       {/* Pages */}
       <div
         className="flex flex-col items-center gap-6 py-16 px-4"
-        style={{ minHeight: '100%' }}
+        style={{ minHeight: '100%', transform: `scale(${scale})`, transformOrigin: 'top center' }}
         onClick={e => e.stopPropagation()}
       >
         {Array.from({ length: pageCount }, (_, pageIdx) => (
           <div
             key={pageIdx}
-            className="w-full flex-shrink-0"
+            className="flex-shrink-0"
             style={{
-              maxWidth: 794,
+              width: 794,
               height: A4_PX,
               overflow: 'hidden',
               position: 'relative',
@@ -92,7 +107,9 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
               {pageIdx + 1} / {pageCount}
             </div>
             <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(-${pageIdx * A4_PX}px)` }}>
-              <ResumeCanvasT1 data={data} onChange={() => {}} designSettings={designSettings} isPreviewMode />
+              <PagedEditorShell canvasSelector=".t1-canvas-container" showGaps={false}>
+                <ResumeCanvasT1 data={data} onChange={() => {}} designSettings={designSettings} isPreviewMode={true} />
+              </PagedEditorShell>
             </div>
           </div>
         ))}

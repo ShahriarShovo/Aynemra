@@ -85,3 +85,32 @@
 .preview-mode .group:hover .action-bar {
   display: none !important;
 }
+.loader {
+  --color-1: #2DC08D;
+  --size: 1.15px;
+
+  width: calc(48 * var(--size));
+  height: calc(48 * var(--size));
+  display: inline-block;
+  position: relative;
+  color: var(--color-1);
+  border: calc(1 * var(--size)) solid;
+  box-sizing: border-box;
+  animation: fill 2s linear infinite alternate;
+}
+
+@keyframes fill {
+  0% {
+    box-shadow: 0 0 inset;
+  }
+  100% {
+    box-shadow: 0 calc(-48 * var(--size)) inset;
+  }
+}
+
+/* ── PDF Export: hide break indicators during capture ── */
+body.pdf-exporting .pdf-hide,
+body.pdf-exporting [data-page-break-line] {
+  display: none !important;
+  visibility: hidden !important;
+}
