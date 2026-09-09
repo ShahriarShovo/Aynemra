@@ -1,0 +1,155 @@
+"use client";
+import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+
+const CheckIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="flex-shrink-0">
+    <circle cx="12" cy="12" r="12" fill="#2DC08D"/>
+    <path d="M16.5 8L10 14.5L7.5 12" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+export default function PricingAdvertisement() {
+  const [isVisible, setIsVisible] = useState(false);
+  const [pricing, setPricing] = useState({ oldPrice: "$9.99", newPrice: "$1.99" });
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    // Determine user region by timezone for dynamic pricing
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz === "Asia/Dhaka") {
+        setPricing({ oldPrice: "৳999", newPrice: "৳199" });
+      } else if (tz === "Asia/Calcutta" || tz === "Asia/Kolkata") {
+        setPricing({ oldPrice: "₹999", newPrice: "₹199" });
+      } else if (tz === "Europe/London") {
+        setPricing({ oldPrice: "£9.99", newPrice: "£1.99" });
+      } else if (tz.startsWith("Europe/")) {
+        setPricing({ oldPrice: "€9.99", newPrice: "€1.99" });
+      } else if (tz.startsWith("Australia/")) {
+        setPricing({ oldPrice: "A$14.99", newPrice: "A$2.99" });
+      } else if (tz.startsWith("America/Toronto") || tz.startsWith("America/Vancouver")) {
+        setPricing({ oldPrice: "C$12.99", newPrice: "C$2.49" });
+      } else {
+        // Fallback to standard USD
+        setPricing({ oldPrice: "$9.99", newPrice: "$1.99" });
+      }
+    } catch (e) {
+      console.warn("Could not determine timezone, falling back to USD.");
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.2 }
+    );
+    
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+    
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section 
+      ref={sectionRef}
+      className="relative w-full py-24 bg-[#0A0F16] flex flex-col items-center justify-center overflow-hidden"
+      id="pricing-advertisement"
+    >
+      <div className={`flex flex-col items-center text-center z-10 transition-all duration-1000 transform transform-gpu will-change-transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        
+        {/* Top Badge */}
+        <div className="border border-[#1A2533] rounded-full px-4 py-1.5 mb-6">
+          <span className="text-[#8492A6] text-xs font-bold tracking-widest uppercase">
+            Limited Time Offer
+          </span>
+        </div>
+
+        {/* Headlines */}
+        <h2 className="text-3xl md:text-4xl font-bold text-white font-heading leading-tight mb-2">
+          20+ resume templates.
+          <br />
+          One-time price.
+        </h2>
+
+        {/* Pricing */}
+        <div className="flex items-center justify-center gap-4 mt-6 mb-8">
+          <span className="text-[#475569] text-3xl md:text-4xl font-bold line-through font-heading relative top-1 transition-opacity duration-300">
+            {pricing.oldPrice}
+          </span>
+          <span className="text-[#2DC08D] text-6xl md:text-7xl font-extrabold font-heading leading-none transition-opacity duration-300">
+            {pricing.newPrice}
+          </span>
+        </div>
+
+        {/* Save Badge */}
+        <div className="bg-[#2DC08D] text-white font-bold text-sm px-6 py-2 rounded-full mb-12 shadow-[0_0_15px_rgba(45,192,141,0.4)]">
+          SAVE 80% TODAY
+        </div>
+      </div>
+
+      {/* Fanned Images */}
+      <div className="relative w-full max-w-[800px] h-[300px] md:h-[400px] flex justify-center items-center mt-4 mb-16">
+        
+        {/* Left Template */}
+        <div className={`absolute w-[180px] md:w-[260px] transition-all duration-1000 delay-200 transform transform-gpu will-change-transform z-10 ${isVisible ? 'translate-x-[-100px] md:translate-x-[-160px] rotate-[-12deg] opacity-100 scale-95' : 'translate-x-0 rotate-0 opacity-0 scale-90'}`}>
+          <div className="rounded-xl overflow-hidden shadow-2xl border border-gray-800 bg-[#1A202C]">
+             <Image src="/landing_page/templates/template-2.png" width={400} height={560} alt="Resume Template 2" className="w-full h-auto" unoptimized />
+          </div>
+        </div>
+
+        {/* Right Template */}
+        <div className={`absolute w-[180px] md:w-[260px] transition-all duration-1000 delay-300 transform transform-gpu will-change-transform z-10 ${isVisible ? 'translate-x-[100px] md:translate-x-[160px] rotate-[12deg] opacity-100 scale-95' : 'translate-x-0 rotate-0 opacity-0 scale-90'}`}>
+          <div className="rounded-xl overflow-hidden shadow-2xl border border-gray-800 bg-[#1A202C]">
+             <Image src="/landing_page/templates/template-3.png" width={400} height={560} alt="Resume Template 3" className="w-full h-auto" unoptimized />
+          </div>
+        </div>
+
+        {/* Center Template */}
+        <div className={`absolute w-[200px] md:w-[280px] transition-all duration-1000 delay-500 transform transform-gpu will-change-transform z-20 ${isVisible ? 'translate-y-[-20px] opacity-100 scale-100' : 'translate-y-10 opacity-0 scale-90'}`}>
+          <div className="rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-gray-700 bg-white">
+             <Image src="/landing_page/templates/template-1.png" width={450} height={630} alt="Resume Template 1" className="w-full h-auto" unoptimized />
+          </div>
+        </div>
+        
+      </div>
+
+      <div className={`flex flex-col items-center z-10 w-full max-w-3xl px-6 transition-all duration-1000 delay-700 transform transform-gpu will-change-transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        
+        {/* Features Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4 mb-10 w-full">
+          <div className="flex items-center gap-3">
+            <CheckIcon />
+            <span className="text-white text-[15px] font-medium">20+ editable Word files</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <CheckIcon />
+            <span className="text-white text-[15px] font-medium">Recruiter-ready formats</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <CheckIcon />
+            <span className="text-white text-[15px] font-medium">For every career stage</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <CheckIcon />
+            <span className="text-white text-[15px] font-medium">India, GCC & Europe ready</span>
+          </div>
+        </div>
+
+        {/* CTA Button */}
+        <a 
+          href="#templates"
+          className="bg-[#2DC08D] hover:bg-[#25A277] text-white px-10 py-4 rounded-full text-lg font-bold transition-all shadow-[0_8px_30px_rgba(45,192,141,0.3)] hover:shadow-[0_10px_40px_rgba(45,192,141,0.5)] hover:-translate-y-1 transform transform-gpu"
+        >
+          GET THE DEAL NOW
+        </a>
+
+      </div>
+      
+    </section>
+  );
+}
