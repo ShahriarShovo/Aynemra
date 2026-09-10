@@ -11,8 +11,9 @@ import RearrangeModalT2 from './components/RearrangeModalT2';
 import { T2ResumeData, T2DesignSettings } from './types';
 import { defaultT2Data, defaultT2DesignSettings } from './defaults';
 import { DesignSettings } from '../template-3/types';
-import { exportToPdf } from '../template-3/components/pdfExport';
+import { exportResumePDF } from './components/pdfExport';
 import PagedEditorShell from '../template-3/components/PagedView';
+import { A4_W } from './a4';
 
 // ─── Type bridge between T2 and shared DesignSidebar ──────────────────────────
 function t2ToAts(d: T2DesignSettings): DesignSettings {
@@ -79,11 +80,9 @@ export default function Template7BuilderPage() {
     setIsExporting(true);
     setTimeout(async () => {
       try {
-        const el = document.querySelector('#t2-export-target .t2-inner-canvas') as HTMLElement
-          ?? document.querySelector('#t2-export-target .t2-canvas-container') as HTMLElement
-          ?? document.querySelector('#t2-export-target') as HTMLElement;
+        const el = document.querySelector('.t2-canvas-container') as HTMLElement;
         if (!el) throw new Error('Canvas not found');
-        await exportToPdf(el, 'Resume_ClassicPro.pdf', (msg) => showMsg(msg));
+        await exportResumePDF(el, 'Resume_ClassicPro.pdf', (msg) => showMsg(msg));
         showMsg('✓ Download complete!');
       } catch (err) {
         console.error(err);
@@ -117,17 +116,23 @@ export default function Template7BuilderPage() {
         )}
 
         {/* Canvas area — scrolls independently */}
-        <main className="flex-1 h-full overflow-y-auto py-8 px-4 flex justify-center">
-          <PagedEditorShell canvasSelector=".t2-canvas-container">
-            <div id="t2-export-target" className={`t2-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
-              <ResumeCanvasT2
-                data={data}
-                onChange={setData}
-                designSettings={design}
-                isPreviewMode={isExporting}
-              />
+        <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
+          {/* wrapper exposes the scaled footprint; inner has the true A4 layout */}
+          <div style={{ width: A4_W * 1 }}>
+            <div
+              style={{ width: A4_W, transform: `scale(1)`, transformOrigin: 'top left' }}
+              className={isExporting ? 'pointer-events-none' : ''}
+            >
+              <PagedEditorShell canvasSelector=".t2-canvas-container">
+                <ResumeCanvasT2
+                  data={data}
+                  onChange={setData}
+                  designSettings={design}
+                  isPreviewMode={isExporting}
+                />
+              </PagedEditorShell>
             </div>
-          </PagedEditorShell>
+          </div>
         </main>
 
         <RightSidebar

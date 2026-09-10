@@ -108,8 +108,7 @@ export default function BuilderPage() {
     // Give React time (800 ms) to flush the clean export UI state
     setTimeout(async () => {
       try {
-        const element = document.querySelector('.resume-canvas-wrapper .canvas-container') as HTMLElement
-          ?? document.querySelector('.resume-canvas-wrapper') as HTMLElement;
+        const element = document.querySelector('.canvas-container') as HTMLElement;
         if (!element) throw new Error('Resume canvas not found');
 
         await exportToPdf(element, 'Professional_Resume.pdf', (msg) => showStatus(msg));
@@ -167,7 +166,7 @@ export default function BuilderPage() {
         />
         <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
           <PagedEditorShell canvasSelector=".canvas-container">
-            <div className={`resume-canvas-wrapper w-full max-w-[794px] ${isExportingPdf ? 'exporting-pdf' : ''}`}>
+            <div className={`resume-canvas-wrapper w-full max-w-[794px] flex justify-center ${isExportingPdf ? 'exporting-pdf' : ''}`}>
               <ResumeCanvas
                 data={resumeData}
                 sectionOrder={sectionOrder}

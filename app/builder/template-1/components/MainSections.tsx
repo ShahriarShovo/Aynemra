@@ -29,7 +29,6 @@ function EntryBlock({ id, index, arrKey, isActive, isPreview, onActivate, onMove
       <div
         onClick={e => { e.stopPropagation(); onActivate(); }}
         data-entry-id={id}
-        data-page-breakable
         className={`relative mb-2 ${!isPreview ? 'group cursor-move' : ''}`}
       >
         {!isPreview && (

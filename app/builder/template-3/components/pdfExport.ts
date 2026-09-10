@@ -3,10 +3,11 @@
  *
  * Strategy:
  * 1. Find the inner resume canvas element (no break-line overlays)
- * 2. Temporarily hide all PagedEditorShell break-line indicators
- * 3. Capture the canvas at 2× pixelRatio
- * 4. Slice the image into A4 pages (each slice = 794 × 1123 px equiv.)
- * 5. Restore everything
+ * 2. Temporarily strip CSS transform (scale) so html-to-image captures at 1:1
+ * 3. Temporarily hide all PagedEditorShell break-line indicators
+ * 4. Capture the canvas at 2× pixelRatio
+ * 5. Slice the image into A4 pages (each slice = 794 × 1123 px equiv.)
+ * 6. Restore everything
  */
 
 export const A4_PAGE_HEIGHT_PX = Math.round(794 * (297 / 210)); // ≈ 1123 px
@@ -19,7 +20,16 @@ export async function exportToPdf(
   const { toPng } = await import('html-to-image');
   const { jsPDF } = await import('jspdf');
 
-  // ── 1. Hide all page-break visual indicators ─────────────────────────────────
+  // ── 1. Strip CSS transform so html-to-image sees the true 1:1 layout ─────────
+  // Editor applies transform:scale(fontScale) for the font-size preview feature.
+  // html-to-image captures the element at its CSS dimensions, not visual dimensions,
+  // so the transform must be removed during capture to get the correct layout.
+  const prevTransform = element.style.transform;
+  const prevTransformOrigin = element.style.transformOrigin;
+  element.style.transform = 'none';
+  element.style.transformOrigin = '';
+
+  // ── 2. Hide all page-break visual indicators ─────────────────────────────────
   const hidden: { el: HTMLElement; prev: string }[] = [];
   document.querySelectorAll<HTMLElement>('[data-page-break-line]').forEach(el => {
     hidden.push({ el, prev: el.style.visibility });
@@ -27,16 +37,17 @@ export async function exportToPdf(
   });
 
   try {
-    // ── 2. Capture at natural (unscaled) element dimensions ───────────────────
+    // ── 3. Capture at natural (unscaled) element dimensions ───────────────────
+    const pixelRatio = 2;
     const dataUrl = await toPng(element, {
-      pixelRatio: 2,
+      pixelRatio,
       backgroundColor: '#ffffff',
       width: element.offsetWidth,
       height: element.scrollHeight,
       skipAutoScale: true,
     });
 
-    // ── 3. Build the PDF ──────────────────────────────────────────────────────
+    // ── 4. Build the PDF ──────────────────────────────────────────────────────
     const img = await loadImage(dataUrl);
     const naturalW = img.naturalWidth;
     const naturalH = img.naturalHeight;
@@ -45,8 +56,9 @@ export async function exportToPdf(
     const pageW_mm = pdf.internal.pageSize.getWidth();  // 210 mm
     const pageH_mm = pdf.internal.pageSize.getHeight(); // 297 mm
 
-    // pageH_px: how many captured pixels = one A4 page height
-    const pageH_px = Math.round((naturalW / pageW_mm) * pageH_mm);
+    // pageH_px MUST perfectly match the A4_PX constant used by PagedView
+    // multiplied by the pixelRatio to prevent sub-pixel drift across multiple pages
+    const pageH_px = A4_PAGE_HEIGHT_PX * pixelRatio;
     const totalPages = Math.ceil(naturalH / pageH_px);
 
     for (let page = 0; page < totalPages; page++) {
@@ -69,7 +81,9 @@ export async function exportToPdf(
 
     pdf.save(filename);
   } finally {
-    // ── 4. Restore hidden elements ────────────────────────────────────────────
+    // ── 5. Restore transform and hidden elements ──────────────────────────────
+    element.style.transform = prevTransform;
+    element.style.transformOrigin = prevTransformOrigin;
     hidden.forEach(({ el, prev }) => { el.style.visibility = prev; });
   }
 }

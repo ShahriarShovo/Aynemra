@@ -120,9 +120,7 @@ export default function Template1BuilderPage() {
     setIsExporting(true);
     setTimeout(async () => {
       try {
-        const el = document.querySelector('.t1-canvas-wrapper .t1-inner-canvas') as HTMLElement
-          ?? document.querySelector('.t1-canvas-wrapper .t1-canvas-container') as HTMLElement
-          ?? document.querySelector('.t1-canvas-wrapper') as HTMLElement;
+        const el = document.querySelector('.t1-canvas-container') as HTMLElement;
         if (!el) throw new Error('Canvas not found');
         await exportToPdf(el, 'Resume_Executive_Pro.pdf', (msg) => showMsg(msg));
         showMsg('✓ Download complete!');

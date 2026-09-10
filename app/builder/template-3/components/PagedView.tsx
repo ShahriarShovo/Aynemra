@@ -35,6 +35,8 @@ interface PagedEditorShellProps {
   className?: string;
   /** Whether to show the physical page gap strips and red break lines */
   showGaps?: boolean;
+  /** Color of the gap overlay, should match the workspace background */
+  gapColor?: string;
 }
 
 export default function PagedEditorShell({
@@ -42,6 +44,7 @@ export default function PagedEditorShell({
   canvasSelector = '.canvas-container, .t1-canvas-container, .t7-canvas-container',
   className = '',
   showGaps = true,
+  gapColor = '#F5F5F5',
 }: PagedEditorShellProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [pageCount, setPageCount] = useState(1);
@@ -56,24 +59,42 @@ export default function PagedEditorShell({
       if (!canvas) return;
 
       // --- Physical Pagination Logic ---
-      const breakables = Array.from(canvas.querySelectorAll('[data-page-breakable]')) as HTMLElement[];
-      const canvasTop = canvas.getBoundingClientRect().top;
+      // Walk breakable elements and ensure nothing starts within PAGE_TOP_MARGIN
+      // px of a page boundary or is cut by a page boundary.
+      //
+      // We use getOffsetTopRelativeTo() — pure CSS layout coordinates unaffected
+      // by CSS transform:scale or viewport scroll. This avoids the stale canvasTop
+      // problem that getBoundingClientRect() suffers from when we mutate marginTop.
+
+      const breakables = Array.from(
+        canvas.querySelectorAll('[data-page-breakable]')
+      ) as HTMLElement[];
 
       const PAGE_TOP_MARGIN = 32;
       const PAGE_BOTTOM_MARGIN = 32;
 
+      // Helper: walk offsetParent chain to get top relative to canvas (px)
+      const getOffsetTop = (el: HTMLElement): number => {
+        let top = 0;
+        let cur: HTMLElement | null = el;
+        while (cur && cur !== canvas) {
+          top += cur.offsetTop;
+          cur = cur.offsetParent as HTMLElement | null;
+        }
+        return top;
+      };
+
       breakables.forEach((el) => {
-        const rectEl = el.getBoundingClientRect();
-        
-        // Determine the current scale factor of this element to un-scale coordinates
-        const unscaledHeight = el.offsetHeight;
-        const scale = unscaledHeight ? (rectEl.height / unscaledHeight) : 1;
-        
-        // This is the absolute visual top of the element relative to the canvas, in unscaled space
-        const unscaledTop = (rectEl.top - canvasTop) / scale;
-        
         const intendedPushPx = parseFloat(el.dataset.pushAmount || '0');
-        const naturalTop = unscaledTop - intendedPushPx;
+
+        // offsetHeight is never affected by CSS transform — correct layout height
+        const elHeight = el.offsetHeight;
+
+        // Temporarily clear our own marginTop to get the natural position
+        const prevMargin = el.style.marginTop;
+        el.style.marginTop = '';
+        const naturalTop = getOffsetTop(el);
+        el.style.marginTop = prevMargin;
 
         const pageIndex = Math.floor(naturalTop / A4_PX);
         const pageTop = pageIndex * A4_PX;
@@ -81,11 +102,13 @@ export default function PagedEditorShell({
         const nextPageUsableStart = (pageIndex + 1) * A4_PX + PAGE_TOP_MARGIN;
 
         let newPush = 0;
-        if (unscaledHeight <= (A4_PX - PAGE_TOP_MARGIN - PAGE_BOTTOM_MARGIN)) {
-          if (naturalTop + unscaledHeight > usableEnd) {
+        if (elHeight <= (A4_PX - PAGE_TOP_MARGIN - PAGE_BOTTOM_MARGIN)) {
+          if (naturalTop + elHeight > usableEnd) {
+            // Would be cut at bottom — push to next page
             newPush = nextPageUsableStart - naturalTop;
           } else if (pageIndex > 0 && naturalTop < pageTop + PAGE_TOP_MARGIN) {
-            newPush = pageTop + PAGE_TOP_MARGIN - naturalTop;
+            // Starts too close to top of a non-first page — push down
+            newPush = (pageTop + PAGE_TOP_MARGIN) - naturalTop;
           }
         }
 
@@ -93,30 +116,49 @@ export default function PagedEditorShell({
 
         if (Math.abs(newPush - intendedPushPx) > 1) {
           el.dataset.pushAmount = newPush.toString();
-          if (newPush === 0) {
-            el.style.marginTop = '';
-          } else {
-            // Apply new push and verify if margin collapse ate some of it
-            el.style.marginTop = '';
-            const beforeTop = (el.getBoundingClientRect().top - canvasTop) / scale;
-            el.style.marginTop = `${newPush}px`;
-            const afterTop = (el.getBoundingClientRect().top - canvasTop) / scale;
-            
-            const actualPush = afterTop - beforeTop;
-            if (actualPush < newPush) {
-              el.style.marginTop = `${newPush + (newPush - actualPush)}px`;
-            }
-          }
+          el.style.marginTop = newPush > 0 ? `${newPush}px` : '';
         }
       });
 
-      // Get unscaled height of the actual content to set page count
-      const innerCanvas = canvas.querySelector('.t1-inner-canvas, .t2-inner-canvas') || canvas;
-      const h = (innerCanvas as HTMLElement).offsetHeight || canvas.scrollHeight;
-      
-      if (h < 100) return;
+      // Temporarily reset canvas height to measure true natural content height
+      const originalMinHeight = canvas.style.minHeight;
+      canvas.style.minHeight = '0px';
+
+      // offsetHeight is NOT affected by CSS transform:scale — always gives true layout height
+      const h = canvas.offsetHeight || canvas.scrollHeight;
+
+      if (h < 100) {
+        canvas.style.minHeight = originalMinHeight;
+        return; // not rendered yet
+      }
+
+      // Calculate page count. We use a small 40px tolerance to absorb
+      // the height of editor-only UI (SectionDivider buttons, etc.)
+      // so they don't cause a spurious extra blank page.
+      const newPageCount = Math.max(1, Math.ceil((h - 40) / A4_PX));
       setCanvasH(h);
-      setPageCount(Math.max(1, Math.ceil(h / A4_PX)));
+      setPageCount(newPageCount);
+
+      // Lock the canvas to an exact multiple of A4 height.
+      // This stretches the sidebar color to fill the bottom of the page.
+      canvas.style.minHeight = `${newPageCount * A4_PX}px`;
+
+      // Detect the visual CSS transform scale on the canvas so the wrapper
+      // height matches the VISUAL height (not the CSS box height).
+      // When transform: scale(0.9) is applied, the canvas visually takes 90%
+      // of its CSS height, and we must shrink the wrapper to match so the
+      // workspace doesn't have a huge blank gap below the canvas.
+      const computed = window.getComputedStyle(canvas);
+      const matrix = computed.transform;
+      let visualScale = 1;
+      if (matrix && matrix !== 'none') {
+        const parts = matrix.match(/matrix\(([^,]+)/);
+        if (parts) visualScale = parseFloat(parts[1]) || 1;
+      }
+
+      // Apply the visual height correction to the wrapper element directly
+      // (we can't set state here without triggering re-render loops)
+      wrapper.style.height = `${newPageCount * A4_PX * visualScale}px`;
     };
 
     const ro = new ResizeObserver(update);
@@ -125,15 +167,11 @@ export default function PagedEditorShell({
     return () => ro.disconnect();
   }, [canvasSelector]);
 
-  // Extra bottom padding to round up to the next full A4 page
-  const remainder = canvasH % A4_PX;
-  const bottomPad = remainder === 0 ? 0 : A4_PX - remainder;
-
   return (
     <div
       ref={wrapperRef}
       className={`relative ${className}`}
-      style={{ paddingBottom: bottomPad }}
+      style={{ minHeight: `${pageCount * A4_PX}px`, overflow: 'visible' }}
     >
       {children}
 
@@ -142,16 +180,18 @@ export default function PagedEditorShell({
         <div
           key={`gap-${i}`}
           data-page-break-line="true"
-          className="absolute left-0 w-full pointer-events-none z-50 flex items-center justify-center pdf-hide"
+          className="absolute left-0 w-full pointer-events-none z-[100] flex items-center justify-center pdf-hide"
           style={{
             top: `${(i + 1) * A4_PX}px`,
             height: '24px',
             marginTop: '-12px',
+            backgroundColor: gapColor,
+            boxShadow: 'inset 0 4px 6px -4px rgba(0,0,0,0.1), inset 0 -4px 6px -4px rgba(0,0,0,0.1)',
           }}
         >
-          <div className="absolute inset-0 w-full border-b-2 border-dashed border-red-400 opacity-60 pointer-events-none" style={{ top: '11px' }}></div>
-          <div className="absolute right-4 bg-red-50 text-red-500 text-[10px] font-bold px-2 py-0.5 rounded shadow-sm border border-red-200 pointer-events-none z-10 uppercase tracking-widest">
-            Page {i + 2} Break
+          {/* Subtle page number indicator centered in the gap */}
+          <div className="text-[10px] font-bold px-2 py-0.5 rounded pointer-events-none uppercase tracking-widest text-gray-400">
+            Page {i + 1} / {pageCount}
           </div>
         </div>
       ))}

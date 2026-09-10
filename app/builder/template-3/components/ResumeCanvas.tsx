@@ -186,7 +186,6 @@ const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, 
     <div
       onClick={e => { if (!isPreviewMode) { e.stopPropagation(); onActivate(id); } }}
       data-entry-id={id}
-      data-page-breakable
       draggable={isDraggable}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
@@ -1204,6 +1203,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     <div 
       className="canvas-container bg-white shadow-xl w-full relative" 
       style={{ 
+        width: 794,
         minHeight: `${Math.round(794 * 297 / 210)}px`,
         fontFamily: `"${ds.fontFamily}", sans-serif`,
         backgroundImage: ds.backgroundPattern !== 'none' ? `url('/patterns/${ds.backgroundPattern}.svg')` : 'none',

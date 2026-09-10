@@ -17,11 +17,14 @@ export async function exportToPdf(
 
   // Capture the full element. Use pixelRatio:2 for sharpness.
   // We use PNG to avoid JPEG artifacts at page cut boundaries.
+  const pixelRatio = 2;
   const dataUrl = await toPng(element, {
-    pixelRatio: 2,
+    pixelRatio,
     backgroundColor: '#ffffff',
     // Ensure we capture the full scrollable height
+    width: element.offsetWidth,
     height: element.scrollHeight,
+    skipAutoScale: true,
     style: {
       // Remove any CSS transforms that would affect capture dimensions
       transform: 'none',
@@ -40,9 +43,9 @@ export async function exportToPdf(
   const pageH_mm = pdf.internal.pageSize.getHeight();  // 297 mm
 
   // How many source pixels correspond to one A4 page height?
-  // The source image width = element.offsetWidth * pixelRatio
-  // One A4 page height in pixels = (naturalW / 210) * 297
-  const pageH_px = Math.round((naturalW / pageW_mm) * pageH_mm);
+  // pageH_px MUST perfectly match the A4_PX constant used by PagedView
+  // multiplied by the pixelRatio to prevent sub-pixel drift across multiple pages
+  const pageH_px = A4_PAGE_HEIGHT_PX * pixelRatio;
 
   const totalPages = Math.ceil(naturalH / pageH_px);
 
