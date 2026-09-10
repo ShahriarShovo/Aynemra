@@ -12,7 +12,7 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
 import ResumeCanvas from './ResumeCanvas';
-import { ResumeData } from '../types';
+import { ResumeData, DesignSettings } from '../types';
 import PagedEditorShell from './PagedView';
 
 const A4_PX = Math.round(794 * (297 / 210)); // ≈ 1123 px
@@ -22,9 +22,11 @@ interface PreviewModalProps {
   onClose: () => void;
   data: ResumeData;
   sectionOrder: string[];
+  designSettings?: DesignSettings;
 }
 
-export default function PreviewModal({ isOpen, onClose, data, sectionOrder }: PreviewModalProps) {
+export default function PreviewModal({ isOpen, onClose, data, sectionOrder, designSettings }: PreviewModalProps) {
+  const modalRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
   // Responsive scale
@@ -80,6 +82,7 @@ export default function PreviewModal({ isOpen, onClose, data, sectionOrder }: Pr
               onSectionsChange={() => {}}
               isAtsMode={true}
               isPreviewMode={true}
+              designSettings={designSettings}
             />
           </PagedEditorShell>
         </div>

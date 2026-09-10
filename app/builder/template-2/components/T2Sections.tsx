@@ -64,7 +64,7 @@ export function T2ExperienceSection({ entries, onChange, label, onLabelChange, i
 
   return (
     <T2SectionWrapper isActive={isActive} isPreview={isPreview} onClick={onActivate}>
-      {isActive && !isPreview && (
+      {isActive && !activeEntry && !isPreview && (
         <T2SectionToolbar
           onAddEntry={() => onChange([...entries, newExp()])}
           onMoveUp={() => onMoveSection(-1)} onMoveDown={() => onMoveSection(1)}
@@ -166,12 +166,6 @@ export function T2ExperienceSection({ entries, onChange, label, onLabelChange, i
           </T2DraggableEntry>
         );
       })}
-
-      {isActive && !isPreview && (
-        <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 z-30">
-          <T2AddBtn onClick={() => onChange([...entries, newExp()])} label="Work Experience" />
-        </div>
-      )}
     </T2SectionWrapper>
   );
 }
@@ -193,7 +187,7 @@ export function T2EducationSection({ entries, onChange, label, onLabelChange, is
 
   return (
     <T2SectionWrapper isActive={isActive} isPreview={isPreview} onClick={onActivate}>
-      {isActive && !isPreview && (
+      {isActive && !activeEntry && !isPreview && (
         <T2SectionToolbar
           onAddEntry={() => onChange([...entries, newEdu()])}
           onMoveUp={() => onMoveSection(-1)} onMoveDown={() => onMoveSection(1)}
@@ -236,12 +230,6 @@ export function T2EducationSection({ entries, onChange, label, onLabelChange, is
           </div>
         );
       })}
-
-      {isActive && !isPreview && (
-        <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 z-30">
-          <T2AddBtn onClick={() => onChange([...entries, newEdu()])} label="Education" />
-        </div>
-      )}
     </T2SectionWrapper>
   );
 }
@@ -254,13 +242,13 @@ interface CoreSkillsProps extends SectionBaseProps {
   onChange: (c: T2SkillColumn[]) => void;
 }
 
-export function T2CoreSkillsSection({ columns, onChange, label, onLabelChange, isFirst, isLast, isPreview, isActive, onActivate, onMoveSection, onDelete }: CoreSkillsProps) {
+export function T2CoreSkillsSection({ columns, onChange, label, onLabelChange, isFirst, isLast, isPreview, isActive, onActivate, onMoveSection, onDelete, activeEntry }: CoreSkillsProps) {
   const upCol = (i: number, skills: string[]) =>
     onChange(columns.map((c, j) => j === i ? { ...c, skills } : c));
 
   return (
     <T2SectionWrapper isActive={isActive} isPreview={isPreview} onClick={onActivate}>
-      {isActive && !isPreview && (
+      {isActive && !activeEntry && !isPreview && (
         <T2SectionToolbar
           onMoveUp={() => onMoveSection(-1)} onMoveDown={() => onMoveSection(1)}
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete={true}
@@ -304,18 +292,50 @@ interface TechSkillsProps extends SectionBaseProps {
   onChange: (v: string) => void;
 }
 
-export function T2TechnicalSkillsSection({ content, onChange, label, onLabelChange, isFirst, isLast, isPreview, isActive, onActivate, onMoveSection, onDelete }: TechSkillsProps) {
+export function T2TechnicalSkillsSection({ content, onChange, label, onLabelChange, isFirst, isLast, isPreview, isActive, onActivate, onMoveSection, onDelete, activeEntry }: TechSkillsProps) {
+  const skills = content ? content.split(' • ') : [''];
+
+  const upSkill = (i: number, v: string) => {
+    const s = [...skills]; s[i] = v; onChange(s.join(' • '));
+  };
+  const addSkill = (i: number) => {
+    const s = [...skills]; s.splice(i + 1, 0, ''); onChange(s.join(' • '));
+  };
+  const rmSkill = (i: number) => {
+    if (skills.length <= 1) return;
+    const s = skills.filter((_, j) => j !== i); onChange(s.join(' • '));
+  };
+
   return (
     <T2SectionWrapper isActive={isActive} isPreview={isPreview} onClick={onActivate}>
-      {isActive && !isPreview && (
+      {isActive && !activeEntry && !isPreview && (
         <T2SectionToolbar
           onMoveUp={() => onMoveSection(-1)} onMoveDown={() => onMoveSection(1)}
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete={true}
         />
       )}
       <T2SectionHead label={label} onChange={onLabelChange} isPreview={isPreview} />
-      <Ed7 value={content} onChange={onChange} placeholder="Skill 1 • Skill 2 • Skill 3 • ..." multiline
-        className="text-[10px] text-gray-700 leading-relaxed block w-full" />
+      
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 w-full text-[10px] text-gray-700 leading-relaxed">
+        {skills.map((sk, i) => (
+          <React.Fragment key={i}>
+            <div className={`flex items-center gap-1 ${isActive && !isPreview ? 'bg-gray-50/50 hover:bg-gray-100 rounded px-1 -mx-1 transition-colors' : ''}`}>
+              <Ed7 value={sk} onChange={v => upSkill(i, v)} placeholder="Skill" />
+              {isActive && !isPreview && (
+                <div className="flex shrink-0 gap-0 ml-1">
+                  <button type="button" onClick={e => { e.stopPropagation(); addSkill(i); }}
+                    className="text-gray-300 hover:text-brand-green transition-colors p-0.5"><PlusIcon /></button>
+                  {skills.length > 1 && (
+                    <button type="button" onClick={e => { e.stopPropagation(); rmSkill(i); }}
+                      className="text-gray-300 hover:text-red-400 transition-colors p-0.5"><TrashIcon /></button>
+                  )}
+                </div>
+              )}
+            </div>
+            {i < skills.length - 1 && <span className="mx-0.5">•</span>}
+          </React.Fragment>
+        ))}
+      </div>
     </T2SectionWrapper>
   );
 }
@@ -337,7 +357,7 @@ export function T2LeadershipSection({ entries, onChange, label, onLabelChange, i
 
   return (
     <T2SectionWrapper isActive={isActive} isPreview={isPreview} onClick={onActivate}>
-      {isActive && !isPreview && (
+      {isActive && !activeEntry && !isPreview && (
         <T2SectionToolbar
           onAddEntry={() => onChange([...entries, newLeadership()])}
           onMoveUp={() => onMoveSection(-1)} onMoveDown={() => onMoveSection(1)}
@@ -377,12 +397,6 @@ export function T2LeadershipSection({ entries, onChange, label, onLabelChange, i
           </div>
         );
       })}
-
-      {isActive && !isPreview && (
-        <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 z-30">
-          <T2AddBtn onClick={() => onChange([...entries, newLeadership()])} label="Activity" />
-        </div>
-      )}
     </T2SectionWrapper>
   );
 }
@@ -396,10 +410,10 @@ interface CustomSectionProps extends SectionBaseProps {
   onContentChange: (v: string) => void;
 }
 
-export function T2CustomSection({ label, content, onLabelChange, onContentChange, isFirst, isLast, isPreview, isActive, onActivate, onMoveSection, onDelete }: CustomSectionProps) {
+export function T2CustomSection({ label, content, onLabelChange, onContentChange, isFirst, isLast, isPreview, isActive, onActivate, onMoveSection, onDelete, activeEntry }: CustomSectionProps) {
   return (
     <T2SectionWrapper isActive={isActive} isPreview={isPreview} onClick={onActivate}>
-      {isActive && !isPreview && (
+      {isActive && !activeEntry && !isPreview && (
         <T2SectionToolbar
           onMoveUp={() => onMoveSection(-1)} onMoveDown={() => onMoveSection(1)}
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete={true}

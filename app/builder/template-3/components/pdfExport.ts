@@ -1,98 +1,70 @@
-/**
- * Shared PDF export utility.
- *
- * Strategy:
- * 1. Find the inner resume canvas element (no break-line overlays)
- * 2. Temporarily strip CSS transform (scale) so html-to-image captures at 1:1
- * 3. Temporarily hide all PagedEditorShell break-line indicators
- * 4. Capture the canvas at 2× pixelRatio
- * 5. Slice the image into A4 pages (each slice = 794 × 1123 px equiv.)
- * 6. Restore everything
- */
-
-export const A4_PAGE_HEIGHT_PX = Math.round(794 * (297 / 210)); // ≈ 1123 px
+import { toPng } from 'html-to-image';
+import jsPDF from 'jspdf';
+import { A4_W, A4_H, A4_MM_W, A4_MM_H, PAGE_CUT_MARGIN } from '../a4';
+import { computePageBreaks } from '../paginate';
 
 export async function exportToPdf(
-  element: HTMLElement,
-  filename: string,
-  onStatus?: (msg: string) => void,
-): Promise<void> {
-  const { toPng } = await import('html-to-image');
-  const { jsPDF } = await import('jspdf');
-
-  // ── 1. Strip CSS transform so html-to-image sees the true 1:1 layout ─────────
-  // Editor applies transform:scale(fontScale) for the font-size preview feature.
-  // html-to-image captures the element at its CSS dimensions, not visual dimensions,
-  // so the transform must be removed during capture to get the correct layout.
-  const prevTransform = element.style.transform;
-  const prevTransformOrigin = element.style.transformOrigin;
-  element.style.transform = 'none';
-  element.style.transformOrigin = '';
-
-  // ── 2. Hide all page-break visual indicators ─────────────────────────────────
-  const hidden: { el: HTMLElement; prev: string }[] = [];
-  document.querySelectorAll<HTMLElement>('[data-page-break-line]').forEach(el => {
-    hidden.push({ el, prev: el.style.visibility });
-    el.style.visibility = 'hidden';
+  canvasEl: HTMLElement,
+  filename = 'resume.pdf',
+  onStatus?: (msg: string) => void
+) {
+  onStatus?.('Calculating layout...');
+  
+  // 1. Temporarily clear PagedEditorShell's dynamic marginTop mutations 
+  // so we get a completely pristine layout identical to the Preview Modal.
+  const breakables = Array.from(canvasEl.querySelectorAll<HTMLElement>('[data-page-breakable]'));
+  const originalMargins = breakables.map(el => el.style.marginTop);
+  breakables.forEach(el => {
+    el.style.marginTop = '';
   });
 
-  try {
-    // ── 3. Capture at natural (unscaled) element dimensions ───────────────────
-    const pixelRatio = 2;
-    const dataUrl = await toPng(element, {
-      pixelRatio,
+  // 2. Compute the precise page starts on the clean layout
+  const pageStarts = computePageBreaks(canvasEl);
+
+  // 3. Render the full canvas once, then slice into pages
+  const pdf = new jsPDF({
+    unit: 'mm',
+    format: 'a4',
+    orientation: 'portrait',
+    compress: true,
+  });
+
+  for (let i = 0; i < pageStarts.length; i++) {
+    onStatus?.(`Rendering page ${i + 1} of ${pageStarts.length}...`);
+    const startY = pageStarts[i];
+    const endY = pageStarts[i + 1] ?? canvasEl.scrollHeight;
+    const sliceH = Math.min(A4_H, endY - startY);
+
+    const png = await toPng(canvasEl, {
+      width: A4_W,
+      height: sliceH, // ONLY capture the exact slice!
+      pixelRatio: 2,
       backgroundColor: '#ffffff',
-      width: element.offsetWidth,
-      height: element.scrollHeight,
-      skipAutoScale: true,
+      style: {
+        // Shift the canvas strictly so it starts at exactly startY.
+        // DO NOT add margins here. That creates duplicated content.
+        transform: `translateY(-${startY}px)`,
+        transformOrigin: 'top left',
+        margin: '0',
+        boxShadow: 'none', // Prevent the container's shadow from bleeding into the slice
+        borderRadius: '0',
+      },
     });
 
-    // ── 4. Build the PDF ──────────────────────────────────────────────────────
-    const img = await loadImage(dataUrl);
-    const naturalW = img.naturalWidth;
-    const naturalH = img.naturalHeight;
-
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-    const pageW_mm = pdf.internal.pageSize.getWidth();  // 210 mm
-    const pageH_mm = pdf.internal.pageSize.getHeight(); // 297 mm
-
-    // pageH_px MUST perfectly match the A4_PX constant used by PagedView
-    // multiplied by the pixelRatio to prevent sub-pixel drift across multiple pages
-    const pageH_px = A4_PAGE_HEIGHT_PX * pixelRatio;
-    const totalPages = Math.ceil(naturalH / pageH_px);
-
-    for (let page = 0; page < totalPages; page++) {
-      if (page > 0) pdf.addPage();
-
-      const srcY = page * pageH_px;
-      const srcH = Math.min(pageH_px, naturalH - srcY);
-
-      const canvas = document.createElement('canvas');
-      canvas.width = naturalW;
-      canvas.height = pageH_px;
-      const ctx = canvas.getContext('2d')!;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, naturalW, pageH_px);
-      ctx.drawImage(img, 0, srcY, naturalW, srcH, 0, 0, naturalW, srcH);
-
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pageW_mm, pageH_mm);
-      onStatus?.(`Rendering page ${page + 1} of ${totalPages}…`);
-    }
-
-    pdf.save(filename);
-  } finally {
-    // ── 5. Restore transform and hidden elements ──────────────────────────────
-    element.style.transform = prevTransform;
-    element.style.transformOrigin = prevTransformOrigin;
-    hidden.forEach(({ el, prev }) => { el.style.visibility = prev; });
+    if (i > 0) pdf.addPage();
+    
+    // Position the slice perfectly on the A4 PDF page, mapping the margin down.
+    const sliceH_MM = (sliceH / A4_W) * A4_MM_W; 
+    const marginY_MM = i === 0 ? 0 : (PAGE_CUT_MARGIN / A4_W) * A4_MM_W;
+    
+    pdf.addImage(png, 'PNG', 0, marginY_MM, A4_MM_W, sliceH_MM, undefined, 'FAST');
   }
-}
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
+  // 4. Restore the original dynamic margins so the editor isn't broken
+  breakables.forEach((el, idx) => {
+    el.style.marginTop = originalMargins[idx] || '';
   });
+
+  onStatus?.('Saving PDF...');
+  pdf.save(filename);
 }

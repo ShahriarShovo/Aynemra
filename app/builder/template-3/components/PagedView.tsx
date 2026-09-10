@@ -70,8 +70,8 @@ export default function PagedEditorShell({
         canvas.querySelectorAll('[data-page-breakable]')
       ) as HTMLElement[];
 
-      const PAGE_TOP_MARGIN = 32;
-      const PAGE_BOTTOM_MARGIN = 32;
+      const PAGE_TOP_MARGIN = 80;
+      const PAGE_BOTTOM_MARGIN = 80;
 
       // Helper: walk offsetParent chain to get top relative to canvas (px)
       const getOffsetTop = (el: HTMLElement): number => {

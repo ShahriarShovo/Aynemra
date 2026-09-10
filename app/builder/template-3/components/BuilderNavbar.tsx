@@ -3,18 +3,25 @@ import React from 'react';
 
 // ─── Top Builder Navbar ─────────────────────────────────────────────────────
 const UndoIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 7v6h6"/><path d="M3 13A9 9 0 1 0 6 6.7L3 13"/>
-  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <path strokeLinecap="round" strokeLinejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+</svg>
+
 );
 const RedoIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21 7v6h-6"/><path d="M21 13A9 9 0 1 1 18 6.7L21 13"/>
-  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <path strokeLinecap="round" strokeLinejoin="round" d="m15 15 6-6m0 0-6-6m6 6H9a6 6 0 0 0 0 12h3" />
+</svg>
+
 );
 const HistoryIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+  </svg>
+);
+const ResetIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
   </svg>
 );
 const WrenchIcon = () => (
@@ -57,6 +64,7 @@ interface BuilderNavbarProps {
   onCheckTailor: () => void;
   onTemplates: () => void;
   onDesign: () => void;
+  onReset?: () => void;
 }
 
 const NavItem = ({ icon, label, onClick, badge }: { icon: React.ReactNode; label: string; onClick?: () => void; badge?: string }) => (
@@ -70,7 +78,7 @@ const NavItem = ({ icon, label, onClick, badge }: { icon: React.ReactNode; label
   </button>
 );
 
-export default function BuilderNavbar({ onRearrange, onFixResume, onCheckTailor, onTemplates, onDesign }: BuilderNavbarProps) {
+export default function BuilderNavbar({ onRearrange, onFixResume, onCheckTailor, onTemplates, onDesign, onReset }: BuilderNavbarProps) {
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
       {/* Warning bar */}
@@ -109,6 +117,9 @@ export default function BuilderNavbar({ onRearrange, onFixResume, onCheckTailor,
             <RedoIcon />
           </button>
           <div className="w-px h-5 bg-gray-200 mx-1" />
+          <button onClick={onReset} className="flex items-center gap-1.5 text-[13px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md px-2 py-1.5 transition-colors">
+            <ResetIcon /> Reset
+          </button>
           <button className="flex items-center gap-1.5 text-[13px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md px-2 py-1.5 transition-colors">
             <HistoryIcon /> History
           </button>

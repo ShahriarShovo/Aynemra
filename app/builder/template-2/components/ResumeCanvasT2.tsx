@@ -308,7 +308,7 @@ export default function ResumeCanvasT2({
         <div className="relative mb-4" onClick={e => e.stopPropagation()}>
           {/* Settings Button */}
           {!isPreviewMode && (
-            <div className="absolute top-0 right-0 z-10">
+            <div className="absolute top-0 right-0 z-50">
               <button type="button" onMouseDown={e => { e.preventDefault(); setShowHdrSettings(v => !v); }}
                 className="w-6 h-6 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center transition-colors">
                 <SettingsIcon />

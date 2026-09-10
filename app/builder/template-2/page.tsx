@@ -8,6 +8,7 @@ import AuthModal from '../template-3/components/AuthModal';
 import ResumeCanvasT2 from './components/ResumeCanvasT2';
 import PreviewModalT2 from './components/PreviewModalT2';
 import RearrangeModalT2 from './components/RearrangeModalT2';
+import ResetConfirmModal from '../template-3/components/ResetConfirmModal';
 import { T2ResumeData, T2DesignSettings } from './types';
 import { defaultT2Data, defaultT2DesignSettings } from './defaults';
 import { DesignSettings } from '../template-3/types';
@@ -58,12 +59,46 @@ export default function Template7BuilderPage() {
   const router = useRouter();
   const [data, setData] = useState<T2ResumeData>(defaultT2Data);
   const [design, setDesign] = useState<T2DesignSettings>(defaultT2DesignSettings);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const savedData = localStorage.getItem('t2-resume-data');
+    if (savedData) {
+      try { setData(JSON.parse(savedData)); } catch (e) {}
+    }
+    const savedDesign = localStorage.getItem('t2-design-settings');
+    if (savedDesign) {
+      try { setDesign(JSON.parse(savedDesign)); } catch (e) {}
+    }
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('t2-resume-data', JSON.stringify(data));
+    }
+  }, [data, isLoaded]);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('t2-design-settings', JSON.stringify(design));
+    }
+  }, [design, isLoaded]);
+
+  const handleReset = useCallback(() => {
+    localStorage.removeItem('t2-resume-data');
+    localStorage.removeItem('t2-design-settings');
+    setData(defaultT2Data);
+    setDesign(defaultT2DesignSettings);
+    setStatus('Resume reset to default');
+  }, []);
   const [showDesign, setShowDesign] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
   const [showRearrange, setShowRearrange] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [showResetModal, setShowResetModal] = useState(false);
 
   useEffect(() => {
     if (!status) return;
@@ -94,6 +129,7 @@ export default function Template7BuilderPage() {
   return (
     <div className="flex flex-col h-screen bg-[#F5F5F5] overflow-hidden">
       <BuilderNavbar
+        onReset={() => setShowResetModal(true)}
         onRearrange={() => setShowRearrange(true)}
         onFixResume={() => showMsg('ATS check complete — template is clean.')}
         onCheckTailor={() => showMsg('Review your summary against the role description.')}
@@ -164,6 +200,9 @@ export default function Template7BuilderPage() {
           }))}
           onClose={() => setShowRearrange(false)}
         />
+      )}
+      {showResetModal && (
+        <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
       )}
     </div>
   );

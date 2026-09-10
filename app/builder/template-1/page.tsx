@@ -9,6 +9,7 @@ import AddSectionModal from '../template-3/components/AddSectionModal';
 import PreviewModalT1 from './components/PreviewModalT1';
 import RearrangeModalT1 from './components/RearrangeModalT1';
 import ResumeCanvasT1 from './components/ResumeCanvasT1';
+import ResetConfirmModal from '../template-3/components/ResetConfirmModal';
 import { T1ResumeData, T1DesignSettings, CustomSection } from './types';
 import { defaultT1Data, defaultT1DesignSettings } from './defaults';
 import { DesignSettings } from '../template-3/types';
@@ -61,6 +62,39 @@ export default function Template1BuilderPage() {
   const router = useRouter();
   const [data, setData] = useState<T1ResumeData>(defaultT1Data);
   const [design, setDesign] = useState<T1DesignSettings>(defaultT1DesignSettings);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const savedData = localStorage.getItem('t1-resume-data');
+    if (savedData) {
+      try { setData(JSON.parse(savedData)); } catch (e) {}
+    }
+    const savedDesign = localStorage.getItem('t1-design-settings');
+    if (savedDesign) {
+      try { setDesign(JSON.parse(savedDesign)); } catch (e) {}
+    }
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('t1-resume-data', JSON.stringify(data));
+    }
+  }, [data, isLoaded]);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('t1-design-settings', JSON.stringify(design));
+    }
+  }, [design, isLoaded]);
+
+  const handleReset = useCallback(() => {
+    localStorage.removeItem('t1-resume-data');
+    localStorage.removeItem('t1-design-settings');
+    setData(defaultT1Data);
+    setDesign(defaultT1DesignSettings);
+    setStatus('Resume reset to default');
+  }, []);
   const [showDesign, setShowDesign] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
@@ -69,6 +103,7 @@ export default function Template1BuilderPage() {
   const [insertAfterIdx, setInsertAfterIdx] = useState<number | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [showResetModal, setShowResetModal] = useState(false);
 
   useEffect(() => {
     if (!status) return;
@@ -133,6 +168,7 @@ export default function Template1BuilderPage() {
     <div className="flex flex-col min-h-screen bg-[#F5F5F5]">
       {/* ── Same navbar as ATS ── */}
       <BuilderNavbar
+        onReset={() => setShowResetModal(true)}
         onRearrange={() => setShowRearrange(true)}
         onFixResume={() => showMsg('ATS check complete — template is clean.')}
         onCheckTailor={() => showMsg('Review your summary against the role description.')}
@@ -207,6 +243,9 @@ export default function Template1BuilderPage() {
         onClose={() => setShowAddSection(false)}
         onAdd={handleAddFromModal}
       />
+      {showResetModal && (
+        <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
+      )}
     </div>
   );
 }
