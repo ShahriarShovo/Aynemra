@@ -34,18 +34,18 @@ export default function Testimonials() {
     <section className="relative overflow-hidden bg-[#FAFBFC] min-h-[900px] flex items-center justify-center py-20 border-b border-[#E8ECF0]" id="reviews">
       <style>{`
         @keyframes float-card {
-          0%, 100% { transform: translateY(0) translateZ(0); }
-          50% { transform: translateY(-15px) translateZ(0); }
+          0%, 100% { transform: translate3d(0, 0, 0); }
+          50% { transform: translate3d(0, -15px, 0); }
         }
         @keyframes blob1 {
-          0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg) translateZ(0); }
-          33% { transform: translate(30px, -50px) scale(1.1) rotate(5deg) translateZ(0); }
-          66% { transform: translate(-20px, 20px) scale(0.9) rotate(-5deg) translateZ(0); }
+          0%, 100% { transform: translate3d(0px, 0px, 0px); }
+          33% { transform: translate3d(30px, -50px, 0px); }
+          66% { transform: translate3d(-20px, 20px, 0px); }
         }
         @keyframes blob2 {
-          0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg) translateZ(0); }
-          33% { transform: translate(-40px, 60px) scale(1.15) rotate(-5deg) translateZ(0); }
-          66% { transform: translate(30px, -30px) scale(0.85) rotate(5deg) translateZ(0); }
+          0%, 100% { transform: translate3d(0px, 0px, 0px); }
+          33% { transform: translate3d(-40px, 60px, 0px); }
+          66% { transform: translate3d(30px, -30px, 0px); }
         }
         .animate-blob1 { animation: blob1 18s infinite alternate ease-in-out; }
         .animate-blob2 { animation: blob2 22s infinite alternate ease-in-out; }

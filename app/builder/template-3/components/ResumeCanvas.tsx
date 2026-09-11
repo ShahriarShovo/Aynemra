@@ -7,6 +7,7 @@ import HeaderSettingsPanel from './HeaderSettingsPanel';
 import SectionDivider from './SectionDivider';
 import DatePickerModal from './DatePickerModal';
 import AddSectionModal from './AddSectionModal';
+import { A4_W, A4_H } from '../a4';
 
 const Ic = {
   Camera: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,
@@ -186,7 +187,6 @@ const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, 
     <div
       onClick={e => { if (!isPreviewMode) { e.stopPropagation(); onActivate(id); } }}
       data-entry-id={id}
-      data-page-breakable
       draggable={isDraggable}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
@@ -1204,7 +1204,8 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     <div 
       className="canvas-container bg-white shadow-xl w-full relative" 
       style={{ 
-        minHeight: `${Math.round(794 * 297 / 210)}px`,
+        width: A4_W,
+        minHeight: `${A4_H}px`,
         fontFamily: `"${ds.fontFamily}", sans-serif`,
         backgroundImage: ds.backgroundPattern !== 'none' ? `url('/patterns/${ds.backgroundPattern}.svg')` : 'none',
         backgroundSize: '100% auto',
@@ -1218,9 +1219,14 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       } as React.CSSProperties}
     >
       <style>{`
-        .canvas-container {
-          zoom: var(--font-scale);
-        }
+        .canvas-container .text-\\[9px\\] { font-size: calc(9px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[10px\\] { font-size: calc(10px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[11px\\] { font-size: calc(11px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[12px\\] { font-size: calc(12px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[13px\\] { font-size: calc(13px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[14px\\] { font-size: calc(14px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[18px\\] { font-size: calc(18px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[22px\\] { font-size: calc(22px * var(--font-scale)) !important; }
         .canvas-container .sec-wrapper {
           margin-bottom: var(--section-spacing);
         }

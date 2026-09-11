@@ -7,10 +7,12 @@ import RearrangeModal from './components/RearrangeModal';
 import PreviewModal from './components/PreviewModal';
 import AuthModal from './components/AuthModal';
 import DesignSidebar from './components/DesignSidebar';
+import ResetConfirmModal from './components/ResetConfirmModal';
 import { ResumeData, Section, DesignSettings } from './types';
 import { defaultResumeData, defaultSections } from './defaults';
 import { exportToPdf } from './components/pdfExport';
 import PagedEditorShell from './components/PagedView';
+import { A4_W } from './a4';
 
 const defaultDesignSettings: DesignSettings = {
   pageMargins: 3,
@@ -27,6 +29,51 @@ export default function BuilderPage() {
   const [resumeData, setResumeData] = useState<ResumeData>(defaultResumeData);
   const [sections, setSections] = useState<Section[]>(defaultSections);
   const [designSettings, setDesignSettings] = useState<DesignSettings>(defaultDesignSettings);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const savedData = localStorage.getItem('t3-resume-data');
+    if (savedData) {
+      try { setResumeData(JSON.parse(savedData)); } catch (e) {}
+    }
+    const savedSections = localStorage.getItem('t3-sections');
+    if (savedSections) {
+      try { setSections(JSON.parse(savedSections)); } catch (e) {}
+    }
+    const savedDesign = localStorage.getItem('t3-design-settings');
+    if (savedDesign) {
+      try { setDesignSettings(JSON.parse(savedDesign)); } catch (e) {}
+    }
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('t3-resume-data', JSON.stringify(resumeData));
+    }
+  }, [resumeData, isLoaded]);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('t3-sections', JSON.stringify(sections));
+    }
+  }, [sections, isLoaded]);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('t3-design-settings', JSON.stringify(designSettings));
+    }
+  }, [designSettings, isLoaded]);
+
+  const handleReset = useCallback(() => {
+    localStorage.removeItem('t3-resume-data');
+    localStorage.removeItem('t3-sections');
+    localStorage.removeItem('t3-design-settings');
+    setResumeData(defaultResumeData);
+    setSections(defaultSections);
+    setDesignSettings(defaultDesignSettings);
+    setStatusMessage('Resume reset to default');
+  }, []);
   const [showDesignSidebar, setShowDesignSidebar] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [showRearrange, setShowRearrange] = useState(false);
@@ -35,6 +82,7 @@ export default function BuilderPage() {
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isAtsMode, setIsAtsMode] = useState(true);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [showResetModal, setShowResetModal] = useState(false);
 
   useEffect(() => {
     if (!statusMessage) return;
@@ -108,8 +156,7 @@ export default function BuilderPage() {
     // Give React time (800 ms) to flush the clean export UI state
     setTimeout(async () => {
       try {
-        const element = document.querySelector('.resume-canvas-wrapper .canvas-container') as HTMLElement
-          ?? document.querySelector('.resume-canvas-wrapper') as HTMLElement;
+        const element = document.querySelector('.canvas-container') as HTMLElement;
         if (!element) throw new Error('Resume canvas not found');
 
         await exportToPdf(element, 'Professional_Resume.pdf', (msg) => showStatus(msg));
@@ -150,6 +197,7 @@ export default function BuilderPage() {
     >
       <div>
         <BuilderNavbar
+          onReset={() => setShowResetModal(true)}
           onRearrange={() => setShowRearrange(true)}
           onFixResume={handleFixResume}
           onCheckTailor={handleCheckTailor}
@@ -166,21 +214,29 @@ export default function BuilderPage() {
           onChange={(patch) => setDesignSettings(p => ({ ...p, ...patch }))} 
         />
         <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
-          <PagedEditorShell canvasSelector=".canvas-container">
-            <div className={`resume-canvas-wrapper w-full max-w-[794px] ${isExportingPdf ? 'exporting-pdf' : ''}`}>
-              <ResumeCanvas
-                data={resumeData}
-                sectionOrder={sectionOrder}
-                activeSection={activeSection}
-                onSectionClick={handleSectionClick}
-                onChange={handleChangeData}
-                onSectionsChange={handleSectionsChange}
-                isAtsMode={isAtsMode}
-                isPreviewMode={isExportingPdf}
-                designSettings={designSettings}
-              />
+          {/* wrapper exposes the scaled footprint; inner has the true A4 layout */}
+          <div style={{ width: A4_W * 1 }}>
+            <div
+              style={{ width: A4_W, transform: `scale(1)`, transformOrigin: 'top left' }}
+              className={isExportingPdf ? 'pointer-events-none' : ''}
+            >
+              <PagedEditorShell canvasSelector=".canvas-container">
+                <div className={`resume-canvas-wrapper w-full flex justify-center ${isExportingPdf ? 'exporting-pdf' : ''}`}>
+                  <ResumeCanvas
+                    data={resumeData}
+                    sectionOrder={sectionOrder}
+                    activeSection={activeSection}
+                    onSectionClick={handleSectionClick}
+                    onChange={handleChangeData}
+                    onSectionsChange={handleSectionsChange}
+                    isAtsMode={isAtsMode}
+                    isPreviewMode={isExportingPdf}
+                    designSettings={designSettings}
+                  />
+                </div>
+              </PagedEditorShell>
             </div>
-          </PagedEditorShell>
+          </div>
         </main>
 
         <div>
@@ -217,6 +273,7 @@ export default function BuilderPage() {
         onClose={() => setShowPreview(false)}
         data={resumeData}
         sectionOrder={sectionOrder}
+        designSettings={designSettings}
       />
       
       <AuthModal
@@ -224,6 +281,9 @@ export default function BuilderPage() {
         onClose={() => setShowAuth(false)}
         onLogin={handleLogin}
       />
+      {showResetModal && (
+        <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
+      )}
     </div>
   );
 }

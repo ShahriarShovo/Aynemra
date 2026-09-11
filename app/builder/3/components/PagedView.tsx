@@ -35,6 +35,8 @@ interface PagedEditorShellProps {
   className?: string;
   /** Whether to show the physical page gap strips and red break lines */
   showGaps?: boolean;
+  /** Color of the gap overlay, should match the workspace background */
+  gapColor?: string;
 }
 
 export default function PagedEditorShell({
@@ -42,6 +44,7 @@ export default function PagedEditorShell({
   canvasSelector = '.canvas-container, .t1-canvas-container, .t7-canvas-container',
   className = '',
   showGaps = true,
+  gapColor = '#F5F5F5',
 }: PagedEditorShellProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [pageCount, setPageCount] = useState(1);
@@ -124,11 +127,26 @@ export default function PagedEditorShell({
       });
       // ---------------------------------
 
+      // Temporarily reset canvas height to measure true natural content height
+      const originalMinHeight = canvas.style.minHeight;
+      canvas.style.minHeight = '0px';
+      
       // offsetHeight gives the rendered (zoom-adjusted) pixel height
       const h = canvas.offsetHeight || canvas.scrollHeight;
-      if (h < 100) return; // not rendered yet
+      
+      if (h < 100) {
+        canvas.style.minHeight = originalMinHeight;
+        return; // not rendered yet
+      }
+
+      // Add a 60px tolerance so editor UI buttons (like + Add Section) don't trigger a massive empty next page
+      const newPageCount = Math.max(1, Math.ceil((h - 60) / A4_PX));
       setCanvasH(h);
-      setPageCount(Math.max(1, Math.ceil(h / A4_PX)));
+      setPageCount(newPageCount);
+
+      // Restore forced height so it stretches to fill the A4 pages
+      // This pushes the footer to the absolute bottom and stretches sidebar colors
+      canvas.style.minHeight = `${newPageCount * A4_PX}px`;
     };
 
     const ro = new ResizeObserver(update);
@@ -137,15 +155,11 @@ export default function PagedEditorShell({
     return () => ro.disconnect();
   }, [canvasSelector]);
 
-  // Extra bottom padding to round up to the next full A4 page
-  const remainder = canvasH % A4_PX;
-  const bottomPad = remainder === 0 ? 0 : A4_PX - remainder;
-
   return (
     <div
       ref={wrapperRef}
       className={`relative ${className}`}
-      style={{ paddingBottom: bottomPad }}
+      style={{ height: `${pageCount * A4_PX}px`, overflow: 'visible' }}
     >
       {children}
 
@@ -153,16 +167,18 @@ export default function PagedEditorShell({
       {showGaps && Array.from({ length: Math.max(0, pageCount - 1) }).map((_, i) => (
         <div
           key={`gap-${i}`}
-          className="absolute left-0 w-full pointer-events-none z-50 flex items-center justify-center"
+          className="absolute left-0 w-full pointer-events-none z-[100] flex items-center justify-center pdf-hide"
           style={{
             top: `${(i + 1) * A4_PX}px`,
             height: '24px',
             marginTop: '-12px',
+            backgroundColor: gapColor,
+            boxShadow: 'inset 0 4px 6px -4px rgba(0,0,0,0.1), inset 0 -4px 6px -4px rgba(0,0,0,0.1)',
           }}
         >
-          <div className="absolute inset-0 w-full border-b-2 border-dashed border-red-400 opacity-60 pointer-events-none" style={{ top: '11px' }}></div>
-          <div className="absolute right-4 bg-red-50 text-red-500 text-[10px] font-bold px-2 py-0.5 rounded shadow-sm border border-red-200 pointer-events-none z-10 uppercase tracking-widest">
-            Page {i + 2} Break
+          {/* Subtle page number indicator centered in the gap */}
+          <div className="text-[10px] font-bold px-2 py-0.5 rounded pointer-events-none uppercase tracking-widest text-gray-400">
+            Page {i + 1} / {pageCount}
           </div>
         </div>
       ))}

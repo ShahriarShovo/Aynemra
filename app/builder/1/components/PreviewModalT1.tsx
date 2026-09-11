@@ -72,47 +72,68 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
         </div>
       )}
 
-      {/* Off-screen measuring canvas */}
+      {/* Pages Container - Single Canvas with Visual Gaps */}
       <div
         ref={measureRef}
-        style={{ position: 'fixed', top: 0, left: '-900px', width: 794, visibility: 'hidden', pointerEvents: 'none' }}
-        aria-hidden="true"
-      >
-        <PagedEditorShell canvasSelector=".t1-canvas-container" showGaps={false}>
-          <ResumeCanvasT1 data={data} onChange={() => {}} designSettings={designSettings} isPreviewMode={true} />
-        </PagedEditorShell>
-      </div>
-
-      {/* Pages */}
-      <div
-        className="flex flex-col items-center gap-6 py-16 px-4"
+        className="flex flex-col items-center py-16 px-4"
         style={{ minHeight: '100%', transform: `scale(${scale})`, transformOrigin: 'top center' }}
         onClick={e => e.stopPropagation()}
       >
-        {Array.from({ length: pageCount }, (_, pageIdx) => (
-          <div
-            key={pageIdx}
-            className="flex-shrink-0"
-            style={{
-              width: 794,
-              height: A4_PX,
-              overflow: 'hidden',
-              position: 'relative',
-              borderRadius: 3,
-              boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
-              background: '#fff',
-            }}
-          >
-            <div style={{ position: 'absolute', top: 8, right: 12, zIndex: 10, fontSize: 10, fontWeight: 600, color: 'rgba(0,0,0,0.25)', pointerEvents: 'none', userSelect: 'none' }}>
-              {pageIdx + 1} / {pageCount}
-            </div>
-            <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(-${pageIdx * A4_PX}px)` }}>
-              <PagedEditorShell canvasSelector=".t1-canvas-container" showGaps={false}>
-                <ResumeCanvasT1 data={data} onChange={() => {}} designSettings={designSettings} isPreviewMode={true} />
-              </PagedEditorShell>
-            </div>
+        <div
+          style={{
+            position: 'relative',
+            width: 794,
+            height: Math.max(1, pageCount) * A4_PX,
+            background: '#fff',
+            boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
+            borderRadius: 3,
+            overflow: 'hidden' // hide the canvas extending beyond the pages
+          }}
+        >
+          {/* Render the canvas exactly once */}
+          <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', zIndex: 1 }}>
+            <PagedEditorShell canvasSelector=".t1-canvas-container" showGaps={false}>
+              <ResumeCanvasT1 data={data} onChange={() => {}} designSettings={designSettings} isPreviewMode={true} />
+            </PagedEditorShell>
           </div>
-        ))}
+
+          {/* Visual Gaps to simulate separate pages */}
+          {Array.from({ length: Math.max(0, pageCount - 1) }).map((_, i) => (
+            <div
+              key={i}
+              style={{
+                position: 'absolute',
+                top: (i + 1) * A4_PX - 12,
+                left: 0,
+                right: 0,
+                height: 24,
+                background: 'rgba(30,27,46,0.94)',
+                boxShadow: 'inset 0 4px 6px -4px rgba(0,0,0,0.5), inset 0 -4px 6px -4px rgba(0,0,0,0.5)',
+                zIndex: 10,
+              }}
+            />
+          ))}
+
+          {/* Page numbers */}
+          {Array.from({ length: pageCount }).map((_, i) => (
+            <div
+              key={`pn-${i}`}
+              style={{
+                position: 'absolute',
+                top: i * A4_PX + 8,
+                right: 12,
+                zIndex: 10,
+                fontSize: 10,
+                fontWeight: 600,
+                color: 'rgba(0,0,0,0.25)',
+                pointerEvents: 'none',
+                userSelect: 'none',
+              }}
+            >
+              {i + 1} / {pageCount}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

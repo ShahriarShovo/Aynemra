@@ -78,7 +78,6 @@ export function T2ExperienceSection({ entries, onChange, label, onLabelChange, i
         return (
           <T2DraggableEntry key={exp.id} index={ei} arrKey="exp" onReorder={reorder} isActive={isEntryActive} isPreview={isPreview}>
             <div
-              data-page-breakable
               className={`relative mb-3 ${!isPreview ? 'group cursor-move' : ''}`}
               onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(exp.id); }}
             >

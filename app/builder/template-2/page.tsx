@@ -8,11 +8,13 @@ import AuthModal from '../template-3/components/AuthModal';
 import ResumeCanvasT2 from './components/ResumeCanvasT2';
 import PreviewModalT2 from './components/PreviewModalT2';
 import RearrangeModalT2 from './components/RearrangeModalT2';
+import ResetConfirmModal from '../template-3/components/ResetConfirmModal';
 import { T2ResumeData, T2DesignSettings } from './types';
 import { defaultT2Data, defaultT2DesignSettings } from './defaults';
 import { DesignSettings } from '../template-3/types';
-import { exportToPdf } from '../template-3/components/pdfExport';
+import { exportResumePDF } from './components/pdfExport';
 import PagedEditorShell from '../template-3/components/PagedView';
+import { A4_W } from './a4';
 
 // ─── Type bridge between T2 and shared DesignSidebar ──────────────────────────
 function t2ToAts(d: T2DesignSettings): DesignSettings {
@@ -57,12 +59,46 @@ export default function Template7BuilderPage() {
   const router = useRouter();
   const [data, setData] = useState<T2ResumeData>(defaultT2Data);
   const [design, setDesign] = useState<T2DesignSettings>(defaultT2DesignSettings);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const savedData = localStorage.getItem('t2-resume-data');
+    if (savedData) {
+      try { setData(JSON.parse(savedData)); } catch (e) {}
+    }
+    const savedDesign = localStorage.getItem('t2-design-settings');
+    if (savedDesign) {
+      try { setDesign(JSON.parse(savedDesign)); } catch (e) {}
+    }
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('t2-resume-data', JSON.stringify(data));
+    }
+  }, [data, isLoaded]);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('t2-design-settings', JSON.stringify(design));
+    }
+  }, [design, isLoaded]);
+
+  const handleReset = useCallback(() => {
+    localStorage.removeItem('t2-resume-data');
+    localStorage.removeItem('t2-design-settings');
+    setData(defaultT2Data);
+    setDesign(defaultT2DesignSettings);
+    setStatus('Resume reset to default');
+  }, []);
   const [showDesign, setShowDesign] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
   const [showRearrange, setShowRearrange] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [showResetModal, setShowResetModal] = useState(false);
 
   useEffect(() => {
     if (!status) return;
@@ -79,11 +115,9 @@ export default function Template7BuilderPage() {
     setIsExporting(true);
     setTimeout(async () => {
       try {
-        const el = document.querySelector('#t2-export-target .t2-inner-canvas') as HTMLElement
-          ?? document.querySelector('#t2-export-target .t2-canvas-container') as HTMLElement
-          ?? document.querySelector('#t2-export-target') as HTMLElement;
+        const el = document.querySelector('.t2-canvas-container') as HTMLElement;
         if (!el) throw new Error('Canvas not found');
-        await exportToPdf(el, 'Resume_ClassicPro.pdf', (msg) => showMsg(msg));
+        await exportResumePDF(el, 'Resume_ClassicPro.pdf', (msg) => showMsg(msg));
         showMsg('✓ Download complete!');
       } catch (err) {
         console.error(err);
@@ -95,6 +129,7 @@ export default function Template7BuilderPage() {
   return (
     <div className="flex flex-col h-screen bg-[#F5F5F5] overflow-hidden">
       <BuilderNavbar
+        onReset={() => setShowResetModal(true)}
         onRearrange={() => setShowRearrange(true)}
         onFixResume={() => showMsg('ATS check complete — template is clean.')}
         onCheckTailor={() => showMsg('Review your summary against the role description.')}
@@ -117,17 +152,23 @@ export default function Template7BuilderPage() {
         )}
 
         {/* Canvas area — scrolls independently */}
-        <main className="flex-1 h-full overflow-y-auto py-8 px-4 flex justify-center">
-          <PagedEditorShell canvasSelector=".t2-canvas-container">
-            <div id="t2-export-target" className={`t2-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
-              <ResumeCanvasT2
-                data={data}
-                onChange={setData}
-                designSettings={design}
-                isPreviewMode={isExporting}
-              />
+        <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
+          {/* wrapper exposes the scaled footprint; inner has the true A4 layout */}
+          <div style={{ width: A4_W * 1 }}>
+            <div
+              style={{ width: A4_W, transform: `scale(1)`, transformOrigin: 'top left' }}
+              className={isExporting ? 'pointer-events-none' : ''}
+            >
+              <PagedEditorShell canvasSelector=".t2-canvas-container">
+                <ResumeCanvasT2
+                  data={data}
+                  onChange={setData}
+                  designSettings={design}
+                  isPreviewMode={isExporting}
+                />
+              </PagedEditorShell>
             </div>
-          </PagedEditorShell>
+          </div>
         </main>
 
         <RightSidebar
@@ -159,6 +200,9 @@ export default function Template7BuilderPage() {
           }))}
           onClose={() => setShowRearrange(false)}
         />
+      )}
+      {showResetModal && (
+        <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
       )}
     </div>
   );

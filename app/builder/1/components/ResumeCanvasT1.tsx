@@ -130,31 +130,37 @@ export default function ResumeCanvasT1({ data, onChange, designSettings, isPrevi
   const secSpacingMap: Record<number, string> = { 1: '16px', 2: '24px', 3: '32px', 4: '40px', 5: '48px' };
 
   return (
-    <div className="w-full shadow-xl flex flex-col overflow-hidden bg-white t1-canvas-container"
+    <div
+      className="shadow-xl flex flex-col overflow-hidden bg-white t1-canvas-container"
       style={{
+        /* Fixed A4 width — never changes regardless of parent container */
+        width: 794,
         minHeight: Math.round(794 * 297 / 210),
         fontFamily: `"${fontFamily}", sans-serif`,
+        /* In editor mode: visually scale the canvas for font-size setting.
+           We use transform (not zoom) so that offsetHeight is NOT affected —
+           PagedEditorShell and html-to-image both see the true layout height. */
+        transform: isPreviewMode ? 'none' : `scale(${fontScale})`,
+        transformOrigin: 'top left',
         '--theme-color': accentColor,
         '--theme-color-10': `${accentColor}1a`,
         '--theme-color-30': `${accentColor}4d`,
         '--theme-color-60': `${accentColor}99`,
         '--section-spacing': secSpacingMap[designSettings.sectionSpacing] || '32px',
-        '--font-scale': fontScale.toString(),
       } as React.CSSProperties}
       onClick={() => { setActiveSection(null); setActiveEntry(null); }}>
       <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
       <style>{`
-        .t1-canvas-container { zoom: var(--font-scale); }
         .t1-canvas-container .sec-wrapper { margin-bottom: var(--section-spacing); }
         .t1-canvas-container .text-brand-green { color: var(--theme-color) !important; }
         .t1-canvas-container .bg-brand-green { background-color: var(--theme-color) !important; }
         .t1-canvas-container .border-brand-green { border-color: var(--theme-color) !important; }
-        .t1-canvas-container .border-brand-green\\/30 { border-color: var(--theme-color-30) !important; }
-        .t1-canvas-container .border-brand-green\\/60 { border-color: var(--theme-color-60) !important; }
-        .t1-canvas-container .bg-green-50\\/10 { background-color: var(--theme-color-10) !important; }
-        .t1-canvas-container .bg-green-50\\/30 { background-color: var(--theme-color-10) !important; }
-        .t1-canvas-container .bg-green-50\\/40 { background-color: var(--theme-color-10) !important; }
-        .t1-canvas-container .hover\\:bg-brand-green-hover:hover { background-color: var(--theme-color-60) !important; }
+        .t1-canvas-container .border-brand-green\/30 { border-color: var(--theme-color-30) !important; }
+        .t1-canvas-container .border-brand-green\/60 { border-color: var(--theme-color-60) !important; }
+        .t1-canvas-container .bg-green-50\/10 { background-color: var(--theme-color-10) !important; }
+        .t1-canvas-container .bg-green-50\/30 { background-color: var(--theme-color-10) !important; }
+        .t1-canvas-container .bg-green-50\/40 { background-color: var(--theme-color-10) !important; }
+        .t1-canvas-container .hover\:bg-brand-green-hover:hover { background-color: var(--theme-color-60) !important; }
         ${designSettings.lineHeight !== 2 ? `.t1-canvas-container * { line-height: ${designSettings.lineHeight === 1 ? '1.3' : '1.7'} !important; }` : ''}
       `}</style>
       

@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { T2ResumeData, T2DesignSettings } from '../types';
 import { Ed7, SettingsIcon } from './T2Primitives';
 import {
@@ -7,6 +7,7 @@ import {
   T2TechnicalSkillsSection, T2LeadershipSection, T2CustomSection as T2CustomSectionBlock,
 } from './T2Sections';
 import T2SectionDivider from './T2SectionDivider';
+import { A4_W, A4_H } from '../a4';
 
 // ─── Icons ─────────────────────────────────────────────────────────────────────
 const PhoneIcon   = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.62 3.36 2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.37a16 16 0 0 0 6 6l.94-.94a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16l.19.92z"/></svg>;
@@ -124,33 +125,20 @@ interface Props {
 }
 
 // ─── Main Canvas ───────────────────────────────────────────────────────────────
-export default function ResumeCanvasT2({ data, onChange, designSettings, isPreviewMode = false }: Props) {
+export default function ResumeCanvasT2({
+  data, onChange, designSettings, isPreviewMode = false,
+}: Props) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [activeEntry, setActiveEntry] = useState<string | null>(null);
+  const [activeEntry,   setActiveEntry]   = useState<string | null>(null);
   const [showHdrSettings, setShowHdrSettings] = useState(false);
   const photoRef = useRef<HTMLInputElement>(null);
-  const outerRef = useRef<HTMLDivElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
 
   const { fontFamily, fontSize, pageMargins, sectionSpacing, lineHeight, accentColor } = designSettings;
+
+  // Real font multiplier — 1.0 | 1.1 | 1.25 (small/medium/large) or whatever mapping you want
   const fontScale = fontSize === 1 ? 0.9 : fontSize === 3 ? 1.1 : 1;
   const secSpacingMap: Record<number, string> = { 1: '8px', 2: '14px', 3: '22px', 4: '30px', 5: '40px' };
   const marginScale = pageMargins / 3;
-
-  // Sync outer wrapper height = inner natural height × fontScale
-  useEffect(() => {
-    const inner = innerRef.current;
-    const outer = outerRef.current;
-    if (!inner || !outer) return;
-    const sync = () => {
-      const h = inner.offsetHeight * fontScale;
-      outer.style.height = `${h}px`;
-    };
-    const ro = new ResizeObserver(sync);
-    ro.observe(inner);
-    sync();
-    return () => ro.disconnect();
-  }, [fontScale]);
 
 
   const up = useCallback((patch: Partial<T2ResumeData>) => onChange({ ...data, ...patch }), [data, onChange]);
@@ -225,50 +213,102 @@ export default function ResumeCanvasT2({ data, onChange, designSettings, isPrevi
   const A4_H = Math.round(794 * 297 / 210);
 
   return (
-    // Outer wrapper: fixed 794px wide, height tracks scaled inner content
-    <div
-      ref={outerRef}
-      className="t2-canvas-container"
-      style={{
-        width: 794,
-        minHeight: A4_H,
-        position: 'relative',
-        overflow: 'visible',
-        '--section-spacing': secSpacingMap[sectionSpacing] ?? '22px',
-        '--font-scale': fontScale.toString(),
-        '--accent-color': accentColor || '#000000',
-      } as React.CSSProperties}
-    >
+    <>
+      {/* ─────────────────────────────────────────────────────────────────
+          Scoped styles. NOTE: the canvas itself carries NO transform.
+          Font-size scaling is done by multiplying every distinct
+          text-[Npx] size via a CSS variable. Add new sizes to the list
+          if you introduce them in the future.
+      ────────────────────────────────────────────────────────────────── */}
       <style>{`
-        .t2-inner-canvas .sec-wrapper { margin-bottom: var(--section-spacing) !important; }
-        .t2-sec-head { border-color: var(--accent-color) !important; }
-        .t2-sec-head-text { color: var(--accent-color) !important; }
-        .t2-name { color: var(--accent-color) !important; }
-        ${lineHeight !== 2 ? `.t2-inner-canvas * { line-height: ${lineHeight === 1 ? '1.3' : '1.7'} !important; }` : ''}
-      `}</style>
-      <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
+        .t2-canvas-container {
+          --t2-fs-mult: ${fontScale};
+          --section-spacing: ${secSpacingMap[sectionSpacing] ?? '22px'};
+          --accent-color: ${accentColor || '#000000'};
+        }
 
-      {/* Inner canvas: scaled in editor, natural in preview */}
+        /* Font scaling — attribute selectors avoid escaping headaches */
+        .t2-canvas-container [class~="text-[7px]"]    { font-size: calc(7px    * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[8px]"]    { font-size: calc(8px    * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[9px]"]    { font-size: calc(9px    * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[10px]"]   { font-size: calc(10px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[10.5px]"] { font-size: calc(10.5px * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[11px]"]   { font-size: calc(11px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[12px]"]   { font-size: calc(12px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[13px]"]   { font-size: calc(13px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[28px]"]   { font-size: calc(28px   * var(--t2-fs-mult)) !important; }
+
+        /* Accent theming */
+        .t2-canvas-container .sec-wrapper       { margin-bottom: var(--section-spacing) !important; }
+        .t2-canvas-container .t2-sec-head       { border-color: var(--accent-color) !important; }
+        .t2-canvas-container .t2-sec-head-text  { color: var(--accent-color) !important; }
+        .t2-canvas-container .t2-name           { color: var(--accent-color) !important; }
+
+        /* ★ THE MISSING PIECE: prevent mid-element page breaks */
+        .t2-canvas-container [data-page-breakable] {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        /* Line-height override (unchanged behaviour) */
+        ${
+          lineHeight !== 2
+            ? `.t2-canvas-container * { line-height: ${lineHeight === 1 ? '1.3' : '1.7'} !important; }`
+            : ''
+        }
+
+        /* ── PRINT / PDF ─────────────────────────────────────────────── */
+        @media print {
+          @page { size: A4; margin: 0; }
+
+          html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+
+          /* Hide everything, then re-show only the resume */
+          body * { visibility: hidden !important; }
+          .t2-print-root,
+          .t2-print-root * { visibility: visible !important; }
+
+          .t2-print-root {
+            position: absolute !important;
+            inset: 0 auto auto 0 !important;
+            width: 210mm !important;
+          }
+
+          .t2-canvas-container {
+            width: 210mm !important;
+            min-height: 297mm !important;
+            box-shadow: none !important;
+            margin: 0 !important;
+          }
+
+          /* Any visual page-break overlays must not print */
+          .t2-page-breaker,
+          [data-page-breaker] { display: none !important; }
+        }
+      `}</style>
+
+      {/* ─────────────────────────────────────────────────────────────
+          The canvas: fixed A4 size, NO transform.
+          All scaling happens in a parent wrapper (see editor/preview).
+      ────────────────────────────────────────────────────────────── */}
       <div
-        ref={innerRef}
-        className="t2-inner-canvas w-full bg-white shadow-xl"
+        className="t2-canvas-container bg-white shadow-xl relative"
         style={{
-          width: 794,
+          width: A4_W,
           minHeight: A4_H,
-          transformOrigin: 'top left',
-          transform: isPreviewMode ? 'none' : `scale(${fontScale})`,
           fontFamily: `"${fontFamily}", sans-serif`,
         }}
         onClick={() => { setActiveSection(null); setActiveEntry(null); }}
       >
+        <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
 
-      <div style={{ padding: `${32 * marginScale}px ${36 * marginScale}px` }}>
+        <div style={{ padding: `${32 * marginScale}px ${36 * marginScale}px` }}>
 
         {/* ── HEADER ───────────────────────────────────────────────────────── */}
         <div className="relative mb-4" onClick={e => e.stopPropagation()}>
           {/* Settings Button */}
           {!isPreviewMode && (
-            <div className="absolute top-0 right-0 z-10">
+            <div className="absolute top-0 right-0 z-50">
               <button type="button" onMouseDown={e => { e.preventDefault(); setShowHdrSettings(v => !v); }}
                 className="w-6 h-6 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center transition-colors">
                 <SettingsIcon />
@@ -397,7 +437,7 @@ export default function ResumeCanvasT2({ data, onChange, designSettings, isPrevi
           <span className="text-[8px] text-gray-500 font-medium tracking-wide">POWERED BY AYNEMRA</span>
         </div>
       )}
-      </div>{/* end t2-inner-canvas */}
     </div>
+    </>
   );
 }

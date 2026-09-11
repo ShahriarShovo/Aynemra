@@ -1,10 +1,11 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, {
+  useEffect, useLayoutEffect, useRef, useState,
+} from 'react';
 import ResumeCanvasT2 from './ResumeCanvasT2';
 import { T2ResumeData, T2DesignSettings } from '../types';
-import PagedEditorShell from '../../template-3/components/PagedView';
-
-const A4_PX = Math.round(794 * (297 / 210)); // ≈ 1123 px
+import { A4_W, A4_H, PAGE_CUT_MARGIN } from '../a4';
+import { computePageBreaks } from '../paginate';
 
 interface Props {
   isOpen: boolean;
@@ -13,48 +14,49 @@ interface Props {
   designSettings: T2DesignSettings;
 }
 
-export default function PreviewModalT2({ isOpen, onClose, data, designSettings }: Props) {
+export default function PreviewModalT2({
+  isOpen, onClose, data, designSettings,
+}: Props) {
   const measureRef = useRef<HTMLDivElement>(null);
-  const [pageCount, setPageCount] = useState(1);
+  const [pageStarts, setPageStarts] = useState<number[]>([0]);
   const [scale, setScale] = useState(1);
 
-  // Responsive scale
+  // Fit-to-viewport
   useEffect(() => {
-    const handleResize = () => {
-      const available = window.innerWidth - 32; // 16px padding on each side
-      setScale(Math.min(1, available / 794));
+    const compute = () => {
+      const available = window.innerWidth - 64;
+      setScale(Math.min(1, available / A4_W));
     };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    compute();
+    window.addEventListener('resize', compute);
+    return () => window.removeEventListener('resize', compute);
   }, []);
 
+  // Lock body scroll while open
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!isOpen) { setPageCount(1); return; }
-    const el = measureRef.current;
-    if (!el) return;
-    const update = () => {
-      const canvas = el.querySelector('.t2-canvas-container') as HTMLElement | null;
-      const h = canvas ? canvas.scrollHeight : el.scrollHeight;
-      if (h > 200) setPageCount(Math.max(1, Math.ceil(h / A4_PX)));
-    };
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    update();
-    return () => ro.disconnect();
+  // Measure once per open, then compute page breaks
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    // Wait one frame for fonts/images to settle
+    const t = setTimeout(() => {
+      if (!measureRef.current) return;
+      setPageStarts(computePageBreaks(measureRef.current));
+    }, 120);
+    return () => clearTimeout(t);
   }, [isOpen, data, designSettings]);
 
   if (!isOpen) return null;
 
+  const pageCount = pageStarts.length;
+
   return (
     <div
-      className="fixed inset-0 z-[200] print:hidden"
-      style={{ background: 'rgba(30,27,46,0.94)', overflowY: 'auto' }}
+      className="fixed inset-0 z-[200] print:hidden overflow-y-auto"
+      style={{ background: 'rgba(30,27,46,0.94)' }}
       onClick={onClose}
     >
       <button
@@ -63,56 +65,96 @@ export default function PreviewModalT2({ isOpen, onClose, data, designSettings }
         style={{ background: '#6B5EE1', color: '#fff' }}
       >✕</button>
 
-      {pageCount > 1 && (
-        <div
-          className="fixed left-1/2 -translate-x-1/2 top-5 z-[210] text-xs font-medium px-4 py-1.5 rounded-full pointer-events-none"
-          style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', backdropFilter: 'blur(6px)', border: '1px solid rgba(255,255,255,0.2)' }}
-        >
-          {pageCount} pages
-        </div>
-      )}
-
-      {/* Off-screen measuring canvas */}
+      {/* ── Hidden measurement pass (rendered ONCE) ─────────────────── */}
       <div
         ref={measureRef}
-        style={{ position: 'fixed', top: 0, left: '-900px', width: 794, visibility: 'hidden', pointerEvents: 'none' }}
-        aria-hidden="true"
+        aria-hidden
+        style={{
+          position: 'absolute',
+          left: -99999,
+          top: 0,
+          width: A4_W,
+          visibility: 'hidden',
+          pointerEvents: 'none',
+        }}
       >
-        <PagedEditorShell canvasSelector=".t2-canvas-container" showGaps={false}>
-          <ResumeCanvasT2 data={data} onChange={() => {}} designSettings={designSettings} isPreviewMode={true} />
-        </PagedEditorShell>
+        <ResumeCanvasT2
+          data={data}
+          onChange={() => {}}
+          designSettings={designSettings}
+          isPreviewMode={true}
+        />
       </div>
 
-      {/* Pages */}
+      {/* ── Visible pages ───────────────────────────────────────────── */}
       <div
-        className="flex flex-col items-center gap-6 py-16 px-4"
-        style={{ minHeight: '100%', transform: `scale(${scale})`, transformOrigin: 'top center' }}
+        className="flex justify-center py-16 px-8"
         onClick={e => e.stopPropagation()}
       >
-        {Array.from({ length: pageCount }, (_, pageIdx) => (
+        <div style={{ width: A4_W * scale }}>
           <div
-            key={pageIdx}
-            className="flex-shrink-0"
             style={{
-              width: 794,
-              height: A4_PX,
-              overflow: 'hidden',
-              position: 'relative',
-              borderRadius: 3,
-              boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
-              background: '#fff',
+              width: A4_W,
+              transform: `scale(${scale})`,
+              transformOrigin: 'top left',
             }}
           >
-            <div style={{ position: 'absolute', top: 8, right: 12, zIndex: 10, fontSize: 10, fontWeight: 600, color: 'rgba(0,0,0,0.25)', pointerEvents: 'none', userSelect: 'none' }}>
-              {pageIdx + 1} / {pageCount}
-            </div>
-            <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(-${pageIdx * A4_PX}px)` }}>
-              <PagedEditorShell canvasSelector=".t2-canvas-container" showGaps={false}>
-                <ResumeCanvasT2 data={data} onChange={() => {}} designSettings={designSettings} isPreviewMode={true} />
-              </PagedEditorShell>
-            </div>
+            {pageStarts.map((startY, i) => {
+              const endY = pageStarts[i + 1] ?? startY + A4_H;
+              const pageH = Math.min(A4_H, endY - startY);
+
+              return (
+                <div key={i} style={{ marginBottom: 28 }}>
+                  {/* Page frame */}
+                  <div
+                    style={{
+                      width: A4_W,
+                      height: A4_H,          // always a true A4 page
+                      overflow: 'hidden',
+                      background: '#fff',
+                      boxShadow: '0 8px 28px rgba(0,0,0,0.35)',
+                      position: 'relative',
+                    }}
+                  >
+                    {/* The slice container (clips the exact content for this page) */}
+                    <div
+                      style={{
+                        width: A4_W,
+                        height: pageH, // Use precise slice height
+                        overflow: 'hidden',
+                        marginTop: i === 0 ? 0 : PAGE_CUT_MARGIN,
+                      }}
+                    >
+                      {/* The canvas, shifted up to reveal the slice */}
+                      <div style={{ marginTop: -startY }}>
+                        <ResumeCanvasT2
+                          data={data}
+                          onChange={() => {}}
+                          designSettings={designSettings}
+                          isPreviewMode={true}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Page number */}
+                  <div
+                    style={{
+                      textAlign: 'center',
+                      color: '#9B92C9',
+                      fontSize: 11,
+                      letterSpacing: 2,
+                      marginTop: 10,
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    Page {i + 1} / {pageCount}
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        ))}
+        </div>
       </div>
     </div>
   );

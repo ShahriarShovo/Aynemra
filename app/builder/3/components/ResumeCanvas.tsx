@@ -186,7 +186,6 @@ const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, 
     <div
       onClick={e => { if (!isPreviewMode) { e.stopPropagation(); onActivate(id); } }}
       data-entry-id={id}
-      data-page-breakable
       draggable={isDraggable}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
