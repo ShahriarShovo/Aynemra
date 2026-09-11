@@ -4,6 +4,7 @@ export const A4_H = 1123;
 export const A4_MM_W = 210;
 export const A4_MM_H = 297;
 export const PAGE_TOP_PAD = 48;
+export const PAGE_BOTTOM_PAD = 48;
 
 // Every discrete text size used across T2 components.
 // Keep in sync when you add new ones.

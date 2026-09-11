@@ -1,4 +1,4 @@
-import { A4_H, PAGE_TOP_PAD } from './a4';
+import { A4_H, PAGE_TOP_PAD, PAGE_BOTTOM_PAD } from './a4';
 
 export function computePageBreaks(container: HTMLElement): number[] {
   const containerTop = container.getBoundingClientRect().top;
@@ -28,7 +28,10 @@ export function computePageBreaks(container: HTMLElement): number[] {
 
   while (true) {
     const pageIndex = starts.length - 1;
-    const usableH = pageIndex === 0 ? A4_H : A4_H - PAGE_TOP_PAD;
+    const usableH =
+      pageIndex === 0
+        ? A4_H - PAGE_BOTTOM_PAD
+        : A4_H - PAGE_TOP_PAD - PAGE_BOTTOM_PAD;
     const limit = currentStart + usableH;
     if (limit >= totalH) break;
 
