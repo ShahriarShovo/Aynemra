@@ -1244,7 +1244,21 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
         .canvas-container .hover\\:bg-brand-green-hover:hover { background-color: var(--theme-color-60) !important; }
         .canvas-container .hover\\:bg-green-50:hover { background-color: var(--theme-color-10) !important; }
         .canvas-container .hover\\:text-brand-green:hover { color: var(--theme-color) !important; }
-        ${ds.lineHeight !== 2 ? `.canvas-container * { line-height: ${ds.lineHeight === 1 ? '1.3' : '1.7'} !important; }` : ''}
+        ${ds.lineHeight !== 2 ? `.canvas-container p, .canvas-container span, .canvas-container [contenteditable] { line-height: ${ds.lineHeight === 1 ? '1.3' : '1.7'} !important; }` : ''}
+        .canvas-container [data-page-breakable] {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        @media print {
+          @page { size: A4; margin: 0; }
+          html, body { margin:0; padding:0; background:#fff; }
+          body * { visibility: hidden !important; }
+          .canvas-container, .canvas-container * { visibility: visible !important; }
+          .canvas-container {
+            position: absolute; left:0; top:0; width: 210mm !important;
+            min-height: 297mm !important; box-shadow: none !important;
+          }
+        }
       `}</style>
       <div style={{ paddingTop: `${48 * scale}px`, paddingBottom: `${32 * scale}px`, paddingLeft: `${40 * scale}px`, paddingRight: `${40 * scale}px` }}>
         {sectionOrder.map((id, idx) => {
