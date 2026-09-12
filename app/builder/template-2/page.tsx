@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useCallback, useEffect } from 'react';
+import { useHistory } from '../template-3/hooks/useHistory';
 import { useRouter } from 'next/navigation';
 import BuilderNavbar from '../template-3/components/BuilderNavbar';
 import RightSidebar from '../template-3/components/RightSidebar';
@@ -57,20 +58,26 @@ function buildRearrangeSections(data: T2ResumeData) {
 // ─── Page Component ───────────────────────────────────────────────────────────
 export default function Template7BuilderPage() {
   const router = useRouter();
-  const [data, setData] = useState<T2ResumeData>(defaultT2Data);
-  const [design, setDesign] = useState<T2DesignSettings>(defaultT2DesignSettings);
+  const [appState, setAppState, history] = useHistory({
+    data: defaultT2Data,
+    design: defaultT2DesignSettings,
+  });
+  const { data, design } = appState;
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const savedData = localStorage.getItem('t2-resume-data');
-    if (savedData) {
-      try { setData(JSON.parse(savedData)); } catch (e) {}
-    }
-    const savedDesign = localStorage.getItem('t2-design-settings');
-    if (savedDesign) {
-      try { setDesign(JSON.parse(savedDesign)); } catch (e) {}
-    }
+    let savedData = defaultT2Data;
+    let savedDesign = defaultT2DesignSettings;
+    
+    const sd = localStorage.getItem('t2-resume-data');
+    if (sd) { try { savedData = JSON.parse(sd); } catch (e) {} }
+    
+    const sds = localStorage.getItem('t2-design-settings');
+    if (sds) { try { savedDesign = JSON.parse(sds); } catch (e) {} }
+    
+    history.reset({ data: savedData, design: savedDesign });
     setIsLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -88,10 +95,9 @@ export default function Template7BuilderPage() {
   const handleReset = useCallback(() => {
     localStorage.removeItem('t2-resume-data');
     localStorage.removeItem('t2-design-settings');
-    setData(defaultT2Data);
-    setDesign(defaultT2DesignSettings);
+    history.reset({ data: defaultT2Data, design: defaultT2DesignSettings });
     setStatus('Resume reset to default');
-  }, []);
+  }, [history]);
   const [showDesign, setShowDesign] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
@@ -135,6 +141,10 @@ export default function Template7BuilderPage() {
         onCheckTailor={() => showMsg('Review your summary against the role description.')}
         onTemplates={() => router.push('/#templates')}
         onDesign={() => setShowDesign(v => !v)}
+        onUndo={history.undo}
+        onRedo={history.redo}
+        canUndo={history.canUndo}
+        canRedo={history.canRedo}
       />
 
       {/* Main row — each column independently scrolls */}
@@ -146,7 +156,7 @@ export default function Template7BuilderPage() {
               isOpen={showDesign}
               onClose={() => setShowDesign(false)}
               settings={t2ToAts(design)}
-              onChange={patch => setDesign(prev => applyAtsPatch(patch, prev))}
+              onChange={patch => setAppState(prev => ({ ...prev, design: applyAtsPatch(patch, prev.design) }))}
             />
           </aside>
         )}
@@ -162,7 +172,7 @@ export default function Template7BuilderPage() {
               <PagedEditorShell canvasSelector=".t2-canvas-container">
                 <ResumeCanvasT2
                   data={data}
-                  onChange={setData}
+                  onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
                   designSettings={design}
                   isPreviewMode={isExporting}
                 />
@@ -194,9 +204,12 @@ export default function Template7BuilderPage() {
       {showRearrange && (
         <RearrangeModalT2
           sections={buildRearrangeSections(data)}
-          onReorder={reordered => setData(prev => ({
+          onReorder={reordered => setAppState(prev => ({
             ...prev,
-            sectionOrder: reordered.map(s => s.id),
+            data: {
+              ...prev.data,
+              sectionOrder: reordered.map(s => s.id),
+            }
           }))}
           onClose={() => setShowRearrange(false)}
         />

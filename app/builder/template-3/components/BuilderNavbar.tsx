@@ -65,6 +65,10 @@ interface BuilderNavbarProps {
   onTemplates: () => void;
   onDesign: () => void;
   onReset?: () => void;
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
 }
 
 const NavItem = ({ icon, label, onClick, badge }: { icon: React.ReactNode; label: string; onClick?: () => void; badge?: string }) => (
@@ -78,7 +82,7 @@ const NavItem = ({ icon, label, onClick, badge }: { icon: React.ReactNode; label
   </button>
 );
 
-export default function BuilderNavbar({ onRearrange, onFixResume, onCheckTailor, onTemplates, onDesign, onReset }: BuilderNavbarProps) {
+export default function BuilderNavbar({ onRearrange, onFixResume, onCheckTailor, onTemplates, onDesign, onReset, onUndo, onRedo, canUndo, canRedo }: BuilderNavbarProps) {
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
       {/* Warning bar */}
@@ -110,10 +114,20 @@ export default function BuilderNavbar({ onRearrange, onFixResume, onCheckTailor,
         <NavItem icon={<SunMoonIcon />} label="Design & Font" onClick={onDesign} />
 
         <div className="flex items-center gap-1 ml-auto">
-          <button className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors" aria-label="Undo">
+          <button 
+            onClick={onUndo}
+            disabled={!canUndo}
+            className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${canUndo ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' : 'text-gray-300 cursor-not-allowed'}`} 
+            aria-label="Undo"
+          >
             <UndoIcon />
           </button>
-          <button className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors" aria-label="Redo">
+          <button 
+            onClick={onRedo}
+            disabled={!canRedo}
+            className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${canRedo ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' : 'text-gray-300 cursor-not-allowed'}`} 
+            aria-label="Redo"
+          >
             <RedoIcon />
           </button>
           <div className="w-px h-5 bg-gray-200 mx-1" />

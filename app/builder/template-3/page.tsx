@@ -1,5 +1,6 @@
  'use client';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { useHistory } from './hooks/useHistory';
 import BuilderNavbar from './components/BuilderNavbar';
 import ResumeCanvas from './components/ResumeCanvas';
 import RightSidebar from './components/RightSidebar';
@@ -26,54 +27,58 @@ const defaultDesignSettings: DesignSettings = {
 };
 
 export default function BuilderPage() {
-  const [resumeData, setResumeData] = useState<ResumeData>(defaultResumeData);
-  const [sections, setSections] = useState<Section[]>(defaultSections);
-  const [designSettings, setDesignSettings] = useState<DesignSettings>(defaultDesignSettings);
+  const [appState, setAppState, history] = useHistory({
+    resumeData: defaultResumeData,
+    sections: defaultSections,
+    designSettings: defaultDesignSettings,
+  });
+  
+  const { resumeData, sections, designSettings } = appState;
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const savedData = localStorage.getItem('t3-resume-data');
-    if (savedData) {
-      try { setResumeData(JSON.parse(savedData)); } catch (e) {}
-    }
-    const savedSections = localStorage.getItem('t3-sections');
-    if (savedSections) {
-      try { setSections(JSON.parse(savedSections)); } catch (e) {}
-    }
-    const savedDesign = localStorage.getItem('t3-design-settings');
-    if (savedDesign) {
-      try { setDesignSettings(JSON.parse(savedDesign)); } catch (e) {}
-    }
+    let savedData = defaultResumeData;
+    let savedSections = defaultSections;
+    let savedDesign = defaultDesignSettings;
+    
+    const d = localStorage.getItem('t3-resume-data');
+    if (d) try { savedData = JSON.parse(d); } catch (e) {}
+
+    const s = localStorage.getItem('t3-sections');
+    if (s) try { savedSections = JSON.parse(s); } catch (e) {}
+
+    const ds = localStorage.getItem('t3-design-settings');
+    if (ds) try { savedDesign = JSON.parse(ds); } catch (e) {}
+    
+    history.reset({
+      resumeData: savedData,
+      sections: savedSections,
+      designSettings: savedDesign,
+    });
+    
     setIsLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem('t3-resume-data', JSON.stringify(resumeData));
-    }
-  }, [resumeData, isLoaded]);
-
-  useEffect(() => {
-    if (isLoaded) {
       localStorage.setItem('t3-sections', JSON.stringify(sections));
-    }
-  }, [sections, isLoaded]);
-
-  useEffect(() => {
-    if (isLoaded) {
       localStorage.setItem('t3-design-settings', JSON.stringify(designSettings));
     }
-  }, [designSettings, isLoaded]);
+  }, [resumeData, sections, designSettings, isLoaded]);
 
   const handleReset = useCallback(() => {
     localStorage.removeItem('t3-resume-data');
     localStorage.removeItem('t3-sections');
     localStorage.removeItem('t3-design-settings');
-    setResumeData(defaultResumeData);
-    setSections(defaultSections);
-    setDesignSettings(defaultDesignSettings);
+    history.reset({
+      resumeData: defaultResumeData,
+      sections: defaultSections,
+      designSettings: defaultDesignSettings,
+    });
     setStatusMessage('Resume reset to default');
-  }, []);
+  }, [history]);
   const [showDesignSidebar, setShowDesignSidebar] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [showRearrange, setShowRearrange] = useState(false);
@@ -97,19 +102,19 @@ export default function BuilderPage() {
   }, []);
 
   const handleChangeData = useCallback((data: ResumeData) => {
-    setResumeData(data);
-  }, []);
+    setAppState(prev => ({ ...prev, resumeData: data }));
+  }, [setAppState]);
 
   const handleReorder = useCallback((newSections: Section[]) => {
-    setSections(newSections);
-  }, []);
+    setAppState(prev => ({ ...prev, sections: newSections }));
+  }, [setAppState]);
 
   const handleSectionsChange = useCallback((newOrder: string[]) => {
-    setSections(prev => {
-      const map = new Map(prev.map(section => [section.id, section]));
-      return newOrder.map(id => map.get(id) ?? { id, label: id });
+    setAppState(prev => {
+      const map = new Map(prev.sections.map(section => [section.id, section]));
+      return { ...prev, sections: newOrder.map(id => map.get(id) ?? { id, label: id }) };
     });
-  }, []);
+  }, [setAppState]);
 
   const handleFixResume = useCallback(() => {
     setIsAtsMode(true);
@@ -203,6 +208,10 @@ export default function BuilderPage() {
           onCheckTailor={handleCheckTailor}
           onTemplates={handleTemplates}
           onDesign={handleDesign}
+          onUndo={history.undo}
+          onRedo={history.redo}
+          canUndo={history.canUndo}
+          canRedo={history.canRedo}
         />
       </div>
 
@@ -211,7 +220,7 @@ export default function BuilderPage() {
           isOpen={showDesignSidebar} 
           onClose={() => setShowDesignSidebar(false)} 
           settings={designSettings} 
-          onChange={(patch) => setDesignSettings(p => ({ ...p, ...patch }))} 
+          onChange={(patch) => setAppState(p => ({ ...p, designSettings: { ...p.designSettings, ...patch } }))} 
         />
         <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
           {/* wrapper exposes the scaled footprint; inner has the true A4 layout */}
