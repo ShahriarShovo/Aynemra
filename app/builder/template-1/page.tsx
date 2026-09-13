@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useCallback, useEffect } from 'react';
+import { useHistory } from '../template-3/hooks/useHistory';
 import { useRouter } from 'next/navigation';
 import BuilderNavbar from '../template-3/components/BuilderNavbar';
 import RightSidebar from '../template-3/components/RightSidebar';
@@ -60,20 +61,26 @@ function buildRearrangeSections(data: T1ResumeData) {
 
 export default function Template1BuilderPage() {
   const router = useRouter();
-  const [data, setData] = useState<T1ResumeData>(defaultT1Data);
-  const [design, setDesign] = useState<T1DesignSettings>(defaultT1DesignSettings);
+  const [appState, setAppState, history] = useHistory({
+    data: defaultT1Data,
+    design: defaultT1DesignSettings,
+  });
+  const { data, design } = appState;
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const savedData = localStorage.getItem('t1-resume-data');
-    if (savedData) {
-      try { setData(JSON.parse(savedData)); } catch (e) {}
-    }
-    const savedDesign = localStorage.getItem('t1-design-settings');
-    if (savedDesign) {
-      try { setDesign(JSON.parse(savedDesign)); } catch (e) {}
-    }
+    let savedData = defaultT1Data;
+    let savedDesign = defaultT1DesignSettings;
+    
+    const sd = localStorage.getItem('t1-resume-data');
+    if (sd) { try { savedData = JSON.parse(sd); } catch (e) {} }
+    
+    const sds = localStorage.getItem('t1-design-settings');
+    if (sds) { try { savedDesign = JSON.parse(sds); } catch (e) {} }
+    
+    history.reset({ data: savedData, design: savedDesign });
     setIsLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -91,10 +98,9 @@ export default function Template1BuilderPage() {
   const handleReset = useCallback(() => {
     localStorage.removeItem('t1-resume-data');
     localStorage.removeItem('t1-design-settings');
-    setData(defaultT1Data);
-    setDesign(defaultT1DesignSettings);
+    history.reset({ data: defaultT1Data, design: defaultT1DesignSettings });
     setStatus('Resume reset to default');
-  }, []);
+  }, [history]);
   const [showDesign, setShowDesign] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
@@ -128,7 +134,8 @@ export default function Template1BuilderPage() {
     const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
     next.splice(insertAt, 0, id);
 
-    setData(prev => {
+    setAppState(prevAppState => {
+      const prev = prevAppState.data;
       const updates: Partial<T1ResumeData> = {
         mainSections: next,
         sectionLabels: { ...prev.sectionLabels, [id]: title },
@@ -137,7 +144,7 @@ export default function Template1BuilderPage() {
         const newSection: CustomSection = { id, label: title, entries: [] };
         updates.customSections = [...prev.customSections, newSection];
       }
-      return { ...prev, ...updates } as T1ResumeData;
+      return { ...prevAppState, data: { ...prev, ...updates } as T1ResumeData };
     });
     setShowAddSection(false);
   }, [data.mainSections, insertAfterIdx]);
@@ -174,6 +181,10 @@ export default function Template1BuilderPage() {
         onCheckTailor={() => showMsg('Review your summary against the role description.')}
         onTemplates={() => router.push('/#templates')}
         onDesign={() => setShowDesign(v => !v)}
+        onUndo={history.undo}
+        onRedo={history.redo}
+        canUndo={history.canUndo}
+        canRedo={history.canRedo}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -182,7 +193,7 @@ export default function Template1BuilderPage() {
           isOpen={showDesign}
           onClose={() => setShowDesign(false)}
           settings={t1ToAts(design)}
-          onChange={patch => setDesign(prev => applyAtsPatch(patch, prev))}
+          onChange={patch => setAppState(prev => ({ ...prev, design: applyAtsPatch(patch, prev.design) }))}
         />
 
         <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
@@ -190,7 +201,7 @@ export default function Template1BuilderPage() {
             <div className={`t1-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
               <ResumeCanvasT1
                 data={data}
-                onChange={setData}
+                onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
                 designSettings={design}
                 isPreviewMode={isExporting}
                 onOpenAddSection={handleOpenAddSection}
@@ -229,10 +240,13 @@ export default function Template1BuilderPage() {
       {showRearrange && (
         <RearrangeModalT1
           sections={buildRearrangeSections(data)}
-          onReorder={(sidebar, main) => setData(prev => ({ 
-            ...prev, 
-            sidebarSections: sidebar.filter(s => s.id !== 'contact').map(s => s.id), 
-            mainSections: main.map(s => s.id) 
+          onReorder={(sidebar, main) => setAppState(prev => ({ 
+            ...prev,
+            data: {
+              ...prev.data,
+              sidebarSections: sidebar.filter(s => s.id !== 'contact').map(s => s.id), 
+              mainSections: main.map(s => s.id) 
+            }
           }))}
           onClose={() => setShowRearrange(false)}
         />
