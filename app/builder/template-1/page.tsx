@@ -176,7 +176,7 @@ export default function Template1BuilderPage() {
     try {
       const el = document.querySelector('#t1-export-source .t1-canvas-container') as HTMLElement;
       if (!el) throw new Error('Export canvas not found');
-      await exportToPdf(el, 'Resume_Executive_Pro.pdf', (m) => showMsg(m));
+      await exportToPdf(el, 'Resume_Executive_Pro.pdf', (m) => showMsg(m), design.showBranding);
       showMsg('✓ Download complete!');
     } catch (e) {
       console.error('[export] Failed:', e);
@@ -184,7 +184,7 @@ export default function Template1BuilderPage() {
     } finally {
       setIsExporting(false);
     }
-  }, [showMsg]);
+  }, [showMsg, design.showBranding]);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F5F5F5]">

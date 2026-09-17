@@ -5,10 +5,10 @@ import { T1ResumeData, T1DesignSettings, CustomSection } from '../types';
 import { EdDark } from './Primitives';
 import { ContactSection, SkillsSection, LanguagesSection, HobbiesSection } from './SidebarSections';
 import { SummarySection, ExperienceSection, EducationSection, CustomSectionBlock, KeyAchievementsSection, CertificationSection } from './MainSections';
-import SectionDivider from '../../template-3/components/SectionDivider';
+import SectionDivider from './SectionDivider';
 import T1HeaderSettingsPanel from './T1HeaderSettingsPanel';
 import { SettingsIcon } from './Primitives';
-import { A4_H } from '../../template-3/a4';
+import { A4_H } from '../a4';
 
 interface Props {
   data: T1ResumeData;
@@ -185,34 +185,17 @@ export default function ResumeCanvasT1({
       <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
 
       <div
-        className="t1-inner-canvas w-full flex flex-col overflow-hidden bg-white shadow-xl"
+        className="t1-inner-canvas w-full shadow-xl flex flex-col overflow-hidden bg-white"
         style={{
           width: 794,
           minHeight: A4_H,
           fontFamily: `"${fontFamily}", sans-serif`,
-          position: 'relative',
         }}
         onClick={() => { setActiveSection(null); setActiveEntry(null); }}
       >
-        {/* FULL-HEIGHT SIDEBAR BACKGROUND LAYER */}
-        <div
-          aria-hidden
-          data-sidebar-layer
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            bottom: 0,
-            width: 220,
-            backgroundColor: sidebarColor,
-            zIndex: 0,
-          }}
-        />
-
         <div
           className="flex flex-1 relative items-stretch"
           style={{
-            zIndex: 1,
             backgroundImage: designSettings.backgroundPattern !== 'none'
               ? `url('/patterns/${designSettings.backgroundPattern}.svg')` : 'none',
             backgroundSize: '100% auto',
@@ -222,7 +205,7 @@ export default function ResumeCanvasT1({
           <div
             className="w-[220px] shrink-0 flex flex-col relative"
             style={{
-              backgroundColor: 'transparent',
+              backgroundColor: sidebarColor,
               paddingTop: `${32 * scale}px`,
               paddingBottom: `${32 * scale}px`,
               paddingLeft: `${20 * scale}px`,
@@ -257,8 +240,8 @@ export default function ResumeCanvasT1({
                   {data.photoUrl
                     ? <img src={data.photoUrl} alt="Profile" className="w-full h-full object-cover" />
                     : <div className="w-full h-full flex items-center justify-center bg-white/10 text-white/50 text-[9px] text-center leading-tight px-2">
-                        {isPreviewMode ? '' : 'Click to\nadd photo'}
-                      </div>}
+                      {isPreviewMode ? '' : 'Click to\nadd photo'}
+                    </div>}
                 </div>
               </div>
             )}
@@ -303,7 +286,7 @@ export default function ResumeCanvasT1({
           </div>
 
           <div
-            className="flex-1 flex flex-col bg-white/95"
+            className="flex-1 bg-white/95 flex flex-col"
             style={{
               paddingTop: `${32 * scale}px`,
               paddingBottom: `${32 * scale}px`,
@@ -348,7 +331,41 @@ export default function ResumeCanvasT1({
           </div>
         </div>
 
-
+        {designSettings.showBranding && (
+          <div className="flex items-stretch mt-auto" style={{ height: 32, flexShrink: 0 }}>
+            {/* Left column — explicit sidebar background so white text is always readable */}
+            <div
+              style={{
+                width: 220,
+                flexShrink: 0,
+                backgroundColor: sidebarColor,
+                display: 'flex',
+                alignItems: 'center',
+                paddingLeft: 16,
+              }}
+            >
+              <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.55)', fontFamily: 'inherit', fontWeight: 500 }}>
+                www.aynemra.site
+              </span>
+            </div>
+            {/* Right column — white content area */}
+            <div
+              style={{
+                flex: 1,
+                backgroundColor: '#ffffff',
+                borderTop: '1px solid #e5e7eb',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                paddingRight: 24,
+              }}
+            >
+              <span style={{ fontSize: 9, color: '#a0a0a0', fontFamily: 'inherit', fontWeight: 500, letterSpacing: '0.05em' }}>
+                POWERED BY AYNEMRA
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

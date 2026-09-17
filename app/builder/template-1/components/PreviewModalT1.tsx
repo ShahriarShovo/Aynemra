@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import ResumeCanvasT1 from './ResumeCanvasT1';
 import { T1ResumeData, T1DesignSettings } from '../types';
-import PagedEditorShell from '../../template-3/components/PagedView';
+import PagedEditorShell, { A4_PX } from './PagedView';
 
 interface Props {
   isOpen: boolean;
@@ -13,6 +13,7 @@ interface Props {
 
 export default function PreviewModalT1({ isOpen, onClose, data, designSettings }: Props) {
   const [scale, setScale] = useState(1);
+  const [pageCount, setPageCount] = useState(1);
 
   useEffect(() => {
     const compute = () => {
@@ -29,6 +30,18 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
     document.body.style.overflow = isOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
+
+  // Detect page count after render by reading the canvas height
+  useEffect(() => {
+    if (!isOpen) return;
+    const t = setTimeout(() => {
+      const canvas = document.querySelector('.t1-canvas-container') as HTMLElement | null;
+      if (!canvas) return;
+      const h = canvas.scrollHeight || canvas.offsetHeight;
+      setPageCount(Math.max(1, Math.ceil((h - 40) / A4_PX)));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [isOpen, data, designSettings]);
 
   if (!isOpen) return null;
 
@@ -51,6 +64,7 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
             transformOrigin: 'top center',
             transform: `scale(${scale})`,
             marginBottom: scale < 1 ? `calc(${scale * 100}% - ${794}px)` : undefined,
+            position: 'relative',
           }}
         >
           {/* Same shell as builder — guarantees identical pagination */}
@@ -66,6 +80,35 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
               isPreviewMode={true}
             />
           </PagedEditorShell>
+
+          {/* Per-page branding overlays — one at the bottom of each page */}
+          {designSettings.showBranding && Array.from({ length: pageCount }).map((_, i) => (
+            <div
+              key={i}
+              aria-hidden
+              style={{
+                position: 'absolute',
+                top: (i + 1) * A4_PX - 44,
+                left: 0,
+                right: 0,
+                height: 32,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingLeft: 16,    // inside the dark sidebar
+                paddingRight: 24,
+                pointerEvents: 'none',
+                zIndex: 200,
+              }}
+            >
+              <span style={{ fontSize: 8.5, color: 'rgba(255,255,255,0.55)', fontFamily: 'system-ui, sans-serif' }}>
+                www.aynemra.site
+              </span>
+              <span style={{ fontSize: 8.5, color: '#a0a0a0', fontFamily: 'system-ui, sans-serif' }}>
+                POWERED BY AYNEMRA
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     </div>

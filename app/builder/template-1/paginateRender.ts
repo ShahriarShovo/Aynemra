@@ -6,16 +6,16 @@ export interface RasterPage {
   dataUrl: string;
 }
 
-export async function rasterizePages(source: HTMLElement): Promise<RasterPage[]> {
+export async function rasterizePages(
+  source: HTMLElement,
+  showBranding = false,
+): Promise<RasterPage[]> {
   // Apply the same page-layout mutations the preview modal applies,
   // so blocks straddle page boundaries identically.
   const pageCount = applyPageLayout(source);
   const totalH = source.scrollHeight;
 
   console.log('[rasterize] pageCount:', pageCount, 'totalH:', totalH, 'A4_PX:', A4_PX);
-
-  const sidebarEl = source.querySelector<HTMLElement>('[data-sidebar-layer]');
-  const sidebarColor = sidebarEl?.style.backgroundColor || '#1E2A3A';
 
   // One full-height screenshot of the mutated canvas
   const fullDataUrl = await toPng(source, {
@@ -66,10 +66,25 @@ export async function rasterizePages(source: HTMLElement): Promise<RasterPage[]>
       A4_W * ratio, A4_PX * ratio
     );
 
-    // Extend sidebar color if last page has less content
-    if (i === pageCount - 1 && sidebarColor) {
-      // sidebar column is already captured in the screenshot — no extra fill needed
-      // as applyPageLayout locks minHeight to a full multiple of A4_PX
+    // Draw branding footer on every page using canvas API.
+    // The DOM inline bar already shows on the last page (captured in the screenshot),
+    // so only draw programmatically on non-last pages to avoid duplication.
+    if (showBranding && i < pageCount - 1) {
+      const py = (A4_PX - 10) * ratio;
+      ctx.font = `${9 * ratio}px system-ui, -apple-system, sans-serif`;
+      ctx.textBaseline = 'alphabetic';
+
+      // Left text — white, inside the dark sidebar column
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.textAlign = 'left';
+      ctx.fillText('www.aynemra.site', 16 * ratio, py);
+
+      // Right text — gray, in the white content area
+      ctx.fillStyle = '#a0a0a0';
+      ctx.textAlign = 'right';
+      ctx.fillText('POWERED BY AYNEMRA', (A4_W - 24) * ratio, py);
+
+      ctx.textAlign = 'left'; // reset
     }
 
     out.push({ dataUrl: pageCanvas.toDataURL('image/png') });
