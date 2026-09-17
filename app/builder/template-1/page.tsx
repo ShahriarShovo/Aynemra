@@ -187,7 +187,7 @@ export default function Template1BuilderPage() {
   }, [showMsg, design.showBranding]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#F5F5F5]">
+    <div className="flex flex-col h-screen overflow-hidden bg-[#F5F5F5]">
       {/* ── Same navbar as ATS ── */}
       <BuilderNavbar
         onReset={() => setShowResetModal(true)}
@@ -202,7 +202,7 @@ export default function Template1BuilderPage() {
         canRedo={history.canRedo}
       />
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden min-h-0">
         {/* ── Same DesignSidebar as ATS ── */}
         <DesignSidebar
           isOpen={showDesign}
@@ -211,7 +211,8 @@ export default function Template1BuilderPage() {
           onChange={patch => setAppState(prev => ({ ...prev, design: applyAtsPatch(patch, prev.design) }))}
         />
 
-        <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
+        {/* ── Scrollable canvas area ── */}
+        <main className="flex-1 overflow-y-auto py-8 px-4 flex flex-col items-center">
           <div className={`t1-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
             <ResumeCanvasT1
               data={data}
@@ -221,9 +222,13 @@ export default function Template1BuilderPage() {
               onOpenAddSection={handleOpenAddSection}
             />
           </div>
+          {/* Footer lives inside the scroll area so it doesn't take viewport height */}
+          <footer className="w-full border-t border-gray-200 bg-white/80 py-3 px-6 text-center text-[12px] text-gray-400 mt-8">
+            Resumes recruiters love
+          </footer>
         </main>
 
-        {/* ── Same RightSidebar as ATS ── */}
+        {/* ── Right sidebar — never in the scroll container, always visible ── */}
         <RightSidebar
           onPreview={() => setShowPreview(true)}
           onDownload={() => setShowAuth(true)}
@@ -233,10 +238,6 @@ export default function Template1BuilderPage() {
         />
       </div>
 
-      {/* ── Same footer as ATS ── */}
-      <footer className="border-t border-gray-200 bg-white py-3 px-6 text-center text-[12px] text-gray-400">
-        Resumes recruiters love
-      </footer>
 
       {/* ── Status toast (same pill style) ── */}
       {status && (

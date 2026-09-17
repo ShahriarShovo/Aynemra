@@ -169,14 +169,12 @@ export default function Template7BuilderPage() {
               style={{ width: A4_W, transform: `scale(1)`, transformOrigin: 'top left' }}
               className={isExporting ? 'pointer-events-none' : ''}
             >
-              <PagedEditorShell canvasSelector=".t2-canvas-container">
                 <ResumeCanvasT2
                   data={data}
                   onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
                   designSettings={design}
                   isPreviewMode={isExporting}
                 />
-              </PagedEditorShell>
             </div>
           </div>
         </main>

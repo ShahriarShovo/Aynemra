@@ -1,17 +1,18 @@
 import jsPDF from 'jspdf';
-import { toPng } from 'html-to-image';
 import { A4_MM_W, A4_MM_H } from '../a4';
+import { rasterizePages } from '../paginateRender';
 
 /**
- * Export a list of pre-rendered, A4-sized DOM page elements to a PDF.
- * Each element is screenshotted individually — no pixel slicing needed.
+ * Export the full canvas as a PDF, automatically slicing it into A4 pages.
  */
-export async function exportPageElementsToPdf(
-  pageElements: HTMLElement[],
+export async function exportToPdf(
+  source: HTMLElement,
   filename = 'resume.pdf',
   onStatus?: (msg: string) => void,
 ) {
   onStatus?.('Rendering pages…');
+
+  const pages = await rasterizePages(source);
 
   const pdf = new jsPDF({
     unit: 'mm',
@@ -20,23 +21,16 @@ export async function exportPageElementsToPdf(
     compress: true,
   });
 
-  for (let i = 0; i < pageElements.length; i++) {
-    const el = pageElements[i];
-    const dataUrl = await toPng(el, {
-      width: el.offsetWidth,
-      height: el.offsetHeight,
-      pixelRatio: 2,
-      backgroundColor: '#ffffff',
-    });
+  pages.forEach((p, i) => {
     if (i > 0) pdf.addPage();
-    pdf.addImage(dataUrl, 'PNG', 0, 0, A4_MM_W, A4_MM_H, undefined, 'FAST');
+    pdf.addImage(p.dataUrl, 'PNG', 0, p.yOffsetMM, A4_MM_W, p.sliceMM, undefined, 'FAST');
 
-    // Branding footer
+    // Branding footer (only if branding is shown, but for template-3 we just add it to pdf directly as before)
     pdf.setFontSize(7);
     pdf.setTextColor(160, 160, 160);
     pdf.text('www.aynemra.site', 8, A4_MM_H - 5);
     pdf.text('POWERED BY AYNEMRA', A4_MM_W - 8, A4_MM_H - 5, { align: 'right' });
-  }
+  });
 
   onStatus?.('Saving PDF…');
   pdf.save(filename);

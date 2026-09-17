@@ -5,6 +5,7 @@ import { computePageBreaks } from './paginate';
 export interface RasterPage {
   dataUrl: string;   // PNG data URL of this page slice
   sliceMM: number;   // height of this slice when placed on A4 (mm)
+  yOffsetMM: number; // Y offset from top of A4 (mm)
 }
 
 export async function rasterizePages(source: HTMLElement): Promise<RasterPage[]> {
@@ -32,9 +33,16 @@ export async function rasterizePages(source: HTMLElement): Promise<RasterPage[]>
       },
     });
 
+    // Calculate vertical offset for the PDF page.
+    // First page starts at the top (canvas padding handles the visual gap).
+    // Subsequent pages need PAGE_TOP_PAD injected to simulate the top margin.
+    const PAGE_TOP_PAD = 40; // match the padding in ResumeCanvas
+    const yOffset = i === 0 ? 0 : PAGE_TOP_PAD;
+
     out.push({
       dataUrl,
       sliceMM: (sliceH / A4_H) * A4_MM_H,
+      yOffsetMM: (yOffset / A4_H) * A4_MM_H,
     });
   }
 
