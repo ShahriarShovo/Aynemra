@@ -5,7 +5,7 @@ import BuilderNavbar from './components/BuilderNavbar';
 import ResumeCanvas from './components/ResumeCanvas';
 import RightSidebar from './components/RightSidebar';
 import RearrangeModal from './components/RearrangeModal';
-import PreviewModal from './components/PreviewModal';
+import PreviewModalT3 from './components/PreviewModalT3';
 import AuthModal from './components/AuthModal';
 import DesignSidebar from './components/DesignSidebar';
 import ResetConfirmModal from './components/ResetConfirmModal';
@@ -276,7 +276,7 @@ export default function BuilderPage() {
         />
       )}
 
-      <PreviewModal
+      <PreviewModalT3
         isOpen={showPreview}
         onClose={() => setShowPreview(false)}
         data={resumeData}

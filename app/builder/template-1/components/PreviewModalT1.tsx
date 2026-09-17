@@ -14,6 +14,7 @@ interface Props {
 export default function PreviewModalT1({ isOpen, onClose, data, designSettings }: Props) {
   const [scale, setScale] = useState(1);
   const [pageCount, setPageCount] = useState(1);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     const compute = () => {
@@ -28,18 +29,26 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
+    if (!isOpen) {
+      setIsReady(false);
+    }
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
   // Detect page count after render by reading the canvas height
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setIsReady(false);
+      return;
+    }
+    setIsReady(false);
     const t = setTimeout(() => {
       const canvas = document.querySelector('.t1-canvas-container') as HTMLElement | null;
       if (!canvas) return;
       const h = canvas.scrollHeight || canvas.offsetHeight;
       setPageCount(Math.max(1, Math.ceil((h - 40) / A4_PX)));
-    }, 400);
+      setIsReady(true);
+    }, 350);
     return () => clearTimeout(t);
   }, [isOpen, data, designSettings]);
 
@@ -57,6 +66,15 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
         style={{ background: '#6B5EE1', color: '#fff' }}
       >✕</button>
 
+      {!isReady && (
+        <div className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none z-50">
+          <span className="loader scale-150"></span>
+          <p className="mt-8 text-sm font-medium text-[#9B92C9] tracking-widest uppercase animate-pulse">
+            Rendering preview...
+          </p>
+        </div>
+      )}
+
       <div className="flex justify-center py-16 px-8" onClick={e => e.stopPropagation()}>
         <div
           style={{
@@ -68,47 +86,49 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
           }}
         >
           {/* Same shell as builder — guarantees identical pagination */}
-          <PagedEditorShell
-            canvasSelector=".t1-canvas-container"
-            showGaps={true}
-            gapColor="rgba(30,27,46,0.94)"
-          >
-            <ResumeCanvasT1
-              data={data}
-              onChange={() => {}}
-              designSettings={designSettings}
-              isPreviewMode={true}
-            />
-          </PagedEditorShell>
-
-          {/* Per-page branding overlays — one at the bottom of each page */}
-          {designSettings.showBranding && Array.from({ length: pageCount }).map((_, i) => (
-            <div
-              key={i}
-              aria-hidden
-              style={{
-                position: 'absolute',
-                top: (i + 1) * A4_PX - 44,
-                left: 0,
-                right: 0,
-                height: 32,
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                paddingLeft: 16,    // inside the dark sidebar
-                paddingRight: 24,
-                pointerEvents: 'none',
-                zIndex: 200,
-              }}
+          <div style={{ opacity: isReady ? 1 : 0, transition: 'opacity 0.2s ease-in-out' }}>
+            <PagedEditorShell
+              canvasSelector=".t1-canvas-container"
+              showGaps={true}
+              gapColor="rgba(30,27,46,0.94)"
             >
-              <span style={{ fontSize: 8.5, color: 'rgba(255,255,255,0.55)', fontFamily: 'system-ui, sans-serif' }}>
-                www.aynemra.site
-              </span>
-              <span style={{ fontSize: 8.5, color: '#a0a0a0', fontFamily: 'system-ui, sans-serif' }}>
-                POWERED BY AYNEMRA
-              </span>
-            </div>
-          ))}
+              <ResumeCanvasT1
+                data={data}
+                onChange={() => {}}
+                designSettings={designSettings}
+                isPreviewMode={true}
+              />
+            </PagedEditorShell>
+
+            {/* Per-page branding overlays — one at the bottom of each page */}
+            {designSettings.showBranding && Array.from({ length: pageCount }).map((_, i) => (
+              <div
+                key={i}
+                aria-hidden
+                style={{
+                  position: 'absolute',
+                  top: (i + 1) * A4_PX - 44,
+                  left: 0,
+                  right: 0,
+                  height: 32,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  paddingLeft: 16,    // inside the dark sidebar
+                  paddingRight: 24,
+                  pointerEvents: 'none',
+                  zIndex: 200,
+                }}
+              >
+                <span style={{ fontSize: 8.5, color: 'rgba(255,255,255,0.55)', fontFamily: 'system-ui, sans-serif' }}>
+                  www.aynemra.site
+                </span>
+                <span style={{ fontSize: 8.5, color: '#a0a0a0', fontFamily: 'system-ui, sans-serif' }}>
+                  POWERED BY AYNEMRA
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
