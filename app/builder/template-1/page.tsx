@@ -15,8 +15,7 @@ import { T1ResumeData, T1DesignSettings, CustomSection } from './types';
 import { defaultT1Data, defaultT1DesignSettings } from './defaults';
 import { DesignSettings } from '../template-3/types';
 import { nanoid } from 'nanoid';
-import { exportToPdf } from '../template-3/components/pdfExport';
-import PagedEditorShell from '../template-3/components/PagedView';
+import { exportToPdf } from './pdfExport';
 
 // ─── Type bridges ─────────────────────────────────────────────────────────────
 function t1ToAts(d: T1DesignSettings): DesignSettings {
@@ -95,6 +94,13 @@ export default function Template1BuilderPage() {
     }
   }, [design, isLoaded]);
 
+  useEffect(() => {
+    if (!isLoaded) return;
+    document.fonts.ready.then(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+  }, [isLoaded]);
+
   const handleReset = useCallback(() => {
     localStorage.removeItem('t1-resume-data');
     localStorage.removeItem('t1-design-settings');
@@ -158,17 +164,26 @@ export default function Template1BuilderPage() {
   // ─── PDF export ───────────────────────────────────────────────────────────
   const handleDownload = useCallback(async () => {
     setShowAuth(false);
-    showMsg('Preparing PDF download…');
     setIsExporting(true);
-    setTimeout(async () => {
-      try {
-        const el = document.querySelector('.t1-canvas-container') as HTMLElement;
-        if (!el) throw new Error('Canvas not found');
-        await exportToPdf(el, 'Resume_Executive_Pro.pdf', (msg) => showMsg(msg));
-        showMsg('✓ Download complete!');
-      } catch { showMsg('Failed to generate PDF.'); }
-      finally { setIsExporting(false); }
-    }, 800);
+    showMsg('Preparing PDF download…');
+
+    // Wait for fonts, then two animation frames for layout to settle
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // Extra safety margin
+    await new Promise((r) => setTimeout(r, 300));
+
+    try {
+      const el = document.querySelector('#t1-export-source .t1-canvas-container') as HTMLElement;
+      if (!el) throw new Error('Export canvas not found');
+      await exportToPdf(el, 'Resume_Executive_Pro.pdf', (m) => showMsg(m));
+      showMsg('✓ Download complete!');
+    } catch (e) {
+      console.error('[export] Failed:', e);
+      showMsg('Failed to generate PDF.');
+    } finally {
+      setIsExporting(false);
+    }
   }, [showMsg]);
 
   return (
@@ -197,17 +212,15 @@ export default function Template1BuilderPage() {
         />
 
         <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
-          <PagedEditorShell canvasSelector=".t1-canvas-container">
-            <div className={`t1-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
-              <ResumeCanvasT1
-                data={data}
-                onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
-                designSettings={design}
-                isPreviewMode={isExporting}
-                onOpenAddSection={handleOpenAddSection}
-              />
-            </div>
-          </PagedEditorShell>
+          <div className={`t1-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
+            <ResumeCanvasT1
+              data={data}
+              onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
+              designSettings={design}
+              isPreviewMode={false}
+              onOpenAddSection={handleOpenAddSection}
+            />
+          </div>
         </main>
 
         {/* ── Same RightSidebar as ATS ── */}
@@ -236,6 +249,28 @@ export default function Template1BuilderPage() {
       <PreviewModalT1 isOpen={showPreview} onClose={() => setShowPreview(false)} data={data} designSettings={design} />
 
       <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={handleDownload} />
+
+      {isExporting && (
+        <div
+          style={{
+            position: 'fixed',
+            top: -99999,
+            left: -99999,
+            width: 794,
+            pointerEvents: 'none',
+            zIndex: -1,
+          }}
+        >
+          <div id="t1-export-source">
+            <ResumeCanvasT1
+              data={data}
+              onChange={() => {}}
+              designSettings={design}
+              isPreviewMode={true}
+            />
+          </div>
+        </div>
+      )}
 
       {showRearrange && (
         <RearrangeModalT1

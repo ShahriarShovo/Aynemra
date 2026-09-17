@@ -1,17 +1,17 @@
 import jsPDF from 'jspdf';
-import { A4_MM_W, A4_MM_H, PAGE_TOP_PAD, A4_H } from '../a4';
-import { rasterizePages } from '../paginateRender';
-import { getPaginationSource } from '../paginateSource';
+import { toPng } from 'html-to-image';
+import { A4_MM_W, A4_MM_H } from '../a4';
 
-export async function exportToPdf(
-  fallbackSource: HTMLElement,
+/**
+ * Export a list of pre-rendered, A4-sized DOM page elements to a PDF.
+ * Each element is screenshotted individually — no pixel slicing needed.
+ */
+export async function exportPageElementsToPdf(
+  pageElements: HTMLElement[],
   filename = 'resume.pdf',
-  onStatus?: (msg: string) => void
+  onStatus?: (msg: string) => void,
 ) {
   onStatus?.('Rendering pages…');
-
-  const source = getPaginationSource() ?? fallbackSource;
-  const pages = await rasterizePages(source);
 
   const pdf = new jsPDF({
     unit: 'mm',
@@ -20,13 +20,23 @@ export async function exportToPdf(
     compress: true,
   });
 
-  const topPadMM = (PAGE_TOP_PAD / A4_H) * A4_MM_H;
-
-  pages.forEach((p, i) => {
+  for (let i = 0; i < pageElements.length; i++) {
+    const el = pageElements[i];
+    const dataUrl = await toPng(el, {
+      width: el.offsetWidth,
+      height: el.offsetHeight,
+      pixelRatio: 2,
+      backgroundColor: '#ffffff',
+    });
     if (i > 0) pdf.addPage();
-    const y = i === 0 ? 0 : topPadMM;
-    pdf.addImage(p.dataUrl, 'PNG', 0, y, A4_MM_W, p.sliceMM, undefined, 'FAST');
-  });
+    pdf.addImage(dataUrl, 'PNG', 0, 0, A4_MM_W, A4_MM_H, undefined, 'FAST');
+
+    // Branding footer
+    pdf.setFontSize(7);
+    pdf.setTextColor(160, 160, 160);
+    pdf.text('www.aynemra.site', 8, A4_MM_H - 5);
+    pdf.text('POWERED BY AYNEMRA', A4_MM_W - 8, A4_MM_H - 5, { align: 'right' });
+  }
 
   onStatus?.('Saving PDF…');
   pdf.save(filename);
