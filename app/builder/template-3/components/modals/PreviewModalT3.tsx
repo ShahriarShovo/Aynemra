@@ -1,24 +1,25 @@
 'use client';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import ResumeCanvas from './ResumeCanvas';
-import { ResumeData, DesignSettings } from '../types';
-import { A4_W, A4_H, PAGE_TOP_PAD } from '../a4';
-import { rasterizePages, RasterPage } from '../paginateRender';
-import { setPaginationSource } from '../paginateSource';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
+import { ResumeData, DesignSettings } from '../../types';
+import { A4_W, A4_H, BRANDING_HEIGHT } from '../../a4';
+import { setPaginationSource } from '../../paginateSource';
+import { preparePagedResume } from '../../preparePagedResume';
+import { waitForLayout } from '../../waitForLayout';
 
 interface PreviewModalT3Props {
   isOpen: boolean;
   onClose: () => void;
   data: ResumeData;
   sectionOrder: string[];
+  isAtsMode?: boolean;
   designSettings?: DesignSettings;
 }
 
 export default function PreviewModalT3({
-  isOpen, onClose, data, sectionOrder, designSettings,
+  isOpen, onClose, data, sectionOrder, isAtsMode = true, designSettings,
 }: PreviewModalT3Props) {
-  const measureRef = useRef<HTMLDivElement>(null);
-  const [pages, setPages] = useState<RasterPage[]>([]);
+  const [pageCount, setPageCount] = useState(1);
+  const [mutatedHtml, setMutatedHtml] = useState<string>('');
   const [rendering, setRendering] = useState(false);
   const [scale, setScale] = useState(1);
 
@@ -39,37 +40,40 @@ export default function PreviewModalT3({
 
   useLayoutEffect(() => {
     if (!isOpen) {
-      setPages([]);
+      setPageCount(1);
+      setMutatedHtml('');
       setRendering(false);
       return;
     }
     let cancelled = false;
 
     (async () => {
-      if (!measureRef.current) return;
+      // The shared canvas is mounted at page level — query it instead of rendering our own.
+      const shared = document.querySelector('#t3-shared-canvas .canvas-container') as HTMLElement | null;
+      if (!shared) {
+        console.error('[preview] Shared canvas not found');
+        if (!cancelled) setRendering(false);
+        return;
+      }
 
       setRendering(true);
-      // Let fonts and images settle before measuring.
-      await document.fonts.ready;
-      const imgs = Array.from(measureRef.current.querySelectorAll('img'));
-      await Promise.all(
-        imgs.map(img =>
-          img.complete
-            ? Promise.resolve()
-            : new Promise<void>(r => {
-                img.addEventListener('load', () => r(), { once: true });
-                img.addEventListener('error', () => r(), { once: true });
-              })
-        )
-      );
+      await waitForLayout(shared);
+      if (cancelled) return;
 
       try {
-        setPaginationSource(measureRef.current);
-        const result = await rasterizePages(measureRef.current);
-        if (!cancelled) setPages(result);
+        setPaginationSource(shared);
+        const { pageCount: pages, preparedHtml } = preparePagedResume(shared);
+
+        if (!cancelled) {
+          setPageCount(pages);
+          setMutatedHtml(preparedHtml);
+        }
       } catch (err) {
-        console.error('Failed to rasterize pages:', err);
-        if (!cancelled) setPages([]);
+        console.error('[preview] Failed to paginate:', err);
+        if (!cancelled) {
+          setPageCount(1);
+          setMutatedHtml('');
+        }
       } finally {
         if (!cancelled) setRendering(false);
       }
@@ -80,8 +84,7 @@ export default function PreviewModalT3({
 
   if (!isOpen) return null;
 
-  const pageCount = pages.length;
-  const isLoading = rendering || pageCount === 0;
+  const isLoading = rendering || mutatedHtml === '';
 
   return (
     <div
@@ -94,37 +97,6 @@ export default function PreviewModalT3({
         className="fixed right-6 top-6 z-[110] w-10 h-10 rounded-full flex items-center justify-center text-xl font-light shadow-lg hover:scale-105 transition-all"
         style={{ background: '#6B5EE1', color: '#fff' }}
       >✕</button>
-
-      {/*
-        Single off-screen render. visibility MUST be 'visible'
-        (not hidden) so html-to-image can capture it. We move it
-        off-screen with left: 0 and opacity: 0 instead.
-      */}
-      <div
-        ref={measureRef}
-        aria-hidden
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: A4_W,
-          opacity: 0,
-          pointerEvents: 'none',
-          zIndex: -1,
-        }}
-      >
-        <ResumeCanvas
-          data={data}
-          sectionOrder={sectionOrder}
-          activeSection={null}
-          onSectionClick={() => {}}
-          onChange={() => {}}
-          onSectionsChange={() => {}}
-          isAtsMode={true}
-          isPreviewMode={true}
-          designSettings={designSettings}
-        />
-      </div>
 
       {isLoading && (
         <div className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none z-50">
@@ -143,7 +115,7 @@ export default function PreviewModalT3({
               transform: `scale(${scale})`,
               transformOrigin: 'top left',
             }}>
-              {pages.map((p, i) => (
+              {Array.from({ length: pageCount }).map((_, i) => (
                 <div key={i} style={{ marginBottom: 28 }}>
                   <div style={{
                     width: A4_W,
@@ -154,15 +126,32 @@ export default function PreviewModalT3({
                     borderRadius: 3,
                     position: 'relative',
                   }}>
-                    <img
-                      src={p.dataUrl}
-                      alt={`Page ${i + 1}`}
+                    <div
                       style={{
-                        display: 'block',
-                        width: A4_W,
-                        marginTop: i === 0 ? 0 : PAGE_TOP_PAD,
+                        position: 'absolute',
+                        top: -(i * A4_H),
+                        left: 0,
+                        width: '100%',
                       }}
+                      dangerouslySetInnerHTML={{ __html: mutatedHtml }}
                     />
+                    
+                    {designSettings?.showBranding && (
+                      <div
+                        aria-hidden
+                        className="absolute left-0 right-0 bottom-0 pointer-events-none"
+                        style={{
+                          height: BRANDING_HEIGHT,
+                          background: '#FFFFFF',
+                          borderTop: '1px solid #F3F4F6',
+                        }}
+                      >
+                        <div className="h-full flex items-center justify-between px-10">
+                          <span className="text-[9px] text-gray-400 font-medium">www.aynemra.site</span>
+                          <span className="text-[9px] text-gray-400 font-medium tracking-wide">POWERED BY AYNEMRA</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                   <div style={{
                     textAlign: 'center', color: '#9B92C9',

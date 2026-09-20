@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { ResumeData } from '../types';
+import { ResumeData } from '../../types';
 import { Toggle } from './BuilderUI';
 
 interface HeaderSettingsPanelProps {

@@ -46,6 +46,67 @@ export interface SkillGroup {
   skills: string[];
 }
 
+export interface LanguageEntry {
+  id: string;
+  name: string;
+  level: number;
+  label: string;
+}
+
+export interface StrengthEntry {
+  id: string;
+  label: string;
+  description: string;
+}
+
+export interface IndustryExpertiseEntry {
+  id: string;
+  label: string;
+  level: number;
+}
+
+export interface InterestEntry {
+  id: string;
+  icon: string;
+  text: string;
+}
+
+export interface VolunteeringEntry {
+  id: string;
+  organization: string;
+  title: string;
+  datePeriod: string;
+  description: string;
+}
+
+export interface MyTimeEntry {
+  id: string;
+  label: string;
+}
+
+export interface CustomSectionFields {
+  title: boolean;
+  description: boolean;
+  date: boolean;
+  icon: boolean;
+}
+
+export interface CustomSectionEntry {
+  id: string;
+  title: string;
+  subtitle?: string;
+  datePeriod?: string;
+  icon?: string;
+  bullets: string[];
+}
+
+export interface CustomSection {
+  id: string;
+  label: string;
+  fields: CustomSectionFields;
+  entries: CustomSectionEntry[];
+}
+
 export interface ResumeData {
   header: {
     name: string;
@@ -81,6 +142,13 @@ export interface ResumeData {
   skillGroups: SkillGroup[];
   certification: CertificationEntry[];
   projects: ProjectEntry[];
+  customSections: CustomSection[];
+  languages?: LanguageEntry[];
+  strengths?: StrengthEntry[];
+  industryExpertise?: IndustryExpertiseEntry[];
+  interests?: InterestEntry[];
+  volunteering?: VolunteeringEntry[];
+  myTime?: MyTimeEntry[];
 }
 
 export interface Section {

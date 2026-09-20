@@ -1,5 +1,18 @@
-import { ResumeData, Section } from './types';
+import { ResumeData, Section, DesignSettings } from './types';
 import { nanoid } from 'nanoid';
+
+// ─── Default Design Settings ────────────────────────────────────────────────
+export const defaultDesignSettings: DesignSettings = {
+  themeColor: '#2DC08D',
+  fontFamily: 'Rubik',
+  fontSize: 2,
+  lineHeight: 2,
+  pageMargins: 3,
+  sectionSpacing: 3,
+  backgroundPattern: 'none',
+  showBranding: true,
+  signatureUrl: null,
+};
 
 // ─── Default Resume Data ────────────────────────────────────────────────────
 export const defaultResumeData: ResumeData = {
@@ -53,6 +66,7 @@ export const defaultResumeData: ResumeData = {
   projects: [
     { id: 'proj-1', name: 'Project Name', location: 'Location', datePeriod: 'Date period', outcome: "What was a successful outcome of your work? (e.g. Raised $3,000 for the charity)" },
   ],
+  customSections: [],
 };
 
 // ─── Default Section Order ──────────────────────────────────────────────────

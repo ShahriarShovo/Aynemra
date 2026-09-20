@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { Section } from '../types';
+import { Section } from '../../types';
 
 interface RearrangeModalProps {
   sections: Section[];

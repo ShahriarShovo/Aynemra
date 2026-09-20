@@ -1,19 +1,21 @@
- 'use client';
+'use client';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useHistory } from './hooks/useHistory';
-import BuilderNavbar from './components/BuilderNavbar';
+import BuilderNavbar from './components/ui/BuilderNavbar';
 import ResumeCanvas from './components/ResumeCanvas';
-import RightSidebar from './components/RightSidebar';
-import RearrangeModal from './components/RearrangeModal';
-import PreviewModalT3 from './components/PreviewModalT3';
-import AuthModal from './components/AuthModal';
-import DesignSidebar from './components/DesignSidebar';
-import ResetConfirmModal from './components/ResetConfirmModal';
+import RightSidebar from './components/ui/RightSidebar';
+import RearrangeModal from './components/modals/RearrangeModal';
+import PreviewModalT3 from './components/modals/PreviewModalT3';
+import AuthModal from './components/modals/AuthModal';
+import DesignSidebar from './components/ui/DesignSidebar';
+import ResetConfirmModal from './components/modals/ResetConfirmModal';
+import CustomSectionConfigModal from './components/modals/CustomSectionConfigModal';
+import PagedView from './components/ui/PagedView';
 import { ResumeData, Section, DesignSettings } from './types';
-import { defaultResumeData, defaultSections } from './defaults';
-import { exportToPdf } from './components/pdfExport';
-import PagedEditorShell from './components/PagedView';
+import { defaultResumeData, defaultSections, } from './defaults';
 import { A4_W } from './a4';
+import { waitForLayout } from './waitForLayout';
+import { preparePagedResume } from './preparePagedResume';
 
 const defaultDesignSettings: DesignSettings = {
   pageMargins: 3,
@@ -35,6 +37,16 @@ export default function BuilderPage() {
   
   const { resumeData, sections, designSettings } = appState;
   const [isLoaded, setIsLoaded] = useState(false);
+  const [showDesignSidebar, setShowDesignSidebar] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [showRearrange, setShowRearrange] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [exportRequested, setExportRequested] = useState(false);
+  const [isAtsMode, setIsAtsMode] = useState(true);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [showResetModal, setShowResetModal] = useState(false);
 
   useEffect(() => {
     let savedData = defaultResumeData;
@@ -79,15 +91,8 @@ export default function BuilderPage() {
     });
     setStatusMessage('Resume reset to default');
   }, [history]);
-  const [showDesignSidebar, setShowDesignSidebar] = useState(false);
-  const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [showRearrange, setShowRearrange] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
-  const [showAuth, setShowAuth] = useState(false);
-  const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [isAtsMode, setIsAtsMode] = useState(true);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [showResetModal, setShowResetModal] = useState(false);
+
+
 
   useEffect(() => {
     if (!statusMessage) return;
@@ -150,30 +155,71 @@ export default function BuilderPage() {
     setShowAuth(true);
   }, []);
 
-  const handleLogin = useCallback(async () => {
+  const handleLogin = useCallback(() => {
     setShowAuth(false);
     showStatus('Preparing PDF download…');
-
-    // Clear active section and enable preview/export mode to hide placeholders/borders
     setActiveSection(null);
     setIsExportingPdf(true);
-
-    // Give React time (800 ms) to flush the clean export UI state
-    setTimeout(async () => {
-      try {
-        const element = document.querySelector('.canvas-container') as HTMLElement;
-        if (!element) throw new Error('Resume canvas not found');
-
-        await exportToPdf(element, 'Professional_Resume.pdf', (msg) => showStatus(msg));
-        showStatus('✓ Download complete!');
-      } catch (err) {
-        console.error(err);
-        showStatus('Failed to generate PDF.');
-      } finally {
-        setIsExportingPdf(false);
-      }
-    }, 800);
+    setExportRequested(true);
   }, [showStatus]);
+
+  useEffect(() => {
+    if (!exportRequested || !isExportingPdf) return;
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        // Paginate the SAME shared canvas the preview modal uses.
+        const shared = document.querySelector('#t3-shared-canvas .canvas-container') as HTMLElement | null;
+        if (!shared) throw new Error('Shared canvas not found');
+
+        await waitForLayout(shared);
+        if (cancelled) return;
+
+        // This is the exact same function the preview modal calls on the exact
+        // same DOM. Preview and PDF share one pagination source of truth.
+        const { pageCount, preparedHtml } = preparePagedResume(shared);
+        if (cancelled) return;
+
+        const response = await fetch('/api/export', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            preparedHtml,
+            pageCount,
+            showBranding: designSettings.showBranding,
+            format: 'pdf',
+          }),
+        });
+
+        if (!response.ok) throw new Error('Export API returned ' + response.status);
+        if (cancelled) return;
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'resume.pdf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        if (!cancelled) showStatus('✓ Download complete!');
+      } catch (err) {
+        console.error('[export] Failed:', err);
+        if (!cancelled) showStatus('Failed to generate PDF.');
+      } finally {
+        if (!cancelled) {
+          setIsExportingPdf(false);
+          setExportRequested(false);
+        }
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [exportRequested, isExportingPdf, showStatus, designSettings.showBranding]);
 
   const handleShareLink = useCallback(() => {
     showStatus('A shareable resume link can be created here.');
@@ -240,7 +286,6 @@ export default function BuilderPage() {
                     onChange={handleChangeData}
                     onSectionsChange={handleSectionsChange}
                     isAtsMode={isAtsMode}
-                    isPreviewMode={isExportingPdf}
                     designSettings={designSettings}
                   />
                 </div>
@@ -281,6 +326,7 @@ export default function BuilderPage() {
         onClose={() => setShowPreview(false)}
         data={resumeData}
         sectionOrder={sectionOrder}
+        isAtsMode={isAtsMode}
         designSettings={designSettings}
       />
       
@@ -292,6 +338,47 @@ export default function BuilderPage() {
       {showResetModal && (
         <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
       )}
+      
+      {isExportingPdf && (
+        <div 
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-y-auto"
+          style={{ background: 'rgba(30,27,46,0.94)' }}
+        >
+          <span className="loader scale-150"></span>
+          <p className="mt-8 text-sm font-medium text-[#9B92C9] tracking-widest uppercase animate-pulse">
+            Generating PDF...
+          </p>
+        </div>
+      )}
+
+      {/* Persistent hidden canvas — used by the preview modal.
+          (PDF export now uses the server-side Playwright API) */}
+      <div
+        id="t3-shared-canvas"
+        aria-hidden
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: A4_W,
+          opacity: 0,
+          pointerEvents: 'none',
+          zIndex: -1,
+        }}
+      >
+        <ResumeCanvas
+          data={resumeData}
+          sectionOrder={sectionOrder}
+          activeSection={null}
+          onSectionClick={() => {}}
+          onChange={() => {}}
+          onSectionsChange={() => {}}
+          isAtsMode={isAtsMode}
+          isPreviewMode={true}
+          designSettings={designSettings}
+          hideBranding
+        />
+      </div>
     </div>
   );
 }

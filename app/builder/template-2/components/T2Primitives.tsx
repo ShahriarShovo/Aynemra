@@ -206,7 +206,7 @@ export function T2SectionWrapper({ isActive, isPreview, children, onClick }: {
 }
 
 // ─── Date Picker Field (shared DatePickerModal) ───────────────────────────────
-import DatePickerModal from '../../template-3/components/DatePickerModal';
+import DatePickerModal from '../../template-3/components/modals/DatePickerModal';
 
 export function T2DateField({ value, onChange, isPreview }: {
   value: string; onChange: (v: string) => void; isPreview: boolean;
