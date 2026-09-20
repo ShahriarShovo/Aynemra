@@ -58,7 +58,7 @@ export default function DesignSidebar({ isOpen, onClose, settings, onChange }: D
   };
 
   return (
-    <div className="w-[320px] shrink-0 bg-white border-r border-gray-200 flex flex-col min-h-full z-10">
+    <div className="w-[320px] shrink-0 bg-white border-r border-gray-200 flex flex-col h-full overflow-y-auto z-10">
       
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">

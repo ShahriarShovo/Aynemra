@@ -1,8 +1,8 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import ResumeCanvasT1 from '../../1/components/ResumeCanvasT1';
-import { T1ResumeData, T1DesignSettings } from '../../1/types';
-import PagedEditorShell, { A4_PX } from '../../template-3/components/PagedView';
+import ResumeCanvasT1 from './ResumeCanvasT1';
+import { T1ResumeData, T1DesignSettings } from '../types';
+import PagedEditorShell, { A4_PX } from './PagedView';
 
 interface Props {
   isOpen: boolean;
@@ -13,11 +13,12 @@ interface Props {
 
 export default function PreviewModalT1({ isOpen, onClose, data, designSettings }: Props) {
   const [scale, setScale] = useState(1);
+  const [pageCount, setPageCount] = useState(1);
+  const [isReady, setIsReady] = useState(false);
 
-  // Compute a fit-to-viewport scale so the 794px canvas fits on smaller screens
   useEffect(() => {
     const compute = () => {
-      // Subtract modal horizontal padding (32px each side = 64px total)
+      // Fit a 794px-wide page inside the modal with 64px horizontal padding
       const available = window.innerWidth - 64;
       setScale(Math.min(1, available / 794));
     };
@@ -28,8 +29,28 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
+    if (!isOpen) {
+      setIsReady(false);
+    }
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
+
+  // Detect page count after render by reading the canvas height
+  useEffect(() => {
+    if (!isOpen) {
+      setIsReady(false);
+      return;
+    }
+    setIsReady(false);
+    const t = setTimeout(() => {
+      const canvas = document.querySelector('.t1-canvas-container') as HTMLElement | null;
+      if (!canvas) return;
+      const h = canvas.scrollHeight || canvas.offsetHeight;
+      setPageCount(Math.max(1, Math.ceil((h - 40) / A4_PX)));
+      setIsReady(true);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [isOpen, data, designSettings]);
 
   if (!isOpen) return null;
 
@@ -39,50 +60,75 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
       style={{ background: 'rgba(30,27,46,0.94)' }}
       onClick={onClose}
     >
-      {/* Close button */}
       <button
         onClick={onClose}
         className="fixed right-6 top-6 z-[110] w-10 h-10 rounded-full flex items-center justify-center text-xl font-light shadow-lg hover:scale-105 transition-all"
         style={{ background: '#6B5EE1', color: '#fff' }}
       >✕</button>
 
-      {/* Centered canvas area */}
-      <div
-        className="flex justify-center py-16 px-8"
-        onClick={e => e.stopPropagation()}
-      >
-        {/*
-          Outer div: scaled down to fit viewport if needed.
-          Width is always 794px (the canvas natural A4 width).
-          transform-origin: top center so the scaling looks centred.
-        */}
+      {!isReady && (
+        <div className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none z-50">
+          <span className="loader scale-150"></span>
+          <p className="mt-8 text-sm font-medium text-[#9B92C9] tracking-widest uppercase animate-pulse">
+            Rendering preview...
+          </p>
+        </div>
+      )}
+
+      <div className="flex justify-center py-16 px-8" onClick={e => e.stopPropagation()}>
         <div
           style={{
             width: 794,
             transformOrigin: 'top center',
             transform: `scale(${scale})`,
-            // When scaled down, the div no longer takes visual space equal to its
-            // CSS width — correct the flow height so the modal scroll is accurate.
             marginBottom: scale < 1 ? `calc(${scale * 100}% - ${794}px)` : undefined,
+            position: 'relative',
           }}
         >
-          {/*
-            PagedEditorShell watches .t1-canvas-container (same selector as the editor).
-            showGaps=true draws the dark gap strip between pages.
-            gapColor matches the modal dark overlay background.
-          */}
-          <PagedEditorShell
-            canvasSelector=".t1-canvas-container"
-            showGaps={true}
-            gapColor="rgba(30,27,46,0.94)"
-          >
-            <ResumeCanvasT1
-              data={data}
-              onChange={() => {}}
-              designSettings={designSettings}
-              isPreviewMode={true}
-            />
-          </PagedEditorShell>
+          {/* Same shell as builder — guarantees identical pagination */}
+          <div style={{ opacity: isReady ? 1 : 0, transition: 'opacity 0.2s ease-in-out' }}>
+            <PagedEditorShell
+              canvasSelector=".t1-canvas-container"
+              showGaps={true}
+              gapColor="rgba(30,27,46,0.94)"
+            >
+              <ResumeCanvasT1
+                data={data}
+                onChange={() => {}}
+                designSettings={designSettings}
+                isPreviewMode={true}
+              />
+            </PagedEditorShell>
+
+            {/* Per-page branding overlays — one at the bottom of each page */}
+            {designSettings.showBranding && Array.from({ length: pageCount }).map((_, i) => (
+              <div
+                key={i}
+                aria-hidden
+                style={{
+                  position: 'absolute',
+                  top: (i + 1) * A4_PX - 44,
+                  left: 0,
+                  right: 0,
+                  height: 32,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  paddingLeft: 16,    // inside the dark sidebar
+                  paddingRight: 24,
+                  pointerEvents: 'none',
+                  zIndex: 200,
+                }}
+              >
+                <span style={{ fontSize: 8.5, color: 'rgba(255,255,255,0.55)', fontFamily: 'system-ui, sans-serif' }}>
+                  www.aynemra.site
+                </span>
+                <span style={{ fontSize: 8.5, color: '#a0a0a0', fontFamily: 'system-ui, sans-serif' }}>
+                  POWERED BY AYNEMRA
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

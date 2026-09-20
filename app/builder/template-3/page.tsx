@@ -5,7 +5,7 @@ import BuilderNavbar from './components/BuilderNavbar';
 import ResumeCanvas from './components/ResumeCanvas';
 import RightSidebar from './components/RightSidebar';
 import RearrangeModal from './components/RearrangeModal';
-import PreviewModal from './components/PreviewModal';
+import PreviewModalT3 from './components/PreviewModalT3';
 import AuthModal from './components/AuthModal';
 import DesignSidebar from './components/DesignSidebar';
 import ResetConfirmModal from './components/ResetConfirmModal';
@@ -191,7 +191,7 @@ export default function BuilderPage() {
 
   return (
     <div
-      className="flex flex-col min-h-screen bg-[#F5F5F5]"
+      className="flex flex-col h-screen overflow-hidden bg-[#F5F5F5]"
       onClick={(e) => {
         const target = e.target as HTMLElement;
         if (!document.body.contains(target)) return;
@@ -215,21 +215,22 @@ export default function BuilderPage() {
         />
       </div>
 
-      <div className="flex flex-1 overflow-hidden relative">
+      <div className="flex flex-1 overflow-hidden relative min-h-0">
         <DesignSidebar 
           isOpen={showDesignSidebar} 
           onClose={() => setShowDesignSidebar(false)} 
           settings={designSettings} 
           onChange={(patch) => setAppState(p => ({ ...p, designSettings: { ...p.designSettings, ...patch } }))} 
         />
-        <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
+
+        {/* Scrollable canvas area */}
+        <main className="flex-1 overflow-y-auto py-8 px-4 flex flex-col justify-start items-center">
           {/* wrapper exposes the scaled footprint; inner has the true A4 layout */}
           <div style={{ width: A4_W * 1 }}>
             <div
               style={{ width: A4_W, transform: `scale(1)`, transformOrigin: 'top left' }}
               className={isExportingPdf ? 'pointer-events-none' : ''}
             >
-              <PagedEditorShell canvasSelector=".canvas-container">
                 <div className={`resume-canvas-wrapper w-full flex justify-center ${isExportingPdf ? 'exporting-pdf' : ''}`}>
                   <ResumeCanvas
                     data={resumeData}
@@ -243,25 +244,23 @@ export default function BuilderPage() {
                     designSettings={designSettings}
                   />
                 </div>
-              </PagedEditorShell>
             </div>
           </div>
+          {/* Footer lives inside the scroll area — visible when scrolled to bottom */}
+          <footer className="w-full border-t border-gray-200 bg-white/80 py-3 px-6 text-center text-[12px] text-gray-400 mt-8">
+            Resumes recruiters love
+          </footer>
         </main>
 
-        <div>
-          <RightSidebar
-            onPreview={handlePreview}
-            onDownload={handleDownload}
-            onShareLink={handleShareLink}
-            onShare={handleShare}
-            onPremium={handlePremium}
-          />
-        </div>
+        {/* Right sidebar — outside scroll container, always visible */}
+        <RightSidebar
+          onPreview={handlePreview}
+          onDownload={handleDownload}
+          onShareLink={handleShareLink}
+          onShare={handleShare}
+          onPremium={handlePremium}
+        />
       </div>
-
-      <footer className="border-t border-gray-200 bg-white py-3 px-6 text-center text-[12px] text-gray-400">
-        Resumes recruiters love
-      </footer>
 
       {statusMessage && (
         <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full border border-brand-green/15 bg-white/95 px-4 py-2 text-[12px] font-medium text-brand-charcoal shadow-lg backdrop-blur-sm">
@@ -277,7 +276,7 @@ export default function BuilderPage() {
         />
       )}
 
-      <PreviewModal
+      <PreviewModalT3
         isOpen={showPreview}
         onClose={() => setShowPreview(false)}
         data={resumeData}

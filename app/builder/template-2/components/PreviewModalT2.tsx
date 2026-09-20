@@ -20,6 +20,7 @@ export default function PreviewModalT2({
   const measureRef = useRef<HTMLDivElement>(null);
   const [pageStarts, setPageStarts] = useState<number[]>([0]);
   const [scale, setScale] = useState(1);
+  const [isReady, setIsReady] = useState(false);
 
   // Fit-to-viewport
   useEffect(() => {
@@ -35,17 +36,25 @@ export default function PreviewModalT2({
   // Lock body scroll while open
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
+    if (!isOpen) {
+      setIsReady(false);
+    }
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
   // Measure once per open, then compute page breaks
   useLayoutEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setIsReady(false);
+      return;
+    }
+    setIsReady(false);
     // Wait one frame for fonts/images to settle
     const t = setTimeout(() => {
       if (!measureRef.current) return;
       setPageStarts(computePageBreaks(measureRef.current));
-    }, 120);
+      setIsReady(true);
+    }, 150);
     return () => clearTimeout(t);
   }, [isOpen, data, designSettings]);
 
@@ -86,76 +95,87 @@ export default function PreviewModalT2({
         />
       </div>
 
-      {/* ── Visible pages ───────────────────────────────────────────── */}
-      <div
-        className="flex justify-center py-16 px-8"
-        onClick={e => e.stopPropagation()}
-      >
-        <div style={{ width: A4_W * scale }}>
-          <div
-            style={{
-              width: A4_W,
-              transform: `scale(${scale})`,
-              transformOrigin: 'top left',
-            }}
-          >
-            {pageStarts.map((startY, i) => {
-              const endY = pageStarts[i + 1] ?? startY + A4_H;
-              const pageH = Math.min(A4_H, endY - startY);
+      {!isReady && (
+        <div className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none z-50">
+          <span className="loader scale-150"></span>
+          <p className="mt-8 text-sm font-medium text-[#9B92C9] tracking-widest uppercase animate-pulse">
+            Rendering preview...
+          </p>
+        </div>
+      )}
 
-              return (
-                <div key={i} style={{ marginBottom: 28 }}>
-                  {/* Page frame */}
-                  <div
-                    style={{
-                      width: A4_W,
-                      height: A4_H,          // always a true A4 page
-                      overflow: 'hidden',
-                      background: '#fff',
-                      boxShadow: '0 8px 28px rgba(0,0,0,0.35)',
-                      position: 'relative',
-                    }}
-                  >
-                    {/* The slice container (clips the exact content for this page) */}
+      {/* ── Visible pages ───────────────────────────────────────────── */}
+      {isReady && (
+        <div
+          className="flex justify-center py-16 px-8"
+          onClick={e => e.stopPropagation()}
+        >
+          <div style={{ width: A4_W * scale }}>
+            <div
+              style={{
+                width: A4_W,
+                transform: `scale(${scale})`,
+                transformOrigin: 'top left',
+              }}
+            >
+              {pageStarts.map((startY, i) => {
+                const endY = pageStarts[i + 1] ?? startY + A4_H;
+                const pageH = Math.min(A4_H, endY - startY);
+
+                return (
+                  <div key={i} style={{ marginBottom: 28 }}>
+                    {/* Page frame */}
                     <div
                       style={{
                         width: A4_W,
-                        height: pageH, // Use precise slice height
+                        height: A4_H,          // always a true A4 page
                         overflow: 'hidden',
-                        marginTop: i === 0 ? 0 : PAGE_CUT_MARGIN,
+                        background: '#fff',
+                        boxShadow: '0 8px 28px rgba(0,0,0,0.35)',
+                        position: 'relative',
                       }}
                     >
-                      {/* The canvas, shifted up to reveal the slice */}
-                      <div style={{ marginTop: -startY }}>
-                        <ResumeCanvasT2
-                          data={data}
-                          onChange={() => {}}
-                          designSettings={designSettings}
-                          isPreviewMode={true}
-                        />
+                      {/* The slice container (clips the exact content for this page) */}
+                      <div
+                        style={{
+                          width: A4_W,
+                          height: pageH, // Use precise slice height
+                          overflow: 'hidden',
+                          marginTop: i === 0 ? 0 : PAGE_CUT_MARGIN,
+                        }}
+                      >
+                        {/* The canvas, shifted up to reveal the slice */}
+                        <div style={{ marginTop: -startY }}>
+                          <ResumeCanvasT2
+                            data={data}
+                            onChange={() => {}}
+                            designSettings={designSettings}
+                            isPreviewMode={true}
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Page number */}
-                  <div
-                    style={{
-                      textAlign: 'center',
-                      color: '#9B92C9',
-                      fontSize: 11,
-                      letterSpacing: 2,
-                      marginTop: 10,
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    Page {i + 1} / {pageCount}
+                    {/* Page number */}
+                    <div
+                      style={{
+                        textAlign: 'center',
+                        color: '#9B92C9',
+                        fontSize: 11,
+                        letterSpacing: 2,
+                        marginTop: 10,
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      Page {i + 1} / {pageCount}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

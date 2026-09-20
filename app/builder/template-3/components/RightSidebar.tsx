@@ -53,7 +53,7 @@ export default function RightSidebar({ onPreview, onDownload, onShareLink, onSha
   };
 
   return (
-    <aside className="flex flex-col items-center gap-2 py-4 px-1 bg-white border-l border-gray-200 w-14">
+    <aside className="flex flex-col items-center gap-2 py-4 px-1 bg-white border-l border-gray-200 w-14 h-full overflow-y-auto shrink-0">
       {SIDEBAR_ACTIONS.map(({ Icon, label, color }) => (
         <button
           key={label}

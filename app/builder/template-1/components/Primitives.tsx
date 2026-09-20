@@ -94,7 +94,7 @@ export function EdLight({ value, onChange, placeholder, className = '', multilin
 // ─── Editable section heading (dark sidebar) ─────────────────────────────────
 export function SideSecHead({ label, onChange, isPreview }: { label: string; onChange: (v: string) => void; isPreview: boolean }) {
   return (
-    <div className="mb-3">
+    <div className="mb-3" data-page-breakable>
       {isPreview
         ? <h3 className="text-[11px] font-bold text-white tracking-widest uppercase">{label}</h3>
         : <EdDark value={label} onChange={onChange} placeholder="Section Name"
@@ -256,7 +256,7 @@ export function SectionWrapper({ id, isActive, isPreview, children, onClick }: {
   return (
     <div
       onClick={e => { e.stopPropagation(); onClick(); }}
-      className={`sec-wrapper rounded-lg border border-transparent transition-all duration-200
+      className={`sec-wrapper mt-5 rounded-lg border border-transparent transition-all duration-200
         ${!isPreview && isActive ? 'active-section-style border-brand-green/30 bg-green-50/10' : ''}
         ${!isPreview && !isActive ? 'hover:border-gray-200' : ''}
       `}
