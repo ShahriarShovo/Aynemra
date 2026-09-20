@@ -1,10 +1,10 @@
 'use client';
 import React, { useState, useEffect, useLayoutEffect } from 'react';
-import { ResumeData, DesignSettings } from '../types';
-import { A4_W, A4_H, BRANDING_HEIGHT } from '../a4';
-import { setPaginationSource } from '../paginateSource';
-import { preparePagedResume } from '../preparePagedResume';
-import { waitForLayout } from '../waitForLayout';
+import { ResumeData, DesignSettings } from '../../types';
+import { A4_W, A4_H, BRANDING_HEIGHT } from '../../a4';
+import { setPaginationSource } from '../../paginateSource';
+import { preparePagedResume } from '../../preparePagedResume';
+import { waitForLayout } from '../../waitForLayout';
 
 interface PreviewModalT3Props {
   isOpen: boolean;

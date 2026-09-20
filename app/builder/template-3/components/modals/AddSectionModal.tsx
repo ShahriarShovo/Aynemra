@@ -7,9 +7,9 @@ import {
   CertificationsPreview, AwardsPreview, ReferencesPreview, MyLifePhilosophyPreview,
   PublicationsPreview, BooksPreview, AdditionalExperiencePreview,
   AdditionalSkillsPreview, AdditionalPublicationsPreview, SignaturePreview,
-} from './previews';
+} from '../previews';
 import CustomSectionConfigModal from './CustomSectionConfigModal';
-import { CustomSectionFields } from '../types';
+import { CustomSectionFields } from '../../types';
 
 export interface SectionDef {
   id: string;

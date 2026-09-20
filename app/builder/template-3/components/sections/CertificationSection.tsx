@@ -1,0 +1,87 @@
+import React from 'react';
+import { SectionProps } from './types';
+import { Editable } from '../ui/BuilderUI';
+import { SecHead } from '../canvas/SecHead';
+import { Toolbar } from '../canvas/Toolbar';
+import { DraggableEntry as Entry } from '../canvas/DraggableEntry';
+import { DatePeriodField } from '../canvas/DatePeriodField';
+import { nanoid } from 'nanoid';
+
+export const CertificationSection = ({
+  data,
+  onChange,
+  activeSection,
+  activeEntry,
+  setActiveEntry,
+  labels,
+  onLabelChange,
+  onSectionClick,
+  sectionOrder,
+  onSectionsChange,
+  isPreviewMode = false,
+  isAtsMode = true,
+  designSettings,
+  removeSection,
+  moveEntryByIndex,
+  deleteEntryByIndex,
+  reorderEntryByIndex,
+  datePickerId,
+  openDatePicker,
+  closeDatePicker
+}: SectionProps) => {
+  const up = (patch: any) => onChange({ ...data, ...patch } as any);
+  const clickSection = (id: string) => onSectionClick(id);
+  const setLabel = (key: string, v: string) => onLabelChange(key, v);
+  const secCls = (id: string) => `sec-wrapper relative transition-all ${
+    isPreviewMode
+      ? 'p-0'
+      : `rounded-xl border-2 min-h-[50px] p-3 ${
+          activeSection === id
+            ? 'border-brand-green bg-green-50/10 shadow-sm'
+            : 'border-dashed border-gray-200 hover:border-brand-green/30 hover:bg-gray-50/50'
+        }`
+  }`;
+  const moveSection = (id: string, dir: number) => {
+    const idx = sectionOrder.indexOf(id);
+    if (idx === -1) return;
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= sectionOrder.length) return;
+    const newOrder = [...sectionOrder];
+    newOrder[idx] = newOrder[newIdx];
+    newOrder[newIdx] = id;
+    onSectionsChange(newOrder);
+  };
+    const certUp = (i: number, p: any) => { const arr = [...(data.certification || [])]; arr[i] = { ...arr[i], ...p }; up({ certification: arr }); };
+
+return (
+<div className={secCls('certification')} onClick={() => clickSection('certification')}>
+      <SecHead label={labels.certification} onChange={v => setLabel('certification', v)} />
+      {activeSection === 'certification' && <Toolbar onAdd={() => up({ certification: [...data.certification, { id: nanoid(), courseTitle: 'Course Title', institution: 'Which institution provided the course?' }] })} onSettings={() => { }} showCal={false} onMoveUp={() => moveSection('certification', -1)} onMoveDown={() => moveSection('certification', 1)} isFirst={sectionOrder.indexOf('certification') === 0} isLast={sectionOrder.indexOf('certification') === sectionOrder.length - 1} />}
+      {data.certification.map((c, i) => (
+        <Entry
+          key={c.id}
+          id={c.id}
+          index={i}
+          active={activeEntry}
+          onActivate={setActiveEntry}
+          onMoveUp={() => moveEntryByIndex('certification', i, -1)}
+          onMoveDown={() => moveEntryByIndex('certification', i, 1)}
+          onDelete={() => deleteEntryByIndex('certification', i)}
+          canDelete={true}
+          arrKey="certification"
+          onReorder={(from, to) => reorderEntryByIndex('certification', from, to)}
+          isPreviewMode={isPreviewMode}
+          isFirst={i === 0}
+          isLast={i === data.certification.length - 1}
+          onAddEntry={() => up({ certification: [...data.certification, { id: nanoid(), courseTitle: 'Course Title', institution: 'Which institution provided the course?' }] })}
+        >
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Editable value={c.courseTitle} onChange={v => certUp(i, { courseTitle: v })} placeholder="Course Title" className="text-[10px] text-brand-green font-semibold" />
+            <span className="text-[10px] text-gray-400">—</span>
+            <Editable value={c.institution} onChange={v => certUp(i, { institution: v })} placeholder="Which institution provided the course?" className="text-[10px] text-gray-600" />
+          </div>
+        </Entry>
+      ))}
+    </div>
+  )
+};

@@ -1,5 +1,18 @@
-import { ResumeData, Section } from './types';
+import { ResumeData, Section, DesignSettings } from './types';
 import { nanoid } from 'nanoid';
+
+// ─── Default Design Settings ────────────────────────────────────────────────
+export const defaultDesignSettings: DesignSettings = {
+  themeColor: '#2DC08D',
+  fontFamily: 'Rubik',
+  fontSize: 2,
+  lineHeight: 2,
+  pageMargins: 3,
+  sectionSpacing: 3,
+  backgroundPattern: 'none',
+  showBranding: true,
+  signatureUrl: null,
+};
 
 // ─── Default Resume Data ────────────────────────────────────────────────────
 export const defaultResumeData: ResumeData = {

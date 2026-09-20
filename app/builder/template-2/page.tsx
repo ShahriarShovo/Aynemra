@@ -2,19 +2,19 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useHistory } from '../template-3/hooks/useHistory';
 import { useRouter } from 'next/navigation';
-import BuilderNavbar from '../template-3/components/BuilderNavbar';
-import RightSidebar from '../template-3/components/RightSidebar';
-import DesignSidebar from '../template-3/components/DesignSidebar';
-import AuthModal from '../template-3/components/AuthModal';
+import BuilderNavbar from '../template-3/components/ui/BuilderNavbar';
+import RightSidebar from '../template-3/components/ui/RightSidebar';
+import DesignSidebar from '../template-3/components/ui/DesignSidebar';
+import AuthModal from '../template-3/components/modals/AuthModal';
 import ResumeCanvasT2 from './components/ResumeCanvasT2';
 import PreviewModalT2 from './components/PreviewModalT2';
 import RearrangeModalT2 from './components/RearrangeModalT2';
-import ResetConfirmModal from '../template-3/components/ResetConfirmModal';
+import ResetConfirmModal from '../template-3/components/modals/ResetConfirmModal';
 import { T2ResumeData, T2DesignSettings } from './types';
 import { defaultT2Data, defaultT2DesignSettings } from './defaults';
 import { DesignSettings } from '../template-3/types';
 import { exportResumePDF } from './components/pdfExport';
-import PagedEditorShell from '../template-3/components/PagedView';
+import PagedEditorShell from '../template-3/components/ui/PagedView';
 import { A4_W } from './a4';
 
 // ─── Type bridge between T2 and shared DesignSidebar ──────────────────────────

@@ -1,5 +1,5 @@
 import React from 'react';
-import { DesignSettings } from '../types';
+import { DesignSettings } from '../../types';
 
 interface DesignSidebarProps {
   isOpen: boolean;

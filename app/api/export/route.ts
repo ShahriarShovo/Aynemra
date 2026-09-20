@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
 
     if (format === 'png') {
       const buffer = await page.screenshot({ fullPage: true });
-      return new NextResponse(buffer, {
+      return new NextResponse(new Uint8Array(buffer), {
         status: 200,
         headers: {
           'Content-Type': 'image/png',
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
       margin: { top: '0', right: '0', bottom: '0', left: '0' },
     });
 
-    return new NextResponse(buffer, {
+    return new NextResponse(new Uint8Array(buffer), {
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',

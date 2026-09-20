@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CustomSectionFields } from '../types';
+import { CustomSectionFields } from '../../types';
 
 interface Props {
   isOpen: boolean;
