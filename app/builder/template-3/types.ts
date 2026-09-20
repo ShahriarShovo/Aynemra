@@ -79,6 +79,11 @@ export interface VolunteeringEntry {
   description: string;
 }
 
+export interface MyTimeEntry {
+  id: string;
+  label: string;
+}
+
 export interface CustomSectionFields {
   title: boolean;
   description: boolean;
@@ -143,6 +148,7 @@ export interface ResumeData {
   industryExpertise?: IndustryExpertiseEntry[];
   interests?: InterestEntry[];
   volunteering?: VolunteeringEntry[];
+  myTime?: MyTimeEntry[];
 }
 
 export interface Section {

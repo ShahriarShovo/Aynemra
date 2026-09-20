@@ -322,6 +322,12 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       up({ strengths: [{ id: nanoid(), label: 'Strength', description: 'Description' }] });
     } else if (type === 'industryExpertise' && (!data.industryExpertise || data.industryExpertise.length === 0)) {
       up({ industryExpertise: [{ id: nanoid(), label: '', level: 0.5 }] });
+    } else if (type === 'volunteering' && (!data.volunteering || data.volunteering.length === 0)) {
+      up({ volunteering: [{ id: nanoid(), organization: 'Organization', title: 'Role', datePeriod: 'Date', description: 'Description' }] });
+    } else if (type === 'interests' && (!data.interests || data.interests.length === 0)) {
+      up({ interests: [{ id: nanoid(), icon: '♥', text: 'Interest details' }] });
+    } else if (type === 'myTime' && (!data.myTime || data.myTime.length === 0)) {
+      up({ myTime: Array.from({ length: 6 }).map(() => ({ id: nanoid(), label: 'Activity / Initiative' })) });
     }
 
     setSectionModalOpen(false);
@@ -1257,7 +1263,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             isLast={sectionOrder.indexOf('industryExpertise') === sectionOrder.length - 1}
           />
         )}
-        <div className="grid grid-cols-2 gap-4 mt-2">
+        <div className="grid grid-cols-3 gap-4 mt-2">
           {inds.map((ind, i) => (
             <Entry
               key={ind.id} id={ind.id} index={i} active={activeEntry} onActivate={setActiveEntry}
@@ -1322,6 +1328,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       languages: 'Languages',
       strengths: 'Strengths',
       industryExpertise: 'Industry Expertise',
+      volunteering: 'Volunteering',
+      interests: 'Interests',
+      myTime: 'My Time',
     };
     return presets[id] || 'New Section';
   };
@@ -1369,6 +1378,15 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       case 'industryExpertise':
         up({ industryExpertise: [...(data.industryExpertise || []), { id: nanoid(), label: '', level: 0.5 }] });
         break;
+      case 'volunteering':
+        up({ volunteering: [...(data.volunteering || []), { id: nanoid(), organization: 'Organization', title: 'Role', datePeriod: 'Date', description: 'Description' }] });
+        break;
+      case 'interests':
+        up({ interests: [...(data.interests || []), { id: nanoid(), icon: '♥', text: 'Interest details' }] });
+        break;
+      case 'myTime':
+        up({ myTime: [...(data.myTime || []), { id: nanoid(), label: 'Activity / Initiative' }] });
+        break;
       default:
         // Custom sections are not structured — append a placeholder to summary instead
         up({ summary: data.summary + '\n\n[New content]' });
@@ -1376,7 +1394,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     }
   };
 
-  const standardSectionIds = ['header', 'summary', 'experience', 'education', 'keyAchievements', 'skills', 'certification', 'projects', 'languages', 'strengths', 'industryExpertise'];
+  const standardSectionIds = ['header', 'summary', 'experience', 'education', 'keyAchievements', 'skills', 'certification', 'projects', 'languages', 'strengths', 'industryExpertise', 'volunteering', 'interests', 'myTime'];
 
   const handleAddSpecificSection = (targetId: string, index: number) => {
     if (targetId === 'summary') {
@@ -1395,6 +1413,209 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     onSectionClick(targetId);
   };
 
+const renderVolunteering = () => {
+    const vols = data.volunteering || [];
+    return (
+      <div className={secCls('volunteering')} onClick={() => clickSection('volunteering')}>
+        <SecHead label={labels.volunteering || 'Volunteering'} onChange={v => setLabel('volunteering', v)} />
+        {activeSection === 'volunteering' && (
+          <Toolbar
+            onAdd={() => up({ volunteering: [...vols, { id: nanoid(), organization: 'Organization', title: 'Role', datePeriod: 'Date', description: 'Description' }] })}
+            onSettings={() => { }}
+            showCal={false}
+            onMoveUp={() => moveSection('volunteering', -1)}
+            onMoveDown={() => moveSection('volunteering', 1)}
+            onDeleteSection={() => removeSection('volunteering')}
+            isFirst={sectionOrder.indexOf('volunteering') === 0}
+            isLast={sectionOrder.indexOf('volunteering') === sectionOrder.length - 1}
+          />
+        )}
+        <div className="flex flex-col gap-2 mt-2">
+          {vols.map((v, i) => (
+            <Entry
+              key={v.id} id={v.id} index={i} active={activeEntry} onActivate={setActiveEntry}
+              onMoveUp={() => moveEntryByIndex('volunteering', i, -1)}
+              onMoveDown={() => moveEntryByIndex('volunteering', i, 1)}
+              onDelete={() => deleteEntryByIndex('volunteering', i)}
+              canDelete={true}
+              arrKey="volunteering"
+              onReorder={(f, t) => reorderEntryByIndex('volunteering', f, t)}
+              isPreviewMode={isPreviewMode}
+              isFirst={i === 0} isLast={i === vols.length - 1}
+              onAddEntry={() => up({ volunteering: [...vols, { id: nanoid(), organization: 'Organization', title: 'Role', datePeriod: 'Date', description: 'Description' }] })}
+            >
+              <div>
+                <div className="flex justify-between items-baseline gap-2">
+                  <Editable value={v.organization} onChange={val => volUp(i, { organization: val })} placeholder="Organization" className="text-[11px] font-bold text-brand-green flex-1 min-w-0" />
+                  <DatePeriodField
+                    value={v.datePeriod}
+                    onChange={val => volUp(i, { datePeriod: val })}
+                    pickerOpen={datePickerId === v.id}
+                    onOpenPicker={() => openDatePicker(v.id)}
+                    onClosePicker={closeDatePicker}
+                    onConfirm={val => volUp(i, { datePeriod: val })}
+                  />
+                </div>
+                <Editable value={v.title} onChange={val => volUp(i, { title: val })} placeholder="Role" className="text-[10px] text-gray-800 font-semibold mt-0.5" />
+                <div className="flex gap-1 mt-0.5 items-start">
+                  <span className="text-[10px] text-gray-500 shrink-0 mt-px">•</span>
+                  <Editable value={v.description} onChange={val => volUp(i, { description: val })} multiline placeholder="Description" className="text-[10px] text-gray-600 flex-1 leading-relaxed" />
+                </div>
+              </div>
+            </Entry>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+const renderInterests = () => {
+    const ints = data.interests || [];
+    return (
+      <div className={secCls('interests')} onClick={() => clickSection('interests')}>
+        <SecHead label={labels.interests || 'Interests'} onChange={v => setLabel('interests', v)} />
+        {activeSection === 'interests' && (
+          <Toolbar
+            onAdd={() => up({ interests: [...ints, { id: nanoid(), icon: '♥', text: 'Interest details' }] })}
+            onSettings={() => { }}
+            showCal={false}
+            onMoveUp={() => moveSection('interests', -1)}
+            onMoveDown={() => moveSection('interests', 1)}
+            onDeleteSection={() => removeSection('interests')}
+            isFirst={sectionOrder.indexOf('interests') === 0}
+            isLast={sectionOrder.indexOf('interests') === sectionOrder.length - 1}
+          />
+        )}
+        <div className="grid grid-cols-3 gap-2 mt-2">
+          {ints.map((int, i) => (
+            <Entry
+              key={int.id} id={int.id} index={i} active={activeEntry} onActivate={setActiveEntry}
+              onMoveUp={() => moveEntryByIndex('interests', i, -1)}
+              onMoveDown={() => moveEntryByIndex('interests', i, 1)}
+              onDelete={() => deleteEntryByIndex('interests', i)}
+              canDelete={true}
+              arrKey="interests"
+              onReorder={(f, t) => reorderEntryByIndex('interests', f, t)}
+              isPreviewMode={isPreviewMode}
+              isFirst={i === 0} isLast={i === ints.length - 1}
+              onAddEntry={() => up({ interests: [...ints, { id: nanoid(), icon: '♥', text: 'Interest details' }] })}
+            >
+              <div className="flex items-center gap-1.5">
+                <Editable value={int.icon} onChange={v => intUp(i, { icon: v })} placeholder="♥" className="text-[12px] text-brand-green shrink-0" />
+                <Editable value={int.text} onChange={v => intUp(i, { text: v })} placeholder="Interest details" className="text-[10px] text-gray-700" />
+              </div>
+            </Entry>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+const renderMyTime = () => {
+    const items = data.myTime || [];
+    const count = Math.max(1, items.length);
+    const R = 35;
+    const C = 2 * Math.PI * R;
+    const len = C / count;
+    const gap = 3;
+    const cx = 80, cy = 80;
+
+    const moveMyTimeEntry = (i: number, dir: number) => {
+      const arr = [...items];
+      if (i + dir < 0 || i + dir >= arr.length) return;
+      const [moved] = arr.splice(i, 1);
+      arr.splice(i + dir, 0, moved);
+      up({ myTime: arr });
+    };
+
+    const deleteMyTimeEntry = (i: number) => {
+      const arr = [...items];
+      arr.splice(i, 1);
+      up({ myTime: arr });
+    };
+
+    const reorderMyTimeEntry = (from: number, to: number) => {
+      if (from === to) return;
+      const arr = [...items];
+      if (from < 0 || from >= arr.length || to < 0 || to >= arr.length) return;
+      const [moved] = arr.splice(from, 1);
+      arr.splice(to, 0, moved);
+      up({ myTime: arr });
+    };
+
+    return (
+      <div className={secCls('myTime')} onClick={() => clickSection('myTime')}>
+        <SecHead label={labels.myTime || 'My Time'} onChange={v => setLabel('myTime', v)} />
+        {activeSection === 'myTime' && (
+          <Toolbar
+            onAdd={() => up({ myTime: [...items, { id: nanoid(), label: 'Activity / Initiative' }] })}
+            onSettings={() => { }}
+            showCal={false}
+            onMoveUp={() => moveSection('myTime', -1)}
+            onMoveDown={() => moveSection('myTime', 1)}
+            onDeleteSection={() => removeSection('myTime')}
+            isFirst={sectionOrder.indexOf('myTime') === 0}
+            isLast={sectionOrder.indexOf('myTime') === sectionOrder.length - 1}
+          />
+        )}
+        <div className="flex items-center mt-2">
+          <svg width={160} height={160} viewBox="0 0 160 160" className="shrink-0 overflow-visible">
+            {items.map((it, i) => {
+              const angleRad = (i + 0.5) * (2 * Math.PI / count) - (Math.PI / 2);
+              const labelRadius = 65;
+              const lx = cx + labelRadius * Math.cos(angleRad);
+              const ly = cy + labelRadius * Math.sin(angleRad);
+              const lineX1 = cx + 45 * Math.cos(angleRad);
+              const lineY1 = cy + 45 * Math.sin(angleRad);
+
+              return (
+                <g key={it.id}>
+                  <circle
+                    cx={cx} cy={cy} r={R}
+                    fill="none" stroke="#6b7280" strokeWidth={20}
+                    strokeDasharray={`${Math.max(0, len - gap)} ${C}`}
+                    strokeDashoffset={-(i * len)}
+                    transform={`rotate(-90 ${cx} ${cy})`}
+                  />
+                  <line x1={lineX1} y1={lineY1} x2={lx} y2={ly} stroke="#000" strokeWidth={1.5} />
+                  <circle cx={lx} cy={ly} r={9} fill="#000" />
+                  <text x={lx} y={ly} fill="#fff" fontSize="10" fontWeight="bold" textAnchor="middle" dy="3.5">
+                    {String.fromCharCode(65 + i)}
+                  </text>
+                </g>
+              );
+            })}
+            <circle cx={cx} cy={cy} r={22} fill="#fff" />
+          </svg>
+          <div className="flex-1 grid grid-cols-2 gap-x-4 gap-y-3 ml-6">
+            {items.map((it, i) => (
+              <Entry
+                key={it.id} id={it.id} index={i} active={activeEntry} onActivate={setActiveEntry}
+                onMoveUp={() => moveMyTimeEntry(i, -1)}
+                onMoveDown={() => moveMyTimeEntry(i, 1)}
+                onDelete={() => deleteMyTimeEntry(i)}
+                canDelete={true}
+                arrKey="myTime"
+                onReorder={(from, to) => reorderMyTimeEntry(from, to)}
+                isPreviewMode={isPreviewMode}
+                isFirst={i === 0} isLast={i === items.length - 1}
+                onAddEntry={() => up({ myTime: [...items, { id: nanoid(), label: 'Activity / Initiative' }] })}
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-[16px] h-[16px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0">
+                    {String.fromCharCode(65 + i)}
+                  </div>
+                  <Editable value={it.label} onChange={val => myTimeUp(i, { label: val })} placeholder="Activity / Initiative" className="text-[11px] text-gray-800 w-full leading-tight" />
+                </div>
+              </Entry>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+
   const renderers: Record<string, () => React.ReactNode> = {
     header: renderHeader,
     summary: renderSummary,
@@ -1407,6 +1628,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     languages: renderLanguages,
     strengths: renderStrengths,
     industryExpertise: renderIndustryExpertise,
+    volunteering: renderVolunteering,
+    interests: renderInterests,
+    myTime: renderMyTime,
   };
 
   const handleAddSection = () => {

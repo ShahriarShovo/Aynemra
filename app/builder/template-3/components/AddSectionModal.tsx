@@ -20,7 +20,7 @@ export interface SectionDef {
 }
 
 const SECTIONS: SectionDef[] = [
-  { id: 'custom',               type: 'custom',               label: 'Custom',                 premium: true,  preview: <CustomPreview /> },
+  { id: 'custom',               type: 'custom',               label: 'Custom Title',                 premium: true,  preview: <CustomPreview /> },
   { id: 'languages',            type: 'languages',            label: 'Languages',              premium: false, preview: <LanguagesPreview /> },
   { id: 'strengths',            type: 'strengths',            label: 'Strengths',              premium: false, preview: <StrengthsPreview /> },
   { id: 'volunteering',         type: 'volunteering',         label: 'Volunteering',           premium: false, preview: <VolunteeringPreview /> },
