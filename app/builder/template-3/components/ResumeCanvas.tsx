@@ -19,6 +19,7 @@ import { IndustryExpertiseSection } from './sections/IndustryExpertiseSection';
 import { VolunteeringSection } from './sections/VolunteeringSection';
 import { InterestsSection } from './sections/InterestsSection';
 import { MyTimeSection } from './sections/MyTimeSection';
+import { FindMeOnlineSection } from './sections/FindMeOnlineSection';
 import { CustomSectionRenderer } from './sections/CustomSectionRenderer';
 
 import SectionDivider from './canvas/SectionDivider';
@@ -155,6 +156,8 @@ export default function ResumeCanvas({
         id: nanoid(),
         label: 'Activity / Initiative',
       }));
+    } else if (type === 'findMeOnline' && (!data.socialNetworks || data.socialNetworks.length === 0)) {
+      updatedData.socialNetworks = [{ id: nanoid(), networkId: 'linkedin', name: 'LinkedIn', username: 'Username' }];
     }
 
     onChange(updatedData);
@@ -203,6 +206,26 @@ export default function ResumeCanvas({
     if (!sectionOrder.includes(targetId)) {
       const nextOrder = [...sectionOrder];
       nextOrder.splice(index + 1, 0, targetId);
+
+      // Initialize section data if needed
+      const updatedData: ResumeData = { ...data };
+      if (targetId === 'languages' && (!data.languages || data.languages.length === 0)) {
+        updatedData.languages = [{ id: nanoid(), name: 'Language', level: 5, label: 'Proficient' }];
+      } else if (targetId === 'strengths' && (!data.strengths || data.strengths.length === 0)) {
+        updatedData.strengths = [{ id: nanoid(), label: 'Strength', description: 'Description' }];
+      } else if (targetId === 'industryExpertise' && (!data.industryExpertise || data.industryExpertise.length === 0)) {
+        updatedData.industryExpertise = [{ id: nanoid(), label: '', level: 0.5 }];
+      } else if (targetId === 'volunteering' && (!data.volunteering || data.volunteering.length === 0)) {
+        updatedData.volunteering = [{ id: nanoid(), organization: 'Organization', title: 'Role', datePeriod: 'Date', description: 'Description' }];
+      } else if (targetId === 'interests' && (!data.interests || data.interests.length === 0)) {
+        updatedData.interests = [{ id: nanoid(), icon: '♥', text: 'Interest details' }];
+      } else if (targetId === 'myTime' && (!data.myTime || data.myTime.length === 0)) {
+        updatedData.myTime = Array.from({ length: 6 }).map(() => ({ id: nanoid(), label: 'Activity / Initiative' }));
+      } else if (targetId === 'findMeOnline' && (!data.socialNetworks || data.socialNetworks.length === 0)) {
+        updatedData.socialNetworks = [{ id: nanoid(), networkId: 'linkedin', name: 'LinkedIn', username: 'Username' }];
+      }
+      onChange(updatedData);
+
       onSectionsChange(nextOrder);
     }
     onSectionClick(targetId);
@@ -246,6 +269,7 @@ export default function ResumeCanvas({
     volunteering: () => <VolunteeringSection {...commonProps} />,
     interests: () => <InterestsSection {...commonProps} />,
     myTime: () => <MyTimeSection {...commonProps} />,
+    findMeOnline: () => <FindMeOnlineSection {...commonProps} />,
   };
 
   data.customSections?.forEach((cs: CustomSection) => {

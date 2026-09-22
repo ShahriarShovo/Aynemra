@@ -21,9 +21,11 @@ export type EntryProps = {
   onAddEntry?: () => void;
   isFirst?: boolean;
   isLast?: boolean;
+  onGlobeClick?: (e: React.MouseEvent) => void;
+  globeActive?: boolean;
 };
 
-export const DraggableEntry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, onDelete, canDelete = true, onDateOpen, onTextDecorate, onSettings, arrKey, onReorder, isPreviewMode, onAddEntry, isFirst, isLast }: EntryProps) => {
+export const DraggableEntry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, onDelete, canDelete = true, onDateOpen, onTextDecorate, onSettings, arrKey, onReorder, isPreviewMode, onAddEntry, isFirst, isLast, onGlobeClick, globeActive }: EntryProps) => {
   const visible = !isPreviewMode && active === id;
   const isDraggable = index !== undefined && arrKey !== undefined && onReorder !== undefined;
 
@@ -100,6 +102,16 @@ export const DraggableEntry = ({ id, index, active, onActivate, children, onMove
             <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onTextDecorate?.('bold'); }} title="Bold" className="px-2.5 py-1.5 hover:bg-gray-50 text-gray-500 hover:text-gray-800 transition-colors h-full flex items-center justify-center">
               <Ic.Text />
             </button>
+            {onGlobeClick && (
+              <button
+                type="button"
+                onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onGlobeClick(e); }}
+                title="Select Social Network"
+                className={`px-2.5 py-1.5 transition-colors h-full flex items-center justify-center ${globeActive ? 'bg-brand-green/10 text-brand-green' : 'hover:bg-gray-50 text-gray-500 hover:text-gray-800'}`}
+              >
+                <Ic.Globe />
+              </button>
+            )}
             {onDateOpen && (
               <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onDateOpen(); }} title="Date period" className="px-2.5 py-1.5 hover:bg-green-50 text-brand-green transition-colors h-full flex items-center justify-center">
                 <Ic.Cal />

@@ -131,7 +131,11 @@ export const CustomSectionRenderer = ({
           isLast={sectionOrder.indexOf(section.id) === sectionOrder.length - 1}
         />
       )}
-      <div className="space-y-3 mt-2">
+      <div className={`mt-2 ${
+        section.fields.title && !section.fields.description && !section.fields.date && !section.fields.icon
+          ? 'grid grid-cols-3 gap-2'
+          : 'space-y-3'
+      }`}>
         {section.entries.map((e: CustomSectionEntry, i: number) => (
           <Entry
             key={e.id}
@@ -151,8 +155,12 @@ export const CustomSectionRenderer = ({
             onAddEntry={addCustEntry}
           >
             <div className="w-full">
-              <div className="flex justify-between items-baseline w-full">
-                <div className="flex items-center gap-1.5 flex-1 min-w-0 mr-4">
+              <div className={`flex items-baseline w-full ${
+                section.fields.date ? 'justify-between' : ''
+              }`}>
+                <div className={`flex items-center gap-1.5 min-w-0 ${
+                  section.fields.description || section.fields.date ? 'flex-1 mr-4' : ''
+                }`}>
                   {section.fields.icon && (
                     <span className="text-[12px] text-[#E85C2C] shrink-0 leading-none">
                       <Editable

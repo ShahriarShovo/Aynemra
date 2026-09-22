@@ -78,7 +78,7 @@ export const IndustryExpertiseSection = ({
           isLast={sectionOrder.indexOf('industryExpertise') === sectionOrder.length - 1}
         />
       )}
-      <div className="grid grid-cols-2 gap-x-6 gap-y-3 mt-2">
+      <div className="grid grid-cols-3 gap-x-6 gap-y-3 mt-2">
         {inds.map((ind, i) => (
           <Entry
             key={ind.id}

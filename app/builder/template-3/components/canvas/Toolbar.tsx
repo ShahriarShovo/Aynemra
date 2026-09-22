@@ -22,9 +22,9 @@ export const Toolbar = ({ onAdd, onDeleteSection, onSettings, onCalendar, onAddB
     <div className="inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden">
       <button
         type="button"
-        onMouseDown={e => { e.preventDefault(); onAdd(); }}
+        onMouseDown={e => { e.preventDefault(); }}
         onClick={e => { e.stopPropagation(); onAdd(); }}
-        className="flex items-center gap-1.5 bg-brand-green hover:bg-brand-green-hover text-white font-bold text-[12px] px-3.5 py-1.5 transition-colors whitespace-nowrap cursor-pointer"
+        className="flex items-center gap-1.5 bg-brand-green hover:bg-brand-green text-white font-bold text-[12px] px-3.5 py-1.5 transition-colors whitespace-nowrap cursor-pointer"
       >
         <Ic.Plus /> Entry
       </button>

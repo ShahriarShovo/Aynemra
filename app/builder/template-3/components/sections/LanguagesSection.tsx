@@ -69,7 +69,7 @@ const langs = data.languages || [];
             isLast={sectionOrder.indexOf('languages') === sectionOrder.length - 1}
           />
         )}
-        <div className="grid grid-cols-2 gap-5">
+        <div className="grid grid-cols-3 gap-5">
           {langs.map((l, i) => (
             <Entry
               key={l.id} id={l.id} index={i} active={activeEntry} onActivate={setActiveEntry}

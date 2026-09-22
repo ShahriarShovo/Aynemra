@@ -84,6 +84,13 @@ export interface MyTimeEntry {
   label: string;
 }
 
+export interface SocialNetworkEntry {
+  id: string;
+  networkId: string;
+  name: string;
+  username: string;
+}
+
 export interface CustomSectionFields {
   title: boolean;
   description: boolean;
@@ -149,6 +156,7 @@ export interface ResumeData {
   interests?: InterestEntry[];
   volunteering?: VolunteeringEntry[];
   myTime?: MyTimeEntry[];
+  socialNetworks?: SocialNetworkEntry[];
 }
 
 export interface Section {
