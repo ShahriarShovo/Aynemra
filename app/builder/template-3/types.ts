@@ -224,6 +224,9 @@ export interface ResumeData {
   myLifePhilosophy?: MyLifePhilosophyEntry[];
   publications?: PublicationEntry[];
   books?: BookEntry[];
+  additionalExperience?: AdditionalExperienceEntry[];
+  additionalSkills?: AdditionalSkillEntry[];
+  signature?: SignatureEntry[];
 }
 
 export interface Section {
