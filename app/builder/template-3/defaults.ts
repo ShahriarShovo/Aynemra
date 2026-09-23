@@ -67,6 +67,7 @@ export const defaultResumeData: ResumeData = {
     { id: 'proj-1', name: 'Project Name', location: 'Location', datePeriod: 'Date period', outcome: "What was a successful outcome of your work? (e.g. Raised $3,000 for the charity)" },
   ],
   customSections: [],
+  socialNetworks: undefined,
 };
 
 // ─── Default Section Order ──────────────────────────────────────────────────

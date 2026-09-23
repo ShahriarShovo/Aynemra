@@ -84,6 +84,74 @@ export interface MyTimeEntry {
   label: string;
 }
 
+export interface SocialNetworkEntry {
+  id: string;
+  networkId: string;
+  name: string;
+  username: string;
+}
+
+export interface AwardEntry {
+  id: string;
+  title: string;
+  issuer: string;
+  date: string;
+}
+
+export interface ReferenceEntry {
+  id: string;
+  name: string;
+  company: string;
+  phone: string;
+  email: string;
+}
+
+export interface MyLifePhilosophyEntry {
+  id: string;
+  quote: string;
+  author: string;
+}
+
+export interface PublicationEntry {
+  id: string;
+  company: string;      // Publishing Company / Journal
+  url: string;
+  datePeriod: string;
+  articleName: string;
+  authors: string;
+  description: string;
+}
+
+export interface BookEntry {
+  id: string;
+  title: string;
+  author: string;
+  coverUrl?: string;
+}
+
+export interface AdditionalExperienceEntry {
+  id: string;
+  company: string;
+  title: string;
+  location: string;
+  datePeriod: string;
+  bullets: string[];
+}
+ 
+export interface AdditionalSkillEntry {
+  id: string;
+  label: string;      // category / group label, e.g. "Tools", "Frameworks"
+  skills: string[];   // individual chip values within the group
+}
+ 
+export interface SignatureEntry {
+  id: string;
+  imageUrl?: string | null;
+  fullName: string;
+  showDate: boolean;
+  dateText: string;
+}
+
 export interface CustomSectionFields {
   title: boolean;
   description: boolean;
@@ -149,6 +217,16 @@ export interface ResumeData {
   interests?: InterestEntry[];
   volunteering?: VolunteeringEntry[];
   myTime?: MyTimeEntry[];
+  socialNetworks?: SocialNetworkEntry[];
+  awards?: AwardEntry[];
+  references?: ReferenceEntry[];
+  referencesSettings?: { showContact: boolean };
+  myLifePhilosophy?: MyLifePhilosophyEntry[];
+  publications?: PublicationEntry[];
+  books?: BookEntry[];
+  additionalExperience?: AdditionalExperienceEntry[];
+  additionalSkills?: AdditionalSkillEntry[];
+  signature?: SignatureEntry[];
 }
 
 export interface Section {

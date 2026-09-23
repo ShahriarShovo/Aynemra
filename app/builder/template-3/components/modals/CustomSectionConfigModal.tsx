@@ -12,7 +12,7 @@ interface Props {
 export default function CustomSectionConfigModal({ isOpen, onClose, onConfirm }: Props) {
   const [fields, setFields] = useState<CustomSectionFields>({
     title: true,
-    description: true,
+    description: false,
     date: false,
     icon: false,
   });
@@ -20,7 +20,7 @@ export default function CustomSectionConfigModal({ isOpen, onClose, onConfirm }:
   if (!isOpen || typeof document === 'undefined') return null;
 
   const toggle = (key: keyof CustomSectionFields) => {
-    if (key === 'title' || key === 'description') return; // mandatory
+    if (key === 'title') return; // title is mandatory
     setFields((f) => ({ ...f, [key]: !f[key] }));
   };
 
@@ -59,7 +59,7 @@ export default function CustomSectionConfigModal({ isOpen, onClose, onConfirm }:
           >
             <div style={{ borderBottom: '2px solid #1f2937', paddingBottom: 6, marginBottom: 10 }}>
               <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                Section Title
+                CUSTOM TITLE
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
@@ -91,7 +91,11 @@ export default function CustomSectionConfigModal({ isOpen, onClose, onConfirm }:
             </div>
             <div className="flex flex-col gap-3">
               <FieldToggle label="Title" checked disabled />
-              <FieldToggle label="Description" checked disabled />
+              <FieldToggle
+                label="Description"
+                checked={fields.description}
+                onChange={() => toggle('description')}
+              />
               <FieldToggle
                 label="Date"
                 checked={fields.date}

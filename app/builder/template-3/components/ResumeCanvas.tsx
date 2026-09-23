@@ -19,6 +19,15 @@ import { IndustryExpertiseSection } from './sections/IndustryExpertiseSection';
 import { VolunteeringSection } from './sections/VolunteeringSection';
 import { InterestsSection } from './sections/InterestsSection';
 import { MyTimeSection } from './sections/MyTimeSection';
+import { FindMeOnlineSection } from './sections/FindMeOnlineSection';
+import { AwardsSection } from './sections/AwardsSection';
+import { ReferencesSection } from './sections/ReferencesSection';
+import { MyLifePhilosophySection } from './sections/MyLifePhilosophySection';
+import { PublicationsSection } from './sections/PublicationsSection';
+import { BooksSection } from './sections/BooksSection';
+import { AdditionalExperienceSection } from './sections/AdditionalExperienceSection';
+import { AdditionalSkillsSection } from './sections/AdditionalSkillsSection';
+import { SignatureSection } from './sections/SignatureSection';
 import { CustomSectionRenderer } from './sections/CustomSectionRenderer';
 
 import SectionDivider from './canvas/SectionDivider';
@@ -68,6 +77,14 @@ export default function ResumeCanvas({
     volunteering: 'VOLUNTEERING',
     interests: 'INTERESTS',
     myTime: 'MY TIME',
+    awards: 'AWARDS',
+    references: 'REFERENCES',
+    myLifePhilosophy: 'MY LIFE PHILOSOPHY',
+    publications: 'PUBLICATIONS',
+    books: 'BOOKS',
+    additionalExperience: 'ADDITIONAL EXPERIENCE',
+    additionalSkills: 'ADDITIONAL SKILLS',
+    signature: 'SIGNATURE',
   });
 
   const up = useCallback(
@@ -133,28 +150,39 @@ export default function ResumeCanvas({
     const updatedData: ResumeData = { ...data };
 
     if (type === 'languages' && (!data.languages || data.languages.length === 0)) {
-      updatedData.languages = [{ id: nanoid(), name: 'Language', level: 5, label: 'Proficient' }];
+      updatedData.languages = [{ id: nanoid(), name: '', level: 5, label: 'Proficient' }];
     } else if (type === 'strengths' && (!data.strengths || data.strengths.length === 0)) {
-      updatedData.strengths = [{ id: nanoid(), label: 'Strength', description: 'Description' }];
+      updatedData.strengths = [{ id: nanoid(), label: '', description: '' }];
     } else if (type === 'industryExpertise' && (!data.industryExpertise || data.industryExpertise.length === 0)) {
       updatedData.industryExpertise = [{ id: nanoid(), label: '', level: 0.5 }];
     } else if (type === 'volunteering' && (!data.volunteering || data.volunteering.length === 0)) {
-      updatedData.volunteering = [
-        {
-          id: nanoid(),
-          organization: 'Organization',
-          title: 'Role',
-          datePeriod: 'Date',
-          description: 'Description',
-        },
-      ];
+      updatedData.volunteering = [{ id: nanoid(), organization: '', title: '', datePeriod: '', description: '' }];
     } else if (type === 'interests' && (!data.interests || data.interests.length === 0)) {
-      updatedData.interests = [{ id: nanoid(), icon: '♥', text: 'Interest details' }];
+      updatedData.interests = [{ id: nanoid(), icon: '♥', text: '' }];
     } else if (type === 'myTime' && (!data.myTime || data.myTime.length === 0)) {
-      updatedData.myTime = Array.from({ length: 6 }).map(() => ({
-        id: nanoid(),
-        label: 'Activity / Initiative',
-      }));
+      updatedData.myTime = Array.from({ length: 6 }).map(() => ({ id: nanoid(), label: '' }));
+    } else if (type === 'findMeOnline' && (!data.socialNetworks || data.socialNetworks.length === 0)) {
+      updatedData.socialNetworks = [{ id: nanoid(), networkId: 'linkedin', name: 'LinkedIn', username: '' }];
+    } else if (type === 'awards' && (!data.awards || data.awards.length === 0)) {
+      updatedData.awards = [{ id: nanoid(), title: '', issuer: '', date: '' }];
+    } else if (type === 'references' && (!data.references || data.references.length === 0)) {
+      updatedData.references = [{ id: nanoid(), name: '', company: '', phone: '', email: '' }];
+      updatedData.referencesSettings = { showContact: true };
+    } else if (type === 'myLifePhilosophy' && (!data.myLifePhilosophy || data.myLifePhilosophy.length === 0)) {
+      updatedData.myLifePhilosophy = [{ id: nanoid(), quote: '', author: '' }];
+    } else if (type === 'publications' && (!data.publications || data.publications.length === 0)) {
+      updatedData.publications = [{ id: nanoid(), company: '', url: '', datePeriod: '', articleName: '', authors: '', description: '' }];
+    } else if (type === 'books' && (!data.books || data.books.length === 0)) {
+      updatedData.books = [{ id: nanoid(), title: '', author: '' }];
+    } else if (type === 'additionalExperience' && (!data.additionalExperience || data.additionalExperience.length === 0)) {
+      updatedData.additionalExperience = [{ id: nanoid(), company: '', title: '', location: '', datePeriod: '', bullets: [''] }];
+    } else if (type === 'additionalSkills' && (!data.additionalSkills || data.additionalSkills.length === 0)) {
+      updatedData.additionalSkills = [{ id: nanoid(), label: '', skills: [] }];
+    } else if (type === 'signature' && (!data.signature || data.signature.length === 0)) {
+      updatedData.signature = [{
+        id: nanoid(), imageUrl: null, fullName: data.header?.name || '',
+        showDate: true, dateText: new Date().toLocaleDateString(),
+      }];
     }
 
     onChange(updatedData);
@@ -203,6 +231,46 @@ export default function ResumeCanvas({
     if (!sectionOrder.includes(targetId)) {
       const nextOrder = [...sectionOrder];
       nextOrder.splice(index + 1, 0, targetId);
+
+      // Initialize section data if needed
+      const updatedData: ResumeData = { ...data };
+      if (targetId === 'languages' && (!data.languages || data.languages.length === 0)) {
+        updatedData.languages = [{ id: nanoid(), name: '', level: 5, label: 'Proficient' }];
+      } else if (targetId === 'strengths' && (!data.strengths || data.strengths.length === 0)) {
+        updatedData.strengths = [{ id: nanoid(), label: '', description: '' }];
+      } else if (targetId === 'industryExpertise' && (!data.industryExpertise || data.industryExpertise.length === 0)) {
+        updatedData.industryExpertise = [{ id: nanoid(), label: '', level: 0.5 }];
+      } else if (targetId === 'volunteering' && (!data.volunteering || data.volunteering.length === 0)) {
+        updatedData.volunteering = [{ id: nanoid(), organization: '', title: '', datePeriod: '', description: '' }];
+      } else if (targetId === 'interests' && (!data.interests || data.interests.length === 0)) {
+        updatedData.interests = [{ id: nanoid(), icon: '♥', text: '' }];
+      } else if (targetId === 'myTime' && (!data.myTime || data.myTime.length === 0)) {
+        updatedData.myTime = Array.from({ length: 6 }).map(() => ({ id: nanoid(), label: '' }));
+      } else if (targetId === 'findMeOnline' && (!data.socialNetworks || data.socialNetworks.length === 0)) {
+        updatedData.socialNetworks = [{ id: nanoid(), networkId: 'linkedin', name: 'LinkedIn', username: '' }];
+      } else if (targetId === 'awards' && (!data.awards || data.awards.length === 0)) {
+        updatedData.awards = [{ id: nanoid(), title: '', issuer: '', date: '' }];
+      } else if (targetId === 'references' && (!data.references || data.references.length === 0)) {
+        updatedData.references = [{ id: nanoid(), name: '', company: '', phone: '', email: '' }];
+        updatedData.referencesSettings = { showContact: true };
+      } else if (targetId === 'myLifePhilosophy' && (!data.myLifePhilosophy || data.myLifePhilosophy.length === 0)) {
+        updatedData.myLifePhilosophy = [{ id: nanoid(), quote: '', author: '' }];
+      } else if (targetId === 'publications' && (!data.publications || data.publications.length === 0)) {
+        updatedData.publications = [{ id: nanoid(), company: '', url: '', datePeriod: '', articleName: '', authors: '', description: '' }];
+      } else if (targetId === 'books' && (!data.books || data.books.length === 0)) {
+        updatedData.books = [{ id: nanoid(), title: '', author: '' }];
+      } else if (targetId === 'additionalExperience' && (!data.additionalExperience || data.additionalExperience.length === 0)) {
+        updatedData.additionalExperience = [{ id: nanoid(), company: '', title: '', location: '', datePeriod: '', bullets: [''] }];
+      } else if (targetId === 'additionalSkills' && (!data.additionalSkills || data.additionalSkills.length === 0)) {
+        updatedData.additionalSkills = [{ id: nanoid(), label: '', skills: [] }];
+      } else if (targetId === 'signature' && (!data.signature || data.signature.length === 0)) {
+        updatedData.signature = [{
+          id: nanoid(), imageUrl: null, fullName: data.header?.name || '',
+          showDate: true, dateText: new Date().toLocaleDateString(),
+        }];
+      }
+      onChange(updatedData);
+
       onSectionsChange(nextOrder);
     }
     onSectionClick(targetId);
@@ -246,6 +314,15 @@ export default function ResumeCanvas({
     volunteering: () => <VolunteeringSection {...commonProps} />,
     interests: () => <InterestsSection {...commonProps} />,
     myTime: () => <MyTimeSection {...commonProps} />,
+    findMeOnline: () => <FindMeOnlineSection {...commonProps} />,
+    awards: () => <AwardsSection {...commonProps} />,
+    references: () => <ReferencesSection {...commonProps} />,
+    myLifePhilosophy: () => <MyLifePhilosophySection {...commonProps} />,
+    publications: () => <PublicationsSection {...commonProps} />,
+    books: () => <BooksSection {...commonProps} />,
+    additionalExperience: () => <AdditionalExperienceSection {...commonProps} />,
+    additionalSkills: () => <AdditionalSkillsSection {...commonProps} />,
+    signature: () => <SignatureSection {...commonProps} />,
   };
 
   data.customSections?.forEach((cs: CustomSection) => {
@@ -258,9 +335,8 @@ export default function ResumeCanvas({
 
   return (
     <div
-      className={`canvas-container bg-white shadow-xl w-full relative ${
-        isPreviewMode ? 'pointer-events-none' : 'pointer-events-auto'
-      } ${isAtsMode ? 'ats-mode' : ''} text-gray-800 flex flex-col font-sans mb-10`}
+      className={`canvas-container bg-white shadow-xl w-full relative ${isPreviewMode ? 'pointer-events-none' : 'pointer-events-auto'
+        } ${isAtsMode ? 'ats-mode' : ''} text-gray-800 flex flex-col font-sans mb-10`}
       style={{
         width: A4_W,
         minHeight: `${A4_H}px`,
@@ -343,19 +419,7 @@ export default function ResumeCanvas({
           );
         })}
 
-        {designSettings?.signatureUrl && (
-          <div className="mt-8 flex justify-end">
-            <div className="flex flex-col items-center">
-              <img
-                src={designSettings.signatureUrl}
-                alt="Signature"
-                className="h-16 object-contain mix-blend-multiply"
-              />
-              <div className="w-48 h-px bg-gray-300 mt-1 mb-2" />
-              <span className="text-[12px] text-gray-500 font-medium">Signature</span>
-            </div>
-          </div>
-        )}
+
       </div>
 
       {designSettings?.showBranding && !isPreviewMode && !hideBranding && (
