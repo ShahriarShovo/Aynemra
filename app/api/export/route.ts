@@ -1,5 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { chromium } from 'playwright';
+
+// ─── Vercel-compatible Chromium setup ────────────────────────────────────────
+// On Vercel (serverless), the full `playwright` package cannot launch Chromium
+// because no binary is bundled. Instead we use:
+//   • @sparticuz/chromium  — a pre-built Chromium that ships as an npm package
+//   • playwright-core      — the Playwright API without any bundled browser
+//
+// Locally (NODE_ENV !== 'production') we fall back to the standard `playwright`
+// package so that `npm run dev` still works without any extra setup.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const maxDuration = 60; // seconds — Vercel Pro allows up to 300
+
+async function getBrowser() {
+  if (process.env.NODE_ENV === 'production') {
+    const chromium = (await import('@sparticuz/chromium')).default;
+    const { chromium: playwrightCore } = await import('playwright-core');
+
+    // Allow overriding the executable path via environment variable (optional)
+    const executablePath =
+      process.env.CHROMIUM_EXECUTABLE_PATH ||
+      (await chromium.executablePath());
+
+    return playwrightCore.launch({
+      args: chromium.args,
+      executablePath,
+      headless: true,
+    });
+  } else {
+    // Local dev — use the full playwright package (has bundled Chromium)
+    const { chromium } = await import('playwright');
+    return chromium.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
+    });
+  }
+}
 
 export async function POST(req: NextRequest) {
   let browser;
@@ -13,10 +49,7 @@ export async function POST(req: NextRequest) {
     const baseUrl = new URL(req.url).origin;
     const exportUrl = `${baseUrl}/builder/template-3/export`;
 
-    browser = await chromium.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
-    });
+    browser = await getBrowser();
 
     const page = await browser.newPage({
       viewport: { width: 794, height: 1123 },
