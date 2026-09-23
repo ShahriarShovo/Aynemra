@@ -35,12 +35,14 @@ export const CustomSectionRenderer = ({
   const clickSection = (id: string) => onSectionClick(id);
   const setLabel = (key: string, v: string) => onLabelChange(key, v);
 
-  const secCls = (id: string) => `sec-wrapper transition-all duration-200 ${
+  const secCls = (id: string) => `sec-wrapper relative transition-all duration-200 ${
     !isPreviewMode
-      ? `rounded-lg border border-transparent ${
-          activeSection === id ? 'active-section-style border-brand-green/30 bg-green-50/10' : 'hover:border-gray-200'
-        } ${isAtsMode ? 'px-1' : ''}`
-      : ''
+      ? `rounded-xl border-2 min-h-[50px] p-3 ${
+          activeSection === id
+            ? 'border-brand-green bg-green-50/10 shadow-sm'
+            : 'border-dashed border-gray-200 hover:border-brand-green/30 hover:bg-gray-50/50'
+        }`
+      : 'p-0'
   }`;
 
   const moveSection = (id: string, dir: number) => {
@@ -132,7 +134,7 @@ export const CustomSectionRenderer = ({
         />
       )}
       <div className={`mt-2 ${
-        section.fields.title && !section.fields.description && !section.fields.date && !section.fields.icon
+        !section.fields.description
           ? 'grid grid-cols-3 gap-2'
           : 'space-y-3'
       }`}>
@@ -175,7 +177,9 @@ export const CustomSectionRenderer = ({
                       value={e.title}
                       onChange={v => custUp(i, { title: v })}
                       placeholder="Title"
-                      className="text-[11px] font-bold text-gray-800 flex-1"
+                      className={`text-[11px] font-bold text-gray-800 ${
+                        section.fields.description || section.fields.date ? 'flex-1' : ''
+                      }`}
                     />
                   )}
                 </div>

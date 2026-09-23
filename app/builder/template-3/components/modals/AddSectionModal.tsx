@@ -4,9 +4,9 @@ import { createPortal } from 'react-dom';
 import {
   SectionPreview, CustomPreview, LanguagesPreview, StrengthsPreview, VolunteeringPreview,
   IndustryExpertisePreview, InterestsPreview, MyTimePreview, FindMeOnlinePreview,
-  CertificationsPreview, AwardsPreview, ReferencesPreview, MyLifePhilosophyPreview,
-  PublicationsPreview, BooksPreview, AdditionalExperiencePreview,
-  AdditionalSkillsPreview, AdditionalPublicationsPreview, SignaturePreview,
+  AwardsPreview, ReferencesPreview, MyLifePhilosophyPreview,
+  PublicationsPreview, BooksPreview,
+  AdditionalExperiencePreview, AdditionalSkillsPreview, SignaturePreview,
 } from '../previews';
 import CustomSectionConfigModal from './CustomSectionConfigModal';
 import { CustomSectionFields } from '../../types';
@@ -20,24 +20,22 @@ export interface SectionDef {
 }
 
 const SECTIONS: SectionDef[] = [
-  { id: 'custom',               type: 'custom',               label: 'Custom Title',                 premium: true,  preview: <CustomPreview /> },
-  { id: 'languages',            type: 'languages',            label: 'Languages',              premium: false, preview: <LanguagesPreview /> },
-  { id: 'strengths',            type: 'strengths',            label: 'Strengths',              premium: false, preview: <StrengthsPreview /> },
-  { id: 'volunteering',         type: 'volunteering',         label: 'Volunteering',           premium: false, preview: <VolunteeringPreview /> },
-  { id: 'industryExpertise',    type: 'industryExpertise',    label: 'Industry Expertise',     premium: false, preview: <IndustryExpertisePreview /> },
-  { id: 'interests',            type: 'interests',            label: 'Interests',              premium: false, preview: <InterestsPreview /> },
-  { id: 'myTime',               type: 'myTime',               label: 'My time',                premium: false, preview: <MyTimePreview /> },
-  { id: 'findMeOnline',         type: 'findMeOnline',         label: 'Find me online',         premium: false, preview: <FindMeOnlinePreview /> },
-  { id: 'certifications',       type: 'certifications',       label: 'Certifications',         premium: true,  preview: <CertificationsPreview /> },
-  { id: 'awards',               type: 'awards',               label: 'Awards',                 premium: true,  preview: <AwardsPreview /> },
-  { id: 'references',           type: 'references',           label: 'References',             premium: true,  preview: <ReferencesPreview /> },
-  { id: 'myLifePhilosophy',     type: 'myLifePhilosophy',     label: 'My Life Philosophy',     premium: true,  preview: <MyLifePhilosophyPreview /> },
-  { id: 'publications',         type: 'publications',         label: 'Publications',           premium: true,  preview: <PublicationsPreview /> },
-  { id: 'books',                type: 'books',                label: 'Books',                  premium: true,  preview: <BooksPreview /> },
-  { id: 'additionalExperience', type: 'additionalExperience', label: 'Additional Experience',  premium: true,  preview: <AdditionalExperiencePreview /> },
-  { id: 'additionalSkills',     type: 'additionalSkills',     label: 'Additional Skills',      premium: true,  preview: <AdditionalSkillsPreview /> },
-  { id: 'additionalPublications', type: 'additionalPublications', label: 'Additional Publications', premium: true, preview: <AdditionalPublicationsPreview /> },
-  { id: 'signature',            type: 'signature',            label: 'Signature',              premium: false, preview: <SignaturePreview /> },
+  { id: 'custom',            type: 'custom',            label: 'Custom Title',       premium: false, preview: <CustomPreview /> },
+  { id: 'languages',         type: 'languages',         label: 'Languages',          premium: false, preview: <LanguagesPreview /> },
+  { id: 'strengths',         type: 'strengths',         label: 'Strengths',          premium: false, preview: <StrengthsPreview /> },
+  { id: 'volunteering',      type: 'volunteering',      label: 'Volunteering',       premium: false, preview: <VolunteeringPreview /> },
+  { id: 'industryExpertise', type: 'industryExpertise', label: 'Industry Expertise', premium: false, preview: <IndustryExpertisePreview /> },
+  { id: 'interests',         type: 'interests',         label: 'Interests',          premium: false, preview: <InterestsPreview /> },
+  { id: 'myTime',            type: 'myTime',            label: 'My time',            premium: false, preview: <MyTimePreview /> },
+  { id: 'findMeOnline',      type: 'findMeOnline',      label: 'Find me online',     premium: false, preview: <FindMeOnlinePreview /> },
+  { id: 'awards',            type: 'awards',            label: 'Awards',             premium: false, preview: <AwardsPreview /> },
+  { id: 'references',        type: 'references',        label: 'References',         premium: false, preview: <ReferencesPreview /> },
+  { id: 'myLifePhilosophy',  type: 'myLifePhilosophy',  label: 'My Life Philosophy', premium: false, preview: <MyLifePhilosophyPreview /> },
+  { id: 'publications',      type: 'publications',      label: 'Publications',       premium: false, preview: <PublicationsPreview /> },
+  { id: 'books',             type: 'books',             label: 'Books',              premium: false, preview: <BooksPreview /> },
+  { id: 'additionalExperience', type: 'additionalExperience', label: 'Additional Experience', premium: false, preview: <AdditionalExperiencePreview /> },
+  { id: 'additionalSkills',  type: 'additionalSkills',  label: 'Additional Skills',  premium: false, preview: <AdditionalSkillsPreview /> },
+  { id: 'signature',         type: 'signature',         label: 'Signature',          premium: false, preview: <SignaturePreview /> },
 ];
 
 interface Props {
@@ -58,7 +56,7 @@ const CrownIcon = () => (
 export default function AddSectionModal({ isOpen, onClose, onAdd, usedSectionLabels = [], onAddCustom, onShowPremiumUpsell }: Props) {
   const [showUsed, setShowUsed] = useState(false);
   const [customConfigOpen, setCustomConfigOpen] = useState(false);
-  const userIsPremium = false; // Mock user context
+  const userIsPremium = true; // All sections are unlocked
 
   // Handle SSR (createPortal needs document)
   const [mounted, setMounted] = useState(false);

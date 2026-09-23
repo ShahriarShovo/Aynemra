@@ -260,22 +260,28 @@ export const FindMeOnlineSection = ({
             onGlobeClick={() => setPickerFor(pickerFor === i ? null : i)}
             globeActive={pickerFor === i}
           >
-            <div className="flex items-center gap-1.5">
-              <div className="flex items-center justify-center w-[14px] h-[14px] shrink-0 text-gray-800">
-                {getIcon(ent.networkId)}
+            <div className="flex flex-col gap-0.5">
+              {/* Row 1: icon + network name */}
+              <div className="flex items-center gap-1">
+                <div className="flex items-center justify-center w-[12px] h-[12px] shrink-0 text-gray-800">
+                  {getIcon(ent.networkId)}
+                </div>
+                <Editable
+                  value={ent.name}
+                  onChange={v => entryUp(i, { name: v })}
+                  placeholder="Network"
+                  className="text-[10px] font-bold text-gray-800 leading-tight"
+                />
               </div>
-              <Editable
-                value={ent.name}
-                onChange={v => entryUp(i, { name: v })}
-                placeholder="Network"
-                className="text-[10px] font-bold text-gray-800 whitespace-nowrap"
-              />
-              <Editable
-                value={ent.username}
-                onChange={v => entryUp(i, { username: v })}
-                placeholder="Username"
-                className="text-[9px] text-gray-500 whitespace-nowrap"
-              />
+              {/* Row 2: username */}
+              <div className="pl-[16px]">
+                <Editable
+                  value={ent.username}
+                  onChange={v => entryUp(i, { username: v })}
+                  placeholder="Username"
+                  className="text-[9px] text-gray-500 leading-tight"
+                />
+              </div>
             </div>
           </Entry>
         ))}

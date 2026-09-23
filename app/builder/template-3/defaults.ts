@@ -67,7 +67,7 @@ export const defaultResumeData: ResumeData = {
     { id: 'proj-1', name: 'Project Name', location: 'Location', datePeriod: 'Date period', outcome: "What was a successful outcome of your work? (e.g. Raised $3,000 for the charity)" },
   ],
   customSections: [],
-  socialNetworks: [],
+  socialNetworks: undefined,
 };
 
 // ─── Default Section Order ──────────────────────────────────────────────────
@@ -80,5 +80,4 @@ export const defaultSections: Section[] = [
   { id: 'skills', label: 'Skills' },
   { id: 'certification', label: 'Certification' },
   { id: 'projects', label: 'Projects' },
-  { id: 'findMeOnline', label: 'Find me online' },
 ];
