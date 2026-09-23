@@ -150,51 +150,37 @@ export default function ResumeCanvas({
     const updatedData: ResumeData = { ...data };
 
     if (type === 'languages' && (!data.languages || data.languages.length === 0)) {
-      updatedData.languages = [{ id: nanoid(), name: 'Language', level: 5, label: 'Proficient' }];
+      updatedData.languages = [{ id: nanoid(), name: '', level: 5, label: 'Proficient' }];
     } else if (type === 'strengths' && (!data.strengths || data.strengths.length === 0)) {
-      updatedData.strengths = [{ id: nanoid(), label: 'Strength', description: 'Description' }];
+      updatedData.strengths = [{ id: nanoid(), label: '', description: '' }];
     } else if (type === 'industryExpertise' && (!data.industryExpertise || data.industryExpertise.length === 0)) {
       updatedData.industryExpertise = [{ id: nanoid(), label: '', level: 0.5 }];
     } else if (type === 'volunteering' && (!data.volunteering || data.volunteering.length === 0)) {
-      updatedData.volunteering = [
-        {
-          id: nanoid(),
-          organization: 'Organization',
-          title: 'Role',
-          datePeriod: 'Date',
-          description: 'Description',
-        },
-      ];
+      updatedData.volunteering = [{ id: nanoid(), organization: '', title: '', datePeriod: '', description: '' }];
     } else if (type === 'interests' && (!data.interests || data.interests.length === 0)) {
-      updatedData.interests = [{ id: nanoid(), icon: '♥', text: 'Interest details' }];
+      updatedData.interests = [{ id: nanoid(), icon: '♥', text: '' }];
     } else if (type === 'myTime' && (!data.myTime || data.myTime.length === 0)) {
-      updatedData.myTime = Array.from({ length: 6 }).map(() => ({
-        id: nanoid(),
-        label: 'Activity / Initiative',
-      }));
+      updatedData.myTime = Array.from({ length: 6 }).map(() => ({ id: nanoid(), label: '' }));
     } else if (type === 'findMeOnline' && (!data.socialNetworks || data.socialNetworks.length === 0)) {
-      updatedData.socialNetworks = [{ id: nanoid(), networkId: 'linkedin', name: 'LinkedIn', username: 'Username' }];
+      updatedData.socialNetworks = [{ id: nanoid(), networkId: 'linkedin', name: 'LinkedIn', username: '' }];
     } else if (type === 'awards' && (!data.awards || data.awards.length === 0)) {
-      updatedData.awards = [{ id: nanoid(), title: 'Award Title', issuer: 'Issuer', date: 'Year' }];
+      updatedData.awards = [{ id: nanoid(), title: '', issuer: '', date: '' }];
     } else if (type === 'references' && (!data.references || data.references.length === 0)) {
-      updatedData.references = [{ id: nanoid(), name: 'Reference Name', company: 'Company / Role', phone: '+1 000 000 0000', email: 'email@example.com' }];
+      updatedData.references = [{ id: nanoid(), name: '', company: '', phone: '', email: '' }];
       updatedData.referencesSettings = { showContact: true };
     } else if (type === 'myLifePhilosophy' && (!data.myLifePhilosophy || data.myLifePhilosophy.length === 0)) {
-      updatedData.myLifePhilosophy = [{ id: nanoid(), quote: 'Your favourite quote here…', author: '- Author Name' }];
+      updatedData.myLifePhilosophy = [{ id: nanoid(), quote: '', author: '' }];
     } else if (type === 'publications' && (!data.publications || data.publications.length === 0)) {
-      updatedData.publications = [{ id: nanoid(), company: 'Publishing Company / Journal', url: 'https://', datePeriod: 'Date', articleName: 'Name of Article', authors: 'Authors / Co-authors', description: 'Publication Description' }];
+      updatedData.publications = [{ id: nanoid(), company: '', url: '', datePeriod: '', articleName: '', authors: '', description: '' }];
     } else if (type === 'books' && (!data.books || data.books.length === 0)) {
-      updatedData.books = [{ id: nanoid(), title: 'Book Title', author: 'Author(s)' }];
+      updatedData.books = [{ id: nanoid(), title: '', author: '' }];
     } else if (type === 'additionalExperience' && (!data.additionalExperience || data.additionalExperience.length === 0)) {
-      updatedData.additionalExperience = [{
-        id: nanoid(), company: 'Company Name', title: 'Title', location: 'Location',
-        datePeriod: 'Date period', bullets: ['Highlight your accomplishments, using numbers if possible.'],
-      }];
+      updatedData.additionalExperience = [{ id: nanoid(), company: '', title: '', location: '', datePeriod: '', bullets: [''] }];
     } else if (type === 'additionalSkills' && (!data.additionalSkills || data.additionalSkills.length === 0)) {
-      updatedData.additionalSkills = [{ id: nanoid(), label: 'Category', skills: ['Skill'] }];
+      updatedData.additionalSkills = [{ id: nanoid(), label: '', skills: [] }];
     } else if (type === 'signature' && (!data.signature || data.signature.length === 0)) {
       updatedData.signature = [{
-        id: nanoid(), imageUrl: null, fullName: data.header?.name || 'Your Name',
+        id: nanoid(), imageUrl: null, fullName: data.header?.name || '',
         showDate: true, dateText: new Date().toLocaleDateString(),
       }];
     }
@@ -249,40 +235,37 @@ export default function ResumeCanvas({
       // Initialize section data if needed
       const updatedData: ResumeData = { ...data };
       if (targetId === 'languages' && (!data.languages || data.languages.length === 0)) {
-        updatedData.languages = [{ id: nanoid(), name: 'Language', level: 5, label: 'Proficient' }];
+        updatedData.languages = [{ id: nanoid(), name: '', level: 5, label: 'Proficient' }];
       } else if (targetId === 'strengths' && (!data.strengths || data.strengths.length === 0)) {
-        updatedData.strengths = [{ id: nanoid(), label: 'Strength', description: 'Description' }];
+        updatedData.strengths = [{ id: nanoid(), label: '', description: '' }];
       } else if (targetId === 'industryExpertise' && (!data.industryExpertise || data.industryExpertise.length === 0)) {
         updatedData.industryExpertise = [{ id: nanoid(), label: '', level: 0.5 }];
       } else if (targetId === 'volunteering' && (!data.volunteering || data.volunteering.length === 0)) {
-        updatedData.volunteering = [{ id: nanoid(), organization: 'Organization', title: 'Role', datePeriod: 'Date', description: 'Description' }];
+        updatedData.volunteering = [{ id: nanoid(), organization: '', title: '', datePeriod: '', description: '' }];
       } else if (targetId === 'interests' && (!data.interests || data.interests.length === 0)) {
-        updatedData.interests = [{ id: nanoid(), icon: '♥', text: 'Interest details' }];
+        updatedData.interests = [{ id: nanoid(), icon: '♥', text: '' }];
       } else if (targetId === 'myTime' && (!data.myTime || data.myTime.length === 0)) {
-        updatedData.myTime = Array.from({ length: 6 }).map(() => ({ id: nanoid(), label: 'Activity / Initiative' }));
+        updatedData.myTime = Array.from({ length: 6 }).map(() => ({ id: nanoid(), label: '' }));
       } else if (targetId === 'findMeOnline' && (!data.socialNetworks || data.socialNetworks.length === 0)) {
-        updatedData.socialNetworks = [{ id: nanoid(), networkId: 'linkedin', name: 'LinkedIn', username: 'Username' }];
+        updatedData.socialNetworks = [{ id: nanoid(), networkId: 'linkedin', name: 'LinkedIn', username: '' }];
       } else if (targetId === 'awards' && (!data.awards || data.awards.length === 0)) {
-        updatedData.awards = [{ id: nanoid(), title: 'Award Title', issuer: 'Issuer', date: 'Year' }];
+        updatedData.awards = [{ id: nanoid(), title: '', issuer: '', date: '' }];
       } else if (targetId === 'references' && (!data.references || data.references.length === 0)) {
-        updatedData.references = [{ id: nanoid(), name: 'Reference Name', company: 'Company / Role', phone: '+1 000 000 0000', email: 'email@example.com' }];
+        updatedData.references = [{ id: nanoid(), name: '', company: '', phone: '', email: '' }];
         updatedData.referencesSettings = { showContact: true };
       } else if (targetId === 'myLifePhilosophy' && (!data.myLifePhilosophy || data.myLifePhilosophy.length === 0)) {
-        updatedData.myLifePhilosophy = [{ id: nanoid(), quote: 'Your favourite quote here…', author: '- Author Name' }];
+        updatedData.myLifePhilosophy = [{ id: nanoid(), quote: '', author: '' }];
       } else if (targetId === 'publications' && (!data.publications || data.publications.length === 0)) {
-        updatedData.publications = [{ id: nanoid(), company: 'Publishing Company / Journal', url: 'https://', datePeriod: 'Date', articleName: 'Name of Article', authors: 'Authors / Co-authors', description: 'Publication Description' }];
+        updatedData.publications = [{ id: nanoid(), company: '', url: '', datePeriod: '', articleName: '', authors: '', description: '' }];
       } else if (targetId === 'books' && (!data.books || data.books.length === 0)) {
-        updatedData.books = [{ id: nanoid(), title: 'Book Title', author: 'Author(s)' }];
+        updatedData.books = [{ id: nanoid(), title: '', author: '' }];
       } else if (targetId === 'additionalExperience' && (!data.additionalExperience || data.additionalExperience.length === 0)) {
-        updatedData.additionalExperience = [{
-          id: nanoid(), company: 'Company Name', title: 'Title', location: 'Location',
-          datePeriod: 'Date period', bullets: ['Highlight your accomplishments, using numbers if possible.'],
-        }];
+        updatedData.additionalExperience = [{ id: nanoid(), company: '', title: '', location: '', datePeriod: '', bullets: [''] }];
       } else if (targetId === 'additionalSkills' && (!data.additionalSkills || data.additionalSkills.length === 0)) {
-        updatedData.additionalSkills = [{ id: nanoid(), label: 'Category', skills: ['Skill'] }];
+        updatedData.additionalSkills = [{ id: nanoid(), label: '', skills: [] }];
       } else if (targetId === 'signature' && (!data.signature || data.signature.length === 0)) {
         updatedData.signature = [{
-          id: nanoid(), imageUrl: null, fullName: data.header?.name || 'Your Name',
+          id: nanoid(), imageUrl: null, fullName: data.header?.name || '',
           showDate: true, dateText: new Date().toLocaleDateString(),
         }];
       }

@@ -223,7 +223,7 @@ export const FindMeOnlineSection = ({
   };
 
   const addEntry = () => {
-    up({ socialNetworks: [...entries, { id: nanoid(), networkId: 'globe', name: 'Website', username: 'Username' }] });
+    up({ socialNetworks: [...entries, { id: nanoid(), networkId: 'globe', name: '', username: '' }] });
   };
 
   return (

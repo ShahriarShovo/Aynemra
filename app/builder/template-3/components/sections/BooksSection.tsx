@@ -64,7 +64,7 @@ export const BooksSection = ({
     const arr = [...entries]; arr[i] = { ...arr[i], ...p }; up({ books: arr });
   };
   const addEntry = () => up({
-    books: [...entries, { id: nanoid(), title: 'Book Title', author: 'Author(s)', coverUrl: undefined }]
+    books: [...entries, { id: nanoid(), title: '', author: '', coverUrl: undefined }]
   });
 
   /* File upload handler — converts to base64 data URL */

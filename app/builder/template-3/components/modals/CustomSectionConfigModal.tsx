@@ -59,7 +59,7 @@ export default function CustomSectionConfigModal({ isOpen, onClose, onConfirm }:
           >
             <div style={{ borderBottom: '2px solid #1f2937', paddingBottom: 6, marginBottom: 10 }}>
               <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                Section Title
+                CUSTOM TITLE
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>

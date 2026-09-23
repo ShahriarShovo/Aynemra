@@ -44,12 +44,12 @@ export const PublicationsSection = ({
   const addEntry = () => up({
     publications: [...entries, {
       id: nanoid(),
-      company: 'Publishing Company / Journal',
-      url: 'https://',
-      datePeriod: 'Date',
-      articleName: 'Name of Article',
-      authors: 'Authors / Co-authors',
-      description: 'Publication Description',
+      company: '',
+      url: '',
+      datePeriod: '',
+      articleName: '',
+      authors: '',
+      description: '',
     }]
   });
 

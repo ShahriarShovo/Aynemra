@@ -57,7 +57,7 @@ export const AdditionalSkillsSection = ({
   };
 
   const addGroup = () => up({
-    additionalSkills: [...groups, { id: nanoid(), label: 'Category', skills: ['Skill'] }],
+    additionalSkills: [...groups, { id: nanoid(), label: '', skills: [] }],
   });
 
   const addSkillToGroup = (i: number) => {

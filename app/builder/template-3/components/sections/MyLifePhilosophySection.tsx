@@ -41,7 +41,7 @@ export const MyLifePhilosophySection = ({
     const arr = [...entries]; arr[i] = { ...arr[i], ...p }; up({ myLifePhilosophy: arr });
   };
   const addEntry = () => up({
-    myLifePhilosophy: [...entries, { id: nanoid(), quote: 'Your favourite quote here…', author: 'Author Name' }]
+    myLifePhilosophy: [...entries, { id: nanoid(), quote: '', author: '' }]
   });
 
   /* Auto-prefix author with "- " when saving */

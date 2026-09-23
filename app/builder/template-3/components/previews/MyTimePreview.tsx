@@ -2,43 +2,113 @@
 import React from 'react';
 import { PreviewHeading } from './SectionPreviewBase';
 
+/* My Time preview — mirrors the live section:
+ * segmented wheel with A/B/C… labeled dots connected by lines to the arcs,
+ * plus a two-column list of lettered circles + labels. */
 export function MyTimePreview() {
-  const items = ['Designing', 'Drawing', 'Establishing brand identities', 'Lunch + beer mode', 'Debugging ideas'];
-  const segments = [
-    { pct: 20, color: '#1f2937' },
-    { pct: 15, color: '#4b5563' },
-    { pct: 20, color: '#9ca3af' },
-    { pct: 15, color: '#d1d5db' },
-    { pct: 15, color: '#e5e7eb' },
-    { pct: 15, color: '#f3f4f6' },
+  const items = [
+    'Designing',
+    'Drawing',
+    'Establishing',
+    'Lunch',
+    'Debugging',
+    'Tea/Coffee',
   ];
-  let offset = 0;
-  const R = 24, C = 2 * Math.PI * R;
+
+  const count = items.length;
+  const cx = 60;
+  const cy = 60;
+  const R = 28;              // arc radius (centerline)
+  const strokeW = 16;        // arc thickness
+  const C = 2 * Math.PI * R;
+  const len = C / count;
+  const gap = 3;             // gap between segments, in arc length
+  const labelRadius = 50;    // distance from center to letter dot
+
+  const mid = Math.ceil(count / 2);
+  const left = items.slice(0, mid);
+  const right = items.slice(mid);
+
+  const renderRow = (label: string, i: number) => (
+    <div key={i} className="flex items-start gap-[5px] py-[1px] min-w-0">
+      <div className="w-[13px] h-[13px] rounded-full bg-black text-white flex items-center justify-center text-[7px] font-bold shrink-0 mt-[1px]">
+        {String.fromCharCode(65 + i)}
+      </div>
+      <span className="text-[9px] text-gray-700 leading-tight flex-1 min-w-0 [overflow-wrap:anywhere]">
+        {label}
+      </span>
+    </div>
+  );
+
   return (
     <div>
       <PreviewHeading label="My time" />
-      <div className="flex gap-[14px] items-center">
-        <svg width={64} height={64} viewBox="0 0 64 64">
-          <circle cx={32} cy={32} r={R} fill="none" stroke="#f3f4f6" strokeWidth={10} />
-          {segments.map((s, i) => {
-            const len = (s.pct / 100) * C;
-            const el = (
-              <circle key={i} cx={32} cy={32} r={R} fill="none" stroke={s.color} strokeWidth={10}
-                strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-offset}
-                transform="rotate(-90 32 32)" />
+      <div className="flex items-center gap-2 mt-2">
+        {/* Wheel */}
+        <svg
+          width={120}
+          height={120}
+          viewBox="0 0 120 120"
+          className="shrink-0 overflow-visible"
+        >
+          {items.map((_, i) => {
+            const angleRad = (i + 0.5) * ((2 * Math.PI) / count) - Math.PI / 2;
+            const lx = cx + labelRadius * Math.cos(angleRad);
+            const ly = cy + labelRadius * Math.sin(angleRad);
+            const lineX1 = cx + (R + strokeW / 2 + 1) * Math.cos(angleRad);
+            const lineY1 = cy + (R + strokeW / 2 + 1) * Math.sin(angleRad);
+
+            return (
+              <g key={i}>
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={R}
+                  fill="none"
+                  stroke="#6b7280"
+                  strokeWidth={strokeW}
+                  strokeDasharray={`${Math.max(0, len - gap)} ${C}`}
+                  strokeDashoffset={-(i * len)}
+                  transform={`rotate(-90 ${cx} ${cy})`}
+                />
+                <line
+                  x1={lineX1}
+                  y1={lineY1}
+                  x2={lx}
+                  y2={ly}
+                  stroke="#000"
+                  strokeWidth={1}
+                />
+                <circle cx={lx} cy={ly} r={7} fill="#000" />
+                <text
+                  x={lx}
+                  y={ly}
+                  fill="#fff"
+                  fontSize="8"
+                  fontWeight="bold"
+                  textAnchor="middle"
+                  dy="2.8"
+                >
+                  {String.fromCharCode(65 + i)}
+                </text>
+              </g>
             );
-            offset += len;
-            return el;
           })}
-          <circle cx={32} cy={32} r={13} fill="#fff" />
+          {/* White hole in the middle */}
+          <circle cx={cx} cy={cy} r={R - strokeW / 2 - 2} fill="#fff" />
         </svg>
-        <div>
-          {items.map((label, i) => (
-             <div key={i} className="flex items-center gap-1 text-[9px] text-[#374151] mb-[2px]">
-               <span className="w-[7px] h-[7px] rounded-full bg-[#1f2937] shrink-0" />
-               {label}
-             </div>
-          ))}
+
+        {/* Two-column list */}
+        <div
+          className="flex-1 min-w-0 grid gap-x-3 gap-y-[1px]"
+          style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}
+        >
+          <div className="flex flex-col gap-[1px] min-w-0">
+            {left.map((label, idx) => renderRow(label, idx))}
+          </div>
+          <div className="flex flex-col gap-[1px] min-w-0">
+            {right.map((label, idx) => renderRow(label, mid + idx))}
+          </div>
         </div>
       </div>
     </div>

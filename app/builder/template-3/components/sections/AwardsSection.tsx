@@ -40,7 +40,7 @@ export const AwardsSection = ({
   const entryUp = (i: number, p: any) => {
     const arr = [...entries]; arr[i] = { ...arr[i], ...p }; up({ awards: arr });
   };
-  const addEntry = () => up({ awards: [...entries, { id: nanoid(), title: 'Award Title', issuer: 'Issuer', date: 'Year' }] });
+  const addEntry = () => up({ awards: [...entries, { id: nanoid(), title: '', issuer: '', date: '' }] });
 
   return (
     <div className={secCls('awards')} onClick={() => onSectionClick('awards')}>

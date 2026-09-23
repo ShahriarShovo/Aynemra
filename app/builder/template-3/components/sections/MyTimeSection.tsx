@@ -1,11 +1,61 @@
-import React, { useEffect, useMemo } from 'react';
+import React from 'react';
 import { SectionProps } from './types';
-import { Editable } from '../ui/BuilderUI';
 import { SecHead } from '../canvas/SecHead';
 import { Toolbar } from '../canvas/Toolbar';
 import { DraggableEntry as Entry } from '../canvas/DraggableEntry';
 import { nanoid } from 'nanoid';
 import { ResumeData } from '../../types';
+
+/* ── Multi-line editable ────────────────────────────────────────────────────
+ * Editable (from BuilderUI) renders a single-line element (likely <input>),
+ * which by spec cannot wrap. This local replacement uses an auto-growing
+ * <textarea> so long text wraps and the row grows vertically instead of
+ * overflowing horizontally.
+ * ------------------------------------------------------------------------- */
+function WrapEditable({
+  value,
+  onChange,
+  placeholder,
+  className,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  className?: string;
+}) {
+  const ref = React.useRef<HTMLTextAreaElement>(null);
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }, [value]);
+
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      value={value}
+      placeholder={placeholder}
+      onChange={e => onChange(e.target.value)}
+      onMouseDown={e => e.stopPropagation()}
+      onPointerDown={e => e.stopPropagation()}
+      draggable={false}
+      className={`bg-transparent outline-none border-none p-0 m-0 w-full resize-none ${className || ''}`}
+      style={{
+        overflowWrap: 'anywhere',
+        wordBreak: 'break-word',
+        whiteSpace: 'pre-wrap',
+        overflow: 'hidden',
+        font: 'inherit',
+        color: 'inherit',
+        lineHeight: 'inherit',
+        letterSpacing: 'inherit',
+      }}
+    />
+  );
+}
 
 export const MyTimeSection = ({
   data,
@@ -26,13 +76,11 @@ export const MyTimeSection = ({
   const clickSection = (id: string) => onSectionClick(id);
   const setLabel = (key: string, v: string) => onLabelChange(key, v);
 
-  const secCls = (id: string) => `sec-wrapper transition-all duration-200 ${
-    !isPreviewMode
-      ? `rounded-lg border border-transparent ${
-          activeSection === id ? 'active-section-style border-brand-green/30 bg-green-50/10' : 'hover:border-gray-200'
-        } ${isAtsMode ? 'px-1' : ''}`
-      : ''
-  }`;
+  const secCls = (id: string) => `sec-wrapper transition-all duration-200 ${!isPreviewMode
+    ? `rounded-lg border border-transparent ${activeSection === id ? 'active-section-style border-brand-green/30 bg-green-50/10' : 'hover:border-gray-200'
+    } ${isAtsMode ? 'px-1' : ''}`
+    : ''
+    }`;
 
   const moveSection = (id: string, dir: number) => {
     const idx = sectionOrder.indexOf(id);
@@ -45,29 +93,7 @@ export const MyTimeSection = ({
     onSectionsChange(newOrder);
   };
 
-  const defaultMyTimeEntries = useMemo(
-    () => [
-      { id: 'mt-a', label: 'Activity / Initiative' },
-      { id: 'mt-b', label: 'Activity / Initiative' },
-      { id: 'mt-c', label: 'Activity / Initiative' },
-      { id: 'mt-d', label: 'Activity / Initiative' },
-      { id: 'mt-e', label: 'Activity / Initiative' },
-      { id: 'mt-f', label: 'Activity / Initiative' },
-    ],
-    []
-  );
-
-  const items = data.myTime && data.myTime.length > 0 ? data.myTime : defaultMyTimeEntries;
-
-  // Auto-initialize 6 items if empty or undefined
-  useEffect(() => {
-    if (!data.myTime || data.myTime.length === 0) {
-      onChange({
-        ...data,
-        myTime: defaultMyTimeEntries.map(e => ({ id: nanoid(), label: e.label })),
-      });
-    }
-  }, []);
+  const items = data.myTime || [];
 
   const myTimeUp = (i: number, p: any) => {
     const arr = [...items];
@@ -107,11 +133,11 @@ export const MyTimeSection = ({
   };
 
   const addMyTimeEntry = () => {
-    const current = data.myTime && data.myTime.length > 0 ? data.myTime : defaultMyTimeEntries;
-    up({ myTime: [...current, { id: nanoid(), label: 'Activity / Initiative' }] });
+    const newId = nanoid();
+    up({ myTime: [...items, { id: newId, label: '' }] });
+    setActiveEntry(newId);
   };
 
-  // Split items into two vertical columns: Column 1 = first half (A, B, C), Column 2 = second half (D, E, F)
   const mid = Math.ceil(items.length / 2);
   const leftItems = items.slice(0, mid);
   const rightItems = items.slice(mid);
@@ -134,16 +160,22 @@ export const MyTimeSection = ({
       isLast={i === items.length - 1}
       onAddEntry={addMyTimeEntry}
     >
-      <div className="flex items-center gap-2 py-0.5">
-        <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0">
+      <div className="flex items-start gap-2 py-0.5 min-w-0 w-full">
+        <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-[1px]">
           {String.fromCharCode(65 + i)}
         </div>
-        <Editable
-          value={it.label}
-          onChange={val => myTimeUp(i, { label: val })}
-          placeholder="Activity / Initiative"
-          className="text-[11px] text-gray-700 w-full leading-tight"
-        />
+        {isPreviewMode ? (
+          <span className="text-[11px] text-gray-700 leading-tight block flex-1 min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
+            {it.label || 'Activity / Initiative'}
+          </span>
+        ) : (
+          <WrapEditable
+            value={it.label}
+            onChange={val => myTimeUp(i, { label: val })}
+            placeholder="Activity / Initiative"
+            className="text-[11px] text-gray-700 leading-tight flex-1 min-w-0"
+          />
+        )}
       </div>
     </Entry>
   );
@@ -154,7 +186,7 @@ export const MyTimeSection = ({
       {activeSection === 'myTime' && (
         <Toolbar
           onAdd={addMyTimeEntry}
-          onSettings={() => {}}
+          onSettings={() => { }}
           showCal={false}
           onMoveUp={() => moveSection('myTime', -1)}
           onMoveDown={() => moveSection('myTime', 1)}
@@ -210,11 +242,14 @@ export const MyTimeSection = ({
           <circle cx={cx} cy={cy} r={22} fill="#fff" />
         </svg>
 
-        <div className="flex-1 grid grid-cols-2 gap-x-6 gap-y-1 ml-6">
-          <div className="flex flex-col gap-1">
+        <div
+          className="flex-1 min-w-0 grid gap-x-6 gap-y-1 ml-6"
+          style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}
+        >
+          <div className="flex flex-col gap-1 min-w-0">
             {leftItems.map((it, idx) => renderItemEntry(it, idx))}
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             {rightItems.map((it, idx) => renderItemEntry(it, mid + idx))}
           </div>
         </div>

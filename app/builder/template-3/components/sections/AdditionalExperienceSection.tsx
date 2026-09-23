@@ -60,11 +60,11 @@ export const AdditionalExperienceSection = ({
       ...entries,
       {
         id: nanoid(),
-        company: 'Company Name',
-        title: 'Title',
-        location: 'Location',
-        datePeriod: 'Date period',
-        bullets: ['Highlight your accomplishments, using numbers if possible.'],
+        company: '',
+        title: '',
+        location: '',
+        datePeriod: '',
+        bullets: [''],
       },
     ],
   });

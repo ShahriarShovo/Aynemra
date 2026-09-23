@@ -35,15 +35,13 @@ export const CustomSectionRenderer = ({
   const clickSection = (id: string) => onSectionClick(id);
   const setLabel = (key: string, v: string) => onLabelChange(key, v);
 
-  const secCls = (id: string) => `sec-wrapper relative transition-all duration-200 ${
-    !isPreviewMode
-      ? `rounded-xl border-2 min-h-[50px] p-3 ${
-          activeSection === id
-            ? 'border-brand-green bg-green-50/10 shadow-sm'
-            : 'border-dashed border-gray-200 hover:border-brand-green/30 hover:bg-gray-50/50'
-        }`
-      : 'p-0'
-  }`;
+  const secCls = (id: string) => `sec-wrapper relative transition-all duration-200 ${!isPreviewMode
+    ? `rounded-xl border-2 min-h-[50px] p-3 ${activeSection === id
+      ? 'border-brand-green bg-green-50/10 shadow-sm'
+      : 'border-dashed border-gray-200 hover:border-brand-green/30 hover:bg-gray-50/50'
+    }`
+    : 'p-0'
+    }`;
 
   const moveSection = (id: string, dir: number) => {
     const idx = sectionOrder.indexOf(id);
@@ -68,14 +66,15 @@ export const CustomSectionRenderer = ({
   };
 
   const addCustEntry = () => {
+    const newId = nanoid();
     const nextCusts = [...(data.customSections || [])];
     nextCusts[sidx] = {
       ...nextCusts[sidx],
       entries: [
         ...nextCusts[sidx].entries,
         {
-          id: nanoid(),
-          title: 'Title',
+          id: newId,
+          title: '',
           datePeriod: section.fields.date ? 'Date' : undefined,
           icon: section.fields.icon ? '◈' : undefined,
           bullets: section.fields.description ? ['Description'] : [],
@@ -83,6 +82,7 @@ export const CustomSectionRenderer = ({
       ],
     };
     up({ customSections: nextCusts });
+    setActiveEntry(newId);
   };
 
   const deleteCustEntry = (i: number) => {
@@ -124,7 +124,7 @@ export const CustomSectionRenderer = ({
       {activeSection === section.id && (
         <Toolbar
           onAdd={addCustEntry}
-          onSettings={() => {}}
+          onSettings={() => { }}
           showCal={false}
           onMoveUp={() => moveSection(section.id, -1)}
           onMoveDown={() => moveSection(section.id, 1)}
@@ -133,11 +133,7 @@ export const CustomSectionRenderer = ({
           isLast={sectionOrder.indexOf(section.id) === sectionOrder.length - 1}
         />
       )}
-      <div className={`mt-2 ${
-        !section.fields.description
-          ? 'grid grid-cols-3 gap-2'
-          : 'space-y-3'
-      }`}>
+      <div className="mt-2 grid grid-cols-3 gap-2 items-start">
         {section.entries.map((e: CustomSectionEntry, i: number) => (
           <Entry
             key={e.id}
@@ -156,13 +152,10 @@ export const CustomSectionRenderer = ({
             isLast={i === section.entries.length - 1}
             onAddEntry={addCustEntry}
           >
-            <div className="w-full">
-              <div className={`flex items-baseline w-full ${
-                section.fields.date ? 'justify-between' : ''
-              }`}>
-                <div className={`flex items-center gap-1.5 min-w-0 ${
-                  section.fields.description || section.fields.date ? 'flex-1 mr-4' : ''
-                }`}>
+            <div className="w-full h-full flex flex-col gap-1 p-2 rounded-md border border-gray-200 bg-white">
+              {/* Row 1: icon + title (left)  |  date (right) */}
+              <div className="flex items-baseline justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-1 min-w-0 flex-1">
                   {section.fields.icon && (
                     <span className="text-[12px] text-[#E85C2C] shrink-0 leading-none">
                       <Editable
@@ -177,14 +170,12 @@ export const CustomSectionRenderer = ({
                       value={e.title}
                       onChange={v => custUp(i, { title: v })}
                       placeholder="Title"
-                      className={`text-[11px] font-bold text-gray-800 ${
-                        section.fields.description || section.fields.date ? 'flex-1' : ''
-                      }`}
+                      className="text-[11px] font-bold text-gray-800 truncate min-w-0"
                     />
                   )}
                 </div>
                 {section.fields.date && (
-                  <div className="shrink-0 text-right">
+                  <div className="shrink-0 text-[9px] text-gray-500 leading-none">
                     <DatePeriodField
                       value={e.datePeriod || 'Date'}
                       onChange={v => custUp(i, { datePeriod: v })}
@@ -197,12 +188,9 @@ export const CustomSectionRenderer = ({
                 )}
               </div>
 
+              {/* Row 2: description bullets */}
               {section.fields.description && (
-                <div
-                  className={`text-[10px] text-gray-600 leading-relaxed mt-1 ${
-                    section.fields.icon ? 'ml-[18px]' : ''
-                  }`}
-                >
+                <div className="text-[10px] text-gray-600 leading-relaxed">
                   {(e.bullets && e.bullets.length > 0 ? e.bullets : ['Description']).map(
                     (b: string, bi: number) => (
                       <div key={bi} className="relative w-full">
