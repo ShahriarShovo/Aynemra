@@ -6,7 +6,7 @@ import BuilderNavbar from '../template-3/components/ui/BuilderNavbar';
 import RightSidebar from '../template-3/components/ui/RightSidebar';
 import DesignSidebar from '../template-3/components/ui/DesignSidebar';
 import AuthModal from '../template-3/components/modals/AuthModal';
-import AddSectionModal from '../template-3/components/modals/AddSectionModal';
+import AddSectionModalT1 from './components/AddSectionModalT1';
 import PreviewModalT1 from './components/PreviewModalT1';
 import RearrangeModalT1 from './components/RearrangeModalT1';
 import ResumeCanvasT1 from './components/ResumeCanvasT1';
@@ -288,10 +288,11 @@ export default function Template1BuilderPage() {
         />
       )}
 
-      <AddSectionModal
+      <AddSectionModalT1
         isOpen={showAddSection}
         onClose={() => setShowAddSection(false)}
         onAdd={handleAddFromModal}
+        usedSectionLabels={data.mainSections.map(id => data.sectionLabels?.[id] || id)}
       />
       {showResetModal && (
         <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
