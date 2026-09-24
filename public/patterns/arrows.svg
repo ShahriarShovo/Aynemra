@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30">
+  <defs>
+    <pattern id="arrows" x="0" y="0" width="40" height="30" patternUnits="userSpaceOnUse">
+      <polyline points="5,15 15,5 25,15 15,25 5,15" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="15" y1="15" x2="35" y2="15" stroke="#e5e7eb" stroke-width="1"/>
+      <polyline points="30,10 38,15 30,20" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#arrows)"/>
+</svg>

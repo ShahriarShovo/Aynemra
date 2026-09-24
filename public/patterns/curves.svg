@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40">
+  <defs>
+    <pattern id="curves" x="0" y="0" width="80" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 20 C20 0 60 0 80 20 C60 40 20 40 0 20Z" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#curves)"/>
+</svg>
