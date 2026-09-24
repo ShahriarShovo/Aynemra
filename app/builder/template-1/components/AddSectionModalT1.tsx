@@ -32,37 +32,38 @@ const SectionCard = ({
         className={`relative bg-white rounded-md overflow-hidden transition-all duration-200 ${isUsed ? '' : 'group-hover:shadow-lg group-focus-visible:ring-2 ring-[#6B5EE1]'}`}
         style={{
           border: '1px solid #E5E7EB',
-          width: 360,
-          height: 180,
           position: 'relative',
           padding: '16px',
           pageBreakInside: 'avoid',
         }}
       >
+        <div className="absolute inset-0 z-0 pointer-events-none w-full h-full min-h-[180px]" />
         {isUsed && (
           <div className="absolute top-2 left-2 z-20 bg-gray-800 text-white text-[10px] px-2 py-0.5 rounded font-medium shadow-sm">Used</div>
         )}
         
-        <div className="mb-3">
-          <h3 className="text-blue-600 text-[14px] font-bold tracking-wide uppercase">
-            {headerTitle}
-          </h3>
-          <div className="border-b-2 border-blue-500 w-full mt-1"></div>
-        </div>
-        
-        <div className="text-gray-700 text-[14px]">
-          {children}
+        <div className="relative z-10">
+          <div className="mb-3">
+            <h3 className="text-blue-600 text-[14px] font-bold tracking-wide uppercase">
+              {headerTitle}
+            </h3>
+            <div className="border-b-2 border-blue-500 w-full mt-1"></div>
+          </div>
+          
+          <div className="text-gray-700 text-[14px]">
+            {children}
+          </div>
         </div>
         
         <div
-          className="absolute bottom-1.5 right-1.5 pointer-events-none"
+          className="absolute bottom-1.5 right-1.5 pointer-events-none z-10"
           style={{ width: 16, height: 16, color: '#f59e0b' }}
         >
           <CrownIcon />
         </div>
 
         {showOverlay && (
-          <div className="absolute inset-0 bg-gray-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <div className="absolute inset-0 bg-gray-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-30">
             <div className="bg-purple-600 text-white px-4 py-2 rounded-full text-[14px] font-medium pointer-events-none">
               Add to Resume
             </div>
@@ -191,11 +192,11 @@ const IndustryExpertiseCard = (props: CardProps) => (
 const MyTimeCard = (props: CardProps) => (
   <SectionCard headerTitle="MY TIME" {...props}>
     <div className="flex items-center gap-6 mt-1">
-      <div className="w-16 h-16 flex-shrink-0">
-        <svg viewBox="0 0 36 36" className="w-full h-full">
+      <div className="w-16 h-16 flex-shrink-0 relative">
+        <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
           <circle cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#E5E7EB" strokeWidth="4" />
-          <circle cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#3B82F6" strokeWidth="4" strokeDasharray="60 40" strokeDashoffset="25" />
-          <circle cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#10B981" strokeWidth="4" strokeDasharray="25 75" strokeDashoffset="-35" />
+          <circle cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#3B82F6" strokeWidth="4" strokeDasharray="40 60" strokeDashoffset="0" className="transition-all duration-1000 ease-out" />
+          <circle cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#10B981" strokeWidth="4" strokeDasharray="25 75" strokeDashoffset="-40" className="transition-all duration-1000 ease-out" />
         </svg>
       </div>
       <div className="text-[12px] space-y-2">
@@ -284,9 +285,13 @@ const PublicationsCard = (props: CardProps) => (
 
 const BooksCard = (props: CardProps) => (
   <SectionCard headerTitle="BOOKS" {...props} showOverlay={true}>
-    <div className="flex gap-2">
-      <div className="w-12 h-16 bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 border border-gray-300">Cover 1</div>
-      <div className="w-12 h-16 bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 border border-gray-300">Cover 2</div>
+    <div className="flex gap-3">
+      <div className="w-12 h-16 bg-gray-200 rounded shadow-sm overflow-hidden border border-gray-300">
+        <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=100&auto=format&fit=crop" alt="Book 1" className="w-full h-full object-cover" />
+      </div>
+      <div className="w-12 h-16 bg-gray-200 rounded shadow-sm overflow-hidden border border-gray-300">
+        <img src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?q=80&w=100&auto=format&fit=crop" alt="Book 2" className="w-full h-full object-cover" />
+      </div>
     </div>
   </SectionCard>
 );
@@ -306,7 +311,7 @@ const AdditionalSkillsCard = (props: CardProps) => (
 // --- Group E: Special ---
 const SignatureCard = (props: CardProps) => (
   <SectionCard headerTitle="CUSTOM TITLE" {...props}>
-    <div className="text-center font-serif italic text-2xl py-2">
+    <div className="text-center text-3xl py-2" style={{ fontFamily: '"Dancing Script", cursive' }}>
       Your Signature
     </div>
   </SectionCard>
@@ -393,25 +398,18 @@ export default function AddSectionModalT1({ isOpen, onClose, onAdd, usedSectionL
         <div
           className="px-6 pb-10"
           style={{
-            overflowX: 'auto',
+            overflowX: 'hidden',
           }}
         >
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 360px)',
-              gap: '36px 24px',
-              justifyContent: 'center',
-              minWidth: 1128,
-              margin: '0 auto',
-            }}
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center max-w-[1128px] mx-auto w-full">
             {sections.map(({ type, title, Component }, index) => {
               const isUsed = usedSectionLabels.some(l => l.toLowerCase() === title.toLowerCase());
               if (isUsed && !showUsed) return null;
               
               return (
-                <Component key={`${type}-${index}`} onClick={() => onAdd(type, title)} isUsed={isUsed} label={title} />
+                <div key={`${type}-${index}`} className="w-full max-w-[360px]">
+                  <Component onClick={() => onAdd(type, title)} isUsed={isUsed} label={title} />
+                </div>
               );
             })}
           </div>

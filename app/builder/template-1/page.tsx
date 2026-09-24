@@ -113,6 +113,7 @@ export default function Template1BuilderPage() {
   const [showRearrange, setShowRearrange] = useState(false);
   const [showAddSection, setShowAddSection] = useState(false);
   const [insertAfterIdx, setInsertAfterIdx] = useState<number | null>(null);
+  const [addSectionTarget, setAddSectionTarget] = useState<'main' | 'sidebar'>('main');
   const [isExporting, setIsExporting] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [showResetModal, setShowResetModal] = useState(false);
@@ -125,27 +126,33 @@ export default function Template1BuilderPage() {
 
   const showMsg = useCallback((msg: string) => setStatus(msg), []);
 
-  // ─── Section modal (from AddSectionModal) ─────────────────────────────────
   const handleAddFromModal = useCallback((type: string, title: string) => {
     let id = type;
     let isCustom = false;
 
-    // If it's a generic custom type, or a standard type that's already in the mainSections array, make a new custom section
-    if (type === 'custom' || type === 'skills' || type === 'projects' || data.mainSections.includes(type)) {
+    if (type === 'custom' || type === 'skills' || type === 'projects' || data.mainSections.includes(type) || data.sidebarSections?.includes(type)) {
       id = `custom-${type}-${nanoid(5)}`;
       isCustom = true;
     }
 
-    const next = [...data.mainSections];
-    const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
-    next.splice(insertAt, 0, id);
-
     setAppState(prevAppState => {
       const prev = prevAppState.data;
       const updates: Partial<T1ResumeData> = {
-        mainSections: next,
         sectionLabels: { ...prev.sectionLabels, [id]: title },
       };
+
+      if (addSectionTarget === 'main') {
+        const next = [...prev.mainSections];
+        const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
+        next.splice(insertAt, 0, id);
+        updates.mainSections = next;
+      } else {
+        const next = [...(prev.sidebarSections || [])];
+        const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
+        next.splice(insertAt, 0, id);
+        updates.sidebarSections = next;
+      }
+
       if (isCustom) {
         const newSection: CustomSection = { id, label: title, entries: [] };
         updates.customSections = [...prev.customSections, newSection];
@@ -153,11 +160,11 @@ export default function Template1BuilderPage() {
       return { ...prevAppState, data: { ...prev, ...updates } as T1ResumeData };
     });
     setShowAddSection(false);
-  }, [data.mainSections, insertAfterIdx]);
+  }, [data.mainSections, data.sidebarSections, insertAfterIdx, addSectionTarget]);
 
-  // Canvas calls this when user clicks "New Section" on the divider
-  const handleOpenAddSection = useCallback((afterIdx: number) => {
+  const handleOpenAddSection = useCallback((afterIdx: number, target: 'main' | 'sidebar' = 'main') => {
     setInsertAfterIdx(afterIdx);
+    setAddSectionTarget(target);
     setShowAddSection(true);
   }, []);
 

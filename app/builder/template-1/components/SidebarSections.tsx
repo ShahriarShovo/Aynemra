@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { nanoid } from 'nanoid';
-import { SkillEntry, LanguageEntry, HobbyEntry, ContactField } from '../types';
+import { SkillEntry, LanguageEntry, HobbyEntry, ContactField, CustomSection } from '../types';
 import { EdDark, SideSecHead, AddBtn } from './Primitives';
 
 // ─── Skill bar ────────────────────────────────────────────────────────────────
@@ -81,12 +81,17 @@ export function ContactSection({ fields, onChange, label, onLabelChange, isPrevi
 }
 
 // ─── Skills sidebar section ───────────────────────────────────────────────────
-export function SkillsSection({ skills, onChange, label, onLabelChange, accentColor, isPreview }: {
+export function SkillsSection({ skills, onChange, label, onLabelChange, accentColor, isPreview, onDelete }: {
   skills: SkillEntry[]; onChange: (s: SkillEntry[]) => void;
-  label: string; onLabelChange: (v: string) => void; accentColor: string; isPreview: boolean;
+  label: string; onLabelChange: (v: string) => void; accentColor: string; isPreview: boolean; onDelete?: () => void;
 }) {
   return (
-    <div className="mb-5">
+    <div className="mb-5 relative group/sidebarSec">
+      {!isPreview && onDelete && (
+        <button onClick={onDelete} className="absolute -top-1 -right-1 opacity-0 group-hover/sidebarSec:opacity-100 text-white/40 hover:text-red-400 z-10 transition-opacity">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      )}
       <SideSecHead label={label} onChange={onLabelChange} isPreview={isPreview} />
       {skills.map(s => (
         <SkillBar key={s.id} skill={s} accentColor={accentColor} isPreview={isPreview}
@@ -99,12 +104,17 @@ export function SkillsSection({ skills, onChange, label, onLabelChange, accentCo
 }
 
 // ─── Languages sidebar section ────────────────────────────────────────────────
-export function LanguagesSection({ languages, onChange, label, onLabelChange, accentColor, isPreview }: {
+export function LanguagesSection({ languages, onChange, label, onLabelChange, accentColor, isPreview, onDelete }: {
   languages: LanguageEntry[]; onChange: (l: LanguageEntry[]) => void;
-  label: string; onLabelChange: (v: string) => void; accentColor: string; isPreview: boolean;
+  label: string; onLabelChange: (v: string) => void; accentColor: string; isPreview: boolean; onDelete?: () => void;
 }) {
   return (
-    <div className="mb-5">
+    <div className="mb-5 relative group/sidebarSec">
+      {!isPreview && onDelete && (
+        <button onClick={onDelete} className="absolute -top-1 -right-1 opacity-0 group-hover/sidebarSec:opacity-100 text-white/40 hover:text-red-400 z-10 transition-opacity">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      )}
       <SideSecHead label={label} onChange={onLabelChange} isPreview={isPreview} />
       {languages.map(l => (
         <LangRow key={l.id} lang={l} accentColor={accentColor} isPreview={isPreview}
@@ -117,12 +127,17 @@ export function LanguagesSection({ languages, onChange, label, onLabelChange, ac
 }
 
 // ─── Hobbies sidebar section ──────────────────────────────────────────────────
-export function HobbiesSection({ hobbies, onChange, label, onLabelChange, isPreview }: {
+export function HobbiesSection({ hobbies, onChange, label, onLabelChange, isPreview, onDelete }: {
   hobbies: HobbyEntry[]; onChange: (h: HobbyEntry[]) => void;
-  label: string; onLabelChange: (v: string) => void; isPreview: boolean;
+  label: string; onLabelChange: (v: string) => void; isPreview: boolean; onDelete?: () => void;
 }) {
   return (
-    <div className="mb-5">
+    <div className="mb-5 relative group/sidebarSec">
+      {!isPreview && onDelete && (
+        <button onClick={onDelete} className="absolute -top-1 -right-1 opacity-0 group-hover/sidebarSec:opacity-100 text-white/40 hover:text-red-400 z-10 transition-opacity">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      )}
       <SideSecHead label={label} onChange={onLabelChange} isPreview={isPreview} />
       {hobbies.map(h => (
         <div key={h.id} className="flex items-center gap-1.5 mb-1.5 group/hobby">
@@ -132,6 +147,45 @@ export function HobbiesSection({ hobbies, onChange, label, onLabelChange, isPrev
         </div>
       ))}
       {!isPreview && <AddBtn dark onClick={() => onChange([...hobbies, { id: nanoid(), label: 'Hobby' }])} label="Add Hobby" />}
+    </div>
+  );
+}
+
+// ─── Custom sidebar section ───────────────────────────────────────────────────
+export function SidebarCustomSection({ section, onChange, isPreview, onDelete }: {
+  section: CustomSection; onChange: (s: CustomSection) => void;
+  isPreview: boolean; onDelete?: () => void;
+}) {
+  return (
+    <div className="mb-5 relative group/sidebarSec">
+      {!isPreview && onDelete && (
+        <button onClick={onDelete} className="absolute -top-1 -right-1 opacity-0 group-hover/sidebarSec:opacity-100 text-white/40 hover:text-red-400 z-10 transition-opacity">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      )}
+      <SideSecHead label={section.label} onChange={v => onChange({ ...section, label: v })} isPreview={isPreview} />
+      
+      {section.id.includes('signature') ? (
+        <div data-page-breakable className="text-center text-3xl py-2 text-white/80" style={{ fontFamily: '"Dancing Script", cursive' }}>
+          <EdDark value={section.entries[0]?.title || 'Your Signature'} onChange={v => onChange({ ...section, entries: [{ id: '1', title: v, bullets: [] }] })} placeholder="Signature" className="block" />
+        </div>
+      ) : (
+        <>
+          {section.entries.map((en, i) => (
+            <div key={en.id} className="flex items-start gap-1.5 mb-2 group/custom">
+              <span className="text-[8px] text-white/40 mt-1 shrink-0">▸</span>
+              <div className="flex-1">
+                <EdDark value={en.title} onChange={v => onChange({ ...section, entries: section.entries.map((x, j) => j===i ? {...x, title:v} : x) })} placeholder="Item" className="text-[10px] text-white/90 font-medium leading-tight block" />
+                {en.subtitle !== undefined && (
+                  <EdDark value={en.subtitle} onChange={v => onChange({ ...section, entries: section.entries.map((x, j) => j===i ? {...x, subtitle:v} : x) })} placeholder="Detail" className="text-[9px] text-white/60 leading-tight block mt-0.5" />
+                )}
+              </div>
+              {!isPreview && <button onClick={() => onChange({ ...section, entries: section.entries.filter((_, j) => j !== i) })} className="opacity-0 group-hover/custom:opacity-100 text-white/30 hover:text-red-400 text-[10px] transition-opacity mt-0.5 shrink-0">×</button>}
+            </div>
+          ))}
+          {!isPreview && <AddBtn dark onClick={() => onChange({ ...section, entries: [...section.entries, { id: nanoid(), title: 'New Item', subtitle: 'Detail', bullets: [] }] })} label="Add Item" />}
+        </>
+      )}
     </div>
   );
 }
