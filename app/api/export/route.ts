@@ -14,13 +14,13 @@ export const maxDuration = 60; // seconds — Vercel Pro allows up to 300
 
 async function getBrowser() {
   if (process.env.NODE_ENV === 'production') {
-    const chromium = (await import('@sparticuz/chromium')).default;
+    const chromium = (await import('@sparticuz/chromium-min')).default;
     const { chromium: playwrightCore } = await import('playwright-core');
 
     // Allow overriding the executable path via environment variable (optional)
     const executablePath =
       process.env.CHROMIUM_EXECUTABLE_PATH ||
-      (await chromium.executablePath());
+      (await chromium.executablePath('https://github.com/Sparticuz/chromium/releases/download/v147.0.0/chromium-v147.0.0-pack.tar'));
 
     return playwrightCore.launch({
       args: chromium.args,
