@@ -320,7 +320,7 @@ export default function ResumeCanvasT1({
                 <React.Fragment key={secId}>
                   {content}
                   {!isPreviewMode && (
-                    <div className="w-full flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity" style={{ marginTop: '-12px', marginBottom: '-12px' }}>
+                    <div className="w-full flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity">
                       <SectionDivider
                         theme="dark"
                         nextSectionLabel="Sidebar Section"

@@ -39,12 +39,12 @@ export default function SectionDivider({ nextSectionLabel, onAddSection, onAddNe
     <div
       ref={ref}
       className="relative flex items-center justify-center z-20 w-full group"
-      style={{ padding: '24px 0' }}
+      style={{ height: 0 }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => { if (!open) setHovered(false); }}
     >
       {/* Invisible hit area for easier hovering without affecting layout height */}
-      <div className="absolute inset-x-0 top-0 bottom-0" />
+      <div className="absolute inset-x-0 -top-3 h-6" />
 
       {/* Dashed separator line — always visible */}
       <div className={`absolute inset-x-0 border-t border-dashed ${isDark ? 'border-white/20' : 'border-gray-200'}`} />
@@ -56,10 +56,14 @@ export default function SectionDivider({ nextSectionLabel, onAddSection, onAddNe
         className={`relative z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center text-sm font-bold
           transition-all duration-200 shadow-sm select-none
           ${open
-            ? (isDark ? 'bg-white border-white text-gray-900 scale-110 shadow-md' : 'bg-brand-green border-brand-green text-white scale-110 shadow-md')
-            : (isDark
-               ? 'bg-transparent border-white/30 text-white/50 group-hover:border-white group-hover:text-white group-hover:scale-110'
-               : 'bg-white border-gray-300 text-gray-400 group-hover:border-brand-green group-hover:text-brand-green group-hover:scale-110')
+            ? (isDark ? 'bg-white border-white text-gray-900 scale-110 shadow-md opacity-100' : 'bg-brand-green border-brand-green text-white scale-110 shadow-md opacity-100')
+            : hovered
+              ? (isDark 
+                 ? 'bg-transparent border-white text-white opacity-100 scale-100'
+                 : 'bg-white border-brand-green text-brand-green opacity-100 scale-100')
+              : (isDark
+                 ? 'opacity-0 scale-75 pointer-events-none bg-transparent border-white/30 text-white/50'
+                 : 'opacity-0 scale-75 pointer-events-none bg-white border-gray-300 text-gray-400')
           }`}
       >
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">

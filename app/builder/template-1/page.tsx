@@ -127,13 +127,8 @@ export default function Template1BuilderPage() {
   const showMsg = useCallback((msg: string) => setStatus(msg), []);
 
   const handleAddFromModal = useCallback((type: string, title: string) => {
-    let id = type;
-    let isCustom = false;
-
-    if (type === 'custom' || type === 'skills' || type === 'projects' || data.mainSections.includes(type) || data.sidebarSections?.includes(type)) {
-      id = `custom-${type}-${nanoid(5)}`;
-      isCustom = true;
-    }
+    let isCustom = true;
+    let id = `custom-${type}-${nanoid(5)}`;
 
     setAppState(prevAppState => {
       const prev = prevAppState.data;
@@ -300,6 +295,7 @@ export default function Template1BuilderPage() {
         onClose={() => setShowAddSection(false)}
         onAdd={handleAddFromModal}
         usedSectionLabels={data.mainSections.map(id => data.sectionLabels?.[id] || id)}
+        accentColor={design.accentColor}
       />
       {showResetModal && (
         <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />

@@ -8,7 +8,7 @@ const CrownIcon = () => (
   </svg>
 );
 
-type CardProps = { onClick: () => void; isUsed: boolean; label: string };
+type CardProps = { onClick: () => void; isUsed: boolean; label: string; accentColor?: string };
 
 const SectionCard = ({
   headerTitle,
@@ -17,6 +17,7 @@ const SectionCard = ({
   isUsed,
   label,
   showOverlay = false,
+  accentColor = '#000000',
 }: CardProps & {
   headerTitle: string;
   children: React.ReactNode;
@@ -29,25 +30,27 @@ const SectionCard = ({
       disabled={isUsed}
     >
       <div
-        className={`relative bg-white rounded-md overflow-hidden transition-all duration-200 ${isUsed ? '' : 'group-hover:shadow-lg group-focus-visible:ring-2 ring-[#6B5EE1]'}`}
+        className={`relative bg-white rounded-md overflow-hidden transition-all duration-200 ${isUsed ? '' : 'group-hover:shadow-lg focus-within:ring-2'}`}
         style={{
           border: '1px solid #E5E7EB',
+          width: 360,
+          height: 180,
           position: 'relative',
           padding: '16px',
-          pageBreakInside: 'avoid',
+          ...(isUsed ? {} : { '--tw-ring-color': accentColor } as any)
         }}
       >
-        <div className="absolute inset-0 z-0 pointer-events-none w-full h-full min-h-[180px]" />
+        <div className="absolute inset-0 z-0 pointer-events-none w-full h-full" />
         {isUsed && (
           <div className="absolute top-2 left-2 z-20 bg-gray-800 text-white text-[10px] px-2 py-0.5 rounded font-medium shadow-sm">Used</div>
         )}
         
-        <div className="relative z-10">
+        <div className="relative z-10 h-full overflow-hidden">
           <div className="mb-3">
-            <h3 className="text-blue-600 text-[14px] font-bold tracking-wide uppercase">
+            <h3 className="text-[14px] font-bold tracking-wide uppercase" style={{ color: accentColor }}>
               {headerTitle}
             </h3>
-            <div className="border-b-2 border-blue-500 w-full mt-1"></div>
+            <div className="border-b-2 w-full mt-1" style={{ borderColor: accentColor }}></div>
           </div>
           
           <div className="text-gray-700 text-[14px]">
@@ -323,9 +326,10 @@ interface AddSectionModalT1Props {
   onClose: () => void;
   onAdd: (type: string, title: string) => void;
   usedSectionLabels?: string[];
+  accentColor?: string;
 }
 
-export default function AddSectionModalT1({ isOpen, onClose, onAdd, usedSectionLabels = [] }: AddSectionModalT1Props) {
+export default function AddSectionModalT1({ isOpen, onClose, onAdd, usedSectionLabels = [], accentColor = '#6B5EE1' }: AddSectionModalT1Props) {
   const [showUsed, setShowUsed] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -398,18 +402,25 @@ export default function AddSectionModalT1({ isOpen, onClose, onAdd, usedSectionL
         <div
           className="px-6 pb-10"
           style={{
-            overflowX: 'hidden',
+            overflowX: 'auto',
           }}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center max-w-[1128px] mx-auto w-full">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 360px)',
+              gap: '36px 24px',
+              justifyContent: 'center',
+              minWidth: 1128,
+              margin: '0 auto',
+            }}
+          >
             {sections.map(({ type, title, Component }, index) => {
               const isUsed = usedSectionLabels.some(l => l.toLowerCase() === title.toLowerCase());
               if (isUsed && !showUsed) return null;
               
               return (
-                <div key={`${type}-${index}`} className="w-full max-w-[360px]">
-                  <Component onClick={() => onAdd(type, title)} isUsed={isUsed} label={title} />
-                </div>
+                <Component key={`${type}-${index}`} onClick={() => onAdd(type, title)} isUsed={isUsed} label={title} accentColor={accentColor} />
               );
             })}
           </div>
@@ -419,7 +430,8 @@ export default function AddSectionModalT1({ isOpen, onClose, onAdd, usedSectionL
         <div className="pb-8 text-center">
           <button
             onClick={() => setShowUsed(!showUsed)}
-            className="text-[13px] font-medium text-[#6B5EE1] hover:underline"
+            className="text-[13px] font-medium hover:underline"
+            style={{ color: accentColor }}
           >
             Show used sections {showUsed ? '▴' : '▾'}
           </button>

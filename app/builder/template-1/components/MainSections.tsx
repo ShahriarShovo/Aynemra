@@ -206,43 +206,52 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete />
       )}
       <MainSecHead label={section.label} onChange={v => onChange({ ...section, label: v })} accentColor={accentColor} isPreview={isPreview} />
-      {section.entries.map((en, i) => (
-        <EntryBlock key={en.id} id={en.id} index={i} arrKey={section.id}
-          isActive={activeEntry === en.id} isPreview={isPreview}
-          isFirst={i === 0} isLast={i === section.entries.length - 1}
-          onActivate={() => onActivateEntry(en.id)}
-          onMoveUp={() => upEntries(moveArr(section.entries, i, -1))} onMoveDown={() => upEntries(moveArr(section.entries, i, 1))}
-          onDelete={() => { upEntries(section.entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
-          onAddEntry={addNew} onReorder={(f, t) => upEntries(reorder(section.entries, f, t))}>
-          <div>
-            <div className="flex items-baseline justify-between gap-2">
-              <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, title: v } : x))}
-                placeholder="Title" className="text-[11px] font-bold text-gray-800 flex-1" />
-              <T1DatePeriodField value={en.datePeriod ?? ''} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, datePeriod: v } : x))} accentColor={accentColor} isPreview={isPreview} />
-            </div>
-            {en.subtitle !== undefined && (
-              <EdLight value={en.subtitle} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, subtitle: v } : x))}
-                placeholder="Subtitle" className="text-[10px] font-medium mb-1" style={{ color: accentColor }} />
-            )}
-          </div>
-          {en.bullets.map((b, bi) => (
-            <div key={bi} className="flex gap-1.5 items-start mt-0.5">
-              <span className="text-[10px] mt-0.5 shrink-0" style={{ color: accentColor }}>•</span>
-              <EdLight value={b} onChange={v => { const bl = [...en.bullets]; bl[bi] = v; upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: bl } : x)); }}
-                multiline placeholder="Detail" className="text-[10px] text-gray-600 flex-1 leading-relaxed" />
+      
+      {section.id.includes('signature') ? (
+        <div data-page-breakable className="text-center text-4xl py-4" style={{ fontFamily: '"Dancing Script", cursive', color: accentColor }}>
+          <EdLight value={section.entries[0]?.title || 'Your Signature'} onChange={v => onChange({ ...section, entries: [{ id: '1', title: v, bullets: [] }] })} placeholder="Signature" className="block text-center" />
+        </div>
+      ) : (
+        <>
+          {section.entries.map((en, i) => (
+            <EntryBlock key={en.id} id={en.id} index={i} arrKey={section.id}
+              isActive={activeEntry === en.id} isPreview={isPreview}
+              isFirst={i === 0} isLast={i === section.entries.length - 1}
+              onActivate={() => onActivateEntry(en.id)}
+              onMoveUp={() => upEntries(moveArr(section.entries, i, -1))} onMoveDown={() => upEntries(moveArr(section.entries, i, 1))}
+              onDelete={() => { upEntries(section.entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
+              onAddEntry={addNew} onReorder={(f, t) => upEntries(reorder(section.entries, f, t))}>
+              <div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, title: v } : x))}
+                    placeholder="Title" className="text-[11px] font-bold text-gray-800 flex-1" />
+                  <T1DatePeriodField value={en.datePeriod ?? ''} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, datePeriod: v } : x))} accentColor={accentColor} isPreview={isPreview} />
+                </div>
+                {en.subtitle !== undefined && (
+                  <EdLight value={en.subtitle} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, subtitle: v } : x))}
+                    placeholder="Subtitle" className="text-[10px] font-medium mb-1" style={{ color: accentColor }} />
+                )}
+              </div>
+              {en.bullets.map((b, bi) => (
+                <div key={bi} className="flex gap-1.5 items-start mt-0.5">
+                  <span className="text-[10px] mt-0.5 shrink-0" style={{ color: accentColor }}>•</span>
+                  <EdLight value={b} onChange={v => { const bl = [...en.bullets]; bl[bi] = v; upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: bl } : x)); }}
+                    multiline placeholder="Detail" className="text-[10px] text-gray-600 flex-1 leading-relaxed" />
+                  {activeEntry === en.id && !isPreview && (
+                    <button onClick={e => { e.stopPropagation(); upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: en.bullets.filter((_, k) => k !== bi) } : x)); }}
+                      className="text-gray-300 hover:text-red-400 text-[10px] shrink-0 transition-colors">×</button>
+                  )}
+                </div>
+              ))}
               {activeEntry === en.id && !isPreview && (
-                <button onClick={e => { e.stopPropagation(); upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: en.bullets.filter((_, k) => k !== bi) } : x)); }}
-                  className="text-gray-300 hover:text-red-400 text-[10px] shrink-0 transition-colors">×</button>
+                <button onClick={e => { e.stopPropagation(); upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: [...en.bullets, 'New detail'] } : x)); }}
+                  className="text-[9px] text-gray-400 hover:text-gray-600 mt-1 ml-3 transition-colors">+ bullet</button>
               )}
-            </div>
+            </EntryBlock>
           ))}
-          {activeEntry === en.id && !isPreview && (
-            <button onClick={e => { e.stopPropagation(); upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: [...en.bullets, 'New detail'] } : x)); }}
-              className="text-[9px] text-gray-400 hover:text-gray-600 mt-1 ml-3 transition-colors">+ bullet</button>
-          )}
-        </EntryBlock>
-      ))}
-      {!isPreview && <AddBtn onClick={addNew} label="Add Entry" />}
+          {!isPreview && <AddBtn onClick={addNew} label="Add Entry" />}
+        </>
+      )}
     </SectionWrapper>
   );
 }
