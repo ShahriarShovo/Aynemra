@@ -16,13 +16,20 @@ interface Props {
   designSettings: T1DesignSettings;
   isPreviewMode?: boolean;
   onOpenAddSection?: (afterIdx: number, target?: 'main' | 'sidebar') => void;
+  newAddedSectionId?: string | null;
 }
 
 export default function ResumeCanvasT1({
-  data, onChange, designSettings, isPreviewMode = false, onOpenAddSection,
+  data, onChange, designSettings, isPreviewMode = false, onOpenAddSection, newAddedSectionId
 }: Props) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [activeEntry, setActiveEntry] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (newAddedSectionId) {
+      setActiveSection(newAddedSectionId);
+    }
+  }, [newAddedSectionId]);
   const [showHdrSettings, setShowHdrSettings] = useState(false);
   const photoRef = useRef<HTMLInputElement>(null);
   const { sidebarColor, accentColor, fontFamily, fontSize } = designSettings;
@@ -324,7 +331,7 @@ export default function ResumeCanvasT1({
                       <SectionDivider
                         theme="dark"
                         nextSectionLabel="Sidebar Section"
-                        onAddSection={() => onOpenAddSection?.(idx, 'sidebar')}
+                        onAddSection={() => onOpenAddSection?.(idx - 1, 'sidebar')}
                         onAddNextSection={() => {}}
                       />
                     </div>
