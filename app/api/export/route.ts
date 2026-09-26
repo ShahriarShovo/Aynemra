@@ -84,6 +84,7 @@ export async function POST(req: NextRequest) {
       preferCSSPageSize: true,
       scale: 1,
       margin: { top: '0', right: '0', bottom: '0', left: '0' },
+      pageRanges: pageCount ? `1-${pageCount}` : undefined,
     });
 
     return new NextResponse(new Uint8Array(buffer), {
