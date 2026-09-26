@@ -207,8 +207,8 @@ export function EntryToolbar({ onAddEntry, onMoveUp, onMoveDown, onDelete, isFir
 export function AddBtn({ onClick, label, dark = false }: { onClick: () => void; label: string; dark?: boolean }) {
   return (
     <button onClick={e => { e.stopPropagation(); onClick(); }}
-      className={`text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all mt-1 flex items-center gap-1 ${
-        dark ? 'border-white/30 text-white/70 hover:bg-white/10' : 'border-gray-300 text-gray-500 hover:bg-gray-100'
+      className={`absolute -bottom-6 left-1 z-20 text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all flex items-center gap-1 opacity-0 group-hover:opacity-100 ${
+        dark ? 'border-white/30 text-white/70 hover:bg-white/10 bg-[#343e51]' : 'border-brand-green/40 text-brand-green hover:bg-brand-green/10 bg-white'
       }`}>
       + {label}
     </button>
@@ -256,7 +256,7 @@ export function SectionWrapper({ id, isActive, isPreview, children, onClick }: {
   return (
     <div
       onClick={e => { e.stopPropagation(); onClick(); }}
-      className={`sec-wrapper mt-5 rounded-lg border border-transparent transition-all duration-200
+      className={`sec-wrapper group mt-5 relative rounded-lg border border-transparent transition-all duration-200
         ${!isPreview && isActive ? 'active-section-style border-brand-green/30 bg-green-50/10' : ''}
         ${!isPreview && !isActive ? 'hover:border-gray-200' : ''}
       `}

@@ -11,6 +11,7 @@ import PreviewModalT1 from './components/PreviewModalT1';
 import RearrangeModalT1 from './components/RearrangeModalT1';
 import ResumeCanvasT1 from './components/ResumeCanvasT1';
 import ResetConfirmModal from '../template-3/components/modals/ResetConfirmModal';
+import SignatureModal from '../components/SignatureModal';
 import { T1ResumeData, T1DesignSettings, CustomSection, CustomSectionEntry } from './types';
 import { defaultT1Data, defaultT1DesignSettings } from './defaults';
 import { DesignSettings } from '../template-3/types';
@@ -82,7 +83,6 @@ const SECTION_PRESETS: Record<string, EntryTemplate[]> = {
 
   strengths: [
     { title: 'Go-getter',        bullets: ['Always looking for new challenges.'] },
-    { title: 'Problem Solver',   bullets: ['Finding creative solutions.'] },
   ],
 
   volunteering: [{
@@ -110,6 +110,9 @@ const SECTION_PRESETS: Record<string, EntryTemplate[]> = {
     { title: 'Designing', bullets: ['40'] },
     { title: 'Drawing',   bullets: ['25'] },
     { title: 'Coding',    bullets: ['35'] },
+    { title: 'Reading',   bullets: ['20'] },
+    { title: 'Painting',  bullets: ['25'] },
+    { title: 'Listening', bullets: ['50'] },
   ],
 
   awards: [{
@@ -120,12 +123,10 @@ const SECTION_PRESETS: Record<string, EntryTemplate[]> = {
 
   findMeOnline: [
     { title: 'Facebook', subtitle: 'username', bullets: [] },
-    { title: 'LinkedIn', subtitle: 'username', bullets: [] },
   ],
 
   certifications: [
     { title: 'Google Analytics', subtitle: 'Google', bullets: ['Individual Qualification'] },
-    { title: 'AWS Certified',    subtitle: 'Amazon', bullets: ['Solutions Architect'] },
   ],
 
   references: [{
@@ -142,7 +143,6 @@ const SECTION_PRESETS: Record<string, EntryTemplate[]> = {
   }],
 
   books: [
-    { title: 'Book Title', subtitle: 'Author Name', bullets: [] },
     { title: 'Book Title', subtitle: 'Author Name', bullets: [] },
   ],
 
@@ -214,6 +214,9 @@ export default function Template1BuilderPage() {
   const [isExporting, setIsExporting] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [showResetModal, setShowResetModal] = useState(false);
+  const [showSignatureModal, setShowSignatureModal] = useState(false);
+  const [pendingSignatureType, setPendingSignatureType] = useState<string | null>(null);
+  const [signaturePageCount, setSignaturePageCount] = useState(1);
 
   useEffect(() => {
     if (!status) return;
@@ -224,6 +227,23 @@ export default function Template1BuilderPage() {
   const showMsg = useCallback((msg: string) => setStatus(msg), []);
 
   const handleAddFromModal = useCallback((type: string, title: string) => {
+    if (type === 'signature') {
+      setShowAddSection(false);
+      setPendingSignatureType(type);
+      
+      // Calculate real page count based on canvas height
+      const canvas = document.querySelector('.t1-canvas-container') as HTMLElement | null;
+      if (canvas) {
+        const h = canvas.scrollHeight || canvas.offsetHeight;
+        setSignaturePageCount(Math.max(1, Math.ceil((h - 40) / 1122.5))); // 1122.5 is A4 height in pixels
+      } else {
+        setSignaturePageCount(1);
+      }
+      
+      setShowSignatureModal(true);
+      return;
+    }
+
     // The 'custom' type has no subtype, but for every other card we keep the
     // subtype in the id so the renderers can special-case things like signature.
     const id = `custom-${type}-${nanoid(5)}`;
@@ -406,6 +426,69 @@ export default function Template1BuilderPage() {
       />
       {showResetModal && (
         <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
+      )}
+
+      {showSignatureModal && (
+        <SignatureModal
+          isOpen={showSignatureModal}
+          pageCount={signaturePageCount}
+          resumePreview={
+            <ResumeCanvasT1
+              data={data}
+              onChange={() => {}}
+              designSettings={design}
+              isPreviewMode={true}
+            />
+          }
+          onClose={() => {
+            setShowSignatureModal(false);
+            setPendingSignatureType(null);
+          }}
+          onSave={(sigData) => {
+            // Save signature data
+            const id = `custom-signature-${nanoid(5)}`;
+            const title = sigData.type === 'text' ? sigData.content : 'Your Signature';
+            
+            setAppState(prevAppState => {
+              const prev = prevAppState.data;
+              const updates: Partial<T1ResumeData> = {
+                sectionLabels: { ...prev.sectionLabels, [id]: 'Signature' },
+              };
+
+              if (addSectionTarget === 'main') {
+                const next = [...prev.mainSections];
+                const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
+                next.splice(insertAt, 0, id);
+                updates.mainSections = next;
+              } else {
+                const next = [...(prev.sidebarSections || [])];
+                const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
+                next.splice(insertAt, 0, id);
+                updates.sidebarSections = next;
+              }
+
+              const newSection: CustomSection = {
+                id,
+                label: 'Signature',
+                entries: [{ 
+                  id: nanoid(), 
+                  title: title, 
+                  subtitle: sigData.type === 'text' ? sigData.font : '',
+                  bullets: sigData.type === 'image' ? [sigData.content] : [], 
+                  datePeriod: JSON.stringify({ page: sigData.page, pos: sigData.pos })
+                }],
+              };
+
+              updates.customSections = [
+                ...prev.customSections,
+                newSection,
+              ];
+
+              setNewAddedSectionId(id);
+              return { ...prevAppState, data: { ...prev, ...updates } };
+            });
+          }}
+        />
       )}
     </div>
   );
