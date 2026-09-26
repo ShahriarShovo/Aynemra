@@ -159,7 +159,7 @@ export default function ResumeCanvasT1({
 
   return (
     <div
-      className="t1-canvas-container"
+      className="t1-canvas-container flex flex-col"
       style={{
         width: 794,
         minHeight: A4_H,
@@ -201,7 +201,7 @@ export default function ResumeCanvasT1({
       <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
 
       <div
-        className="t1-inner-canvas w-full shadow-xl flex flex-col overflow-hidden bg-white"
+        className="t1-inner-canvas flex-1 w-full shadow-xl flex flex-col overflow-hidden bg-white"
         style={{
           width: 794,
           minHeight: A4_H,
