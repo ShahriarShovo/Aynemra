@@ -6,12 +6,12 @@ import BuilderNavbar from '../template-3/components/ui/BuilderNavbar';
 import RightSidebar from '../template-3/components/ui/RightSidebar';
 import DesignSidebar from '../template-3/components/ui/DesignSidebar';
 import AuthModal from '../template-3/components/modals/AuthModal';
-import AddSectionModal from '../template-3/components/modals/AddSectionModal';
+import AddSectionModalT1 from './components/AddSectionModalT1';
 import PreviewModalT1 from './components/PreviewModalT1';
 import RearrangeModalT1 from './components/RearrangeModalT1';
 import ResumeCanvasT1 from './components/ResumeCanvasT1';
 import ResetConfirmModal from '../template-3/components/modals/ResetConfirmModal';
-import { T1ResumeData, T1DesignSettings, CustomSection } from './types';
+import { T1ResumeData, T1DesignSettings, CustomSection, CustomSectionEntry } from './types';
 import { defaultT1Data, defaultT1DesignSettings } from './defaults';
 import { DesignSettings } from '../template-3/types';
 import { nanoid } from 'nanoid';
@@ -58,6 +58,102 @@ function buildRearrangeSections(data: T1ResumeData) {
   };
 }
 
+// -----------------------------------------------------------------------------
+// Default entries for every "Add a new section" card in AddSectionModalT1
+// Each card click creates a CustomSection with these starter entries, so the
+// section is visible + editable on the canvas immediately.
+// -----------------------------------------------------------------------------
+type EntryTemplate = Omit<CustomSectionEntry, 'id'>;
+
+const SECTION_PRESETS: Record<string, EntryTemplate[]> = {
+  custom: [{
+    title: 'Custom Title',
+    datePeriod: 'Date',
+    bullets: [],
+  }],
+
+  projects: [{
+    title: 'Tesla Model S for Kids',
+    bullets: [
+      'Designed a battery management system.',
+      'Improved efficiency by 20%.',
+    ],
+  }],
+
+  strengths: [
+    { title: 'Go-getter',        bullets: ['Always looking for new challenges.'] },
+    { title: 'Problem Solver',   bullets: ['Finding creative solutions.'] },
+  ],
+
+  volunteering: [{
+    title: 'Executive Member | AIESEC',
+    subtitle: 'New York',
+    datePeriod: '2020 - 2021',
+    bullets: ['Organized local community events.'],
+  }],
+
+  additionalExperience: [{
+    title: 'Freelance Web Developer',
+    subtitle: 'Remote',
+    datePeriod: '2018 - 2020',
+    bullets: [
+      'Built responsive websites for clients.',
+      'Maintained server infrastructure.',
+    ],
+  }],
+
+  industryExpertise: [
+    { title: 'Leadership',  bullets: ['85'] },
+  ],
+
+  myTime: [
+    { title: 'Designing', bullets: ['40'] },
+    { title: 'Drawing',   bullets: ['25'] },
+    { title: 'Coding',    bullets: ['35'] },
+  ],
+
+  awards: [{
+    title: "Dean's List",
+    subtitle: 'Cornell School of Engineering',
+    bullets: [],
+  }],
+
+  findMeOnline: [
+    { title: 'Facebook', subtitle: 'username', bullets: [] },
+    { title: 'LinkedIn', subtitle: 'username', bullets: [] },
+  ],
+
+  certifications: [
+    { title: 'Google Analytics', subtitle: 'Google', bullets: ['Individual Qualification'] },
+    { title: 'AWS Certified',    subtitle: 'Amazon', bullets: ['Solutions Architect'] },
+  ],
+
+  references: [{
+    title: 'Thomas Brown',
+    subtitle: 't.brown@example.com',
+    bullets: ['+1 234 567 890'],
+  }],
+
+  publications: [{
+    title: 'Dublin 101',
+    subtitle: 'Dublin Globe',
+    datePeriod: '2022',
+    bullets: ['An overview of living in Dublin.'],
+  }],
+
+  books: [
+    { title: 'Book Title', subtitle: 'Author Name', bullets: [] },
+    { title: 'Book Title', subtitle: 'Author Name', bullets: [] },
+  ],
+
+  additionalSkills: [{
+    title: 'Frontend',
+    subtitle: 'React, Next.js, Tailwind CSS',
+    bullets: [],
+  }],
+
+  signature: [{ title: 'Your Signature', bullets: [] }],
+};
 export default function Template1BuilderPage() {
   const router = useRouter();
   const [appState, setAppState, history] = useHistory({
@@ -113,6 +209,8 @@ export default function Template1BuilderPage() {
   const [showRearrange, setShowRearrange] = useState(false);
   const [showAddSection, setShowAddSection] = useState(false);
   const [insertAfterIdx, setInsertAfterIdx] = useState<number | null>(null);
+  const [addSectionTarget, setAddSectionTarget] = useState<'main' | 'sidebar'>('main');
+  const [newAddedSectionId, setNewAddedSectionId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [showResetModal, setShowResetModal] = useState(false);
@@ -125,39 +223,46 @@ export default function Template1BuilderPage() {
 
   const showMsg = useCallback((msg: string) => setStatus(msg), []);
 
-  // ─── Section modal (from AddSectionModal) ─────────────────────────────────
   const handleAddFromModal = useCallback((type: string, title: string) => {
-    let id = type;
-    let isCustom = false;
-
-    // If it's a generic custom type, or a standard type that's already in the mainSections array, make a new custom section
-    if (type === 'custom' || type === 'skills' || type === 'projects' || data.mainSections.includes(type)) {
-      id = `custom-${type}-${nanoid(5)}`;
-      isCustom = true;
-    }
-
-    const next = [...data.mainSections];
-    const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
-    next.splice(insertAt, 0, id);
+    // The 'custom' type has no subtype, but for every other card we keep the
+    // subtype in the id so the renderers can special-case things like signature.
+    const id = `custom-${type}-${nanoid(5)}`;
+    const preset = SECTION_PRESETS[type] ?? SECTION_PRESETS.custom;
 
     setAppState(prevAppState => {
       const prev = prevAppState.data;
       const updates: Partial<T1ResumeData> = {
-        mainSections: next,
         sectionLabels: { ...prev.sectionLabels, [id]: title },
       };
-      if (isCustom) {
-        const newSection: CustomSection = { id, label: title, entries: [] };
-        updates.customSections = [...prev.customSections, newSection];
+
+      if (addSectionTarget === 'main') {
+        const next = [...prev.mainSections];
+        const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
+        next.splice(insertAt, 0, id);
+        updates.mainSections = next;
+      } else {
+        const next = [...(prev.sidebarSections || [])];
+        const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
+        next.splice(insertAt, 0, id);
+        updates.sidebarSections = next;
       }
+
+      const newSection: CustomSection = {
+        id,
+        label: title,
+        entries: preset.map(e => ({ ...e, id: nanoid() })),
+      };
+      updates.customSections = [...prev.customSections, newSection];
+      setNewAddedSectionId(id);
       return { ...prevAppState, data: { ...prev, ...updates } as T1ResumeData };
     });
-    setShowAddSection(false);
-  }, [data.mainSections, insertAfterIdx]);
 
-  // Canvas calls this when user clicks "New Section" on the divider
-  const handleOpenAddSection = useCallback((afterIdx: number) => {
+    setShowAddSection(false);
+  }, [insertAfterIdx, addSectionTarget]);
+
+  const handleOpenAddSection = useCallback((afterIdx: number, target: 'main' | 'sidebar' = 'main') => {
     setInsertAfterIdx(afterIdx);
+    setAddSectionTarget(target);
     setShowAddSection(true);
   }, []);
 
@@ -220,6 +325,7 @@ export default function Template1BuilderPage() {
               designSettings={design}
               isPreviewMode={false}
               onOpenAddSection={handleOpenAddSection}
+              newAddedSectionId={newAddedSectionId}
             />
           </div>
           {/* Footer lives inside the scroll area so it doesn't take viewport height */}
@@ -288,10 +394,15 @@ export default function Template1BuilderPage() {
         />
       )}
 
-      <AddSectionModal
+      <AddSectionModalT1
         isOpen={showAddSection}
         onClose={() => setShowAddSection(false)}
         onAdd={handleAddFromModal}
+        usedSectionLabels={[
+          ...data.mainSections.map(id => data.sectionLabels?.[id] || id),
+          ...(data.sidebarSections || []).map(id => data.sectionLabels?.[id] || id),
+        ]}
+        accentColor={design.accentColor}
       />
       {showResetModal && (
         <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />

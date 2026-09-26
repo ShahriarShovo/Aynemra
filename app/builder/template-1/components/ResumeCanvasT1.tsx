@@ -3,7 +3,7 @@ import React, { useRef, useState, useCallback } from 'react';
 import { nanoid } from 'nanoid';
 import { T1ResumeData, T1DesignSettings, CustomSection } from '../types';
 import { EdDark } from './Primitives';
-import { ContactSection, SkillsSection, LanguagesSection, HobbiesSection } from './SidebarSections';
+import { ContactSection, SkillsSection, LanguagesSection, HobbiesSection, SidebarCustomSection } from './SidebarSections';
 import { SummarySection, ExperienceSection, EducationSection, CustomSectionBlock, KeyAchievementsSection, CertificationSection } from './MainSections';
 import SectionDivider from './SectionDivider';
 import T1HeaderSettingsPanel from './T1HeaderSettingsPanel';
@@ -15,14 +15,21 @@ interface Props {
   onChange: (d: T1ResumeData) => void;
   designSettings: T1DesignSettings;
   isPreviewMode?: boolean;
-  onOpenAddSection?: (afterIdx: number) => void;
+  onOpenAddSection?: (afterIdx: number, target?: 'main' | 'sidebar') => void;
+  newAddedSectionId?: string | null;
 }
 
 export default function ResumeCanvasT1({
-  data, onChange, designSettings, isPreviewMode = false, onOpenAddSection,
+  data, onChange, designSettings, isPreviewMode = false, onOpenAddSection, newAddedSectionId
 }: Props) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [activeEntry, setActiveEntry] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (newAddedSectionId) {
+      setActiveSection(newAddedSectionId);
+    }
+  }, [newAddedSectionId]);
   const [showHdrSettings, setShowHdrSettings] = useState(false);
   const photoRef = useRef<HTMLInputElement>(null);
   const { sidebarColor, accentColor, fontFamily, fontSize } = designSettings;
@@ -263,26 +270,75 @@ export default function ResumeCanvasT1({
               </div>
             )}
 
-            <ContactSection
-              fields={data.contactFields} onChange={f => up({ contactFields: f })}
-              label={getLabel('contact', 'Contact')} onLabelChange={v => setLabel('contact', v)}
-              isPreview={isPreviewMode}
-            />
-            <SkillsSection
-              skills={data.skills} onChange={s => up({ skills: s })}
-              label={getLabel('skills', 'Skills')} onLabelChange={v => setLabel('skills', v)}
-              accentColor={accentColor} isPreview={isPreviewMode}
-            />
-            <LanguagesSection
-              languages={data.languages} onChange={l => up({ languages: l })}
-              label={getLabel('languages', 'Languages')} onLabelChange={v => setLabel('languages', v)}
-              accentColor={accentColor} isPreview={isPreviewMode}
-            />
-            <HobbiesSection
-              hobbies={data.hobbies} onChange={h => up({ hobbies: h })}
-              label={getLabel('hobbies', 'Hobbies')} onLabelChange={v => setLabel('hobbies', v)}
-              isPreview={isPreviewMode}
-            />
+            {['contact', ...(data.sidebarSections || ['skills', 'languages', 'hobbies'])].map((secId, idx) => {
+              let content = null;
+              if (secId === 'contact') {
+                content = (
+                  <ContactSection
+                    fields={data.contactFields} onChange={f => up({ contactFields: f })}
+                    label={getLabel('contact', 'Contact')} onLabelChange={v => setLabel('contact', v)}
+                    isPreview={isPreviewMode}
+                  />
+                );
+              } else if (secId === 'skills') {
+                content = (
+                  <SkillsSection
+                    skills={data.skills} onChange={s => up({ skills: s })}
+                    label={getLabel('skills', 'Skills')} onLabelChange={v => setLabel('skills', v)}
+                    accentColor={accentColor} isPreview={isPreviewMode}
+                    onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== 'skills') })}
+                  />
+                );
+              } else if (secId === 'languages') {
+                content = (
+                  <LanguagesSection
+                    languages={data.languages} onChange={l => up({ languages: l })}
+                    label={getLabel('languages', 'Languages')} onLabelChange={v => setLabel('languages', v)}
+                    accentColor={accentColor} isPreview={isPreviewMode}
+                    onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== 'languages') })}
+                  />
+                );
+              } else if (secId === 'hobbies') {
+                content = (
+                  <HobbiesSection
+                    hobbies={data.hobbies} onChange={h => up({ hobbies: h })}
+                    label={getLabel('hobbies', 'Hobbies')} onLabelChange={v => setLabel('hobbies', v)}
+                    isPreview={isPreviewMode}
+                    onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== 'hobbies') })}
+                  />
+                );
+              } else if (secId.startsWith('custom-')) {
+                const customSec = data.customSections.find(s => s.id === secId);
+                if (customSec) {
+                  content = (
+                    <SidebarCustomSection
+                      section={customSec}
+                      onChange={s => up({ customSections: data.customSections.map(x => x.id === s.id ? s : x) })}
+                      isPreview={isPreviewMode}
+                      onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== secId) })}
+                    />
+                  );
+                }
+              }
+
+              if (!content) return null;
+
+              return (
+                <React.Fragment key={secId}>
+                  {content}
+                  {!isPreviewMode && (
+                    <div className="w-full flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity">
+                      <SectionDivider
+                        theme="dark"
+                        nextSectionLabel="Sidebar Section"
+                        onAddSection={() => onOpenAddSection?.(idx - 1, 'sidebar')}
+                        onAddNextSection={() => {}}
+                      />
+                    </div>
+                  )}
+                </React.Fragment>
+              );
+            })}
           </div>
 
           <div
