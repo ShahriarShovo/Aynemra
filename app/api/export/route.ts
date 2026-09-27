@@ -20,7 +20,7 @@ async function getBrowser() {
     // Allow overriding the executable path via environment variable (optional)
     const executablePath =
       process.env.CHROMIUM_EXECUTABLE_PATH ||
-      (await chromium.executablePath('https://github.com/Sparticuz/chromium/releases/download/v147.0.0/chromium-v147.0.0-pack.tar'));
+      (await chromium.executablePath('https://github.com/Sparticuz/chromium/releases/download/v147.0.0/chromium-v147.0.0-pack.x64.tar'));
 
     return playwrightCore.launch({
       args: chromium.args,
