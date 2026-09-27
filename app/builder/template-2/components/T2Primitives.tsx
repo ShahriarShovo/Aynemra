@@ -86,7 +86,8 @@ export function T2SectionToolbar({ onAddEntry, onMoveUp, onMoveDown, onDelete, o
       <div className="inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden">
         {onAddEntry && (
           <button type="button" onMouseDown={e => { e.preventDefault(); onAddEntry(); }}
-            className="flex items-center gap-1.5 bg-brand-green hover:brightness-95 hover:bg-brand-green text-white font-bold text-[12px] px-3.5 py-1.5 transition-colors whitespace-nowrap">
+            className="flex items-center gap-1.5 hover:brightness-95 text-white font-bold text-[12px] px-3.5 py-1.5 transition-colors whitespace-nowrap"
+            style={{ backgroundColor: 'var(--accent-color)' }}>
             <PlusIcon /> Entry
           </button>
         )}
@@ -130,7 +131,8 @@ export function T2EntryToolbar({ onAddEntry, onMoveUp, onMoveDown, onDelete, isF
       <div className="pointer-events-auto inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden h-8">
         {onAddEntry && (
           <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onAddEntry(); }}
-            className="flex items-center gap-1.5 h-full bg-brand-green hover:brightness-95 hover:bg-brand-green text-white font-bold text-[12px] px-3.5 transition-colors whitespace-nowrap">
+            className="flex items-center gap-1.5 h-full hover:brightness-95 text-white font-bold text-[12px] px-3.5 transition-colors whitespace-nowrap"
+            style={{ backgroundColor: 'var(--accent-color)' }}>
             <PlusIcon /> Entry
           </button>
         )}
@@ -197,7 +199,7 @@ export function T2SectionWrapper({ isActive, isPreview, children, onClick }: {
   return (
     <div onClick={e => { e.stopPropagation(); onClick(); }}
       className={`sec-wrapper relative rounded transition-all duration-150
-        ${!isPreview && isActive ? 'border border-brand-green/30 bg-green-50/10' : 'border border-transparent'}
+        ${!isPreview && isActive ? 'border border-brand-green/30 bg-green-50/10 z-50' : 'border border-transparent z-0'}
         ${!isPreview && !isActive ? 'hover:border-gray-200' : ''}
       `}>
       {children}

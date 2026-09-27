@@ -34,10 +34,22 @@ export interface T2LeadershipEntry {
   description: string; // e.g. "Production and Operations Club – ..."
 }
 
+export interface T2CustomSectionEntry {
+  id: string;
+  title: string;
+  subtitle?: string;
+  datePeriod?: string;
+  icon?: string;
+  bullets: string[];
+}
+
+import { CustomSectionFields } from '../template-3/types';
+
 export interface T2CustomSection {
   id: string;
   label: string;
-  content: string; // freeform text / inline list
+  fields?: CustomSectionFields;
+  entries: T2CustomSectionEntry[];
 }
 
 export interface T2UrlEntry {

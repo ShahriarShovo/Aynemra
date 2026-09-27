@@ -38,8 +38,8 @@ export const defaultT2Data: T2ResumeData = {
     {
       id: 'e2',
       title: 'Your Designation',
-      company: 'Another Company',
-      companyIcon: 'A',
+      company: 'Company Name',
+      companyIcon: 'C',
       datePeriod: 'Oct 2015 – Dec 2017',
       location: 'Dhaka, Bangladesh',
       bulletSections: [

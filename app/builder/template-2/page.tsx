@@ -10,9 +10,11 @@ import ResumeCanvasT2 from './components/ResumeCanvasT2';
 import PreviewModalT2 from './components/PreviewModalT2';
 import RearrangeModalT2 from './components/RearrangeModalT2';
 import ResetConfirmModal from '../template-3/components/modals/ResetConfirmModal';
+import AddSectionModalT2 from './components/AddSectionModalT2';
+import { nanoid } from 'nanoid';
 import { T2ResumeData, T2DesignSettings } from './types';
 import { defaultT2Data, defaultT2DesignSettings } from './defaults';
-import { DesignSettings } from '../template-3/types';
+import { DesignSettings, CustomSectionFields } from '../template-3/types';
 import { exportResumePDF } from './components/pdfExport';
 import PagedEditorShell from '../template-3/components/ui/PagedView';
 import { A4_W } from './a4';
@@ -55,6 +57,97 @@ function buildRearrangeSections(data: T2ResumeData) {
   }));
 }
 
+type EntryTemplate = Omit<import('./types').T2CustomSectionEntry, 'id'>;
+
+const PRESETS: Record<string, EntryTemplate[]> = {
+  custom: [{
+    title: 'Custom Title',
+    datePeriod: 'Date',
+    bullets: [],
+  }],
+
+  projects: [{
+    title: 'Tesla Model S for Kids',
+    bullets: [
+      'Designed a battery management system.',
+      'Improved efficiency by 20%.',
+    ],
+  }],
+
+  strengths: [
+    { title: 'Go-getter',        bullets: ['Always looking for new challenges.'] },
+  ],
+
+  volunteering: [{
+    title: 'Executive Member | AIESEC',
+    subtitle: 'New York',
+    datePeriod: '2020 - 2021',
+    bullets: ['Organized local community events.'],
+  }],
+
+  additionalExperience: [{
+    title: 'Freelance Web Developer',
+    subtitle: 'Remote',
+    datePeriod: '2018 - 2020',
+    bullets: [
+      'Built responsive websites for clients.',
+      'Maintained server infrastructure.',
+    ],
+  }],
+
+  industryExpertise: [
+    { title: 'Leadership',  bullets: ['85'] },
+  ],
+
+  myTime: [
+    { title: 'Designing', bullets: ['40'] },
+    { title: 'Drawing',   bullets: ['25'] },
+    { title: 'Coding',    bullets: ['35'] },
+    { title: 'Reading',   bullets: ['20'] },
+    { title: 'Painting',  bullets: ['25'] },
+    { title: 'Listening', bullets: ['50'] },
+  ],
+
+  awards: [{
+    title: "Dean's List",
+    subtitle: 'Cornell School of Engineering',
+    bullets: [],
+  }],
+
+  findMeOnline: [
+    { title: 'Facebook', subtitle: 'username', bullets: [] },
+  ],
+
+  certifications: [
+    { title: 'Google Analytics', subtitle: 'Google', bullets: ['Individual Qualification'] },
+  ],
+
+  references: [{
+    title: 'Thomas Brown',
+    subtitle: 't.brown@example.com',
+    bullets: ['+1 234 567 890'],
+  }],
+
+  publications: [{
+    title: 'Dublin 101',
+    subtitle: 'Dublin Globe',
+    datePeriod: '2022',
+    bullets: ['An overview of living in Dublin.'],
+  }],
+
+  books: [
+    { title: 'Book Title', subtitle: 'Author Name', bullets: [] },
+  ],
+
+  additionalSkills: [{
+    title: 'Frontend',
+    subtitle: 'React, Next.js, Tailwind CSS',
+    bullets: [],
+  }],
+
+  signature: [{ title: 'Your Signature', bullets: [] }],
+};
+
 // ─── Page Component ───────────────────────────────────────────────────────────
 export default function Template7BuilderPage() {
   const router = useRouter();
@@ -76,6 +169,7 @@ export default function Template7BuilderPage() {
     if (sds) { try { savedDesign = JSON.parse(sds); } catch (e) {} }
     
     history.reset({ data: savedData, design: savedDesign });
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -92,19 +186,22 @@ export default function Template7BuilderPage() {
     }
   }, [design, isLoaded]);
 
+  const [showDesign, setShowDesign] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [showRearrange, setShowRearrange] = useState(false);
+  const [showAddSection, setShowAddSection] = useState(false);
+  const [insertAfterIdx, setInsertAfterIdx] = useState<number | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  const [showResetModal, setShowResetModal] = useState(false);
+
   const handleReset = useCallback(() => {
     localStorage.removeItem('t2-resume-data');
     localStorage.removeItem('t2-design-settings');
     history.reset({ data: defaultT2Data, design: defaultT2DesignSettings });
     setStatus('Resume reset to default');
   }, [history]);
-  const [showDesign, setShowDesign] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
-  const [showAuth, setShowAuth] = useState(false);
-  const [showRearrange, setShowRearrange] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
-  const [showResetModal, setShowResetModal] = useState(false);
 
   useEffect(() => {
     if (!status) return;
@@ -112,7 +209,7 @@ export default function Template7BuilderPage() {
     return () => clearTimeout(t);
   }, [status]);
 
-  const showMsg = useCallback((msg: string) => setStatus(msg), []);
+  const showMsg = useCallback((msg: string) => setStatus(msg), [setStatus]);
 
   // ─── PDF Export ─────────────────────────────────────────────────────────────
   const handleDownload = useCallback(async () => {
@@ -131,6 +228,67 @@ export default function Template7BuilderPage() {
       } finally { setIsExporting(false); }
     }, 800);
   }, [showMsg]);
+
+  const handleOpenAddSection = useCallback((afterIdx: number) => {
+    setInsertAfterIdx(afterIdx);
+    setShowAddSection(true);
+  }, []);
+
+  const handleAddFromModal = useCallback((type: string, title: string) => {
+    const id = `custom-${type}-${nanoid(5)}`;
+    const preset = PRESETS[type] ?? PRESETS.custom;
+
+    setAppState(prevAppState => {
+      const prev = prevAppState.data;
+      const nextOrder = [...prev.sectionOrder];
+      const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : nextOrder.length;
+      nextOrder.splice(insertAt, 0, id);
+
+      return {
+        ...prevAppState,
+        data: {
+          ...prev,
+          sectionOrder: nextOrder,
+          sectionLabels: { ...prev.sectionLabels, [id]: title },
+          customSections: [...prev.customSections, { id, label: title, entries: preset.map(e => ({ ...e, id: nanoid() })) }],
+        }
+      };
+    });
+    setShowAddSection(false);
+  }, [insertAfterIdx, setAppState]);
+
+  const handleAddCustom = useCallback((fields: CustomSectionFields) => {
+    const id = `custom-${nanoid(5)}`;
+    
+    const newEntry = {
+      id: nanoid(),
+      title: fields.title ? 'Custom Title' : '',
+      subtitle: '',
+      datePeriod: fields.date ? 'Date' : '',
+      icon: fields.icon ? 'star' : undefined,
+      bullets: fields.description ? ['Description of this entry.'] : [],
+    };
+    
+    setAppState(prevAppState => {
+      const prev = prevAppState.data;
+      const nextOrder = [...prev.sectionOrder];
+      const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : nextOrder.length;
+      nextOrder.splice(insertAt, 0, id);
+
+      return {
+        ...prevAppState,
+        data: {
+          ...prev,
+          sectionOrder: nextOrder,
+          sectionLabels: { ...prev.sectionLabels, [id]: 'Custom Title' },
+          customSections: [...prev.customSections, { id, label: 'Custom Title', fields, entries: [newEntry] }],
+        }
+      };
+    });
+    setShowAddSection(false);
+  }, [insertAfterIdx, setAppState]);
+
+
 
   return (
     <div className="flex flex-col h-screen bg-[#F5F5F5] overflow-hidden">
@@ -174,6 +332,7 @@ export default function Template7BuilderPage() {
                   onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
                   designSettings={design}
                   isPreviewMode={isExporting}
+                  onOpenAddSection={handleOpenAddSection}
                 />
             </div>
           </div>
@@ -215,6 +374,15 @@ export default function Template7BuilderPage() {
       {showResetModal && (
         <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
       )}
+      
+      <AddSectionModalT2
+        isOpen={showAddSection}
+        onClose={() => setShowAddSection(false)}
+        onAdd={handleAddFromModal}
+        onAddCustom={handleAddCustom}
+        usedSectionLabels={data.sectionOrder.map(id => data.sectionLabels?.[id] || id)}
+        accentColor={design.accentColor}
+      />
     </div>
   );
 }

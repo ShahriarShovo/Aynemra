@@ -4,7 +4,7 @@ import { nanoid } from 'nanoid';
 import { T1ResumeData, T1DesignSettings, CustomSection } from '../types';
 import { EdDark } from './Primitives';
 import { ContactSection, SkillsSection, LanguagesSection, HobbiesSection, SidebarCustomSection } from './SidebarSections';
-import { SummarySection, ExperienceSection, EducationSection, CustomSectionBlock, KeyAchievementsSection, CertificationSection } from './MainSections';
+import { SummarySection, ExperienceSection, EducationSection, CustomSectionBlock, KeyAchievementsSection, CertificationSection, SignatureTraceBlock } from './MainSections';
 import SectionDivider from './SectionDivider';
 import T1HeaderSettingsPanel from './T1HeaderSettingsPanel';
 import { SettingsIcon } from './Primitives';
@@ -133,6 +133,15 @@ export default function ResumeCanvasT1({
     );
     const cs = data.customSections.find(s => s.id === id);
     if (!cs) return null;
+    if (cs.id.includes('signature')) {
+      if (isPreviewMode) return null;
+      return (
+        <SignatureTraceBlock key={id}
+          section={cs} onDelete={() => removeMainSection(id)} onMoveSection={d => moveMainSection(id, d)}
+          activeSection={activeSection === id} onActivateSection={() => setActiveSection(id)}
+          {...shared} />
+      );
+    }
     return (
       <CustomSectionBlock key={id}
         section={cs} onChange={s => up({ customSections: data.customSections.map(x => x.id === id ? s : x) })}
@@ -150,7 +159,7 @@ export default function ResumeCanvasT1({
 
   return (
     <div
-      className="t1-canvas-container"
+      className="t1-canvas-container flex flex-col"
       style={{
         width: 794,
         minHeight: A4_H,
@@ -192,7 +201,7 @@ export default function ResumeCanvasT1({
       <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
 
       <div
-        className="t1-inner-canvas w-full shadow-xl flex flex-col overflow-hidden bg-white"
+        className="t1-inner-canvas flex-1 w-full shadow-xl flex flex-col overflow-hidden bg-white"
         style={{
           width: 794,
           minHeight: A4_H,
@@ -307,17 +316,44 @@ export default function ResumeCanvasT1({
                     onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== 'hobbies') })}
                   />
                 );
-              } else if (secId.startsWith('custom-')) {
+              } else if (secId.startsWith('custom-') && (!secId.includes('signature') || !isPreviewMode)) {
                 const customSec = data.customSections.find(s => s.id === secId);
                 if (customSec) {
-                  content = (
-                    <SidebarCustomSection
-                      section={customSec}
-                      onChange={s => up({ customSections: data.customSections.map(x => x.id === s.id ? s : x) })}
-                      isPreview={isPreviewMode}
-                      onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== secId) })}
-                    />
-                  );
+                  if (customSec.id.includes('signature')) {
+                    content = (
+                      <SignatureTraceBlock
+                        key={customSec.id}
+                        section={customSec}
+                        isSidebar
+                        activeSection={activeSection === customSec.id}
+                        onActivateSection={() => setActiveSection(customSec.id)}
+                        onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== customSec.id) })}
+                        onMoveSection={d => {
+                          const arr = [...(data.sidebarSections || [])];
+                          const idx = arr.indexOf(customSec.id);
+                          if (idx === -1) return;
+                          const newIdx = idx + d;
+                          if (newIdx < 0 || newIdx >= arr.length) return;
+                          const temp = arr[idx];
+                          arr[idx] = arr[newIdx];
+                          arr[newIdx] = temp;
+                          up({ sidebarSections: arr });
+                        }}
+                        isFirst={idx === 0}
+                        isLast={idx === (data.sidebarSections?.length || 0) - 1}
+                        accentColor={designSettings.accentColor}
+                      />
+                    );
+                  } else {
+                    content = (
+                      <SidebarCustomSection
+                        section={customSec}
+                        onChange={s => up({ customSections: data.customSections.map(x => x.id === s.id ? s : x) })}
+                        isPreview={isPreviewMode}
+                        onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== secId) })}
+                      />
+                    );
+                  }
                 }
               }
 
@@ -422,6 +458,56 @@ export default function ResumeCanvasT1({
             </div>
           </div>
         )}
+        {/* Render Floating Signatures */}
+        {isPreviewMode && data.customSections?.filter(s => s.id.includes('signature')).map(sig => {
+          const entry = sig.entries[0];
+          if (!entry) return null;
+          let meta;
+          try { meta = JSON.parse(entry.datePeriod || '{}'); } catch (e) { meta = {}; }
+          
+          const isImage = !!entry.bullets?.[0];
+          const content = isImage ? entry.bullets[0] : entry.title;
+          const font = entry.subtitle || 'font-dancing';
+          const pos = {
+            x: meta.pos?.x ?? 300,
+            y: meta.pos?.y ?? 500,
+            w: meta.pos?.w ?? 200,
+            h: meta.pos?.h ?? 100
+          };
+          
+          const isOverSidebar = (pos.x + pos.w / 2) < 220;
+          
+          return (
+            <div key={sig.id} className="absolute z-[100] transition-all" style={{ left: pos.x, top: pos.y, width: pos.w, height: pos.h }}>
+              <div className="w-full h-full relative group/sig">
+                {isImage && content ? (
+                  <div className="absolute inset-0 flex items-center justify-center p-[5%]">
+                    <img src={content} alt="Signature" className={`w-full h-full object-contain pointer-events-none ${isOverSidebar ? 'brightness-0 invert opacity-90' : 'mix-blend-multiply'}`} />
+                  </div>
+                ) : content ? (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span style={{ fontFamily: font === 'font-pacifico' ? '"Pacifico", cursive' : font === 'font-caveat' ? '"Caveat", cursive' : font === 'font-satisfy' ? '"Satisfy", cursive' : '"Dancing Script", cursive', fontSize: `${Math.max(4, Math.min(pos.h * 0.7, (pos.w * 1.5) / (content.length || 1)))}px` }} className={`${isOverSidebar ? 'text-white/90' : 'text-[#18181b]'} whitespace-nowrap text-center leading-none`}>
+                      {content}
+                    </span>
+                  </div>
+                ) : null}
+                {!isPreviewMode && (
+                  <button 
+                    onClick={() => {
+                      const newCs = data.customSections.filter(s => s.id !== sig.id);
+                      const newMain = data.mainSections.filter(id => id !== sig.id);
+                      const newSide = (data.sidebarSections || []).filter(id => id !== sig.id);
+                      up({ customSections: newCs, mainSections: newMain, sidebarSections: newSide });
+                    }}
+                    className="absolute -top-3 -right-3 w-6 h-6 bg-red-500 rounded-full text-white flex items-center justify-center opacity-0 group-hover/sig:opacity-100 transition-opacity shadow-sm z-10"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
