@@ -122,11 +122,12 @@ interface Props {
   onChange: (d: T2ResumeData) => void;
   designSettings: T2DesignSettings;
   isPreviewMode?: boolean;
+  onOpenAddSection?: (afterIdx: number) => void;
 }
 
 // ─── Main Canvas ───────────────────────────────────────────────────────────────
 export default function ResumeCanvasT2({
-  data, onChange, designSettings, isPreviewMode = false,
+  data, onChange, designSettings, isPreviewMode = false, onOpenAddSection
 }: Props) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [activeEntry,   setActiveEntry]   = useState<string | null>(null);
@@ -177,7 +178,10 @@ export default function ResumeCanvasT2({
       onMoveSection: (d: -1 | 1) => moveSection(id, d),
       onDelete: () => removeSection(id),
       label: getLabel(id), onLabelChange: (v: string) => setLabel(id, v),
-      activeEntry, onActivateEntry: setActiveEntry,
+      activeEntry, onActivateEntry: (entryId: string | null) => {
+        if (entryId && activeSection !== id) setActiveSection(id);
+        setActiveEntry(entryId);
+      },
     };
 
     if (id === 'experience') return (
@@ -203,8 +207,8 @@ export default function ResumeCanvasT2({
     // Custom section
     const cs = data.customSections.find(s => s.id === id);
     if (cs) return (
-      <T2CustomSectionBlock key={id} id={cs.id} content={cs.content}
-        onContentChange={v => up({ customSections: data.customSections.map(s => s.id === id ? { ...s, content: v } : s) })}
+      <T2CustomSectionBlock key={id} id={cs.id} entries={cs.entries} fields={cs.fields}
+        onEntriesChange={v => up({ customSections: data.customSections.map(s => s.id === id ? { ...s, entries: v } : s) })}
         {...shared} />
     );
     return null;
@@ -407,13 +411,13 @@ export default function ResumeCanvasT2({
         {/* ── SECTIONS ─────────────────────────────────────────────────────── */}
         <div onClick={e => e.stopPropagation()}>
           {/* Divider after header/summary */}
-          <T2SectionDivider afterIndex={-1} data={data} onChange={onChange} isPreview={isPreviewMode} />
+          <T2SectionDivider afterIndex={-1} data={data} onChange={onChange} isPreview={isPreviewMode} onAddSection={onOpenAddSection ?? (() => {})} accentColor={designSettings.accentColor} />
 
           {data.sectionOrder.map((id, idx) => (
             <React.Fragment key={id}>
               {renderSection(id, idx)}
               {/* Divider after every section */}
-              <T2SectionDivider afterIndex={idx} data={data} onChange={onChange} isPreview={isPreviewMode} />
+              <T2SectionDivider afterIndex={idx} data={data} onChange={onChange} isPreview={isPreviewMode} onAddSection={onOpenAddSection ?? (() => {})} accentColor={designSettings.accentColor} />
             </React.Fragment>
           ))}
         </div>

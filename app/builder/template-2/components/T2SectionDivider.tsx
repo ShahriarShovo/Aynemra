@@ -1,6 +1,5 @@
 'use client';
 import React, { useState, useRef, useEffect } from 'react';
-import { nanoid } from 'nanoid';
 import { T2ResumeData } from '../types';
 
 const DocIcon = () => (
@@ -27,9 +26,11 @@ interface Props {
   data: T2ResumeData;
   onChange: (d: T2ResumeData) => void;
   isPreview: boolean;
+  onAddSection: (idx: number) => void;
+  accentColor?: string;
 }
 
-export default function T2SectionDivider({ afterIndex, data, onChange, isPreview }: Props) {
+export default function T2SectionDivider({ afterIndex, data, onChange, isPreview, onAddSection, accentColor = '#32B383' }: Props) {
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -56,16 +57,8 @@ export default function T2SectionDivider({ afterIndex, data, onChange, isPreview
     setHovered(false);
   };
 
-  const addCustomSection = () => {
-    const id = nanoid();
-    const newOrder = [...data.sectionOrder];
-    newOrder.splice(insertAt, 0, id);
-    onChange({
-      ...data,
-      sectionOrder: newOrder,
-      sectionLabels: { ...data.sectionLabels, [id]: 'NEW SECTION' },
-      customSections: [...data.customSections, { id, label: 'NEW SECTION', content: '' }],
-    });
+  const handleAddCustomSection = () => {
+    onAddSection(afterIndex);
     setOpen(false);
     setHovered(false);
   };
@@ -76,11 +69,14 @@ export default function T2SectionDivider({ afterIndex, data, onChange, isPreview
   return (
     <div
       ref={ref}
-      className="relative flex items-center justify-center z-20 w-full"
+      className={`relative flex items-center justify-center w-full ${open ? 'z-[99]' : 'z-20'}`}
       style={{ height: 0 }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => { if (!open) setHovered(false); }}
     >
+      {/* Invisible hit area for easier hovering without affecting layout height */}
+      <div className="absolute inset-x-0 -top-3 h-6 cursor-pointer z-10" onClick={() => setOpen(v => !v)} />
+
       {/* Dashed separator line — always visible */}
       <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-dashed border-gray-200" />
 
@@ -91,11 +87,15 @@ export default function T2SectionDivider({ afterIndex, data, onChange, isPreview
         className={`relative z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center font-bold
           transition-all duration-200 shadow-sm select-none
           ${open
-            ? 'bg-brand-green border-brand-green text-white scale-110 shadow-md'
+            ? 'text-white scale-110 shadow-md'
             : hovered
-              ? 'bg-white border-brand-green text-brand-green opacity-100 scale-100'
+              ? 'bg-white opacity-100 scale-100'
               : 'opacity-0 scale-75 pointer-events-none bg-white border-gray-300 text-gray-400'
           }`}
+        style={{
+          ...(open ? { backgroundColor: accentColor, borderColor: accentColor } : {}),
+          ...(hovered && !open ? { borderColor: accentColor, color: accentColor } : {})
+        }}
       >
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
           <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
@@ -110,9 +110,10 @@ export default function T2SectionDivider({ afterIndex, data, onChange, isPreview
         >
           {/* Green pill — "New Section" */}
           <button
-            onMouseDown={() => { addCustomSection(); }}
-            className="flex items-center gap-1.5 bg-brand-green hover:bg-[#25A87A] text-white
-              px-4 py-1.5 rounded-full text-[12px] font-bold shadow-lg transition-colors whitespace-nowrap"
+            onMouseDown={() => { handleAddCustomSection(); }}
+            className="flex items-center gap-1.5 text-white
+              px-4 py-1.5 rounded-full text-[12px] font-bold shadow-lg transition-opacity hover:opacity-90 whitespace-nowrap"
+            style={{ backgroundColor: accentColor }}
           >
             <DocIcon /> New Section
           </button>
