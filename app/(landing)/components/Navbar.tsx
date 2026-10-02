@@ -109,8 +109,8 @@ export default function Navbar() {
                             <BoxIcon />
                           </div>
                           <div>
-                            <div className="text-[14px] font-bold text-brand-charcoal">AI Resume Builder</div>
-                            <div className="text-[12px] text-gray-500 mt-0.5">Helps you to land interviews</div>
+                            <div className="text-[14px] font-bold text-brand-charcoal">Professional Resume Builder</div>
+                            <div className="text-[12px] text-gray-500 mt-0.5">Build a resume that lands interviews</div>
                           </div>
                         </a>
                         <a href="#" className="flex items-start gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">

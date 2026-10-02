@@ -94,12 +94,12 @@ export default function SupportSection() {
 
       {/* Central Black Box */}
       <div className={`relative z-30 w-[90%] max-w-[420px] bg-[#2A3036] rounded-[24px] p-6 md:p-8 text-white shadow-2xl transition-all duration-1000 transform transform-gpu will-change-transform backface-hidden ${isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-16 scale-95'}`}>
-        <h2 className="text-[24px] md:text-[28px] font-semibold mb-4 tracking-tight">Support that helps</h2>
+        <h2 className="text-[24px] md:text-[28px] font-semibold mb-4 tracking-tight">Dedicated Career Support</h2>
         <p className="text-[#E2E8F0] text-[14px] leading-[1.6] mb-4">
-          Stuck with something? Our team is here Monday to Friday to answer your questions and solve issues reliably.
+          Navigating your job search can be challenging. Our expert team is available to assist you with technical issues and provide guidance on making the most of your resume.
         </p>
         <p className="text-[#E2E8F0] text-[14px] leading-[1.6] mb-8">
-          No scripts. No endless loops with chatbots. Just real answers from experts who know the product.
+          Experience prompt, personalized assistance from real professionals who are committed to your success.
         </p>
         
         <div className="flex flex-wrap gap-3">

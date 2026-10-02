@@ -12,19 +12,19 @@ const HelpCircleIcon = () => (
 const faqs = [
   {
     q: "Why is Aynemra the best online resume builder?",
-    a: "Aynemra combines CPRW-approved templates, instant AI line rewriters, and automated ATS matching engines into one seamless editor. Our templates are tested against major tracking systems like Workday, Greenhouse, and Lever.",
+    a: "Aynemra combines CPRW-approved templates and automated ATS matching engines into one seamless editor. Our templates are tested against major tracking systems like Workday, Greenhouse, and Lever to ensure your resume stands out.",
   },
   {
     q: "Is Aynemra free to try?",
-    a: "Yes! You can create, edit, and preview your resume completely free with access to core templates and AI assistance. Upgrade anytime for unlimited PDF downloads and 1-click job tailoring.",
+    a: "Yes! You can create, edit, and preview your resume completely free with access to our core templates. Upgrade anytime for unlimited PDF downloads and premium customization features.",
   },
   {
     q: "Are the resume templates 100% ATS friendly?",
-    a: "Yes. Every template uses standardized heading structures, ATS-parsable font stacks, and clean single or two-column layouts that parse smoothly without data corruption.",
+    a: "Absolutely. Every template uses standardized heading structures, ATS-parsable font stacks, and clean single or two-column layouts that parse smoothly without data corruption.",
   },
   {
-    q: "How does the 1-Click Job Tailoring work?",
-    a: "Simply paste the job description you are applying for. Aynemra compares your current resume against the job requirements, identifies missing keywords, and rewrites bullet points to match.",
+    q: "Can I customize the design of my resume?",
+    a: "Yes! Aynemra provides a robust editor that allows you to customize fonts, colors, line spacing, and layouts to ensure your resume matches your professional brand.",
   },
   {
     q: "Can I download my resume as a PDF?",

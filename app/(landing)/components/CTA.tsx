@@ -5,10 +5,10 @@ export default function CTA() {
 
       <div className="relative z-10 max-w-3xl mx-auto space-y-6">
         <h2 className="text-[clamp(2.25rem,4.5vw,3.5rem)] font-extrabold tracking-tight font-heading leading-tight">
-          Ready to land your <span className="text-brand-green">dream job</span>?
+          Ready to elevate your <span className="text-brand-green">career</span>?
         </h2>
         <p className="text-gray-300 text-base sm:text-xl leading-relaxed max-w-xl mx-auto">
-          Create an ATS-friendly, professional resume in minutes and join millions of successful applicants.
+          Build a standout, professional resume in minutes. Empower your job search with our intuitive tools and proven templates.
         </p>
 
         <div className="pt-4">
