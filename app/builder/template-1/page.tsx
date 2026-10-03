@@ -6,6 +6,10 @@ import BuilderNavbar from '../template-3/components/ui/BuilderNavbar';
 import RightSidebar from '../template-3/components/ui/RightSidebar';
 import DesignSidebar from '../template-3/components/ui/DesignSidebar';
 import AuthModal from '../template-3/components/modals/AuthModal';
+import PaymentModal from '../template-3/components/modals/PaymentModal';
+import ShareModal from '../template-3/components/modals/ShareModal';
+import CanvasToolbar from '../template-3/components/ui/CanvasToolbar';
+import { useZoomPan } from '../template-3/hooks/useZoomPan';
 import AddSectionModalT1 from './components/AddSectionModalT1';
 import PreviewModalT1 from './components/PreviewModalT1';
 import RearrangeModalT1 from './components/RearrangeModalT1';
@@ -206,6 +210,10 @@ export default function Template1BuilderPage() {
   const [showDesign, setShowDesign] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const [showShare, setShowShare] = useState(false);
+  
+  const { zoom, setZoom, mode, setMode, isPanning, containerRef, panHandlers } = useZoomPan();
   const [showRearrange, setShowRearrange] = useState(false);
   const [showAddSection, setShowAddSection] = useState(false);
   const [insertAfterIdx, setInsertAfterIdx] = useState<number | null>(null);
@@ -289,6 +297,7 @@ export default function Template1BuilderPage() {
   // ─── PDF export ───────────────────────────────────────────────────────────
   const handleDownload = useCallback(async () => {
     setShowAuth(false);
+    setShowPayment(false);
     setIsExporting(true);
     showMsg('Preparing PDF download…');
 
@@ -317,9 +326,6 @@ export default function Template1BuilderPage() {
       <BuilderNavbar
         onReset={() => setShowResetModal(true)}
         onRearrange={() => setShowRearrange(true)}
-        onFixResume={() => showMsg('ATS check complete — template is clean.')}
-        onCheckTailor={() => showMsg('Review your summary against the role description.')}
-        onTemplates={() => router.push('/#templates')}
         onDesign={() => setShowDesign(v => !v)}
         onUndo={history.undo}
         onRedo={history.redo}
@@ -337,8 +343,16 @@ export default function Template1BuilderPage() {
         />
 
         {/* ── Scrollable canvas area ── */}
-        <main className="flex-1 overflow-y-auto py-8 px-4 flex flex-col items-center">
-          <div className={`t1-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}>
+        <main 
+          className="flex-1 overflow-y-auto py-8 px-4 flex flex-col items-center"
+          ref={containerRef as React.RefObject<HTMLDivElement>}
+          {...panHandlers}
+          style={{ cursor: mode === 'pan' ? (isPanning ? 'grabbing' : 'grab') : 'default' }}
+        >
+          <div 
+            className={`t1-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}
+            style={{ transform: `scale(${zoom})`, transformOrigin: 'top center', transition: isPanning ? 'none' : 'transform 0.2s' }}
+          >
             <ResumeCanvasT1
               data={data}
               onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
@@ -353,13 +367,17 @@ export default function Template1BuilderPage() {
             Resumes recruiters love
           </footer>
         </main>
+        
+        <CanvasToolbar zoom={zoom} setZoom={setZoom} mode={mode} setMode={setMode} />
 
         {/* ── Right sidebar — never in the scroll container, always visible ── */}
         <RightSidebar
           onPreview={() => setShowPreview(true)}
-          onDownload={() => setShowAuth(true)}
-          onShareLink={() => showMsg('Shareable link — coming soon.')}
-          onShare={() => showMsg('Share options — coming soon.')}
+          onDownload={() => {
+            if (localStorage.getItem('isLoggedIn') === 'true') setShowPayment(true);
+            else setShowAuth(true);
+          }}
+          onShare={() => setShowShare(true)}
           onPremium={() => showMsg('Premium features coming in the next release.')}
         />
       </div>
@@ -375,7 +393,9 @@ export default function Template1BuilderPage() {
       {/* ── Modals ── */}
       <PreviewModalT1 isOpen={showPreview} onClose={() => setShowPreview(false)} data={data} designSettings={design} />
 
-      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={handleDownload} />
+      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={() => { setShowAuth(false); setShowPayment(true); }} />
+      <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} />
+      <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
 
       {isExporting && (
         <div

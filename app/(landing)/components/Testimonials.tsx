@@ -94,7 +94,7 @@ export default function Testimonials() {
           
           <div className="mt-4 bg-white/95 text-center py-5 px-8 rounded-[12px] border border-white/60 shadow-[0_8px_30px_rgba(0,0,0,0.06)] w-full max-w-[330px]">
             <p className="text-[#4B5563] text-[15px] font-medium">Read reviews or leave yours at:</p>
-            <a href="#" className="text-[#5F4DC7] font-bold mt-1 inline-flex items-center gap-1 hover:underline">
+            <a href="https://reviews.io" target="_blank" rel="noopener noreferrer" className="text-[#5F4DC7] font-bold mt-1 inline-flex items-center gap-1 hover:underline">
               Reviews.io 
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             </a>

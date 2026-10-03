@@ -1,10 +1,22 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { CheckIcon } from "./templates/Icons";
 import { originalTemplates } from "./templates/template-data";
 import TemplateCard from "./templates/TemplateCard";
 
+import PreviewModalT1 from "@/app/builder/template-1/components/PreviewModalT1";
+import { defaultT1Data, defaultT1DesignSettings } from "@/app/builder/template-1/defaults";
+
+import PreviewModalT2 from "@/app/builder/template-2/components/PreviewModalT2";
+import { defaultT2Data, defaultT2DesignSettings } from "@/app/builder/template-2/defaults";
+
+import PreviewModalT3 from "@/app/builder/template-3/components/modals/PreviewModalT3";
+import ResumeCanvasT3 from "@/app/builder/template-3/components/ResumeCanvas";
+import { defaultResumeData as defaultT3Data, defaultDesignSettings as defaultT3DesignSettings, defaultSections as defaultT3Sections } from "@/app/builder/template-3/defaults";
+
 export default function Templates() {
+  const [previewId, setPreviewId] = useState<number | null>(null);
+
   return (
     <section className="py-24 bg-[#F9FAFB] border-b border-[#E8ECF0] overflow-hidden" id="templates">
       <div className="max-w-6xl mx-auto text-center mb-16 px-4 sm:px-8">
@@ -24,6 +36,7 @@ export default function Templates() {
               t={{ ...template, uniqueId: String(template.id), originalIndex: template.id - 1 }}
               isActive={true}
               isPriority={true}
+              onPreview={() => setPreviewId(template.id)}
             />
           ))}
         </div>
@@ -51,6 +64,56 @@ export default function Templates() {
           </span>
         </div>
       </div>
+
+      {/* Preview Modals (Actual Builder Renderers) */}
+      {previewId === 1 && (
+        <PreviewModalT1 
+          isOpen={true} 
+          onClose={() => setPreviewId(null)} 
+          data={defaultT1Data} 
+          designSettings={defaultT1DesignSettings} 
+        />
+      )}
+      
+      {previewId === 2 && (
+        <PreviewModalT2 
+          isOpen={true} 
+          onClose={() => setPreviewId(null)} 
+          data={defaultT2Data as any} 
+          designSettings={defaultT2DesignSettings as any} 
+        />
+      )}
+      
+      {previewId === 3 && (
+        <>
+          <PreviewModalT3 
+            isOpen={true} 
+            onClose={() => setPreviewId(null)} 
+            data={defaultT3Data} 
+            designSettings={defaultT3DesignSettings} 
+            sectionOrder={defaultT3Sections.map(s => s.id)}
+            isAtsMode={true}
+          />
+          <div
+            id="t3-shared-canvas"
+            aria-hidden
+            style={{ position: 'fixed', top: 0, left: 0, width: 794, opacity: 0, pointerEvents: 'none', zIndex: -1 }}
+          >
+            <ResumeCanvasT3
+              data={defaultT3Data}
+              sectionOrder={defaultT3Sections.map(s => s.id)}
+              activeSection={null}
+              onSectionClick={() => {}}
+              onChange={() => {}}
+              onSectionsChange={() => {}}
+              isAtsMode={true}
+              isPreviewMode={true}
+              designSettings={defaultT3DesignSettings}
+              hideBranding
+            />
+          </div>
+        </>
+      )}
     </section>
   );
 }

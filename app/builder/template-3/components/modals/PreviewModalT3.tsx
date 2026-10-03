@@ -112,8 +112,11 @@ export default function PreviewModalT3({
           <div style={{ width: A4_W * scale }}>
             <div style={{
               width: A4_W,
-              transform: `scale(${scale})`,
+              transform: `scale(${scale}) translateZ(0)`,
               transformOrigin: 'top left',
+              textRendering: 'geometricPrecision',
+              WebkitFontSmoothing: 'antialiased',
+              backfaceVisibility: 'hidden',
             }}>
               {Array.from({ length: pageCount }).map((_, i) => (
                 <div key={i} style={{ marginBottom: 28 }}>

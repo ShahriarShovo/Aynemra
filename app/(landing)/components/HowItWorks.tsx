@@ -71,18 +71,18 @@ export default function HowItWorks() {
           {/* Right Side: Text Content */}
           <div className="flex flex-col justify-center w-full lg:max-w-[500px] xl:max-w-[550px] lg:pl-6 xl:pl-8">
             <h3 className="text-[28px] lg:text-[32px] font-medium text-[#374151] leading-[1.2] mb-4 tracking-tight">
-              Sharpen your writing as you type
+              Build your resume intuitively
             </h3>
             <p className="text-[#4B5563] text-[15px] leading-relaxed mb-6">
-              Improve Text suggests stronger wording as you write, in whatever language your resume is written in. You stay in control: switch any check on or off, and when a line needs a number the tool cannot know, it drops in a placeholder instead of inventing the figure.
+              Our professional editor puts you in control. Add, reorder, and format sections with ease. No more wrestling with word processors—just clean, responsive tools that adapt to your content and ensure a perfect layout every time.
             </p>
             
             <ul className="space-y-3">
               {[
-                "Get relevant, personalized suggestions as you type, based on your responsibilities, achievements, and skills.",
-                "Keep your writing clean and professional with instant spelling and grammar checks.",
-                "Improve readability and cut repetition so every line is easy to follow.",
-                "Rephrase any line with content tips and alternative wording."
+                "Focus on your content while our smart layouts handle all the formatting and spacing automatically.",
+                "Instantly switch between templates to see which design best showcases your unique career path.",
+                "Ensure perfect readability with our curated combinations of professional typography and colors.",
+                "Export pixel-perfect PDFs that look great on screen and parse cleanly in ATS systems."
               ].map((item, i) => (
                 <li key={i} className="flex items-start gap-3 text-[#4B5563] text-[15px] leading-normal">
                   <div className="mt-[4px] flex-shrink-0 w-[18px] h-[18px] rounded-full bg-[#2DC08D] flex items-center justify-center text-white">

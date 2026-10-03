@@ -81,16 +81,16 @@ const slides = [
     type: "fonts",
   },
   {
-    id: "ai-assistant",
+    id: "templates",
     name: "Ethan Smith",
     role: "Director of Product Management",
-    badge: "AI OPTIMIZED",
+    badge: "PRO TEMPLATES",
     badgeBg: "bg-blue-100 text-blue-600 border-blue-300",
     avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
     accentColor: "#2563EB",
     summary: "Product executive with track record of scaling consumer apps from zero to 5M DAU.",
     experience: "Director of Product at CloudScale Inc. Led 4 PM teams through Series C acquisition.",
-    type: "ai",
+    type: "templates",
   },
   {
     id: "ats-check",
@@ -147,15 +147,15 @@ function CardStack({ current }: { current: typeof slides[0] }) {
           </div>
         )}
 
-        {current.type === "ai" && (
+        {current.type === "templates" && (
           <div className="space-y-3 pt-2 text-xs">
-            <div className="text-xs font-bold text-purple-600 uppercase tracking-wider font-heading flex items-center gap-1">
-              <SparklesIcon className="w-3.5 h-3.5" /> AI REWRITER
+            <div className="text-xs font-bold text-blue-600 uppercase tracking-wider font-heading flex items-center gap-1">
+              <SparklesIcon className="w-3.5 h-3.5" /> PRO TEMPLATES
             </div>
-            <div className="p-3 bg-purple-50 rounded-lg border border-purple-200 text-brand-purple space-y-1">
-              <div className="font-bold">Verb Enhancement</div>
-              <p className="text-[11px] text-purple-800">
-                Replaced weak phrasing with action verbs.
+            <div className="p-3 bg-blue-50 rounded-lg border border-blue-200 text-blue-800 space-y-1">
+              <div className="font-bold">Premium Designs</div>
+              <p className="text-[11px] text-blue-700">
+                Stand out with recruiter-approved layouts.
               </p>
             </div>
           </div>
@@ -295,31 +295,28 @@ function CardStack({ current }: { current: typeof slides[0] }) {
           </div>
         )}
 
-        {current.type === "ai" && (
+        {current.type === "templates" && (
           <div className="space-y-3">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-brand-purple font-heading border-b border-gray-100 pb-2">
-              <SparklesIcon className="w-4 h-4 text-brand-purple" />
-              <span>AI ASSISTANT</span>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-blue-600 font-heading border-b border-gray-100 pb-2">
+              <SparklesIcon className="w-4 h-4 text-blue-600" />
+              <span>TEMPLATE SELECTOR</span>
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs bg-purple-50 text-brand-purple font-bold p-2.5 rounded-md border border-purple-200 flex items-center justify-between cursor-pointer">
-                <span className="flex items-center gap-1.5"><ZapIcon /> Generate Skills</span>
+              <div className="text-xs bg-blue-50 text-blue-600 font-bold p-2.5 rounded-md border border-blue-200 flex items-center justify-between cursor-pointer">
+                <span className="flex items-center gap-1.5"><ZapIcon /> Change Theme</span>
                 <ArrowRightIcon />
               </div>
               <div className="text-xs bg-gray-50 text-gray-700 font-semibold p-2.5 rounded-md border border-gray-200 flex items-center justify-between cursor-pointer">
-                <span className="flex items-center gap-1.5"><BulbIcon /> Inspire Bullet Points</span>
+                <span className="flex items-center gap-1.5"><BulbIcon /> Add Custom Sections</span>
                 <ArrowRightIcon />
               </div>
             </div>
 
             <div className="pt-1">
-              <input
-                type="text"
-                readOnly
-                value="Enter custom AI prompt..."
-                className="w-full text-xs p-2 border border-gray-200 rounded-md text-gray-400 bg-gray-50"
-              />
+              <button className="w-full text-xs font-bold bg-gray-900 text-white p-2 rounded-md transition hover:bg-gray-800">
+                Browse All Templates
+              </button>
             </div>
           </div>
         )}
@@ -356,11 +353,21 @@ export default function Hero() {
   const [flipCount, setFlipCount] = useState(0);
   const [targetRotation, setTargetRotation] = useState(12);
   const [transitionStyle, setTransitionStyle] = useState("none");
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsPaused(document.hidden);
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, []);
+
+  useEffect(() => {
+    if (isPaused) return;
+
     // Start of a new slide state (runs on mount and after every flip completion)
     const baseAngle = flipCount * -180;
-    const startAngle = baseAngle + 12; // Start drifting from +12
     const endAngle = baseAngle - 12;   // End drifting at -12
     const nextStartAngle = (flipCount + 1) * -180 + 12; // Flip targets the start of the next slide
 
@@ -386,7 +393,7 @@ export default function Hero() {
       clearTimeout(flipTimeout);
       clearTimeout(nextSlideTimeout);
     };
-  }, [flipCount]);
+  }, [flipCount, isPaused]);
 
   // Map flipCount to slide indexes correctly
   const isEven = flipCount % 2 === 0;
@@ -428,26 +435,26 @@ export default function Hero() {
           </h1>
 
           <p className="text-base sm:text-lg text-brand-muted leading-relaxed max-w-xl">
-            Create a beautiful, ATS-friendly resume with the help of features like
-            AI Resume Writer, ATS Check, and One-Click Job Tailoring. It&apos;s the best way to make an impression.
+            Create a beautiful, ATS-friendly resume with our intuitive builder. Choose from professional templates, 
+            customize your layout, and download a perfect PDF. It&apos;s the best way to make an impression.
           </p>
 
           <div className="flex items-center gap-4 flex-wrap pt-2">
             <a
-              href="#cta"
+              href="#templates"
               className="bg-brand-green hover:bg-brand-green-hover text-white px-7 py-3.5 rounded-md text-base font-bold no-underline transition-all shadow-md hover:shadow-lg inline-flex items-center gap-2"
             >
               Build Your Resume
             </a>
             <a
-              href="#features"
+              href="#templates"
               className="border-2 border-brand-slate text-brand-slate hover:bg-brand-slate hover:text-white px-6 py-3 rounded-md text-base font-bold no-underline transition-all"
             >
-              Get Your Resume Score
+              View Templates
             </a>
           </div>
 
-          <div className="flex items-center gap-6 pt-4 text-xs sm:text-sm text-brand-muted flex-wrap border-t border-gray-200/60">
+          {/* <div className="flex items-center gap-6 pt-4 text-xs sm:text-sm text-brand-muted flex-wrap border-t border-gray-200/60">
             <div className="flex items-center gap-2">
               <div className="flex gap-0.5">
                 {[...Array(5)].map((_, i) => <TrustStar key={i} />)}
@@ -459,7 +466,7 @@ export default function Hero() {
               <ChatBubbleIcon />
               <span><strong>28,452 users</strong> landed interviews last month</span>
             </div>
-          </div>
+          </div> */}
 
         </div>
 
@@ -471,7 +478,7 @@ export default function Hero() {
 
             {/* FULL 360-DEGREE FLIPPING CONTAINER HOLDING ALL 3 CARDS */}
             <div
-              className="w-full h-full relative"
+              className="w-full h-full relative pointer-events-none"
               style={{
                 transformStyle: "preserve-3d",
                 transform: `rotateY(${targetRotation}deg)`,

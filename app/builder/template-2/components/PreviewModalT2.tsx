@@ -114,8 +114,11 @@ export default function PreviewModalT2({
             <div
               style={{
                 width: A4_W,
-                transform: `scale(${scale})`,
+                transform: `scale(${scale}) translateZ(0)`,
                 transformOrigin: 'top left',
+                textRendering: 'geometricPrecision',
+                WebkitFontSmoothing: 'antialiased',
+                backfaceVisibility: 'hidden',
               }}
             >
               {pageStarts.map((startY, i) => {

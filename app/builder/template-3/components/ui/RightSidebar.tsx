@@ -30,7 +30,6 @@ const StarIcon = () => (
 interface RightSidebarProps {
   onPreview: () => void;
   onDownload: () => void;
-  onShareLink: () => void;
   onShare: () => void;
   onPremium: () => void;
 }
@@ -38,16 +37,14 @@ interface RightSidebarProps {
 const SIDEBAR_ACTIONS = [
   { Icon: EyeIcon, label: 'Preview', color: 'text-gray-600' },
   { Icon: DownloadIcon, label: 'Download', color: 'text-gray-600' },
-  { Icon: LinkIcon, label: 'Share Link', color: 'text-gray-600' },
   { Icon: ShareIcon, label: 'Share', color: 'text-gray-600' },
   { Icon: StarIcon, label: 'Premium', color: 'text-orange-500' },
 ];
 
-export default function RightSidebar({ onPreview, onDownload, onShareLink, onShare, onPremium }: RightSidebarProps) {
+export default function RightSidebar({ onPreview, onDownload, onShare, onPremium }: RightSidebarProps) {
   const handlers: Record<string, () => void> = {
     Preview: onPreview,
     Download: onDownload,
-    'Share Link': onShareLink,
     Share: onShare,
     Premium: onPremium,
   };
