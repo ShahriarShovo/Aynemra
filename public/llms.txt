@@ -1,0 +1,17 @@
+# Aynemra Resume Builder
+
+Aynemra is a modern, professional web application designed to help users create ATS-friendly resumes effortlessly.
+
+## Overview
+- Helps users build and design resumes that pass Applicant Tracking Systems (ATS).
+- Provides multiple professional templates tailored for different industries.
+- Features an interactive drag-and-drop or block-based resume editor with instant previews.
+
+## Navigation and Architecture
+- The main landing page introduces the product features and allows users to pick a template directly.
+- The dashboard `/dashboard` allows logged-in users to manage their resumes.
+- The templates gallery `/dashboard/templates` showcases available designs.
+- The builder `/builder/template-[X]` is the core editor for modifying resume content and design settings.
+
+## Audience
+- Job seekers, students, and professionals looking to elevate their career prospects with a standout resume.

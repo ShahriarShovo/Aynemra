@@ -3,9 +3,13 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { useHistory } from '../template-3/hooks/useHistory';
 import { useRouter } from 'next/navigation';
 import BuilderNavbar from '../template-3/components/ui/BuilderNavbar';
-import RightSidebar from '../template-3/components/ui/RightSidebar';
 import DesignSidebar from '../template-3/components/ui/DesignSidebar';
+import RightSidebar from '../template-3/components/ui/RightSidebar';
 import AuthModal from '../template-3/components/modals/AuthModal';
+import PaymentModal from '../template-3/components/modals/PaymentModal';
+import ShareModal from '../template-3/components/modals/ShareModal';
+import CanvasToolbar from '../template-3/components/ui/CanvasToolbar';
+import { useZoomPan } from '../template-3/hooks/useZoomPan';
 import ResumeCanvasT2 from './components/ResumeCanvasT2';
 import PreviewModalT2 from './components/PreviewModalT2';
 import RearrangeModalT2 from './components/RearrangeModalT2';
@@ -189,6 +193,10 @@ export default function Template7BuilderPage() {
   const [showDesign, setShowDesign] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const [showShare, setShowShare] = useState(false);
+  
+  const { zoom, setZoom, mode, setMode, isPanning, containerRef, panHandlers } = useZoomPan();
   const [showRearrange, setShowRearrange] = useState(false);
   const [showAddSection, setShowAddSection] = useState(false);
   const [insertAfterIdx, setInsertAfterIdx] = useState<number | null>(null);
@@ -214,6 +222,7 @@ export default function Template7BuilderPage() {
   // ─── PDF Export ─────────────────────────────────────────────────────────────
   const handleDownload = useCallback(async () => {
     setShowAuth(false);
+    setShowPayment(false);
     showMsg('Preparing PDF download…');
     setIsExporting(true);
     setTimeout(async () => {
@@ -295,9 +304,6 @@ export default function Template7BuilderPage() {
       <BuilderNavbar
         onReset={() => setShowResetModal(true)}
         onRearrange={() => setShowRearrange(true)}
-        onFixResume={() => showMsg('ATS check complete — template is clean.')}
-        onCheckTailor={() => showMsg('Review your summary against the role description.')}
-        onTemplates={() => router.push('/#templates')}
         onDesign={() => setShowDesign(v => !v)}
         onUndo={history.undo}
         onRedo={history.redo}
@@ -314,17 +320,22 @@ export default function Template7BuilderPage() {
               isOpen={showDesign}
               onClose={() => setShowDesign(false)}
               settings={t2ToAts(design)}
-              onChange={patch => setAppState(prev => ({ ...prev, design: applyAtsPatch(patch, prev.design) }))}
+              onChange={(patch: Partial<DesignSettings>) => setAppState(prev => ({ ...prev, design: applyAtsPatch(patch, prev.design) }))}
             />
           </aside>
         )}
 
         {/* Canvas area — scrolls independently */}
-        <main className="flex-1 overflow-y-auto py-8 px-4 flex justify-center">
+        <main 
+          className="flex-1 overflow-y-auto py-8 px-4 flex justify-center"
+          ref={containerRef as React.RefObject<HTMLDivElement>}
+          {...panHandlers}
+          style={{ cursor: mode === 'pan' ? (isPanning ? 'grabbing' : 'grab') : 'default' }}
+        >
           {/* wrapper exposes the scaled footprint; inner has the true A4 layout */}
-          <div style={{ width: A4_W * 1 }}>
+          <div style={{ width: A4_W * zoom, transition: isPanning ? 'none' : 'width 0.2s' }}>
             <div
-              style={{ width: A4_W, transform: `scale(1)`, transformOrigin: 'top left' }}
+              style={{ width: A4_W, transform: `scale(${zoom})`, transformOrigin: 'top left', transition: isPanning ? 'none' : 'transform 0.2s' }}
               className={isExporting ? 'pointer-events-none' : ''}
             >
                 <ResumeCanvasT2
@@ -337,12 +348,16 @@ export default function Template7BuilderPage() {
             </div>
           </div>
         </main>
+        
+        <CanvasToolbar zoom={zoom} setZoom={setZoom} mode={mode} setMode={setMode} />
 
         <RightSidebar
           onPreview={() => setShowPreview(true)}
-          onDownload={() => setShowAuth(true)}
-          onShareLink={() => showMsg('Shareable link — coming soon.')}
-          onShare={() => showMsg('Share options — coming soon.')}
+          onDownload={() => {
+            if (localStorage.getItem('isLoggedIn') === 'true') setShowPayment(true);
+            else setShowAuth(true);
+          }}
+          onShare={() => setShowShare(true)}
           onPremium={() => showMsg('Premium features coming in the next release.')}
         />
       </div>
@@ -354,9 +369,10 @@ export default function Template7BuilderPage() {
         </div>
       )}
 
-      {/* Modals */}
       <PreviewModalT2 isOpen={showPreview} onClose={() => setShowPreview(false)} data={data} designSettings={design} />
-      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={handleDownload} />
+      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={() => { setShowAuth(false); setShowPayment(true); }} />
+      <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} />
+      <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
 
       {showRearrange && (
         <RearrangeModalT2

@@ -83,9 +83,12 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
           style={{
             width: 794,
             transformOrigin: 'top center',
-            transform: `scale(${scale})`,
+            transform: `scale(${scale}) translateZ(0)`,
             marginBottom: scale < 1 ? `calc(${scale * 100}% - ${794}px)` : undefined,
             position: 'relative',
+            textRendering: 'geometricPrecision',
+            WebkitFontSmoothing: 'antialiased',
+            backfaceVisibility: 'hidden',
           }}
         >
           {/* Same shell as builder — guarantees identical pagination */}

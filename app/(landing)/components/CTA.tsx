@@ -13,7 +13,7 @@ export default function CTA() {
 
         <div className="pt-4">
           <a
-            href="#"
+            href="#templates"
             className="bg-brand-green hover:bg-brand-green-hover text-white px-10 py-4 rounded-md text-base sm:text-lg font-bold no-underline transition-all shadow-xl hover:shadow-2xl inline-flex items-center gap-3"
           >
             Build Your Resume Now

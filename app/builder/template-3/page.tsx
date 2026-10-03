@@ -7,6 +7,10 @@ import RightSidebar from './components/ui/RightSidebar';
 import RearrangeModal from './components/modals/RearrangeModal';
 import PreviewModalT3 from './components/modals/PreviewModalT3';
 import AuthModal from './components/modals/AuthModal';
+import PaymentModal from './components/modals/PaymentModal';
+import ShareModal from './components/modals/ShareModal';
+import CanvasToolbar from './components/ui/CanvasToolbar';
+import { useZoomPan } from './hooks/useZoomPan';
 import DesignSidebar from './components/ui/DesignSidebar';
 import ResetConfirmModal from './components/modals/ResetConfirmModal';
 import CustomSectionConfigModal from './components/modals/CustomSectionConfigModal';
@@ -42,6 +46,9 @@ export default function BuilderPage() {
   const [showRearrange, setShowRearrange] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const [showShare, setShowShare] = useState(false);
+  const { zoom, setZoom, mode, setMode, isPanning, containerRef, panHandlers } = useZoomPan();
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [exportRequested, setExportRequested] = useState(false);
   const [isAtsMode, setIsAtsMode] = useState(true);
@@ -152,11 +159,20 @@ export default function BuilderPage() {
   }, []);
 
   const handleDownload = useCallback(() => {
-    setShowAuth(true);
+    if (localStorage.getItem('isLoggedIn') === 'true') {
+      setShowPayment(true);
+    } else {
+      setShowAuth(true);
+    }
   }, []);
 
   const handleLogin = useCallback(() => {
     setShowAuth(false);
+    setShowPayment(true);
+  }, []);
+
+  const executeDownload = useCallback(() => {
+    setShowPayment(false);
     showStatus('Preparing PDF download…');
     setActiveSection(null);
     setIsExportingPdf(true);
@@ -250,9 +266,6 @@ export default function BuilderPage() {
         <BuilderNavbar
           onReset={() => setShowResetModal(true)}
           onRearrange={() => setShowRearrange(true)}
-          onFixResume={handleFixResume}
-          onCheckTailor={handleCheckTailor}
-          onTemplates={handleTemplates}
           onDesign={handleDesign}
           onUndo={history.undo}
           onRedo={history.redo}
@@ -270,11 +283,16 @@ export default function BuilderPage() {
         />
 
         {/* Scrollable canvas area */}
-        <main className="flex-1 overflow-y-auto py-8 px-4 flex flex-col justify-start items-center">
+        <main 
+          className="flex-1 overflow-y-auto py-8 px-4 flex flex-col justify-start items-center"
+          ref={containerRef as React.RefObject<HTMLDivElement>}
+          {...panHandlers}
+          style={{ cursor: mode === 'pan' ? (isPanning ? 'grabbing' : 'grab') : 'default' }}
+        >
           {/* wrapper exposes the scaled footprint; inner has the true A4 layout */}
-          <div style={{ width: A4_W * 1 }}>
+          <div style={{ width: A4_W * zoom, transition: isPanning ? 'none' : 'width 0.2s' }}>
             <div
-              style={{ width: A4_W, transform: `scale(1)`, transformOrigin: 'top left' }}
+              style={{ width: A4_W, transform: `scale(${zoom})`, transformOrigin: 'top left', transition: isPanning ? 'none' : 'transform 0.2s' }}
               className={isExportingPdf ? 'pointer-events-none' : ''}
             >
                 <div className={`resume-canvas-wrapper w-full flex justify-center ${isExportingPdf ? 'exporting-pdf' : ''}`}>
@@ -297,12 +315,13 @@ export default function BuilderPage() {
           </footer>
         </main>
 
+        <CanvasToolbar zoom={zoom} setZoom={setZoom} mode={mode} setMode={setMode} />
+
         {/* Right sidebar — outside scroll container, always visible */}
         <RightSidebar
           onPreview={handlePreview}
           onDownload={handleDownload}
-          onShareLink={handleShareLink}
-          onShare={handleShare}
+          onShare={() => setShowShare(true)}
           onPremium={handlePremium}
         />
       </div>
@@ -335,6 +354,12 @@ export default function BuilderPage() {
         onClose={() => setShowAuth(false)}
         onLogin={handleLogin}
       />
+      <PaymentModal 
+        isOpen={showPayment} 
+        onClose={() => setShowPayment(false)} 
+        onSuccess={executeDownload} 
+      />
+      <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
       {showResetModal && (
         <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
       )}

@@ -8,9 +8,10 @@ interface TemplateCardProps {
   t: Template & { uniqueId: string; originalIndex: number };
   isActive: boolean;
   isPriority: boolean;
+  onPreview?: () => void;
 }
 
-export default function TemplateCard({ t }: TemplateCardProps) {
+export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
   const router = useRouter();
   const [isNavigating, setIsNavigating] = React.useState(false);
   const [pricing, setPricing] = React.useState({ 
@@ -94,8 +95,15 @@ export default function TemplateCard({ t }: TemplateCardProps) {
               unoptimized
               priority={t.id <= 3}
             />
-            {/* Subtle overlay on hover */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover/card:opacity-100" />
+            {/* Overlay on hover */}
+            <div className="absolute inset-0 bg-gray-900/30 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100 flex items-center justify-center backdrop-blur-[2px]">
+              <button 
+                onClick={(e) => { e.stopPropagation(); onPreview?.(); }}
+                className="bg-white text-gray-900 font-bold py-2.5 px-6 rounded-full shadow-lg transform translate-y-4 transition-all duration-300 group-hover/card:translate-y-0 hover:bg-gray-100 hover:scale-105"
+              >
+                Preview
+              </button>
+            </div>
           </div>
         </div>
 

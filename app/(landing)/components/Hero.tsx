@@ -441,16 +441,16 @@ export default function Hero() {
 
           <div className="flex items-center gap-4 flex-wrap pt-2">
             <a
-              href="#cta"
+              href="#templates"
               className="bg-brand-green hover:bg-brand-green-hover text-white px-7 py-3.5 rounded-md text-base font-bold no-underline transition-all shadow-md hover:shadow-lg inline-flex items-center gap-2"
             >
               Build Your Resume
             </a>
             <a
-              href="#features"
+              href="#templates"
               className="border-2 border-brand-slate text-brand-slate hover:bg-brand-slate hover:text-white px-6 py-3 rounded-md text-base font-bold no-underline transition-all"
             >
-              Get Your Resume Score
+              View Templates
             </a>
           </div>
 

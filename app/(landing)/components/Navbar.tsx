@@ -78,7 +78,7 @@ export default function Navbar() {
                   <div className="bg-white border border-gray-100 shadow-xl rounded-xl p-5">
                     <p className="text-[11px] font-bold text-gray-400 tracking-wider mb-4 uppercase">Create</p>
                     <div className="space-y-4">
-                      <a href="#" className="flex items-start gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
+                      <Link href="#templates" className="flex items-start gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
                         <div className="w-10 h-10 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-500 shrink-0">
                           <DocumentIcon />
                         </div>
@@ -86,7 +86,7 @@ export default function Navbar() {
                           <div className="text-[13px] font-bold text-brand-charcoal">Create New Resume</div>
                           <div className="text-[12px] text-gray-500 mt-0.5">Start from scratch with our builder</div>
                         </div>
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -97,132 +97,52 @@ export default function Navbar() {
                 <button className="flex items-center gap-1.5 px-3 py-2 rounded-md text-brand-charcoal text-[15px] font-semibold hover:bg-gray-100 transition-colors">
                   Tools <ChevronDown />
                 </button>
-                <div className="absolute top-full left-0 pt-3 hidden group-hover:block w-[550px]">
-                  <div className="bg-white border border-gray-100 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-xl p-6 flex gap-8">
-                    
-                    {/* Left Column */}
-                    <div className="flex-1">
-                      <p className="text-[11px] font-bold text-gray-400 tracking-wider mb-4 uppercase">Tools</p>
-                      <div className="space-y-4">
-                        <a href="#" className="flex items-start gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
-                          <div className="w-10 h-10 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-600 shrink-0">
-                            <BoxIcon />
-                          </div>
-                          <div>
-                            <div className="text-[14px] font-bold text-brand-charcoal">Professional Resume Builder</div>
-                            <div className="text-[12px] text-gray-500 mt-0.5">Build a resume that lands interviews</div>
-                          </div>
-                        </a>
-                        <a href="#" className="flex items-start gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
-                          <div className="w-10 h-10 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-600 shrink-0">
-                            <CheckCircleIcon />
-                          </div>
-                          <div>
-                            <div className="text-[14px] font-bold text-brand-charcoal">Resume Checker</div>
-                            <div className="text-[12px] text-gray-500 mt-0.5">Is your resume good enough?</div>
-                          </div>
-                        </a>
-                        <a href="#" className="flex items-start gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
-                          <div className="w-10 h-10 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-600 shrink-0">
-                            <FileIcon />
-                          </div>
-                          <div>
-                            <div className="text-[14px] font-bold text-brand-charcoal">Resume Templates</div>
-                            <div className="text-[12px] text-gray-500 mt-0.5">Free and premium templates</div>
-                          </div>
-                        </a>
-                        <a href="#" className="flex items-start gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
-                          <div className="w-10 h-10 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-600 shrink-0">
-                            <DocumentIcon />
-                          </div>
-                          <div>
-                            <div className="text-[14px] font-bold text-brand-charcoal">Resume Examples</div>
-                            <div className="text-[12px] text-gray-500 mt-0.5">Generate or explore</div>
-                          </div>
-                        </a>
-                      </div>
-                    </div>
-
-                    <div className="w-[1px] bg-gray-100"></div>
-
-                    {/* Right Column */}
-                    <div className="flex-1">
-                      <p className="text-[11px] font-bold text-gray-400 tracking-wider mb-4 uppercase">Learning</p>
-                      <div className="space-y-4 pt-2">
-                        <a href="#" className="block text-[14px] font-semibold text-gray-600 hover:text-brand-purple no-underline py-1">How to write a resume</a>
-                        <a href="#" className="block text-[14px] font-semibold text-gray-600 hover:text-brand-purple no-underline py-1">Choosing a resume format</a>
-                        <a href="#" className="block text-[14px] font-semibold text-gray-600 hover:text-brand-purple no-underline py-1">Writing a resume summary</a>
-                        <a href="#" className="block text-[14px] font-semibold text-gray-600 hover:text-brand-purple no-underline py-1">Fit your experience on one page</a>
-                      </div>
-                    </div>
-
-                  </div>
-                </div>
-              </div>
-
-              {/* Organizations Menu */}
-              <div className="group relative">
-                <button className="flex items-center gap-1.5 px-3 py-2 rounded-md text-brand-charcoal text-[15px] font-semibold hover:bg-gray-100 transition-colors">
-                  Organizations <ChevronDown />
-                </button>
                 <div className="absolute top-full left-0 pt-3 hidden group-hover:block w-[350px]">
-                  <div className="bg-white border border-gray-100 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-xl p-5">
-                    <p className="text-[11px] font-bold text-gray-400 tracking-wider mb-4 uppercase">Use Cases</p>
+                  <div className="bg-white border border-gray-100 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-xl p-6">
+                    <p className="text-[11px] font-bold text-gray-400 tracking-wider mb-4 uppercase">Tools</p>
                     <div className="space-y-4">
-                      <a href="#" className="flex items-center gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
-                         <div className="w-10 h-10 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-600 shrink-0">
-                            <UsersIcon />
-                         </div>
-                         <div>
-                           <div className="text-[14px] font-bold text-brand-charcoal">Recruitment</div>
-                           <div className="text-[12px] text-gray-500 mt-0.5">On-brand resumes that land interviews</div>
-                         </div>
-                      </a>
-                      <a href="#" className="flex items-center gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
-                         <div className="w-10 h-10 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-600 shrink-0">
-                            <BookIcon />
-                         </div>
-                         <div>
-                           <div className="text-[14px] font-bold text-brand-charcoal">Higher Education</div>
-                           <div className="text-[12px] text-gray-500 mt-0.5">Support more students at scale</div>
-                         </div>
-                      </a>
-                      <a href="#" className="flex items-center gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
-                         <div className="w-10 h-10 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-600 shrink-0">
-                            <PresentationIcon />
-                         </div>
-                         <div>
-                           <div className="text-[14px] font-bold text-brand-charcoal">Career Coaches</div>
-                           <div className="text-[12px] text-gray-500 mt-0.5">Deliver ATS-friendly resumes faster</div>
-                         </div>
-                      </a>
+                      <Link href="#templates" className="flex items-start gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
+                        <div className="w-10 h-10 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-600 shrink-0">
+                          <BoxIcon />
+                        </div>
+                        <div>
+                          <div className="text-[14px] font-bold text-brand-charcoal">Professional Resume Builder</div>
+                          <div className="text-[12px] text-gray-500 mt-0.5">Build a resume that lands interviews</div>
+                        </div>
+                      </Link>
+                      <Link href="#templates" className="flex items-start gap-3 hover:bg-gray-50 p-2 -m-2 rounded-lg transition-colors no-underline">
+                        <div className="w-10 h-10 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-600 shrink-0">
+                          <FileIcon />
+                        </div>
+                        <div>
+                          <div className="text-[14px] font-bold text-brand-charcoal">Resume Templates</div>
+                          <div className="text-[12px] text-gray-500 mt-0.5">Professional and ATS-friendly templates</div>
+                        </div>
+                      </Link>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Pricing */}
-              <a href="#pricing" className="px-3 py-2 rounded-md text-brand-charcoal text-[15px] font-semibold hover:bg-gray-100 transition-colors no-underline ml-2">
-                Pricing
-              </a>
+
 
             </nav>
           </div>
 
           {/* Right Section: Actions */}
           <div className="hidden lg:flex items-center gap-3">
-            <a
-              href="#signin"
+            <Link
+              href="/login"
               className="text-brand-charcoal text-[15px] font-bold border-2 border-brand-charcoal px-5 py-2 rounded-md no-underline hover:bg-brand-charcoal hover:text-white transition-all"
             >
               Sign In
-            </a>
-            <a
-              href="#cta"
+            </Link>
+            <Link
+              href="/signup"
               className="bg-brand-green hover:bg-brand-green-hover text-white text-[15px] font-bold px-5 py-2.5 rounded-md no-underline transition-all shadow-sm hover:shadow-md"
             >
               Get Started
-            </a>
+            </Link>
           </div>
 
           {/* Mobile Toggle */}
@@ -245,32 +165,31 @@ export default function Navbar() {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed top-[72px] left-0 right-0 bottom-0 bg-white z-40 p-6 flex flex-col gap-4 lg:hidden border-t border-gray-100 shadow-xl overflow-y-auto">
-          {["Resume", "Tools", "Organizations", "Pricing"].map((label) => (
+          {["Resume", "Tools"].map((label) => (
             <a
               key={label}
-              href={`#${label.toLowerCase().replace(/ /g, "-")}`}
+              href="#templates"
               className="text-brand-charcoal text-base font-semibold no-underline py-3 border-b border-gray-100 flex items-center justify-between"
               onClick={() => setMobileOpen(false)}
             >
               {label}
-              {label !== "Pricing" && <ChevronDown />}
             </a>
           ))}
           <div className="flex flex-col gap-3 mt-6">
-            <a
-              href="#signin"
+            <Link
+              href="/login"
               className="text-center text-brand-charcoal font-bold border-2 border-brand-charcoal py-3 rounded-md no-underline"
               onClick={() => setMobileOpen(false)}
             >
               Sign In
-            </a>
-            <a
-              href="#cta"
+            </Link>
+            <Link
+              href="/signup"
               className="text-center bg-brand-green text-white font-bold py-3.5 rounded-md no-underline shadow"
               onClick={() => setMobileOpen(false)}
             >
               Get Started
-            </a>
+            </Link>
           </div>
         </div>
       )}

@@ -1,0 +1,161 @@
+"use client";
+import React, { useState } from "react";
+
+const SaveIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+    <polyline points="17 21 17 13 7 13 7 21" />
+    <polyline points="7 3 7 8 15 8" />
+  </svg>
+);
+
+export default function SettingsPage() {
+  const [activeTab, setActiveTab] = useState("general");
+
+  return (
+    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-5xl mx-auto">
+      {/* Header Section */}
+      <div className="mb-10">
+        <h1 className="text-3xl font-extrabold text-brand-charcoal tracking-tight mb-2 font-heading">Account Settings</h1>
+        <p className="text-gray-500 text-sm">Manage your personal information, security, and notification preferences.</p>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-8">
+        
+        {/* Sidebar Nav */}
+        <div className="w-full md:w-64 flex-shrink-0">
+          <nav className="flex md:flex-col gap-2 overflow-x-auto pb-4 md:pb-0">
+            {[
+              { id: "general", label: "General Info", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> },
+              { id: "security", label: "Security", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> },
+              { id: "notifications", label: "Notifications", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${
+                  activeTab === tab.id 
+                    ? "bg-brand-purple text-white shadow-md" 
+                    : "text-gray-600 hover:bg-gray-100"
+                }`}
+              >
+                {tab.icon}
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        {/* Content Area */}
+        <div className="flex-grow">
+          {activeTab === "general" && (
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden animate-in fade-in">
+              <div className="p-6 sm:p-8 border-b border-gray-100">
+                <h2 className="text-xl font-bold text-gray-900 mb-6">Personal Information</h2>
+                
+                {/* Avatar upload */}
+                <div className="flex items-center gap-6 mb-8">
+                  <img 
+                    src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" 
+                    alt="Profile" 
+                    className="w-20 h-20 rounded-full object-cover border-4 border-gray-50"
+                  />
+                  <div>
+                    <button className="bg-white border border-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-50 transition-colors text-sm mb-2 shadow-sm">
+                      Upload Photo
+                    </button>
+                    <p className="text-xs text-gray-400">JPG, GIF or PNG. Max size of 2MB.</p>
+                  </div>
+                </div>
+
+                {/* Form */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="space-y-2 sm:col-span-2">
+                    <label className="text-sm font-semibold text-gray-700">Full Name</label>
+                    <input type="text" defaultValue="John Doe" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm" />
+                  </div>
+                  <div className="space-y-2 sm:col-span-2">
+                    <label className="text-sm font-semibold text-gray-700">Email Address</label>
+                    <input type="email" defaultValue="john@example.com" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm bg-gray-50" disabled />
+                    <p className="text-xs text-gray-400">Your email address is used for logging in and cannot be changed here.</p>
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-gray-700">Phone Number (Optional)</label>
+                    <input type="tel" placeholder="+1 (555) 000-0000" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-gray-700">Location</label>
+                    <input type="text" placeholder="San Francisco, CA" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm" />
+                  </div>
+                </div>
+              </div>
+              <div className="bg-gray-50 p-6 px-8 flex justify-end">
+                <button className="bg-brand-green hover:bg-brand-green-hover text-white font-bold py-2.5 px-6 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+                  <SaveIcon /> Save Changes
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "security" && (
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden animate-in fade-in">
+              <div className="p-6 sm:p-8 border-b border-gray-100">
+                <h2 className="text-xl font-bold text-gray-900 mb-6">Update Password</h2>
+                <div className="space-y-5 max-w-md">
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-gray-700">Current Password</label>
+                    <input type="password" placeholder="••••••••" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-gray-700">New Password</label>
+                    <input type="password" placeholder="••••••••" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-gray-700">Confirm New Password</label>
+                    <input type="password" placeholder="••••••••" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm" />
+                  </div>
+                </div>
+              </div>
+              <div className="bg-gray-50 p-6 px-8 flex justify-end">
+                <button className="bg-brand-green hover:bg-brand-green-hover text-white font-bold py-2.5 px-6 rounded-xl transition-all shadow-md flex items-center gap-2">
+                  <SaveIcon /> Update Password
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "notifications" && (
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden animate-in fade-in">
+              <div className="p-6 sm:p-8 border-b border-gray-100">
+                <h2 className="text-xl font-bold text-gray-900 mb-6">Email Preferences</h2>
+                <div className="space-y-6">
+                  {[
+                    { title: "Product Updates", desc: "Receive news about the latest features and updates." },
+                    { title: "Resume Tips", desc: "Weekly expert advice on how to improve your resume." },
+                    { title: "Marketing & Promos", desc: "Special offers and discounts on premium templates." }
+                  ].map((item, idx) => (
+                    <div key={idx} className="flex items-start justify-between gap-4">
+                      <div>
+                        <h4 className="font-bold text-gray-800 text-sm mb-1">{item.title}</h4>
+                        <p className="text-xs text-gray-500">{item.desc}</p>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                        <input type="checkbox" className="sr-only peer" defaultChecked={idx === 0} />
+                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-purple/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-purple"></div>
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-gray-50 p-6 px-8 flex justify-end">
+                <button className="bg-brand-green hover:bg-brand-green-hover text-white font-bold py-2.5 px-6 rounded-xl transition-all shadow-md flex items-center gap-2">
+                  <SaveIcon /> Save Preferences
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

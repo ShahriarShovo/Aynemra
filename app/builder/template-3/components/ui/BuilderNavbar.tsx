@@ -1,5 +1,6 @@
 'use client';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 // ─── Top Builder Navbar ─────────────────────────────────────────────────────
 const UndoIcon = () => (
@@ -60,9 +61,6 @@ const ChevronDownIcon = () => (
 
 interface BuilderNavbarProps {
   onRearrange: () => void;
-  onFixResume: () => void;
-  onCheckTailor: () => void;
-  onTemplates: () => void;
   onDesign: () => void;
   onReset?: () => void;
   onUndo?: () => void;
@@ -82,35 +80,91 @@ const NavItem = ({ icon, label, onClick, badge }: { icon: React.ReactNode; label
   </button>
 );
 
-export default function BuilderNavbar({ onRearrange, onFixResume, onCheckTailor, onTemplates, onDesign, onReset, onUndo, onRedo, canUndo, canRedo }: BuilderNavbarProps) {
+export default function BuilderNavbar({ onRearrange, onDesign, onReset, onUndo, onRedo, canUndo, canRedo }: BuilderNavbarProps) {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+
+  useEffect(() => {
+    const checkAuth = () => {
+      setIsLoggedIn(localStorage.getItem('isLoggedIn') === 'true');
+    };
+    checkAuth();
+    window.addEventListener('auth-change', checkAuth);
+    return () => window.removeEventListener('auth-change', checkAuth);
+  }, []);
+
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
-      {/* Warning bar */}
-      <div className="bg-red-50 border-b border-red-100 px-6 py-1.5 flex items-center gap-2">
-        <div className="w-4 h-4 rounded-full bg-red-500 flex items-center justify-center text-white text-[10px] font-bold">!</div>
-        <span className="text-[12px] text-red-600 font-medium">Sign up to save your work</span>
-        <div className="ml-auto flex items-center gap-3">
+      {/* Auth / Profile Bar */}
+      {!isLoggedIn ? (
+        <div className="bg-red-50 border-b border-red-100 px-6 py-1.5 flex items-center gap-2">
+          <div className="w-4 h-4 rounded-full bg-red-500 flex items-center justify-center text-white text-[10px] font-bold">!</div>
+          <span className="text-[12px] text-red-600 font-medium">Sign up to save your work</span>
+          <div className="ml-auto flex items-center gap-3">
+            <button className="text-[12px] text-gray-600 hover:text-gray-900 font-medium flex items-center gap-1">
+              Help <ChevronDownIcon />
+            </button>
+            <button className="text-[12px] text-brand-purple font-semibold flex items-center gap-1 hover:underline">
+              Upload Resume ↑
+            </button>
+            <button 
+              onClick={() => { localStorage.setItem('isLoggedIn', 'true'); window.dispatchEvent(new Event('auth-change')); }}
+              className="border border-gray-300 text-[12px] text-gray-700 font-semibold px-3 py-1 rounded hover:bg-gray-50 transition-colors"
+            >
+              Login
+            </button>
+            <button 
+              onClick={() => { localStorage.setItem('isLoggedIn', 'true'); window.dispatchEvent(new Event('auth-change')); }}
+              className="bg-brand-green hover:bg-brand-green-hover text-white text-[12px] font-bold px-4 py-1 rounded transition-colors"
+            >
+              Sign Up
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-white border-b border-gray-100 px-6 py-1 flex items-center justify-end gap-4 relative">
           <button className="text-[12px] text-gray-600 hover:text-gray-900 font-medium flex items-center gap-1">
             Help <ChevronDownIcon />
           </button>
-          <button className="text-[12px] text-brand-purple font-semibold flex items-center gap-1 hover:underline">
-            Upload Resume ↑
-          </button>
-          <button className="border border-gray-300 text-[12px] text-gray-700 font-semibold px-3 py-1 rounded hover:bg-gray-50 transition-colors">
-            Login
-          </button>
-          <button className="bg-brand-green hover:bg-brand-green-hover text-white text-[12px] font-bold px-4 py-1 rounded transition-colors">
-            Sign Up
-          </button>
+          <div className="relative">
+            <button 
+              onClick={() => setIsProfileOpen(!isProfileOpen)}
+              className="flex items-center gap-2 rounded-full border border-gray-200 hover:border-gray-300 transition-all focus:outline-none"
+            >
+              <img 
+                src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" 
+                alt="User" 
+                className="w-6 h-6 rounded-full object-cover"
+              />
+            </button>
+
+            {isProfileOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-1 border border-gray-100 z-50 animate-in fade-in slide-in-from-top-2">
+                <div className="px-4 py-3 border-b border-gray-100">
+                  <p className="text-sm font-bold text-gray-900">John Doe</p>
+                  <p className="text-xs font-medium text-gray-500 truncate">john@example.com</p>
+                </div>
+                <Link href="/dashboard" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-purple transition-colors">Dashboard</Link>
+                <div className="border-t border-gray-100 my-1"></div>
+                <button 
+                  onClick={() => {
+                    localStorage.removeItem('isLoggedIn');
+                    setIsProfileOpen(false);
+                    window.dispatchEvent(new Event('auth-change'));
+                  }}
+                  className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium"
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Main toolbar */}
       <div className="px-4 py-1.5 flex items-center gap-1 overflow-x-auto">
-        <NavItem icon={<WrenchIcon />} label="Fix Resume" onClick={onFixResume} />
-        <NavItem icon={<CheckCircleIcon />} label="Check & Tailor" onClick={onCheckTailor} />
         <NavItem icon={<ArrowUpDownIcon />} label="Rearrange" onClick={onRearrange} />
-        <NavItem icon={<LayoutIcon />} label="Templates" onClick={onTemplates} />
         <NavItem icon={<SunMoonIcon />} label="Design & Font" onClick={onDesign} />
 
         <div className="flex items-center gap-1 ml-auto">
