@@ -88,11 +88,11 @@ return (
         >
           <div>
             <div className="flex justify-between items-baseline gap-2">
-              <Editable value={edu.school} onChange={v => eduUp(i, { school: v })} placeholder="School or University" showFocusLine className="text-[11px] text-brand-green flex-1 min-w-0" />
-              <Editable value={edu.location} onChange={v => eduUp(i, { location: v })} placeholder="Location" showFocusLine className="text-[10px] text-gray-500 shrink-0 text-right" />
+              <Editable value={edu.school} onChange={v => eduUp(i, { school: v })} placeholder="School or University" showFocusLine className="text-[12px] font-bold text-brand-green flex-1 min-w-0" />
+              <Editable value={edu.location} onChange={v => eduUp(i, { location: v })} placeholder="Location" showFocusLine className="text-[11px] text-gray-500 shrink-0 text-right" />
             </div>
             <div className="flex justify-between items-baseline gap-2">
-              <Editable value={edu.degree} onChange={v => eduUp(i, { degree: v })} placeholder="Degree and Field of Study" showFocusLine className="text-[10px] text-gray-700 font-semibold flex-1 min-w-0" />
+              <Editable value={edu.degree} onChange={v => eduUp(i, { degree: v })} placeholder="Degree and Field of Study" showFocusLine className="text-[12px] text-gray-800 font-semibold flex-1 min-w-0" />
               <DatePeriodField
                 value={edu.datePeriod}
                 onChange={v => eduUp(i, { datePeriod: v })}

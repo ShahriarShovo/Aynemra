@@ -76,9 +76,9 @@ return (
           onAddEntry={() => up({ certification: [...data.certification, { id: nanoid(), courseTitle: 'Course Title', institution: 'Which institution provided the course?' }] })}
         >
           <div className="flex items-center gap-1.5 flex-wrap">
-            <Editable value={c.courseTitle} onChange={v => certUp(i, { courseTitle: v })} placeholder="Course Title" className="text-[10px] text-brand-green font-semibold" />
-            <span className="text-[10px] text-gray-400">—</span>
-            <Editable value={c.institution} onChange={v => certUp(i, { institution: v })} placeholder="Which institution provided the course?" className="text-[10px] text-gray-600" />
+            <Editable value={c.courseTitle} onChange={v => certUp(i, { courseTitle: v })} placeholder="Course Title" className="text-[12px] text-brand-green font-semibold" />
+            <span className="text-[12px] text-gray-400">—</span>
+            <Editable value={c.institution} onChange={v => certUp(i, { institution: v })} placeholder="Which institution provided the course?" className="text-[12px] text-gray-700" />
           </div>
         </Entry>
       ))}

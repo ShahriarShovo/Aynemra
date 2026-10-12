@@ -94,11 +94,11 @@ export function EdLight({ value, onChange, placeholder, className = '', multilin
 // ─── Editable section heading (dark sidebar) ─────────────────────────────────
 export function SideSecHead({ label, onChange, isPreview }: { label: string; onChange: (v: string) => void; isPreview: boolean }) {
   return (
-    <div className="mb-3" data-page-breakable>
+    <div className="mb-2.5" data-page-breakable>
       {isPreview
-        ? <h3 className="text-[11px] font-bold text-white tracking-widest uppercase">{label}</h3>
+        ? <h3 className="text-[13px] font-bold text-white tracking-wider uppercase">{label}</h3>
         : <EdDark value={label} onChange={onChange} placeholder="Section Name"
-            className="text-[11px] font-bold text-white tracking-widest uppercase" />
+            className="text-[13px] font-bold text-white tracking-wider uppercase" />
       }
       <div className="mt-1 h-[2px] rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.25)' }} />
     </div>
@@ -110,11 +110,11 @@ export function MainSecHead({ label, onChange, accentColor, isPreview }: {
   label: string; onChange: (v: string) => void; accentColor: string; isPreview: boolean;
 }) {
   return (
-    <div className="mb-3" data-page-breakable>
+    <div className="mb-2.5" data-page-breakable>
       {isPreview
-        ? <h3 className="text-[13px] font-bold text-gray-800 tracking-widest uppercase">{label}</h3>
+        ? <h3 className="text-[13px] font-bold text-gray-800 tracking-wider uppercase">{label}</h3>
         : <EdLight value={label} onChange={onChange} placeholder="Section Name"
-            className="text-[13px] font-bold text-gray-800 tracking-widest uppercase" />
+            className="text-[13px] font-bold text-gray-800 tracking-wider uppercase" />
       }
       <div className="mt-1 h-[2px] rounded-full w-full" style={{ backgroundColor: accentColor }} />
     </div>

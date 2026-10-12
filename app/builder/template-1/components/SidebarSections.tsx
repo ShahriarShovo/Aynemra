@@ -85,23 +85,23 @@ export function ContactSection({ fields, onChange, label, onLabelChange, isPrevi
     <div className="mb-5 relative group">
       <SideSecHead label={label} onChange={onLabelChange} isPreview={isPreview} />
       {fields.map((f, i) => (
-        <div key={f.id} className="flex items-start gap-2 mb-1.5 group/contact">
+        <div key={f.id} className="flex items-start gap-2 mb-2 group/contact">
           <select value={f.icon} onChange={e => onChange(fields.map((x,j) => j===i ? {...x,icon:e.target.value} : x))}
             disabled={isPreview}
-            className="text-[9px] text-white/60 bg-transparent border-none outline-none w-5 shrink-0 mt-0.5 cursor-pointer appearance-none">
-            {ICONS.map(ic => <option key={ic} value={ic}>{ic}</option>)}
+            className="text-[12px] text-white/80 bg-transparent border-none outline-none w-5 shrink-0 mt-0.5 cursor-pointer appearance-none text-center">
+            {ICONS.map(ic => <option key={ic} value={ic} className="bg-[#1E2A3A] text-white">{ic}</option>)}
           </select>
           <EdDark value={f.value} onChange={v => onChange(fields.map((x,j) => j===i ? {...x,value:v} : x))}
-            placeholder={f.label} className="text-[9px] text-white/80 break-all leading-relaxed flex-1" />
+            placeholder={f.label} className="text-[12px] text-white/90 break-all leading-normal flex-1" />
           {!isPreview && (
             <button onClick={() => onChange(fields.filter((_, j) => j !== i))}
-              className="opacity-0 group-hover/contact:opacity-100 text-white/30 hover:text-red-400 text-[10px] shrink-0 mt-0.5 transition-opacity">×</button>
+              className="opacity-0 group-hover/contact:opacity-100 text-white/40 hover:text-red-400 text-[11px] shrink-0 mt-0.5 transition-opacity">×</button>
           )}
         </div>
       ))}
       {!isPreview && (
         <button onClick={() => onChange([...fields, { id: nanoid(), icon: '⊕', label: 'New Field', value: '' }])}
-          className="text-[10px] font-bold px-2.5 py-1 rounded-full border border-white/30 text-white/70 hover:bg-white/10 transition-all mt-1 flex items-center gap-1">
+          className="text-[11px] font-semibold px-2.5 py-1 rounded-full border border-white/30 text-white/80 hover:bg-white/10 transition-all mt-1.5 flex items-center gap-1">
           + Add Field
         </button>
       )}

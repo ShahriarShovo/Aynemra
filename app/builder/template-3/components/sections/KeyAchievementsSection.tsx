@@ -77,8 +77,8 @@ return (
             onAddEntry={() => up({ keyAchievements: [...data.keyAchievements, { id: nanoid(), title: 'Your Achievement', description: 'Describe what you did and the impact it had.' }] })}
           >
             <div>
-              <Editable value={a.title} onChange={v => achUp(i, { title: v })} placeholder="Your Achievement" className="text-[10px] font-bold text-gray-700 block" />
-              <Editable value={a.description} onChange={v => achUp(i, { description: v })} multiline placeholder="Describe the impact." className="text-[9px] text-gray-600 block leading-relaxed mt-0.5" />
+              <Editable value={a.title} onChange={v => achUp(i, { title: v })} placeholder="Your Achievement" className="text-[12px] font-bold text-gray-800 block" />
+              <Editable value={a.description} onChange={v => achUp(i, { description: v })} multiline placeholder="Describe the impact." className="text-[11px] text-gray-600 block leading-relaxed mt-0.5" />
             </div>
           </Entry>
         ))}

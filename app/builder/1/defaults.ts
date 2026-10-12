@@ -65,7 +65,7 @@ export const defaultT1DesignSettings: T1DesignSettings = {
   fontFamily: 'Inter',
   fontSize: 2,
   pageMargins: 3,
-  sectionSpacing: 3,
+  sectionSpacing: 1,
   lineHeight: 2,
   backgroundPattern: 'none',
   signatureUrl: null,

@@ -95,11 +95,11 @@ return (
         >
           <div>
             <div className="flex justify-between items-baseline gap-2">
-              <Editable value={exp.company} onChange={v => expUp(i, { company: v })} placeholder="Company Name" showFocusLine className="text-[11px] font-bold text-brand-green flex-1 min-w-0" />
-              <Editable value={exp.location} onChange={v => expUp(i, { location: v })} placeholder="Location" showFocusLine className="text-[10px] text-gray-500 shrink-0 text-right" />
+              <Editable value={exp.company} onChange={v => expUp(i, { company: v })} placeholder="Company Name" showFocusLine className="text-[12px] font-bold text-brand-green flex-1 min-w-0" />
+              <Editable value={exp.location} onChange={v => expUp(i, { location: v })} placeholder="Location" showFocusLine className="text-[11px] text-gray-500 shrink-0 text-right" />
             </div>
             <div className="flex justify-between items-baseline gap-2">
-              <Editable value={exp.title} onChange={v => expUp(i, { title: v })} placeholder="Title" showFocusLine className="text-[10px] text-gray-800 font-semibold flex-1 min-w-0" />
+              <Editable value={exp.title} onChange={v => expUp(i, { title: v })} placeholder="Title" showFocusLine className="text-[12px] text-gray-800 font-semibold flex-1 min-w-0" />
               <DatePeriodField
                 value={exp.datePeriod}
                 onChange={v => expUp(i, { datePeriod: v })}
@@ -112,7 +112,7 @@ return (
           </div>
           {exp.bullets.map((b, bi) => (
             <div key={bi} className="flex gap-1 mt-0.5 items-start">
-              <span className="text-[10px] text-gray-500 shrink-0 mt-px">•</span>
+              <span className="text-[11px] text-gray-500 shrink-0 mt-px">•</span>
               <Editable
                 value={b}
                 onChange={v => {
@@ -122,7 +122,7 @@ return (
                 }}
                 multiline
                 placeholder="Highlight your accomplishments, using numbers if possible."
-                className="text-[10px] text-gray-600 flex-1 leading-relaxed"
+                className="text-[12px] text-gray-700 flex-1 leading-relaxed"
               />
             </div>
           ))}

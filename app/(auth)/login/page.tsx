@@ -7,13 +7,36 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loginMessage, setLoginMessage] = useState<string | null>(null);
   const router = useRouter();
 
-  const handleSignIn = (e: React.SyntheticEvent) => {
-    e.preventDefault();
-    localStorage.setItem('isLoggedIn', 'true');
-    window.dispatchEvent(new Event('auth-change'));
-    router.push('/dashboard');
+  const handleSignIn = (e?: React.SyntheticEvent) => {
+    if (e) e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPass = password.trim();
+
+    // Check admin credentials
+    const isAdmin =
+      (cleanEmail === "admin@aynemra.com" || cleanEmail === "admin") &&
+      (cleanPass === "admin123" || cleanPass === "admin");
+
+    localStorage.setItem("isLoggedIn", "true");
+
+    if (isAdmin) {
+      localStorage.setItem("isAdmin", "true");
+      localStorage.setItem("userRole", "admin");
+      localStorage.setItem("userEmail", "admin@aynemra.com");
+      window.dispatchEvent(new Event("auth-change"));
+      setLoginMessage("Authenticated as Administrator. Redirecting to Admin Dashboard...");
+      setTimeout(() => {
+        router.push("/admin");
+      }, 400);
+    } else {
+      localStorage.setItem("isAdmin", "false");
+      localStorage.setItem("userRole", "user");
+      window.dispatchEvent(new Event("auth-change"));
+      router.push("/dashboard");
+    }
   };
 
   return (
@@ -22,6 +45,12 @@ export default function LoginPage() {
         <h2 className="text-3xl font-extrabold text-brand-charcoal mb-2 tracking-tight">Welcome back</h2>
         <p className="text-gray-500 text-sm">Please enter your details to sign in.</p>
       </div>
+
+      {loginMessage && (
+        <div className="mb-4 p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold text-center">
+          {loginMessage}
+        </div>
+      )}
 
       {/* OAuth Buttons */}
       <div className="flex flex-col gap-2.5 mb-5">

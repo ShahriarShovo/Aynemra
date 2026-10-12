@@ -149,6 +149,26 @@ const PRESETS: Record<string, EntryTemplate[]> = {
     bullets: [],
   }],
 
+  languages: [
+    { title: 'English', subtitle: 'Proficient', bullets: ['Native or bilingual proficiency'] },
+    { title: 'Spanish', subtitle: 'Advanced', bullets: ['Professional working proficiency'] },
+  ],
+
+  interests: [
+    { title: 'TEDxBoston', bullets: ['Organizer and speaker curator'] },
+  ],
+
+  myLifePhilosophy: [
+    { title: 'Life Philosophy', bullets: ['"The only way to do great work is to love what you do." — Steve Jobs'] },
+  ],
+
+  additionalPublications: [{
+    title: 'Dublin 101',
+    subtitle: 'Dublin Globe',
+    datePeriod: '2022',
+    bullets: ['An intro to the startup ecosystem of Dublin.'],
+  }],
+
   signature: [{ title: 'Your Signature', bullets: [] }],
 };
 

@@ -15,20 +15,6 @@ const PRESET_COLORS = [
 
 const FONTS = ['Inter', 'Roboto', 'Volkhov', 'Merriweather', 'Open Sans', 'Lora'];
 
-const BACKGROUNDS = [
-  'none',
-  'hexagons',
-  'waves',
-  'diamonds',
-  'stripes',
-  'dots',
-  'zigzag',
-  'curves',
-  'tech',
-  'squares',
-  'arrows',
-  'gradient'
-];
 
 export default function DesignSidebar({ isOpen, onClose, settings, onChange }: DesignSidebarProps) {
   const [showCustomColor, setShowCustomColor] = React.useState(false);
@@ -222,32 +208,6 @@ export default function DesignSidebar({ isOpen, onClose, settings, onChange }: D
       </div>
 
       <div className="h-px w-full bg-gray-100" />
-
-      {/* BACKGROUNDS */}
-      <div className="px-6 py-6 space-y-4">
-        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Backgrounds</label>
-        <div className="grid grid-cols-4 gap-3">
-          {BACKGROUNDS.map(bg => (
-            <button
-              key={bg}
-              onClick={() => onChange({ backgroundPattern: bg })}
-              className={`aspect-square rounded-lg border-2 transition-all overflow-hidden relative ${settings.backgroundPattern === bg ? 'border-brand-green shadow-sm' : 'border-gray-200 hover:border-gray-300'}`}
-              title={bg}
-            >
-              {bg === 'none' ? (
-                <div className="w-full h-full bg-white" />
-              ) : (
-                <img src={`/patterns/${bg}.svg`} alt={bg} className="w-full h-full object-cover opacity-60" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-              )}
-              {settings.backgroundPattern === bg && bg !== 'none' && (
-                <div className="absolute top-1 right-1 text-gray-600">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
 
       <div className="h-px w-full bg-gray-100" />
 

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 // Inline Professional SVG Icons (NO Keyboard Emojis)
 const TrustStar = () => (
@@ -349,51 +349,196 @@ function CardStack({ current }: { current: typeof slides[0] }) {
   );
 }
 
+// Cubic-bezier(0.4, 0, 0.2, 1) easing calculation for professional 3D flip
+function cubicBezier(p1x: number, p1y: number, p2x: number, p2y: number) {
+  const cx = 3 * p1x;
+  const bx = 3 * (p2x - p1x) - cx;
+  const ax = 1 - cx - bx;
+  const cy = 3 * p1y;
+  const by = 3 * (p2y - p1y) - cy;
+  const ay = 1 - cy - by;
+
+  const sampleCurveX = (t: number) => ((ax * t + bx) * t + cx) * t;
+  const sampleCurveY = (t: number) => ((ay * t + by) * t + cy) * t;
+  const sampleCurveDerivativeX = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+
+  const solveCurveX = (x: number) => {
+    let t = x;
+    for (let i = 0; i < 8; i++) {
+      const xEst = sampleCurveX(t) - x;
+      if (Math.abs(xEst) < 1e-5) return t;
+      const d = sampleCurveDerivativeX(t);
+      if (Math.abs(d) < 1e-5) break;
+      t -= xEst / d;
+    }
+    let t0 = 0.0;
+    let t1 = 1.0;
+    t = x;
+    while (t0 < t1) {
+      const xEst = sampleCurveX(t);
+      if (Math.abs(xEst - x) < 1e-5) return t;
+      if (x > xEst) t0 = t;
+      else t1 = t;
+      t = (t1 + t0) / 2;
+    }
+    return t;
+  };
+
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    return sampleCurveY(solveCurveX(x));
+  };
+}
+
+const easeFlip = cubicBezier(0.4, 0, 0.2, 1);
+
+const DRIFT_DURATION = 3800; // ms: slow drift
+const FLIP_DURATION = 700;   // ms: 180-deg flip
+const TOTAL_CYCLE = DRIFT_DURATION + FLIP_DURATION; // 4500ms
+const INACTIVITY_TIMEOUT = 25000; // 25s idle pause
+
 export default function Hero() {
   const [flipCount, setFlipCount] = useState(0);
-  const [targetRotation, setTargetRotation] = useState(12);
-  const [transitionStyle, setTransitionStyle] = useState("none");
-  const [isPaused, setIsPaused] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const flipIndexRef = useRef(0);
+  const timeInCycleRef = useRef(0);
+  const lastTimeRef = useRef(0);
+  const rafIdRef = useRef<number | null>(null);
+  const isPausedRef = useRef(false);
+  const isUserActiveRef = useRef(true);
+  const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    const handleVisibilityChange = () => {
-      setIsPaused(document.hidden);
+    lastTimeRef.current = performance.now();
+
+    const animate = (now: number) => {
+      if (isPausedRef.current) return;
+
+      const rawDelta = now - lastTimeRef.current;
+      // Cap delta at 100ms to guarantee no time warp or sudden fast-forward
+      const dt = Math.min(rawDelta, 100);
+      lastTimeRef.current = now;
+
+      timeInCycleRef.current += dt;
+
+      let currentAngle: number;
+      const baseAngle = flipIndexRef.current * -180;
+
+      if (timeInCycleRef.current < DRIFT_DURATION) {
+        // Phase 1: Slow Drift (starts at baseAngle + 12, drifts -24deg to baseAngle - 12)
+        const progress = timeInCycleRef.current / DRIFT_DURATION;
+        const startAngle = baseAngle + 12;
+        currentAngle = startAngle - 24 * progress;
+      } else if (timeInCycleRef.current < TOTAL_CYCLE) {
+        // Phase 2: Fast Flip (from baseAngle - 12 to (baseAngle - 180) + 12)
+        const progress = (timeInCycleRef.current - DRIFT_DURATION) / FLIP_DURATION;
+        const eased = easeFlip(progress);
+        const endDriftAngle = baseAngle - 12;
+        currentAngle = endDriftAngle - 156 * eased;
+      } else {
+        // Phase 3: Transition to next slide
+        timeInCycleRef.current -= TOTAL_CYCLE;
+        flipIndexRef.current += 1;
+        setFlipCount(flipIndexRef.current);
+        const newBaseAngle = flipIndexRef.current * -180;
+        currentAngle = newBaseAngle + 12;
+      }
+
+      if (containerRef.current) {
+        containerRef.current.style.transform = `rotateY(${currentAngle}deg)`;
+      }
+
+      rafIdRef.current = requestAnimationFrame(animate);
     };
+
+    const pause = () => {
+      isPausedRef.current = true;
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+    };
+
+    const resume = () => {
+      if (document.hidden) {
+        return;
+      }
+      isPausedRef.current = false;
+      isUserActiveRef.current = true;
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+      lastTimeRef.current = performance.now();
+      rafIdRef.current = requestAnimationFrame(animate);
+    };
+
+    // User activity tracking
+    const resetInactivity = () => {
+      if (inactivityTimerRef.current) {
+        clearTimeout(inactivityTimerRef.current);
+      }
+      if (!isUserActiveRef.current || isPausedRef.current) {
+        isUserActiveRef.current = true;
+        resume();
+      }
+      inactivityTimerRef.current = setTimeout(() => {
+        isUserActiveRef.current = false;
+        pause();
+      }, INACTIVITY_TIMEOUT);
+    };
+
+    // Start active immediately on mount
+    isPausedRef.current = false;
+    isUserActiveRef.current = true;
+    lastTimeRef.current = performance.now();
+    resetInactivity();
+    resume();
+
+    // Event listeners: pause when tab is switched/minimized, resume on return
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        pause();
+      } else {
+        resume();
+        resetInactivity();
+      }
+    };
+
+    const handleFocus = () => {
+      resume();
+      resetInactivity();
+    };
+
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, []);
+    window.addEventListener("focus", handleFocus);
 
-  useEffect(() => {
-    if (isPaused) return;
-
-    // Start of a new slide state (runs on mount and after every flip completion)
-    const baseAngle = flipCount * -180;
-    const endAngle = baseAngle - 12;   // End drifting at -12
-    const nextStartAngle = (flipCount + 1) * -180 + 12; // Flip targets the start of the next slide
-
-    // Phase 1: Slow Drift (lasts for the 3.8s idle time)
-    const driftTimeout = setTimeout(() => {
-      setTransitionStyle("transform 3800ms linear");
-      setTargetRotation(endAngle);
-    }, 50);
-
-    // Phase 2: Fast Flip (lasts 700ms)
-    const flipTimeout = setTimeout(() => {
-      setTransitionStyle("transform 700ms cubic-bezier(0.4, 0, 0.2, 1)");
-      setTargetRotation(nextStartAngle);
-    }, 3850);
-
-    // Phase 3: Increment flipCount (triggers next loop)
-    const nextSlideTimeout = setTimeout(() => {
-      setFlipCount(prev => prev + 1);
-    }, 4550);
+    const activityEvents = [
+      "mousemove",
+      "mousedown",
+      "keydown",
+      "scroll",
+      "touchstart",
+      "pointermove",
+    ];
+    activityEvents.forEach((evt) => {
+      window.addEventListener(evt, resetInactivity, { passive: true });
+    });
 
     return () => {
-      clearTimeout(driftTimeout);
-      clearTimeout(flipTimeout);
-      clearTimeout(nextSlideTimeout);
+      pause();
+      if (inactivityTimerRef.current) {
+        clearTimeout(inactivityTimerRef.current);
+      }
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", handleFocus);
+      activityEvents.forEach((evt) => {
+        window.removeEventListener(evt, resetInactivity);
+      });
     };
-  }, [flipCount, isPaused]);
+  }, []);
 
   // Map flipCount to slide indexes correctly
   const isEven = flipCount % 2 === 0;
@@ -478,11 +623,12 @@ export default function Hero() {
 
             {/* FULL 360-DEGREE FLIPPING CONTAINER HOLDING ALL 3 CARDS */}
             <div
+              ref={containerRef}
               className="w-full h-full relative pointer-events-none"
               style={{
                 transformStyle: "preserve-3d",
-                transform: `rotateY(${targetRotation}deg)`,
-                transition: transitionStyle,
+                transform: `rotateY(${flipCount * -180 + 12}deg)`,
+                willChange: "transform",
               }}
             >
 

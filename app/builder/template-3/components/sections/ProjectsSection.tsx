@@ -87,8 +87,8 @@ return (
         >
           <div>
             <div className="flex justify-between items-baseline gap-2">
-              <Editable value={p.name} onChange={v => projUp(i, { name: v })} placeholder="Project Name" className="text-[11px] text-brand-green flex-1 min-w-0" />
-              <Editable value={p.location} onChange={v => projUp(i, { location: v })} placeholder="Location" className="text-[10px] text-gray-500 shrink-0 text-right" />
+              <Editable value={p.name} onChange={v => projUp(i, { name: v })} placeholder="Project Name" className="text-[12px] font-bold text-brand-green flex-1 min-w-0" />
+              <Editable value={p.location} onChange={v => projUp(i, { location: v })} placeholder="Location" className="text-[11px] text-gray-500 shrink-0 text-right" />
             </div>
             <div className="flex justify-end">
               <DatePeriodField
@@ -101,7 +101,7 @@ return (
               />
             </div>
           </div>
-          <div className="flex gap-1 mt-0.5 items-start"><span className="text-[10px] text-gray-500 shrink-0 mt-px">•</span><Editable value={p.outcome} onChange={v => projUp(i, { outcome: v })} multiline placeholder="What was a successful outcome?" className="text-[10px] text-gray-600 flex-1 leading-relaxed" /></div>
+          <div className="flex gap-1 mt-0.5 items-start"><span className="text-[11px] text-gray-500 shrink-0 mt-px">•</span><Editable value={p.outcome} onChange={v => projUp(i, { outcome: v })} multiline placeholder="What was a successful outcome?" className="text-[12px] text-gray-700 flex-1 leading-relaxed" /></div>
         </Entry>
       ))}
     </div>

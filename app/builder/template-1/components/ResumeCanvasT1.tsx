@@ -71,7 +71,7 @@ export default function ResumeCanvasT1({
   };
 
   const openAddSection = (afterIdx: number) => {
-    if (onOpenAddSection) onOpenAddSection(afterIdx);
+    if (onOpenAddSection) onOpenAddSection(afterIdx, 'main');
   };
 
   const getSectionLabel = (id: string) => {
@@ -169,7 +169,7 @@ export default function ResumeCanvasT1({
         '--theme-color-10': `${accentColor}1a`,
         '--theme-color-30': `${accentColor}4d`,
         '--theme-color-60': `${accentColor}99`,
-        '--section-spacing': secSpacingMap[designSettings.sectionSpacing] || '32px',
+        '--section-spacing': secSpacingMap[designSettings.sectionSpacing] || '16px',
         '--font-scale': fontScale.toString(),
       } as React.CSSProperties}
     >
@@ -185,9 +185,9 @@ export default function ResumeCanvasT1({
         .t1-inner-canvas .bg-green-50\\/40 { background-color: var(--theme-color-10) !important; }
         .t1-inner-canvas .hover\\:bg-brand-green-hover:hover { background-color: var(--theme-color-60) !important; }
         ${designSettings.lineHeight !== 2 ? `.t1-inner-canvas * { line-height: ${designSettings.lineHeight === 1 ? '1.3' : '1.7'} !important; }` : ''}
-        .t1-inner-canvas [class~="text-[9px]"]  { font-size: calc(9px  * var(--font-scale)) !important; }
-        .t1-inner-canvas [class~="text-[10px]"] { font-size: calc(10px * var(--font-scale)) !important; }
-        .t1-inner-canvas [class~="text-[11px]"] { font-size: calc(11px * var(--font-scale)) !important; }
+        .t1-inner-canvas [class~="text-[9px]"]  { font-size: calc(10px * var(--font-scale)) !important; }
+        .t1-inner-canvas [class~="text-[10px]"] { font-size: calc(12px * var(--font-scale)) !important; }
+        .t1-inner-canvas [class~="text-[11px]"] { font-size: calc(12px * var(--font-scale)) !important; }
         .t1-inner-canvas [class~="text-[12px]"] { font-size: calc(12px * var(--font-scale)) !important; }
         .t1-inner-canvas [class~="text-[13px]"] { font-size: calc(13px * var(--font-scale)) !important; }
         .t1-inner-canvas [class~="text-[14px]"] { font-size: calc(14px * var(--font-scale)) !important; }
@@ -201,7 +201,7 @@ export default function ResumeCanvasT1({
       <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
 
       <div
-        className="t1-inner-canvas flex-1 w-full shadow-xl flex flex-col overflow-hidden bg-white"
+        className="t1-inner-canvas flex-1 w-full shadow-xl flex flex-col relative bg-white"
         style={{
           width: 794,
           minHeight: A4_H,
@@ -273,7 +273,7 @@ export default function ResumeCanvasT1({
                 {data.headerSettings.role && (
                   <EdDark
                     value={data.role} onChange={v => up({ role: v })} placeholder="Your Role"
-                    className="text-[9px] text-white/70 uppercase tracking-wider mt-1 block"
+                    className="text-[12px] text-white/75 uppercase tracking-wider mt-1 block"
                   />
                 )}
               </div>
@@ -366,9 +366,14 @@ export default function ResumeCanvasT1({
                     <div className="w-full flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity">
                       <SectionDivider
                         theme="dark"
+                        align="left"
+                        buttonLabel="Add Left Section"
                         nextSectionLabel="Sidebar Section"
                         onAddSection={() => onOpenAddSection?.(idx - 1, 'sidebar')}
                         onAddNextSection={() => {}}
+                        pageMarginLeft={20 * scale}
+                        accentColor={designSettings.accentColor}
+                        sidebarColor={sidebarColor}
                       />
                     </div>
                   )}
@@ -396,9 +401,14 @@ export default function ResumeCanvasT1({
                   {renderMainSection(id, idx)}
                   {showDivider && (
                     <SectionDivider
+                      theme="light"
+                      align="right"
+                      buttonLabel="Add Main Section"
                       nextSectionLabel={nextLabel}
                       onAddSection={() => openAddSection(idx)}
                       onAddNextSection={() => setActiveSection(nextId)}
+                      pageMarginRight={28 * scale}
+                      accentColor={designSettings.accentColor}
                     />
                   )}
                 </React.Fragment>
@@ -406,9 +416,14 @@ export default function ResumeCanvasT1({
             })}
             {!isPreviewMode && (
               <SectionDivider
+                theme="light"
+                align="right"
+                buttonLabel="Add Main Section"
                 nextSectionLabel="New Section"
                 onAddSection={() => openAddSection(data.mainSections.length - 1)}
                 onAddNextSection={() => openAddSection(data.mainSections.length - 1)}
+                pageMarginRight={28 * scale}
+                accentColor={designSettings.accentColor}
               />
             )}
             {designSettings.signatureUrl && (
