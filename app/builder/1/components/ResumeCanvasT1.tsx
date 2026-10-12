@@ -162,6 +162,12 @@ export default function ResumeCanvasT1({ data, onChange, designSettings, isPrevi
         .t1-canvas-container .bg-green-50\/40 { background-color: var(--theme-color-10) !important; }
         .t1-canvas-container .hover\:bg-brand-green-hover:hover { background-color: var(--theme-color-60) !important; }
         ${designSettings.lineHeight !== 2 ? `.t1-canvas-container * { line-height: ${designSettings.lineHeight === 1 ? '1.3' : '1.7'} !important; }` : ''}
+        .t1-canvas-container :has([data-picker-open="true"]) {
+          z-index: 60 !important;
+        }
+        .t1-canvas-container [data-picker-open="true"] {
+          z-index: 100 !important;
+        }
       `}</style>
       
       <div className="flex flex-1 relative" style={{

@@ -95,7 +95,7 @@ function EntryBlock({ id, index, arrKey, isActive, isPreview, onActivate, onMove
       <div
         onClick={e => { e.stopPropagation(); onActivate(); }}
         data-entry-id={id}
-        className={`relative mb-3 ${!isPreview ? 'group cursor-move' : ''}`}
+        className={`entry-block relative mb-3 ${isActive ? 'z-30' : ''} ${!isPreview ? 'group cursor-move' : ''}`}
       >
         {!isPreview && (
           <div className={`absolute -inset-1.5 rounded border pointer-events-none transition-all z-0 ${isActive ? 'border-brand-green/60 bg-green-50/30' : 'border-transparent group-hover:border-gray-200 group-hover:bg-gray-50/40'}`} />
@@ -108,7 +108,7 @@ function EntryBlock({ id, index, arrKey, isActive, isPreview, onActivate, onMove
             isFirst={isFirst} isLast={isLast}
           />
         )}
-        <div className="relative z-10" data-page-breakable>
+        <div className={`entry-content relative ${isActive ? 'z-30' : 'z-10'}`} data-page-breakable>
           {children}
         </div>
       </div>
@@ -140,7 +140,7 @@ export function ExperienceSection({ entries, onChange, onDelete, onMoveSection, 
         <EntryBlock key={exp.id} id={exp.id} index={i} arrKey="experience"
           isActive={activeEntry === exp.id} isPreview={isPreview}
           isFirst={i === 0} isLast={i === entries.length - 1}
-          onActivate={() => onActivateEntry(exp.id)}
+          onActivate={() => { onActivateSection(); onActivateEntry(exp.id); }}
           onMoveUp={() => onChange(moveArr(entries, i, -1))} onMoveDown={() => onChange(moveArr(entries, i, 1))}
           onDelete={() => { onChange(entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
           onAddEntry={addNew} onReorder={(f, t) => onChange(reorder(entries, f, t))}>
@@ -197,7 +197,7 @@ export function EducationSection({ entries, onChange, onDelete, onMoveSection, i
         <EntryBlock key={edu.id} id={edu.id} index={i} arrKey="education"
           isActive={activeEntry === edu.id} isPreview={isPreview}
           isFirst={i === 0} isLast={i === entries.length - 1}
-          onActivate={() => onActivateEntry(edu.id)}
+          onActivate={() => { onActivateSection(); onActivateEntry(edu.id); }}
           onMoveUp={() => onChange(moveArr(entries, i, -1))} onMoveDown={() => onChange(moveArr(entries, i, 1))}
           onDelete={() => { onChange(entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
           onAddEntry={addNew} onReorder={(f, t) => onChange(reorder(entries, f, t))}>
@@ -245,7 +245,7 @@ export function SummarySection({ value, onChange, accentColor, isPreview, active
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete={false} />
       )}
       <MainSecHead label={label} onChange={onLabelChange} accentColor={accentColor} isPreview={isPreview} />
-      <div data-page-breakable className={`${isPreview ? '' : `border rounded-md min-h-[50px] border-gray-200 bg-gray-50/60`} px-3 py-2 mt-1`}>
+      <div data-page-breakable className="mt-1">
         <EdLight value={value} onChange={onChange} multiline placeholder="Write a compelling professional summary..."
           className="text-[10px] text-gray-600 leading-relaxed w-full min-h-[40px]" />
       </div>

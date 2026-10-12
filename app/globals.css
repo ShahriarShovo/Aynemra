@@ -115,3 +115,11 @@ body.pdf-exporting [data-page-break-line] {
   display: none !important;
   visibility: hidden !important;
 }
+
+/* ── Date Picker Stacking Elevation: ensure popups always render above subsequent entries/sections ── */
+:has([data-picker-open="true"]) {
+  z-index: 60 !important;
+}
+[data-picker-open="true"] {
+  z-index: 100 !important;
+}

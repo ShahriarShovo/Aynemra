@@ -257,7 +257,7 @@ export function SectionWrapper({ id, isActive, isPreview, children, onClick }: {
     <div
       onClick={e => { e.stopPropagation(); onClick(); }}
       className={`sec-wrapper rounded-lg border border-transparent transition-all duration-200
-        ${!isPreview && isActive ? 'active-section-style border-brand-green/30 bg-green-50/10' : ''}
+        ${!isPreview && isActive ? 'active-section-style border-brand-green/30 bg-green-50/10 z-20' : ''}
         ${!isPreview && !isActive ? 'hover:border-gray-200' : ''}
       `}
     >
@@ -282,11 +282,31 @@ export function T1DatePeriodField({
 }) {
   const [pickerOpen, setPickerOpen] = React.useState(false);
 
+  React.useEffect(() => {
+    if (!pickerOpen) return;
+    const handleClose = () => setPickerOpen(false);
+    window.addEventListener('close-all-date-pickers', handleClose);
+    return () => window.removeEventListener('close-all-date-pickers', handleClose);
+  }, [pickerOpen]);
+
+  const togglePicker = () => {
+    if (isPreview) return;
+    if (!pickerOpen) {
+      window.dispatchEvent(new CustomEvent('close-all-date-pickers'));
+      setPickerOpen(true);
+    } else {
+      setPickerOpen(false);
+    }
+  };
+
   return (
-    <div className="relative shrink-0 flex items-center group/date">
+    <div
+      className={`relative shrink-0 flex items-center group/date ${pickerOpen ? 'z-[100]' : ''}`}
+      data-picker-open={pickerOpen ? 'true' : undefined}
+    >
       <div 
         className="cursor-pointer" 
-        onClick={() => !isPreview && setPickerOpen(true)}
+        onClick={togglePicker}
       >
         <EdLight
           value={value}
