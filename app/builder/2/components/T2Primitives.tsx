@@ -212,9 +212,27 @@ export function T2DateField({ value, onChange, isPreview }: {
   value: string; onChange: (v: string) => void; isPreview: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const handleClose = () => setOpen(false);
+    window.addEventListener('close-all-date-pickers', handleClose);
+    return () => window.removeEventListener('close-all-date-pickers', handleClose);
+  }, [open]);
+
+  const toggleOpen = () => {
+    if (isPreview) return;
+    if (!open) {
+      window.dispatchEvent(new CustomEvent('close-all-date-pickers'));
+      setOpen(true);
+    } else {
+      setOpen(false);
+    }
+  };
+
   return (
     <div className="relative shrink-0 group/date">
-      <div className="cursor-pointer" onClick={() => !isPreview && setOpen(true)}>
+      <div className="cursor-pointer" onClick={toggleOpen}>
         <Ed7 value={value} onChange={onChange} placeholder="Date period"
           className="text-[10px] text-gray-600 text-right shrink-0" />
       </div>

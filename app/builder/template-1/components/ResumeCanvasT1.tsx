@@ -197,6 +197,12 @@ export default function ResumeCanvasT1({
           break-inside: avoid;
           page-break-inside: avoid;
         }
+        .t1-inner-canvas :has([data-picker-open="true"]) {
+          z-index: 60 !important;
+        }
+        .t1-inner-canvas [data-picker-open="true"] {
+          z-index: 100 !important;
+        }
       `}</style>
       <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
 

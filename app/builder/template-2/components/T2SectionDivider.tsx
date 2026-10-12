@@ -37,7 +37,7 @@ export default function T2SectionDivider({ afterIndex, data, onChange, isPreview
   const [btnHovered, setBtnHovered] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  const isPopped = hovered || open || btnHovered;
+  const isPopped = btnHovered;
 
   useEffect(() => {
     if (!open) return;
@@ -75,24 +75,48 @@ export default function T2SectionDivider({ afterIndex, data, onChange, isPreview
       ref={ref}
       className={`relative flex items-center justify-center w-full group/divider ${open ? 'z-[99]' : 'z-20'}`}
       style={{ height: 0 }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => { if (!open) setHovered(false); }}
     >
-      {/* Center divider hit area (strictly inside resume container) */}
+      {/* Center divider interactive hit area (strictly inside resume container) */}
       <div
-        className="absolute inset-x-0 -top-3.5 h-7 cursor-pointer z-10"
+        className="absolute inset-x-0 -top-3.5 h-7 flex items-center justify-center cursor-pointer z-10"
         onClick={() => setOpen(v => !v)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => { if (!open) setHovered(false); }}
-      />
+      >
+        {/* Dashed separator line — always visible */}
+        <div
+          className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-dashed transition-colors duration-150 pointer-events-none"
+          style={{
+            borderColor: (hovered || open) ? `${accentColor}80` : '#E5E7EB',
+          }}
+        />
 
-      {/* Dashed separator line — always visible */}
-      <div
-        className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-dashed transition-colors duration-150"
-        style={{
-          borderColor: isPopped ? `${accentColor}80` : '#E5E7EB',
-        }}
-      />
+        {/* + trigger button */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(v => !v);
+          }}
+          aria-label="Add section"
+          className={`relative z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center font-bold
+            transition-all duration-200 shadow-sm select-none cursor-pointer
+            ${open
+              ? 'text-white scale-110 shadow-md'
+              : hovered
+                ? 'bg-white opacity-100 scale-100'
+                : 'opacity-0 scale-75 pointer-events-none bg-white border-gray-300 text-gray-400'
+            }`}
+          style={{
+            ...(open ? { backgroundColor: accentColor, borderColor: accentColor } : {}),
+            ...(hovered && !open ? { borderColor: accentColor, color: accentColor } : {})
+          }}
+        >
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
 
       {/* ── Outside Left-end Quick Add Feature (OUTSIDE the resume container, inline with divider, pops on mouseover) ── */}
       <div
@@ -179,27 +203,7 @@ export default function T2SectionDivider({ afterIndex, data, onChange, isPreview
         />
       </div>
 
-      {/* + trigger button */}
-      <button
-        onClick={() => setOpen(v => !v)}
-        aria-label="Add section"
-        className={`relative z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center font-bold
-          transition-all duration-200 shadow-sm select-none
-          ${open
-            ? 'text-white scale-110 shadow-md'
-            : hovered
-              ? 'bg-white opacity-100 scale-100'
-              : 'opacity-0 scale-75 pointer-events-none bg-white border-gray-300 text-gray-400'
-          }`}
-        style={{
-          ...(open ? { backgroundColor: accentColor, borderColor: accentColor } : {}),
-          ...(hovered && !open ? { borderColor: accentColor, color: accentColor } : {})
-        }}
-      >
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
-          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-      </button>
+
 
       {/* Popup — two pill buttons in one row, matching Template-1 style */}
       {open && (

@@ -39,18 +39,37 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
   const [to,   setTo]         = useState<Sel | null>(initTo);
   const [error, setError]     = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  const instanceId = useRef(Math.random().toString());
 
   useEffect(() => {
+    // Notify any existing date pickers to close immediately
+    window.dispatchEvent(new CustomEvent('close-date-pickers', { detail: instanceId.current }));
+
+    const handleOtherPicker = (e: Event) => {
+      const ce = e as CustomEvent;
+      if (ce.detail !== instanceId.current) {
+        onClose();
+      }
+    };
+    window.addEventListener('close-date-pickers', handleOtherPicker);
+
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (modalRef.current && !modalRef.current.contains(target)) {
-        if (!target.closest('.group\\/date')) {
-          onClose();
+        // Only ignore clicks on THIS modal's own trigger container
+        const myContainer = modalRef.current.closest('.group\\/date');
+        if (myContainer && myContainer.contains(target)) {
+          return;
         }
+        onClose();
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      window.removeEventListener('close-date-pickers', handleOtherPicker);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
   }, [onClose]);
 
   const years = Array.from({ length: PER_PAGE }, (_, i) => BASE_YEAR + page * PER_PAGE + i);
@@ -84,7 +103,7 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
   return (
     <div
       ref={modalRef}
-      className={`absolute z-50 top-full mt-1 bg-white rounded-2xl shadow-2xl border border-gray-100 w-60 p-4 ${align === 'right' ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}
+      className={`absolute z-[100] top-full mt-1 bg-white rounded-2xl shadow-2xl border border-gray-100 w-60 p-4 ${align === 'right' ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}
       onClick={e => e.stopPropagation()}
     >
       {/* Tabs */}
