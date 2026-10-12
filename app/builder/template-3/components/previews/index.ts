@@ -17,3 +17,4 @@ export * from './BooksPreview';
 export * from './AdditionalExperiencePreview';
 export * from './AdditionalSkillsPreview';
 export * from './AdditionalPublicationsPreview';
+export * from './ProjectsPreview';

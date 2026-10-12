@@ -6,7 +6,8 @@ import {
   IndustryExpertisePreview, MyTimePreview, FindMeOnlinePreview,
   AwardsPreview, ReferencesPreview, PublicationsPreview, BooksPreview,
   AdditionalExperiencePreview, AdditionalSkillsPreview, SignaturePreview,
-  CertificationsPreview
+  CertificationsPreview, LanguagesPreview, InterestsPreview, MyLifePhilosophyPreview,
+  AdditionalPublicationsPreview, ProjectsPreview
 } from '../../template-3/components/previews';
 
 interface Props {
@@ -25,127 +26,318 @@ export interface SectionDef {
 }
 
 const SECTIONS: SectionDef[] = [
-  { id: 'custom', type: 'custom', label: 'Custom Title', preview: <CustomPreview /> },
-  { id: 'strengths', type: 'strengths', label: 'Strengths', preview: <StrengthsPreview /> },
-  { id: 'volunteering', type: 'volunteering', label: 'Volunteering', preview: <VolunteeringPreview /> },
-  { id: 'additionalExperience', type: 'additionalExperience', label: 'Additional Experience', preview: <AdditionalExperiencePreview /> },
-  { id: 'industryExpertise', type: 'industryExpertise', label: 'Industry Expertise', preview: <IndustryExpertisePreview /> },
-  { id: 'myTime', type: 'myTime', label: 'My time', preview: <MyTimePreview /> },
-  { id: 'awards', type: 'awards', label: 'Awards', preview: <AwardsPreview /> },
-  { id: 'findMeOnline', type: 'findMeOnline', label: 'Find me online', preview: <FindMeOnlinePreview /> },
-  { id: 'certifications', type: 'certifications', label: 'Certifications', preview: <CertificationsPreview /> },
-  { id: 'references', type: 'references', label: 'References', preview: <ReferencesPreview /> },
-  { id: 'publications', type: 'publications', label: 'Publications', preview: <PublicationsPreview /> },
-  { id: 'books', type: 'books', label: 'Books', preview: <BooksPreview /> },
-  { id: 'additionalSkills', type: 'additionalSkills', label: 'Additional Skills', preview: <AdditionalSkillsPreview /> },
-  { id: 'signature', type: 'signature', label: 'Signature', preview: <SignaturePreview /> },
+  { id: 'custom',                 type: 'custom',                 label: 'Custom Title',            preview: <CustomPreview /> },
+  { id: 'projects',               type: 'projects',               label: 'Projects',                preview: <ProjectsPreview /> },
+  { id: 'certifications',         type: 'certifications',         label: 'Certifications',          preview: <CertificationsPreview /> },
+  { id: 'languages',              type: 'languages',              label: 'Languages',               preview: <LanguagesPreview /> },
+  { id: 'strengths',              type: 'strengths',              label: 'Strengths',               preview: <StrengthsPreview /> },
+  { id: 'volunteering',           type: 'volunteering',           label: 'Volunteering',            preview: <VolunteeringPreview /> },
+  { id: 'industryExpertise',      type: 'industryExpertise',      label: 'Industry Expertise',      preview: <IndustryExpertisePreview /> },
+  { id: 'interests',              type: 'interests',              label: 'Interests',               preview: <InterestsPreview /> },
+  { id: 'myTime',                 type: 'myTime',                 label: 'My time',                 preview: <MyTimePreview /> },
+  { id: 'findMeOnline',           type: 'findMeOnline',           label: 'Find me online',          preview: <FindMeOnlinePreview /> },
+  { id: 'awards',                 type: 'awards',                 label: 'Awards',                  preview: <AwardsPreview /> },
+  { id: 'references',             type: 'references',             label: 'References',              preview: <ReferencesPreview /> },
+  { id: 'myLifePhilosophy',       type: 'myLifePhilosophy',       label: 'My Life Philosophy',      preview: <MyLifePhilosophyPreview /> },
+  { id: 'publications',           type: 'publications',           label: 'Publications',            preview: <PublicationsPreview /> },
+  { id: 'books',                  type: 'books',                  label: 'Books',                   preview: <BooksPreview /> },
+  { id: 'additionalExperience',    type: 'additionalExperience',   label: 'Additional Experience',   preview: <AdditionalExperiencePreview /> },
+  { id: 'additionalSkills',       type: 'additionalSkills',       label: 'Additional Skills',       preview: <AdditionalSkillsPreview /> },
+  { id: 'additionalPublications', type: 'additionalPublications', label: 'Additional Publications', preview: <AdditionalPublicationsPreview /> },
+  { id: 'signature',              type: 'signature',              label: 'Signature',               preview: <SignaturePreview /> },
 ];
 
-export default function AddSectionModalT1({ isOpen, onClose, onAdd, usedSectionLabels = [], accentColor = '#000000' }: Props) {
-  const [showUsed, setShowUsed] = useState(false);
+export default function AddSectionModalT1({
+  isOpen,
+  onClose,
+  onAdd,
+  usedSectionLabels = [],
+  accentColor = '#000000',
+}: Props) {
   const [mounted, setMounted] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showUsed, setShowUsed] = useState(false);
+  const [isCustomConfigMode, setIsCustomConfigMode] = useState(false);
+  const [customTitleInput, setCustomTitleInput] = useState('Custom Section');
 
   useEffect(() => {
     setMounted(true);
-    if (isOpen) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = 'auto';
-    return () => { document.body.style.overflow = 'auto'; };
-  }, [isOpen]);
+  }, []);
 
-  if (!isOpen || !mounted) return null;
+  useEffect(() => {
+    if (!isOpen) {
+      setIsCustomConfigMode(false);
+      setSearchQuery('');
+      return;
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!mounted || typeof document === 'undefined') return null;
+
+  const handleCardClick = (section: SectionDef) => {
+    if (section.id === 'custom') {
+      setIsCustomConfigMode(true);
+      return;
+    }
+    onAdd(section.type, section.label);
+    onClose();
+  };
+
+  const handleCustomConfirm = () => {
+    onAdd('custom', customTitleInput.trim() || 'Custom Section');
+    setIsCustomConfigMode(false);
+    onClose();
+  };
+
+  const filteredSections = SECTIONS.filter(s =>
+    s.label.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const isSectionUsed = (sec: SectionDef) => {
+    return usedSectionLabels.some(l => {
+      const normL = l.toLowerCase().trim();
+      const normLabel = sec.label.toLowerCase().trim();
+      if (normL === normLabel) return true;
+      if (sec.id === 'certifications' && (normL === 'certification' || normL === 'certifications')) return true;
+      if (sec.id === 'projects' && (normL === 'project' || normL === 'projects')) return true;
+      return false;
+    });
+  };
+
+  const unusedSections = filteredSections.filter(s => !isSectionUsed(s));
+  const usedSections = filteredSections.filter(s => isSectionUsed(s));
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto"
-      style={{ background: 'rgba(15, 15, 25, 0.55)' }}
-      onClick={onClose}
-    >
+    <>
+      {/* Backdrop */}
       <div
-        className="relative bg-white shadow-2xl"
-        style={{
-          width: 'min(1240px, calc(100vw - 48px))',
-          margin: '40px auto',
-          borderRadius: '8px',
-        }}
+        className={`fixed inset-0 z-[9998] bg-black/25 backdrop-blur-[1px] transition-opacity duration-300 ${
+          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      {/* Left-side Single-Column Drawer */}
+      <aside
+        className={`fixed top-0 bottom-0 left-0 z-[9999] w-[350px] sm:w-[370px] max-w-[90vw] bg-white shadow-2xl flex flex-col border-r border-gray-200 transition-transform duration-300 ease-out select-none ${
+          isOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'
+        }`}
         onClick={(e) => e.stopPropagation()}
+        aria-label="Add Section Drawer"
       >
-        <button
-          onClick={onClose}
-          className="absolute right-5 top-5 z-10 w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-xl font-light"
-          aria-label="Close"
-        >
-          ✕
-        </button>
-
-        <div className="pt-10 pb-6 px-10 text-center">
-          <h2 className="text-[28px] font-semibold text-gray-800 tracking-tight">
-            Add a new section
-          </h2>
-          <p className="text-[14px] text-gray-500 mt-2">
-            Click on a section to add it to your resume
-          </p>
-        </div>
-
-        <div className="px-6 pb-10" style={{ overflowX: 'auto' }}>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 360px)',
-              gap: '36px 24px',
-              justifyContent: 'center',
-              minWidth: 1128,
-              margin: '0 auto',
-            }}
-          >
-            {SECTIONS.map((section) => {
-              const isUsed = usedSectionLabels.some(l => l.toLowerCase() === section.label.toLowerCase());
-              if (isUsed && !showUsed) return null;
-              
-              return (
-                <button
-                  key={section.id}
-                  onClick={() => { if (!isUsed) onAdd(section.type, section.label); }}
-                  className={`group text-left focus:outline-none ${isUsed ? 'opacity-60 cursor-not-allowed' : 'hover:-translate-y-0.5'}`}
-                  aria-label={`Add ${section.label} section`}
-                  disabled={isUsed}
-                >
-                  <div
-                    className={`relative bg-white rounded-md overflow-hidden transition-all duration-200 ${isUsed ? '' : 'group-hover:shadow-lg group-focus-visible:ring-2'}`}
-                    style={{
-                      border: '1px solid #E5E7EB',
-                      width: 360,
-                      height: 180,
-                      position: 'relative',
-                      '--tw-ring-color': accentColor,
-                      '--preview-accent': accentColor,
-                    } as React.CSSProperties}
-                  >
-                    {isUsed && (
-                      <div className="absolute top-2 left-2 z-20 bg-gray-800 text-white text-[10px] px-2 py-0.5 rounded font-medium shadow-sm">Used</div>
-                    )}
-                    
-                    <SectionPreview>{section.preview}</SectionPreview>
-                  </div>
-                  <div className="text-center mt-3 text-[14px] font-semibold text-gray-700 group-hover:text-gray-900" style={{ color: isUsed ? undefined : accentColor }}>
-                    {section.label}
-                  </div>
-                </button>
-              );
-            })}
+        {/* Header */}
+        <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white shadow-2xs"
+              style={{ backgroundColor: accentColor || '#1f2937' }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-[16px] font-bold text-gray-900 leading-tight">
+                {isCustomConfigMode ? 'Configure Section' : 'Add Section'}
+              </h2>
+              <p className="text-[11px] text-gray-500 mt-0.5">
+                {isCustomConfigMode ? 'Customize section title' : 'Choose a section from the list'}
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="pb-8 text-center">
           <button
-            onClick={() => setShowUsed(!showUsed)}
-            className="text-[13px] font-medium hover:underline"
-            style={{ color: accentColor }}
+            onClick={onClose}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-lg"
+            aria-label="Close drawer"
           >
-            Show used sections {showUsed ? '▴' : '▾'}
+            ✕
           </button>
         </div>
-      </div>
-    </div>,
+
+        {/* Content Body */}
+        {isCustomConfigMode ? (
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col justify-between">
+            <div className="space-y-5">
+              <button
+                onClick={() => setIsCustomConfigMode(false)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
+                style={{ color: accentColor || '#1f2937' }}
+              >
+                ← Back to all sections
+              </button>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                  Section Title
+                </label>
+                <input
+                  type="text"
+                  value={customTitleInput}
+                  onChange={(e) => setCustomTitleInput(e.target.value)}
+                  placeholder="e.g. Key Projects, Certifications..."
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2"
+                />
+              </div>
+
+              {/* Preview */}
+              <div>
+                <span className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
+                  Live Preview
+                </span>
+                <div className="p-3 bg-white border border-gray-200 rounded-lg shadow-2xs">
+                  <div className="border-b-2 pb-1 mb-2" style={{ borderColor: accentColor || '#1f2937' }}>
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-gray-900">
+                      {customTitleInput || 'CUSTOM TITLE'}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-gray-600 flex justify-between font-semibold">
+                    <span>Sample Entry</span>
+                    <span className="text-[10px] text-gray-400">2023 - Present</span>
+                  </div>
+                  <p className="text-[10px] text-gray-500 mt-1">
+                    Custom entry description highlighting achievements and details.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-gray-100 flex gap-2">
+              <button
+                onClick={() => setIsCustomConfigMode(false)}
+                className="flex-1 py-2.5 px-3 border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-xl text-xs font-semibold transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleCustomConfirm}
+                className="flex-1 py-2.5 px-3 text-white rounded-xl text-xs font-bold shadow-sm transition-opacity hover:opacity-95"
+                style={{ backgroundColor: accentColor || '#1f2937' }}
+              >
+                Add Section
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col min-h-0">
+            {/* Search */}
+            <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/60 shrink-0">
+              <div className="relative">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search sections..."
+                  className="w-full pl-8 pr-7 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1"
+                />
+                <svg
+                  className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <circle cx="11" cy="11" r="8" strokeWidth="2" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" strokeWidth="2" />
+                </svg>
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Single Column Scrollable List */}
+            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3.5">
+              {unusedSections.map((sec) => (
+                <div
+                  key={sec.id}
+                  onClick={() => handleCardClick(sec)}
+                  className="group relative bg-white rounded-xl border border-gray-200 hover:shadow-md transition-all duration-200 p-3 cursor-pointer text-left"
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = accentColor || '#1f2937';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = '#E5E7EB';
+                  }}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[13px] font-bold text-gray-800 transition-colors">
+                      {sec.label}
+                    </span>
+                    <span
+                      className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full transition-colors"
+                      style={{
+                        backgroundColor: accentColor ? `${accentColor}18` : '#f3f4f6',
+                        color: accentColor || '#1f2937',
+                      }}
+                    >
+                      + Add
+                    </span>
+                  </div>
+
+                  <div className="w-full h-[132px] rounded-lg overflow-hidden border border-gray-100 bg-white relative">
+                    <SectionPreview>{sec.preview}</SectionPreview>
+                  </div>
+                </div>
+              ))}
+
+              {unusedSections.length === 0 && (
+                <div className="text-center py-8 text-xs text-gray-400">
+                  No matching sections found.
+                </div>
+              )}
+
+              {/* Already used sections */}
+              {usedSections.length > 0 && (
+                <div className="pt-2 border-t border-gray-100">
+                  <button
+                    onClick={() => setShowUsed(!showUsed)}
+                    className="w-full flex items-center justify-between py-2 text-xs font-semibold text-gray-500 hover:text-gray-800 transition-colors"
+                  >
+                    <span>Already added to resume ({usedSections.length})</span>
+                    <span>{showUsed ? '▴' : '▾'}</span>
+                  </button>
+
+                  {showUsed && (
+                    <div className="space-y-3 pt-2">
+                      {usedSections.map((sec) => (
+                        <div
+                          key={sec.id}
+                          className="relative bg-gray-50 rounded-xl border border-gray-200 p-3 opacity-60 text-left"
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-[13px] font-bold text-gray-600">
+                              {sec.label}
+                            </span>
+                            <span className="text-[10px] font-semibold bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">
+                              In Resume
+                            </span>
+                          </div>
+                          <div className="w-full h-[100px] rounded-lg overflow-hidden border border-gray-200 bg-white relative">
+                            <SectionPreview>{sec.preview}</SectionPreview>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </aside>
+    </>,
     document.body
   );
 }

@@ -16,25 +16,25 @@ export function MyTimePreview() {
   ];
 
   const count = items.length;
-  const cx = 60;
-  const cy = 60;
-  const R = 28;              // arc radius (centerline)
-  const strokeW = 16;        // arc thickness
+  const cx = 50;
+  const cy = 50;
+  const R = 23;              // arc radius (centerline)
+  const strokeW = 13;        // arc thickness
   const C = 2 * Math.PI * R;
   const len = C / count;
-  const gap = 3;             // gap between segments, in arc length
-  const labelRadius = 50;    // distance from center to letter dot
+  const gap = 2.5;           // gap between segments
+  const labelRadius = 40;    // distance from center to letter dot
 
   const mid = Math.ceil(count / 2);
   const left = items.slice(0, mid);
   const right = items.slice(mid);
 
   const renderRow = (label: string, i: number) => (
-    <div key={i} className="flex items-start gap-[5px] py-[1px] min-w-0">
-      <div className="w-[13px] h-[13px] rounded-full bg-black text-white flex items-center justify-center text-[7px] font-bold shrink-0 mt-[1px]">
+    <div key={i} className="flex items-center gap-1.5 py-[1.5px] min-w-0">
+      <div className="w-[12px] h-[12px] rounded-full bg-black text-white flex items-center justify-center text-[7px] font-bold shrink-0">
         {String.fromCharCode(65 + i)}
       </div>
-      <span className="text-[9px] text-gray-700 leading-tight flex-1 min-w-0 [overflow-wrap:anywhere]">
+      <span className="text-[8.5px] text-gray-700 leading-none truncate font-medium">
         {label}
       </span>
     </div>
@@ -43,12 +43,12 @@ export function MyTimePreview() {
   return (
     <div>
       <PreviewHeading label="My time" />
-      <div className="flex items-center gap-2 mt-2">
+      <div className="flex items-center gap-2.5 mt-1">
         {/* Wheel */}
         <svg
-          width={120}
-          height={120}
-          viewBox="0 0 120 120"
+          width={76}
+          height={76}
+          viewBox="0 0 100 100"
           className="shrink-0 overflow-visible"
         >
           {items.map((_, i) => {
@@ -79,15 +79,15 @@ export function MyTimePreview() {
                   stroke="#000"
                   strokeWidth={1}
                 />
-                <circle cx={lx} cy={ly} r={7} fill="#000" />
+                <circle cx={lx} cy={ly} r={5.5} fill="#000" />
                 <text
                   x={lx}
                   y={ly}
                   fill="#fff"
-                  fontSize="8"
+                  fontSize="6.5"
                   fontWeight="bold"
                   textAnchor="middle"
-                  dy="2.8"
+                  dy="2.3"
                 >
                   {String.fromCharCode(65 + i)}
                 </text>
@@ -95,18 +95,17 @@ export function MyTimePreview() {
             );
           })}
           {/* White hole in the middle */}
-          <circle cx={cx} cy={cy} r={R - strokeW / 2 - 2} fill="#fff" />
+          <circle cx={cx} cy={cy} r={R - strokeW / 2 - 1.5} fill="#fff" />
         </svg>
 
         {/* Two-column list */}
         <div
-          className="flex-1 min-w-0 grid gap-x-3 gap-y-[1px]"
-          style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}
+          className="flex-1 min-w-0 grid grid-cols-2 gap-x-2"
         >
-          <div className="flex flex-col gap-[1px] min-w-0">
+          <div className="flex flex-col gap-1 min-w-0">
             {left.map((label, idx) => renderRow(label, idx))}
           </div>
-          <div className="flex flex-col gap-[1px] min-w-0">
+          <div className="flex flex-col gap-1 min-w-0">
             {right.map((label, idx) => renderRow(label, mid + idx))}
           </div>
         </div>

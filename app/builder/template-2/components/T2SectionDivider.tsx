@@ -28,12 +28,16 @@ interface Props {
   isPreview: boolean;
   onAddSection: (idx: number) => void;
   accentColor?: string;
+  pageMarginLeft?: number;
 }
 
-export default function T2SectionDivider({ afterIndex, data, onChange, isPreview, onAddSection, accentColor = '#32B383' }: Props) {
+export default function T2SectionDivider({ afterIndex, data, onChange, isPreview, onAddSection, accentColor = '#32B383', pageMarginLeft = 36 }: Props) {
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [btnHovered, setBtnHovered] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  const isPopped = hovered || open || btnHovered;
 
   useEffect(() => {
     if (!open) return;
@@ -69,16 +73,111 @@ export default function T2SectionDivider({ afterIndex, data, onChange, isPreview
   return (
     <div
       ref={ref}
-      className={`relative flex items-center justify-center w-full ${open ? 'z-[99]' : 'z-20'}`}
+      className={`relative flex items-center justify-center w-full group/divider ${open ? 'z-[99]' : 'z-20'}`}
       style={{ height: 0 }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => { if (!open) setHovered(false); }}
     >
-      {/* Invisible hit area for easier hovering without affecting layout height */}
-      <div className="absolute inset-x-0 -top-3 h-6 cursor-pointer z-10" onClick={() => setOpen(v => !v)} />
+      {/* Center divider hit area (strictly inside resume container) */}
+      <div
+        className="absolute inset-x-0 -top-3.5 h-7 cursor-pointer z-10"
+        onClick={() => setOpen(v => !v)}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => { if (!open) setHovered(false); }}
+      />
 
       {/* Dashed separator line — always visible */}
-      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-dashed border-gray-200" />
+      <div
+        className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-dashed transition-colors duration-150"
+        style={{
+          borderColor: isPopped ? `${accentColor}80` : '#E5E7EB',
+        }}
+      />
+
+      {/* ── Outside Left-end Quick Add Feature (OUTSIDE the resume container, inline with divider, pops on mouseover) ── */}
+      <div
+        className="absolute top-1/2 z-40 pointer-events-auto flex items-center"
+        style={{
+          left: `-${pageMarginLeft}px`,
+          transform: 'translateX(-100%) translateY(-50%)',
+        }}
+        onMouseEnter={() => setBtnHovered(true)}
+        onMouseLeave={() => setBtnHovered(false)}
+      >
+        {/* Quick Add Button — completely outside the resume container in the workspace */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleAddCustomSection();
+            setBtnHovered(false);
+            setHovered(false);
+            setOpen(false);
+          }}
+          onMouseEnter={() => setBtnHovered(true)}
+          onMouseLeave={() => setBtnHovered(false)}
+          className="flex items-center h-6 rounded-full bg-white border cursor-pointer select-none"
+          style={{
+            width: isPopped ? 'auto' : '24px',
+            paddingLeft: isPopped ? '10px' : '0px',
+            paddingRight: isPopped ? '10px' : '0px',
+            justifyContent: isPopped ? 'flex-start' : 'center',
+            borderColor: isPopped ? accentColor : '#CBD5E1',
+            color: isPopped ? accentColor : '#64748B',
+            boxShadow: isPopped ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 2px rgba(0,0,0,0.05)',
+            transform: isPopped ? 'scale(1.05)' : 'scale(1)',
+            opacity: isPopped ? 1 : 0.75,
+            transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+          }}
+          title="Add section here"
+          aria-label="Add section at this divider"
+        >
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            className="shrink-0 transition-transform duration-200"
+            style={{
+              transform: isPopped ? 'rotate(90deg)' : 'rotate(0deg)',
+            }}
+          >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+
+          {/* Label text that POPS open on mouseover */}
+          <span
+            style={{
+              maxWidth: isPopped ? '100px' : '0px',
+              marginLeft: isPopped ? '6px' : '0px',
+              opacity: isPopped ? 1 : 0,
+              transition: 'all 0.2s ease',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              fontWeight: 700,
+              fontSize: '11px',
+              color: accentColor,
+              display: 'inline-block',
+            }}
+          >
+            Add section
+          </span>
+        </button>
+
+        {/* Subtle connector tick from button to the resume container's left edge */}
+        <div
+          className="h-px border-t border-dashed transition-all duration-200"
+          style={{
+            width: '10px',
+            borderColor: isPopped ? accentColor : '#D1D5DB',
+            opacity: isPopped ? 1 : 0.6,
+          }}
+        />
+      </div>
 
       {/* + trigger button */}
       <button

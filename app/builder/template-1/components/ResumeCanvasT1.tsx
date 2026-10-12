@@ -369,6 +369,8 @@ export default function ResumeCanvasT1({
                         nextSectionLabel="Sidebar Section"
                         onAddSection={() => onOpenAddSection?.(idx - 1, 'sidebar')}
                         onAddNextSection={() => {}}
+                        pageMarginLeft={24 * scale}
+                        accentColor={designSettings.accentColor}
                       />
                     </div>
                   )}
@@ -399,6 +401,8 @@ export default function ResumeCanvasT1({
                       nextSectionLabel={nextLabel}
                       onAddSection={() => openAddSection(idx)}
                       onAddNextSection={() => setActiveSection(nextId)}
+                      pageMarginLeft={28 * scale}
+                      accentColor={designSettings.accentColor}
                     />
                   )}
                 </React.Fragment>
@@ -409,6 +413,8 @@ export default function ResumeCanvasT1({
                 nextSectionLabel="New Section"
                 onAddSection={() => openAddSection(data.mainSections.length - 1)}
                 onAddNextSection={() => openAddSection(data.mainSections.length - 1)}
+                pageMarginLeft={28 * scale}
+                accentColor={designSettings.accentColor}
               />
             )}
             {designSettings.signatureUrl && (

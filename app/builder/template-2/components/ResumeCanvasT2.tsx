@@ -411,13 +411,13 @@ export default function ResumeCanvasT2({
         {/* ── SECTIONS ─────────────────────────────────────────────────────── */}
         <div onClick={e => e.stopPropagation()}>
           {/* Divider after header/summary */}
-          <T2SectionDivider afterIndex={-1} data={data} onChange={onChange} isPreview={isPreviewMode} onAddSection={onOpenAddSection ?? (() => {})} accentColor={designSettings.accentColor} />
+          <T2SectionDivider afterIndex={-1} data={data} onChange={onChange} isPreview={isPreviewMode} onAddSection={onOpenAddSection ?? (() => {})} accentColor={designSettings.accentColor} pageMarginLeft={36 * marginScale} />
 
           {data.sectionOrder.map((id, idx) => (
             <React.Fragment key={id}>
               {renderSection(id, idx)}
               {/* Divider after every section */}
-              <T2SectionDivider afterIndex={idx} data={data} onChange={onChange} isPreview={isPreviewMode} onAddSection={onOpenAddSection ?? (() => {})} accentColor={designSettings.accentColor} />
+              <T2SectionDivider afterIndex={idx} data={data} onChange={onChange} isPreview={isPreviewMode} onAddSection={onOpenAddSection ?? (() => {})} accentColor={designSettings.accentColor} pageMarginLeft={36 * marginScale} />
             </React.Fragment>
           ))}
         </div>

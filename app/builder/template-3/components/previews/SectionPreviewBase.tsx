@@ -3,7 +3,7 @@ import React from 'react';
 
 export function SectionPreview({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full h-full overflow-hidden relative bg-white px-[18px] py-[14px] font-[system-ui,-apple-system,sans-serif] pointer-events-none select-none text-[#1f2937] box-border">
+    <div className="w-full h-full overflow-hidden relative bg-white px-3.5 py-2.5 font-[system-ui,-apple-system,sans-serif] pointer-events-none select-none text-[#1f2937] box-border">
       {children}
     </div>
   );

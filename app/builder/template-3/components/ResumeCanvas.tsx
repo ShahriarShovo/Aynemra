@@ -139,7 +139,8 @@ export default function ResumeCanvas({
 
   const handleAddSectionFromModal = (type: string, title: string) => {
     let id = type;
-    if (type === 'custom' || sectionOrder.includes(type)) {
+    if (type === 'certifications') id = 'certification';
+    if (type === 'custom' || sectionOrder.includes(id)) {
       id = `custom-${nanoid(6)}`;
     }
 
@@ -178,6 +179,13 @@ export default function ResumeCanvas({
       updatedData.additionalExperience = [{ id: nanoid(), company: '', title: '', location: '', datePeriod: '', bullets: [''] }];
     } else if (type === 'additionalSkills' && (!data.additionalSkills || data.additionalSkills.length === 0)) {
       updatedData.additionalSkills = [{ id: nanoid(), label: '', skills: [] }];
+    } else if ((type === 'certification' || type === 'certifications') && (!data.certification || data.certification.length === 0)) {
+      updatedData.certification = [{ id: nanoid(), courseTitle: 'Google Analytics Individual Qualification', institution: 'Google' }];
+    } else if (type === 'projects' && (!data.projects || data.projects.length === 0)) {
+      updatedData.projects = [{ id: nanoid(), name: 'Tesla Model S for Kids', location: 'Remote', datePeriod: '2021 - 2022', outcome: 'Designed battery management system and improved efficiency by 20%.' }];
+    } else if (type === 'additionalPublications') {
+      const pubEntry = { id: nanoid(), company: 'Dublin Globe', url: 'www.dublinglobe.com/101', datePeriod: '2022', articleName: 'Dublin 101', authors: '', description: 'An intro to the startup ecosystem of Dublin.' };
+      updatedData.publications = [...(data.publications || []), pubEntry];
     } else if (type === 'signature' && (!data.signature || data.signature.length === 0)) {
       updatedData.signature = [{
         id: nanoid(), imageUrl: null, fullName: data.header?.name || '',
@@ -413,6 +421,8 @@ export default function ResumeCanvas({
                   nextSectionLabel={nextSectionLabel}
                   onAddSection={() => handleOpenAddSectionModal(idx + 1)}
                   onAddNextSection={() => handleAddSpecificSection(nextSectionId, idx)}
+                  accentColor={ds.themeColor || '#2DC08D'}
+                  pageMarginLeft={40 * scale}
                 />
               )}
             </React.Fragment>
