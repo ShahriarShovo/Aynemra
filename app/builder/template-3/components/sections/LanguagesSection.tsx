@@ -85,8 +85,8 @@ const langs = data.languages || [];
             >
               <div>
                 <div className="flex items-baseline gap-1.5">
-                  <Editable value={l.name} onChange={v => langUp(i, { name: v })} placeholder="Language" className="text-[11px] font-bold text-gray-800" />
-                  <Editable value={l.label} onChange={v => langUp(i, { label: v })} placeholder="Proficiency" className="text-[9px] text-gray-500" />
+                  <Editable value={l.name} onChange={v => langUp(i, { name: v })} placeholder="Language" className="text-[12px] font-bold text-gray-800" />
+                  <Editable value={l.label} onChange={v => langUp(i, { label: v })} placeholder="Proficiency" className="text-[11px] text-gray-500" />
                 </div>
                 <div className="flex gap-[3px] mt-1">
                   {[1, 2, 3, 4, 5].map((lvl) => (

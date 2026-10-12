@@ -127,7 +127,7 @@ export const HeaderSection = ({
                 value={data.header.role}
                 onChange={v => upH({ role: v })}
                 placeholder="The role you are applying for?"
-                className="block text-[11px] text-brand-green mt-0.5"
+                className="block text-[12px] font-medium text-brand-green mt-0.5"
               />
             )}
           </div>
@@ -136,14 +136,14 @@ export const HeaderSection = ({
           <div className="mt-2 flex justify-center items-center gap-2 flex-wrap text-center">
             {metadata.map((item, index) => (
               <React.Fragment key={item.key}>
-                {index > 0 && <span className="text-gray-400 text-[10px]">·</span>}
+                {index > 0 && <span className="text-gray-400 text-[11px]">·</span>}
                 <Editable
                   value={item.value}
                   onChange={v => {
                     const patch = { [item.key]: v } as Partial<ResumeData['header']>;
                     upH(patch);
                   }}
-                  className="text-[10px] text-gray-500"
+                  className="text-[11px] text-gray-600"
                 />
               </React.Fragment>
             ))}

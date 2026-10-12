@@ -242,14 +242,14 @@ export const SkillsSection = ({
               <div className="flex items-center justify-between mb-1">
                 <div className={`flex items-center gap-1 ${skillsRearrangeMode ? 'cursor-move' : ''}`}>
                   {skillsRearrangeMode && <div className="text-gray-400"><Ic.Drag /></div>}
-                  <Editable value={g.label} onChange={v => updateSkillGroup(g.id, { label: v })} className="text-[10px] font-bold text-gray-700 uppercase" placeholder="Group Name" />
+                  <Editable value={g.label} onChange={v => updateSkillGroup(g.id, { label: v })} className="text-[12px] font-bold text-gray-700 uppercase" placeholder="Group Name" />
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5 ml-2">
                 {g.skills.map((s: any, i: number) => (
                   <div
                     key={`${g.id}-${i}`}
-                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] text-gray-600 ${activeEntry === `sk-grp-${g.id}-${i}` ? 'bg-brand-green/20' : 'bg-gray-100'} ${skillsRearrangeMode ? 'cursor-move' : 'cursor-text'}`}
+                    className={`inline-flex items-center gap-1 rounded px-2.5 py-0.5 text-[12px] text-gray-700 ${activeEntry === `sk-grp-${g.id}-${i}` ? 'bg-brand-green/20' : 'bg-gray-100'} ${skillsRearrangeMode ? 'cursor-move' : 'cursor-text'}`}
                     onClick={(e) => { e.stopPropagation(); setActiveEntry(`sk-grp-${g.id}-${i}`); }}
                     draggable={skillsRearrangeMode}
                     onDragStart={e => handleDragStart(e, 'skill', i, g.id)}
@@ -261,7 +261,7 @@ export const SkillsSection = ({
                   </div>
                 ))}
                 {activeSection === 'skills' && !skillsRearrangeMode && (
-                  <button onClick={(e) => { e.stopPropagation(); addSkillEntry(g.id); }} className="inline-flex items-center rounded px-2 py-0.5 text-[10px] text-gray-400 hover:bg-gray-100 transition-colors" title="Add skill to group">+</button>
+                  <button onClick={(e) => { e.stopPropagation(); addSkillEntry(g.id); }} className="inline-flex items-center rounded px-2 py-0.5 text-[11px] text-gray-400 hover:bg-gray-100 transition-colors" title="Add skill to group">+</button>
                 )}
               </div>
             </div>
@@ -272,7 +272,7 @@ export const SkillsSection = ({
           {data.skills.map((s: string, i: number) => (
             <div
               key={i}
-              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[10px] text-gray-600 ${activeEntry === `sk-flat-${i}` ? 'bg-brand-green/20 ring-1 ring-brand-green/30' : 'bg-gray-100'} ${skillsRearrangeMode ? 'cursor-move hover:bg-gray-200 hover:-translate-y-0.5 transition-transform' : 'cursor-text'}`}
+              className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-[12px] text-gray-700 ${activeEntry === `sk-flat-${i}` ? 'bg-brand-green/20 ring-1 ring-brand-green/30' : 'bg-gray-100'} ${skillsRearrangeMode ? 'cursor-move hover:bg-gray-200 hover:-translate-y-0.5 transition-transform' : 'cursor-text'}`}
               onClick={(e) => { e.stopPropagation(); setActiveEntry(`sk-flat-${i}`); }}
               draggable={skillsRearrangeMode}
               onDragStart={e => handleDragStart(e, 'skill', i)}

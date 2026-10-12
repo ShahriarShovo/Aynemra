@@ -339,7 +339,7 @@ export default function ResumeCanvas({
 
   const ds: DesignSettings = designSettings || defaultDesignSettings;
   const scale = (ds.pageMargins || 3) / 3;
-  const secSpacingMap: Record<number, string> = { 1: '8px', 2: '12px', 3: '16px', 4: '24px', 5: '32px' };
+  const secSpacingMap: Record<number, string> = { 1: '6px', 2: '10px', 3: '14px', 4: '20px', 5: '28px' };
 
   return (
     <div
@@ -359,18 +359,19 @@ export default function ResumeCanvas({
         '--theme-color-10': `${ds.themeColor || '#2DC08D'}1a`,
         '--theme-color-30': `${ds.themeColor || '#2DC08D'}4d`,
         '--theme-color-60': `${ds.themeColor || '#2DC08D'}99`,
-        '--section-spacing': secSpacingMap[ds.sectionSpacing] || '16px',
+        '--section-spacing': secSpacingMap[ds.sectionSpacing] || '14px',
         '--font-scale': ds.fontSize === 1 ? '0.9' : ds.fontSize === 3 ? '1.1' : '1',
       } as React.CSSProperties}
     >
       <style>{`
         .active-section-style { box-shadow: 0 0 0 1px rgba(45, 192, 141, 0.2), 0 4px 15px rgba(0,0,0,0.03); }
-        .canvas-container .text-\\[9px\\] { font-size: calc(9px * var(--font-scale)) !important; }
-        .canvas-container .text-\\[10px\\] { font-size: calc(10px * var(--font-scale)) !important; }
-        .canvas-container .text-\\[11px\\] { font-size: calc(11px * var(--font-scale)) !important; }
-        .canvas-container .text-\\[12px\\] { font-size: calc(12px * var(--font-scale)) !important; }
+        .canvas-container .sec-head-title,
         .canvas-container .text-\\[13px\\] { font-size: calc(13px * var(--font-scale)) !important; }
         .canvas-container .text-\\[14px\\] { font-size: calc(14px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[9px\\] { font-size: calc(10px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[10px\\] { font-size: calc(12px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[11px\\] { font-size: calc(12px * var(--font-scale)) !important; }
+        .canvas-container .text-\\[12px\\] { font-size: calc(12px * var(--font-scale)) !important; }
         .canvas-container .text-\\[18px\\] { font-size: calc(18px * var(--font-scale)) !important; }
         .canvas-container .text-\\[22px\\] { font-size: calc(22px * var(--font-scale)) !important; }
         .canvas-container .sec-wrapper {
@@ -391,13 +392,16 @@ export default function ResumeCanvas({
         .canvas-container .hover\\:bg-brand-green-hover:hover { background-color: var(--theme-color-60) !important; }
         .canvas-container .hover\\:bg-green-50:hover { background-color: var(--theme-color-10) !important; }
         .canvas-container .hover\\:text-brand-green:hover { color: var(--theme-color) !important; }
-        ${ds.lineHeight !== 2 ? `.canvas-container p, .canvas-container span, .canvas-container [contenteditable] { line-height: ${ds.lineHeight === 1 ? '1.3' : '1.7'} !important; }` : ''}
+        .canvas-container p,
+        .canvas-container [contenteditable] {
+          line-height: ${ds.lineHeight === 1 ? '1.3' : ds.lineHeight === 3 ? '1.65' : '1.45'} !important;
+        }
       `}</style>
       <div
         className="flex-1 w-full relative"
         style={{
-          paddingTop: `${48 * scale}px`,
-          paddingBottom: `${32 * scale}px`,
+          paddingTop: `${40 * scale}px`,
+          paddingBottom: `${28 * scale}px`,
           paddingLeft: `${40 * scale}px`,
           paddingRight: `${40 * scale}px`,
         }}

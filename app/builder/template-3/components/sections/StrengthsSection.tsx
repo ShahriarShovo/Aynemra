@@ -91,8 +91,8 @@ const strs = data.strengths || [];
                   <span className="text-[8px] text-gray-800 font-bold">✓</span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <Editable value={st.label} onChange={v => strUp(i, { label: v })} placeholder="Strength Name" className="text-[10px] font-bold text-gray-800 block" />
-                  <Editable value={st.description} onChange={v => strUp(i, { description: v })} multiline placeholder="Description" className="text-[8px] text-gray-500 leading-[1.3] mt-[2px] block" />
+                  <Editable value={st.label} onChange={v => strUp(i, { label: v })} placeholder="Strength Name" className="text-[12px] font-bold text-gray-800 block" />
+                  <Editable value={st.description} onChange={v => strUp(i, { description: v })} multiline placeholder="Description" className="text-[10px] text-gray-500 leading-[1.3] mt-[2px] block" />
                 </div>
               </div>
             </Entry>

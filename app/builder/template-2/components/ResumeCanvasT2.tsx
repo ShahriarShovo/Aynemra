@@ -232,14 +232,16 @@ export default function ResumeCanvasT2({
         }
 
         /* Font scaling — attribute selectors avoid escaping headaches */
-        .t2-canvas-container [class~="text-[7px]"]    { font-size: calc(7px    * var(--t2-fs-mult)) !important; }
-        .t2-canvas-container [class~="text-[8px]"]    { font-size: calc(8px    * var(--t2-fs-mult)) !important; }
-        .t2-canvas-container [class~="text-[9px]"]    { font-size: calc(9px    * var(--t2-fs-mult)) !important; }
-        .t2-canvas-container [class~="text-[10px]"]   { font-size: calc(10px   * var(--t2-fs-mult)) !important; }
-        .t2-canvas-container [class~="text-[10.5px]"] { font-size: calc(10.5px * var(--t2-fs-mult)) !important; }
-        .t2-canvas-container [class~="text-[11px]"]   { font-size: calc(11px   * var(--t2-fs-mult)) !important; }
-        .t2-canvas-container [class~="text-[12px]"]   { font-size: calc(12px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container .t2-sec-head-text,
         .t2-canvas-container [class~="text-[13px]"]   { font-size: calc(13px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[14px]"]   { font-size: calc(14px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[7px]"]    { font-size: calc(8px    * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[8px]"]    { font-size: calc(9px    * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[9px]"]    { font-size: calc(10px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[10px]"]   { font-size: calc(12px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[10.5px]"] { font-size: calc(12px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[11px]"]   { font-size: calc(12px   * var(--t2-fs-mult)) !important; }
+        .t2-canvas-container [class~="text-[12px]"]   { font-size: calc(12px   * var(--t2-fs-mult)) !important; }
         .t2-canvas-container [class~="text-[28px]"]   { font-size: calc(28px   * var(--t2-fs-mult)) !important; }
 
         /* Accent theming */

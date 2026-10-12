@@ -126,7 +126,7 @@ export default function T2SectionDivider({ afterIndex, data, onChange, isPreview
             color: isPopped ? accentColor : '#64748B',
             boxShadow: isPopped ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 2px rgba(0,0,0,0.05)',
             transform: isPopped ? 'scale(1.05)' : 'scale(1)',
-            opacity: isPopped ? 1 : 0.75,
+            opacity: isPopped ? 1 : 0.35,
             transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
           }}
           title="Add section here"
@@ -174,7 +174,7 @@ export default function T2SectionDivider({ afterIndex, data, onChange, isPreview
           style={{
             width: '10px',
             borderColor: isPopped ? accentColor : '#D1D5DB',
-            opacity: isPopped ? 1 : 0.6,
+            opacity: isPopped ? 1 : 0.3,
           }}
         />
       </div>

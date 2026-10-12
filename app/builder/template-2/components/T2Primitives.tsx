@@ -67,9 +67,9 @@ export function T2SectionHead({ label, onChange, isPreview }: {
   return (
     <div className="t2-sec-head border border-black mb-2.5 py-1.5 text-center" data-page-breakable>
       {isPreview
-        ? <h3 className="t2-sec-head-text text-[11px] font-black text-black tracking-wider uppercase">{label}</h3>
+        ? <h3 className="t2-sec-head-text text-[13px] font-black text-black tracking-wider uppercase">{label}</h3>
         : <Ed7 value={label} onChange={onChange} placeholder="SECTION TITLE"
-            className="t2-sec-head-text text-[11px] font-black text-black tracking-wider uppercase" />
+            className="t2-sec-head-text text-[13px] font-black text-black tracking-wider uppercase" />
       }
     </div>
   );

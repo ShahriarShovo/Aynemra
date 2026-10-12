@@ -364,13 +364,13 @@ export default function Template1BuilderPage() {
 
         {/* ── Scrollable canvas area ── */}
         <main 
-          className="flex-1 overflow-y-auto py-8 px-4 flex flex-col items-center"
+          className="flex-1 overflow-y-auto py-8 px-16 flex flex-col items-center"
           ref={containerRef as React.RefObject<HTMLDivElement>}
           {...panHandlers}
           style={{ cursor: mode === 'pan' ? (isPanning ? 'grabbing' : 'grab') : 'default' }}
         >
           <div 
-            className={`t1-canvas-wrapper w-full max-w-[794px] ${isExporting ? 'pointer-events-none' : ''}`}
+            className={`t1-canvas-wrapper w-full max-w-[794px] overflow-visible ${isExporting ? 'pointer-events-none' : ''}`}
             style={{ transform: `scale(${zoom})`, transformOrigin: 'top center', transition: isPanning ? 'none' : 'transform 0.2s' }}
           >
             <ResumeCanvasT1
