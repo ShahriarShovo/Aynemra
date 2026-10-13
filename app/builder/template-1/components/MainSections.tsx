@@ -428,7 +428,7 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
                     )}
                   </label>
                   <div className="flex flex-col min-w-0 mt-0.5">
-                    <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j===i ? {...x, title:v} : x))} placeholder="Title" className="text-[10px] font-bold text-gray-500 block leading-tight" />
+                    <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j===i ? {...x, title:v} : x))} placeholder="Title" className="text-[10px] font-bold text-gray-800 block" />
                     <EdLight value={en.subtitle || ''} onChange={v => upEntries(section.entries.map((x, j) => j===i ? {...x, subtitle:v} : x))} placeholder="Author(s)" className="text-[9px] text-gray-400 block leading-tight mt-[1px]" />
                   </div>
                 </div>

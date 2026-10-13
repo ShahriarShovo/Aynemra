@@ -123,15 +123,20 @@ interface Props {
   designSettings: T2DesignSettings;
   isPreviewMode?: boolean;
   onOpenAddSection?: (afterIdx: number) => void;
+  isDragActive?: boolean;
+  onDropSection?: (payload: { type: string; label: string }, afterIdx?: number | null) => void;
 }
 
 // ─── Main Canvas ───────────────────────────────────────────────────────────────
 export default function ResumeCanvasT2({
-  data, onChange, designSettings, isPreviewMode = false, onOpenAddSection
+  data, onChange, designSettings, isPreviewMode = false, onOpenAddSection,
+  isDragActive = false, onDropSection,
 }: Props) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [activeEntry,   setActiveEntry]   = useState<string | null>(null);
   const [showHdrSettings, setShowHdrSettings] = useState(false);
+  const [isCanvasDropOver, setIsCanvasDropOver] = useState(false);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
 
   const { fontFamily, fontSize, pageMargins, sectionSpacing, lineHeight, accentColor } = designSettings;
@@ -298,14 +303,58 @@ export default function ResumeCanvasT2({
           All scaling happens in a parent wrapper (see editor/preview).
       ────────────────────────────────────────────────────────────── */}
       <div
-        className="t2-canvas-container bg-white shadow-xl relative"
+        ref={canvasRef}
+        className="t2-canvas-container bg-white shadow-xl relative transition-all"
         style={{
           width: A4_W,
           minHeight: A4_H,
           fontFamily: `"${fontFamily}", sans-serif`,
         }}
         onClick={() => { setActiveSection(null); setActiveEntry(null); }}
+        onDragOver={(e) => {
+          if (!isDragActive || !e.dataTransfer.types.includes('application/x-t1-section')) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+          if (!isCanvasDropOver) setIsCanvasDropOver(true);
+        }}
+        onDragLeave={(e) => {
+          if (canvasRef.current && !canvasRef.current.contains(e.relatedTarget as Node)) {
+            setIsCanvasDropOver(false);
+          }
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsCanvasDropOver(false);
+          const raw = e.dataTransfer.getData('application/x-t1-section');
+          if (!raw) return;
+          try {
+            const payload = JSON.parse(raw);
+            onDropSection?.(payload, null);
+          } catch {}
+        }}
       >
+        {/* Canvas Drop Overlay */}
+        {isDragActive && !isPreviewMode && (
+          <div
+            className={`absolute inset-0 pointer-events-none transition-all duration-150 z-30 ${
+              isCanvasDropOver
+                ? 'border-2 border-dashed bg-emerald-500/10'
+                : 'border border-dashed border-gray-300'
+            }`}
+            style={isCanvasDropOver ? { borderColor: accentColor, backgroundColor: `${accentColor}15` } : {}}
+          >
+            {isCanvasDropOver && (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span
+                  className="px-3 py-1.5 rounded-full text-white text-[11px] font-bold shadow-lg"
+                  style={{ backgroundColor: accentColor }}
+                >
+                  Drop to add section to résumé
+                </span>
+              </div>
+            )}
+          </div>
+        )}
         <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
 
         <div style={{ padding: `${32 * marginScale}px ${36 * marginScale}px` }}>
@@ -413,13 +462,33 @@ export default function ResumeCanvasT2({
         {/* ── SECTIONS ─────────────────────────────────────────────────────── */}
         <div onClick={e => e.stopPropagation()}>
           {/* Divider after header/summary */}
-          <T2SectionDivider afterIndex={-1} data={data} onChange={onChange} isPreview={isPreviewMode} onAddSection={onOpenAddSection ?? (() => {})} accentColor={designSettings.accentColor} pageMarginLeft={36 * marginScale} />
+          <T2SectionDivider
+            afterIndex={-1}
+            data={data}
+            onChange={onChange}
+            isPreview={isPreviewMode}
+            onAddSection={onOpenAddSection ?? (() => {})}
+            accentColor={designSettings.accentColor}
+            pageMarginLeft={36 * marginScale}
+            isDragActive={isDragActive}
+            onDropHere={(payload) => onDropSection?.(payload, -1)}
+          />
 
           {data.sectionOrder.map((id, idx) => (
             <React.Fragment key={id}>
               {renderSection(id, idx)}
               {/* Divider after every section */}
-              <T2SectionDivider afterIndex={idx} data={data} onChange={onChange} isPreview={isPreviewMode} onAddSection={onOpenAddSection ?? (() => {})} accentColor={designSettings.accentColor} pageMarginLeft={36 * marginScale} />
+              <T2SectionDivider
+                afterIndex={idx}
+                data={data}
+                onChange={onChange}
+                isPreview={isPreviewMode}
+                onAddSection={onOpenAddSection ?? (() => {})}
+                accentColor={designSettings.accentColor}
+                pageMarginLeft={36 * marginScale}
+                isDragActive={isDragActive}
+                onDropHere={(payload) => onDropSection?.(payload, idx)}
+              />
             </React.Fragment>
           ))}
         </div>

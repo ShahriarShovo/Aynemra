@@ -15,6 +15,7 @@ import PreviewModalT2 from './components/PreviewModalT2';
 import RearrangeModalT2 from './components/RearrangeModalT2';
 import ResetConfirmModal from '../template-3/components/modals/ResetConfirmModal';
 import AddSectionModalT2 from './components/AddSectionModalT2';
+import SectionsPanelSidebar from '../template-1/components/SectionsPanelSidebar';
 import { nanoid } from 'nanoid';
 import { T2ResumeData, T2DesignSettings } from './types';
 import { defaultT2Data, defaultT2DesignSettings } from './defaults';
@@ -223,6 +224,25 @@ export default function Template7BuilderPage() {
   const [isExporting, setIsExporting] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [showResetModal, setShowResetModal] = useState(false);
+  const [isDragActive, setIsDragActive] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    const onDragStart = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes('application/x-t1-section')) {
+        setIsDragActive(true);
+      }
+    };
+    const onDragEnd = () => setIsDragActive(false);
+    window.addEventListener('dragstart', onDragStart);
+    window.addEventListener('dragend', onDragEnd);
+    window.addEventListener('drop', onDragEnd);
+    return () => {
+      window.removeEventListener('dragstart', onDragStart);
+      window.removeEventListener('dragend', onDragEnd);
+      window.removeEventListener('drop', onDragEnd);
+    };
+  }, []);
 
   const handleReset = useCallback(() => {
     localStorage.removeItem('t2-resume-data');
@@ -263,14 +283,15 @@ export default function Template7BuilderPage() {
     setShowAddSection(true);
   }, []);
 
-  const handleAddFromModal = useCallback((type: string, title: string) => {
+  const handleAddFromModal = useCallback((type: string, title: string, afterIdxOverride?: number | null) => {
     const id = `custom-${type}-${nanoid(5)}`;
     const preset = PRESETS[type] ?? PRESETS.custom;
+    const effectiveAfterIdx = afterIdxOverride !== undefined ? afterIdxOverride : insertAfterIdx;
 
     setAppState(prevAppState => {
       const prev = prevAppState.data;
       const nextOrder = [...prev.sectionOrder];
-      const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : nextOrder.length;
+      const insertAt = effectiveAfterIdx !== null ? effectiveAfterIdx + 1 : nextOrder.length;
       nextOrder.splice(insertAt, 0, id);
 
       return {
@@ -284,7 +305,17 @@ export default function Template7BuilderPage() {
       };
     });
     setShowAddSection(false);
+    setInsertAfterIdx(null);
   }, [insertAfterIdx, setAppState]);
+
+  const handleDropSection = useCallback((
+    payload: { type: string; label: string },
+    afterIdx?: number | null
+  ) => {
+    setIsDragActive(false);
+    handleAddFromModal(payload.type, payload.label, afterIdx);
+    showMsg(`✓ Added "${payload.label}" section`);
+  }, [handleAddFromModal, showMsg]);
 
   const handleAddCustom = useCallback((fields: CustomSectionFields) => {
     const id = `custom-${nanoid(5)}`;
@@ -332,7 +363,7 @@ export default function Template7BuilderPage() {
       />
 
       {/* Main row — each column independently scrolls */}
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 min-h-0 overflow-hidden">
         {/* Design sidebar — scrolls independently */}
         {showDesign && (
           <aside className="h-full overflow-y-auto shrink-0">
@@ -345,9 +376,26 @@ export default function Template7BuilderPage() {
           </aside>
         )}
 
-        {/* Canvas area — scrolls independently */}
+        {/* ── Left Custom Section Sidebar ── */}
+        <SectionsPanelSidebar
+          accentColor={design.accentColor}
+          usedSectionLabels={data.sectionOrder.map(id => data.sectionLabels?.[id] || id)}
+          onAdd={(type, title) => handleAddFromModal(type, title)}
+          onDragStateChange={setIsDragActive}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed(v => !v)}
+          targetInfo={
+            insertAfterIdx !== null ? {
+              column: 'main',
+              sectionLabel: data.sectionOrder[insertAfterIdx] ? (data.sectionLabels?.[data.sectionOrder[insertAfterIdx]] || data.sectionOrder[insertAfterIdx]) : undefined,
+            } : null
+          }
+          onClearTarget={() => setInsertAfterIdx(null)}
+        />
+
+        {/* Canvas area — scrolls independently, shifted right to use empty space */}
         <main 
-          className="flex-1 overflow-y-auto py-8 px-4 flex justify-center"
+          className="flex-1 overflow-y-auto py-8 px-6 sm:px-10 flex justify-center"
           ref={containerRef as React.RefObject<HTMLDivElement>}
           {...panHandlers}
           style={{ cursor: mode === 'pan' ? (isPanning ? 'grabbing' : 'grab') : 'default' }}
@@ -364,6 +412,8 @@ export default function Template7BuilderPage() {
                   designSettings={design}
                   isPreviewMode={isExporting}
                   onOpenAddSection={handleOpenAddSection}
+                  isDragActive={isDragActive}
+                  onDropSection={handleDropSection}
                 />
             </div>
           </div>

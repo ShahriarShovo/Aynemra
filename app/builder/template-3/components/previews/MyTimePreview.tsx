@@ -20,8 +20,9 @@ export function MyTimePreview() {
   const cy = 50;
   const R = 23;              // arc radius (centerline)
   const strokeW = 13;        // arc thickness
-  const C = 2 * Math.PI * R;
-  const len = C / count;
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const C = round(2 * Math.PI * R);
+  const len = round(C / count);
   const gap = 2.5;           // gap between segments
   const labelRadius = 40;    // distance from center to letter dot
 
@@ -53,10 +54,10 @@ export function MyTimePreview() {
         >
           {items.map((_, i) => {
             const angleRad = (i + 0.5) * ((2 * Math.PI) / count) - Math.PI / 2;
-            const lx = cx + labelRadius * Math.cos(angleRad);
-            const ly = cy + labelRadius * Math.sin(angleRad);
-            const lineX1 = cx + (R + strokeW / 2 + 1) * Math.cos(angleRad);
-            const lineY1 = cy + (R + strokeW / 2 + 1) * Math.sin(angleRad);
+            const lx = round(cx + labelRadius * Math.cos(angleRad));
+            const ly = round(cy + labelRadius * Math.sin(angleRad));
+            const lineX1 = round(cx + (R + strokeW / 2 + 1) * Math.cos(angleRad));
+            const lineY1 = round(cy + (R + strokeW / 2 + 1) * Math.sin(angleRad));
 
             return (
               <g key={i}>
@@ -67,8 +68,8 @@ export function MyTimePreview() {
                   fill="none"
                   stroke="#6b7280"
                   strokeWidth={strokeW}
-                  strokeDasharray={`${Math.max(0, len - gap)} ${C}`}
-                  strokeDashoffset={-(i * len)}
+                  strokeDasharray={`${round(Math.max(0, len - gap))} ${C}`}
+                  strokeDashoffset={-round(i * len)}
                   transform={`rotate(-90 ${cx} ${cy})`}
                 />
                 <line

@@ -11,11 +11,13 @@ import ShareModal from '../template-3/components/modals/ShareModal';
 import CanvasToolbar from '../template-3/components/ui/CanvasToolbar';
 import { useZoomPan } from '../template-3/hooks/useZoomPan';
 import AddSectionModalT1 from './components/AddSectionModalT1';
+import SectionsPanelSidebar from './components/SectionsPanelSidebar';
 import PreviewModalT1 from './components/PreviewModalT1';
 import RearrangeModalT1 from './components/RearrangeModalT1';
 import ResumeCanvasT1 from './components/ResumeCanvasT1';
 import ResetConfirmModal from '../template-3/components/modals/ResetConfirmModal';
 import SignatureModal from '../components/SignatureModal';
+
 import { T1ResumeData, T1DesignSettings, CustomSection, CustomSectionEntry } from './types';
 import { defaultT1Data, defaultT1DesignSettings } from './defaults';
 import { DesignSettings } from '../template-3/types';
@@ -245,6 +247,26 @@ export default function Template1BuilderPage() {
   const [showSignatureModal, setShowSignatureModal] = useState(false);
   const [pendingSignatureType, setPendingSignatureType] = useState<string | null>(null);
   const [signaturePageCount, setSignaturePageCount] = useState(1);
+  const [isDragActive, setIsDragActive] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    const onDragStart = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes('application/x-t1-section')) {
+        setIsDragActive(true);
+      }
+    };
+    const onDragEnd = () => setIsDragActive(false);
+    window.addEventListener('dragstart', onDragStart);
+    window.addEventListener('dragend', onDragEnd);
+    window.addEventListener('drop', onDragEnd);
+    return () => {
+      window.removeEventListener('dragstart', onDragStart);
+      window.removeEventListener('dragend', onDragEnd);
+      window.removeEventListener('drop', onDragEnd);
+    };
+  }, []);
+
 
   useEffect(() => {
     if (!status) return;
@@ -254,7 +276,15 @@ export default function Template1BuilderPage() {
 
   const showMsg = useCallback((msg: string) => setStatus(msg), []);
 
-  const handleAddFromModal = useCallback((type: string, title: string) => {
+  const handleAddFromModal = useCallback((
+    type: string,
+    title: string,
+    targetOverride?: 'main' | 'sidebar',
+    afterIdxOverride?: number | null
+  ) => {
+    const effectiveTarget = targetOverride ?? addSectionTarget;
+    const effectiveAfterIdx = afterIdxOverride !== undefined ? afterIdxOverride : insertAfterIdx;
+
     if (type === 'signature') {
       setShowAddSection(false);
       setPendingSignatureType(type);
@@ -283,14 +313,14 @@ export default function Template1BuilderPage() {
         sectionLabels: { ...prev.sectionLabels, [id]: title },
       };
 
-      if (addSectionTarget === 'main') {
+      if (effectiveTarget === 'main') {
         const next = [...prev.mainSections];
-        const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
+        const insertAt = effectiveAfterIdx !== null ? effectiveAfterIdx + 1 : next.length;
         next.splice(insertAt, 0, id);
         updates.mainSections = next;
       } else {
         const next = [...(prev.sidebarSections || [])];
-        const insertAt = insertAfterIdx !== null ? insertAfterIdx + 1 : next.length;
+        const insertAt = effectiveAfterIdx !== null ? effectiveAfterIdx + 1 : next.length;
         next.splice(insertAt, 0, id);
         updates.sidebarSections = next;
       }
@@ -306,13 +336,25 @@ export default function Template1BuilderPage() {
     });
 
     setShowAddSection(false);
+    setInsertAfterIdx(null);
   }, [insertAfterIdx, addSectionTarget]);
+
+  const handleDropSection = useCallback((
+    payload: { type: string; label: string },
+    target: 'main' | 'sidebar',
+    afterIdx?: number | null
+  ) => {
+    setIsDragActive(false);
+    handleAddFromModal(payload.type, payload.label, target, afterIdx);
+    showMsg(`✓ Added "${payload.label}" to ${target === 'main' ? 'Main' : 'Sidebar'} column`);
+  }, [handleAddFromModal, showMsg]);
 
   const handleOpenAddSection = useCallback((afterIdx: number, target: 'main' | 'sidebar' = 'main') => {
     setInsertAfterIdx(afterIdx);
     setAddSectionTarget(target);
-    setShowAddSection(true);
-  }, []);
+    setIsSidebarCollapsed(false);
+    showMsg(`Targeting ${target === 'main' ? 'Main' : 'Sidebar'} column — click + Add or drag a card`);
+  }, [showMsg]);
 
   // ─── PDF export ───────────────────────────────────────────────────────────
   const handleDownload = useCallback(async () => {
@@ -340,6 +382,8 @@ export default function Template1BuilderPage() {
     }
   }, [showMsg, design.showBranding]);
 
+
+
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-[#F5F5F5]">
       {/* ── Same navbar as ATS ── */}
@@ -362,9 +406,33 @@ export default function Template1BuilderPage() {
           onChange={patch => setAppState(prev => ({ ...prev, design: applyAtsPatch(patch, prev.design) }))}
         />
 
-        {/* ── Scrollable canvas area ── */}
+
+
+        {/* ── Left Custom Section Sidebar (Always available on the left) ── */}
+        <SectionsPanelSidebar
+          accentColor={design.accentColor}
+          usedSectionLabels={[
+            ...data.mainSections.map(id => data.sectionLabels?.[id] || id),
+            ...(data.sidebarSections || []).map(id => data.sectionLabels?.[id] || id),
+          ]}
+          onAdd={(type, title) => handleAddFromModal(type, title)}
+          onDragStateChange={setIsDragActive}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed(v => !v)}
+          targetInfo={
+            insertAfterIdx !== null ? {
+              column: addSectionTarget,
+              sectionLabel: addSectionTarget === 'main'
+                ? (data.mainSections[insertAfterIdx] ? (data.sectionLabels?.[data.mainSections[insertAfterIdx]] || data.mainSections[insertAfterIdx]) : undefined)
+                : (data.sidebarSections?.[insertAfterIdx] ? (data.sectionLabels?.[data.sidebarSections[insertAfterIdx]] || data.sidebarSections[insertAfterIdx]) : undefined),
+            } : null
+          }
+          onClearTarget={() => setInsertAfterIdx(null)}
+        />
+
+        {/* ── Scrollable canvas area — shifted right to use empty space ── */}
         <main 
-          className="flex-1 overflow-y-auto py-8 px-16 flex flex-col items-center"
+          className="flex-1 overflow-y-auto py-8 px-6 sm:px-10 flex flex-col items-center"
           ref={containerRef as React.RefObject<HTMLDivElement>}
           {...panHandlers}
           style={{ cursor: mode === 'pan' ? (isPanning ? 'grabbing' : 'grab') : 'default' }}
@@ -380,6 +448,8 @@ export default function Template1BuilderPage() {
               isPreviewMode={false}
               onOpenAddSection={handleOpenAddSection}
               newAddedSectionId={newAddedSectionId}
+              isDragActive={isDragActive}
+              onDropSection={handleDropSection}
             />
           </div>
           {/* Footer lives inside the scroll area so it doesn't take viewport height */}

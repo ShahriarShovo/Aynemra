@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useHistory } from './hooks/useHistory';
 import BuilderNavbar from './components/ui/BuilderNavbar';
 import ResumeCanvas from './components/ResumeCanvas';
@@ -13,13 +13,13 @@ import CanvasToolbar from './components/ui/CanvasToolbar';
 import { useZoomPan } from './hooks/useZoomPan';
 import DesignSidebar from './components/ui/DesignSidebar';
 import ResetConfirmModal from './components/modals/ResetConfirmModal';
-import CustomSectionConfigModal from './components/modals/CustomSectionConfigModal';
-import PagedView from './components/ui/PagedView';
 import { ResumeData, Section, DesignSettings } from './types';
-import { defaultResumeData, defaultSections, } from './defaults';
+import { defaultResumeData, defaultSections } from './defaults';
 import { A4_W } from './a4';
 import { waitForLayout } from './waitForLayout';
 import { preparePagedResume } from './preparePagedResume';
+import SectionsPanelSidebar from '../template-1/components/SectionsPanelSidebar';
+import { nanoid } from 'nanoid';
 
 const defaultDesignSettings: DesignSettings = {
   pageMargins: 3,
@@ -54,28 +54,52 @@ export default function BuilderPage() {
   const [isAtsMode, setIsAtsMode] = useState(true);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [showResetModal, setShowResetModal] = useState(false);
+  const [isDragActive, setIsDragActive] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    const onDragStart = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes('application/x-t1-section')) {
+        setIsDragActive(true);
+      }
+    };
+    const onDragEnd = () => setIsDragActive(false);
+    window.addEventListener('dragstart', onDragStart);
+    window.addEventListener('dragend', onDragEnd);
+    window.addEventListener('drop', onDragEnd);
+    return () => {
+      window.removeEventListener('dragstart', onDragStart);
+      window.removeEventListener('dragend', onDragEnd);
+      window.removeEventListener('drop', onDragEnd);
+    };
+  }, []);
 
   useEffect(() => {
     let savedData = defaultResumeData;
     let savedSections = defaultSections;
     let savedDesign = defaultDesignSettings;
-    
-    const d = localStorage.getItem('t3-resume-data');
-    if (d) try { savedData = JSON.parse(d); } catch (e) {}
 
-    const s = localStorage.getItem('t3-sections');
-    if (s) try { savedSections = JSON.parse(s); } catch (e) {}
+    try {
+      const d = localStorage.getItem('t3-resume-data');
+      if (d) savedData = JSON.parse(d);
 
-    const ds = localStorage.getItem('t3-design-settings');
-    if (ds) try { savedDesign = JSON.parse(ds); } catch (e) {}
-    
+      const s = localStorage.getItem('t3-sections');
+      if (s) savedSections = JSON.parse(s);
+
+      const ds = localStorage.getItem('t3-design-settings');
+      if (ds) savedDesign = JSON.parse(ds);
+    } catch {
+      // ignore malformed stored data and keep defaults
+    }
+
     history.reset({
       resumeData: savedData,
       sections: savedSections,
       designSettings: savedDesign,
     });
-    
-    setIsLoaded(true);
+
+    const timer = window.setTimeout(() => setIsLoaded(true), 0);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -123,26 +147,19 @@ export default function BuilderPage() {
 
   const handleSectionsChange = useCallback((newOrder: string[]) => {
     setAppState(prev => {
+      const customLabels = new Map((prev.resumeData.customSections || []).map(section => [section.id, section.label]));
       const map = new Map(prev.sections.map(section => [section.id, section]));
-      return { ...prev, sections: newOrder.map(id => map.get(id) ?? { id, label: id }) };
+
+      return {
+        ...prev,
+        sections: newOrder.map(id => {
+          const existing = map.get(id);
+          if (existing) return existing;
+          return { id, label: customLabels.get(id) || id };
+        }),
+      };
     });
   }, [setAppState]);
-
-  const handleFixResume = useCallback(() => {
-    setIsAtsMode(true);
-    setActiveSection('summary');
-    showStatus('ATS-friendly summary mode enabled.');
-  }, [showStatus]);
-
-  const handleCheckTailor = useCallback(() => {
-    setActiveSection('summary');
-    showStatus('Review the summary against the role description.');
-  }, [showStatus]);
-
-  const handleTemplates = useCallback(() => {
-    setIsAtsMode(true);
-    showStatus('Classic ATS template is active.');
-  }, [showStatus]);
 
   const handleDesign = useCallback(() => {
     const nextState = !showDesignSidebar;
@@ -237,17 +254,121 @@ export default function BuilderPage() {
     return () => { cancelled = true; };
   }, [exportRequested, isExportingPdf, showStatus, designSettings.showBranding]);
 
-  const handleShareLink = useCallback(() => {
-    showStatus('A shareable resume link can be created here.');
-  }, [showStatus]);
-
-  const handleShare = useCallback(() => {
-    showStatus('Share options are available for your next export.');
-  }, [showStatus]);
-
   const handlePremium = useCallback(() => {
     showStatus('Premium upgrades are available in the next release.');
   }, [showStatus]);
+
+  const handleAddFromModal = useCallback((type: string, title: string, afterIdx?: number | null) => {
+    let id = type;
+    if (type === 'certifications') id = 'certification';
+
+    const currentOrder = sections.map(s => s.id);
+    const shouldSkipDuplicate = type !== 'custom' && currentOrder.includes(id);
+    if (shouldSkipDuplicate) {
+      return false;
+    }
+
+    const customId = type === 'custom' ? `custom-${nanoid(6)}` : null;
+    const generatedId = customId ?? id;
+
+    setAppState(prev => {
+      const currentOrder = prev.sections.map(s => s.id);
+      const nextId = type === 'custom' ? customId ?? `custom-${nanoid(6)}` : currentOrder.includes(id) ? `custom-${nanoid(6)}` : id;
+      const insertAt = afterIdx !== null && afterIdx !== undefined ? afterIdx + 1 : currentOrder.length;
+      const nextOrder = [...currentOrder];
+      nextOrder.splice(insertAt, 0, nextId);
+
+      const updatedData: ResumeData = { ...prev.resumeData };
+      if (type === 'languages' && (!updatedData.languages || updatedData.languages.length === 0)) {
+        updatedData.languages = [{ id: nanoid(), name: '', level: 5, label: 'Proficient' }];
+      } else if (type === 'strengths' && (!updatedData.strengths || updatedData.strengths.length === 0)) {
+        updatedData.strengths = [{ id: nanoid(), label: '', description: '' }];
+      } else if (type === 'industryExpertise' && (!updatedData.industryExpertise || updatedData.industryExpertise.length === 0)) {
+        updatedData.industryExpertise = [{ id: nanoid(), label: '', level: 0.5 }];
+      } else if (type === 'volunteering' && (!updatedData.volunteering || updatedData.volunteering.length === 0)) {
+        updatedData.volunteering = [{ id: nanoid(), organization: '', title: '', datePeriod: '', description: '' }];
+      } else if (type === 'interests' && (!updatedData.interests || updatedData.interests.length === 0)) {
+        updatedData.interests = [{ id: nanoid(), icon: '♥', text: '' }];
+      } else if (type === 'myTime' && (!updatedData.myTime || updatedData.myTime.length === 0)) {
+        updatedData.myTime = Array.from({ length: 6 }).map(() => ({ id: nanoid(), label: '' }));
+      } else if (type === 'findMeOnline' && (!updatedData.socialNetworks || updatedData.socialNetworks.length === 0)) {
+        updatedData.socialNetworks = [{ id: nanoid(), networkId: 'linkedin', name: 'LinkedIn', username: '' }];
+      } else if (type === 'awards' && (!updatedData.awards || updatedData.awards.length === 0)) {
+        updatedData.awards = [{ id: nanoid(), title: '', issuer: '', date: '' }];
+      } else if (type === 'references' && (!updatedData.references || updatedData.references.length === 0)) {
+        updatedData.references = [{ id: nanoid(), name: '', company: '', phone: '', email: '' }];
+        updatedData.referencesSettings = { showContact: true };
+      } else if (type === 'myLifePhilosophy' && (!updatedData.myLifePhilosophy || updatedData.myLifePhilosophy.length === 0)) {
+        updatedData.myLifePhilosophy = [{ id: nanoid(), quote: '', author: '' }];
+      } else if (type === 'publications' && (!updatedData.publications || updatedData.publications.length === 0)) {
+        updatedData.publications = [{ id: nanoid(), company: '', url: '', datePeriod: '', articleName: '', authors: '', description: '' }];
+      } else if (type === 'books' && (!updatedData.books || updatedData.books.length === 0)) {
+        updatedData.books = [{ id: nanoid(), title: '', author: '' }];
+      } else if (type === 'additionalExperience' && (!updatedData.additionalExperience || updatedData.additionalExperience.length === 0)) {
+        updatedData.additionalExperience = [{ id: nanoid(), company: '', title: '', location: '', datePeriod: '', bullets: [''] }];
+      } else if (type === 'additionalSkills' && (!updatedData.additionalSkills || updatedData.additionalSkills.length === 0)) {
+        updatedData.additionalSkills = [{ id: nanoid(), label: '', skills: [] }];
+      } else if ((type === 'certification' || type === 'certifications') && (!updatedData.certification || updatedData.certification.length === 0)) {
+        updatedData.certification = [{ id: nanoid(), courseTitle: 'Google Analytics Individual Qualification', institution: 'Google' }];
+      } else if (type === 'projects' && (!updatedData.projects || updatedData.projects.length === 0)) {
+        updatedData.projects = [{ id: nanoid(), name: 'Tesla Model S for Kids', location: 'Remote', datePeriod: '2021 - 2022', outcome: 'Designed battery management system and improved efficiency by 20%.' }];
+      } else if (type === 'additionalPublications') {
+        const pubEntry = { id: nanoid(), company: 'Dublin Globe', url: 'www.dublinglobe.com/101', datePeriod: '2022', articleName: 'Dublin 101', authors: '', description: 'An intro to the startup ecosystem of Dublin.' };
+        updatedData.publications = [...(updatedData.publications || []), pubEntry];
+      } else if (type === 'signature' && (!updatedData.signature || updatedData.signature.length === 0)) {
+        updatedData.signature = [{
+          id: nanoid(), imageUrl: null, fullName: updatedData.header?.name || '',
+          showDate: true, dateText: new Date().toLocaleDateString(),
+        }];
+      }
+
+      if (type === 'custom') {
+        const customTitle = title.trim() || 'Custom Section';
+        const customDataId = nextId;
+        updatedData.customSections = [
+          ...(updatedData.customSections || []),
+          {
+            id: customDataId,
+            label: customTitle,
+            fields: { title: true, description: true, date: true, icon: false },
+            entries: [{
+              id: nanoid(),
+              title: customTitle,
+              datePeriod: 'Date',
+              bullets: ['Description'],
+            }],
+          }
+        ];
+      }
+
+      const nextSections: Section[] = nextOrder.map(sid => {
+        const existing = prev.sections.find(s => s.id === sid);
+        if (existing) return existing;
+        const customLabel = updatedData.customSections?.find(s => s.id === sid)?.label;
+        return { id: sid, label: customLabel || title || sid };
+      });
+
+      return {
+        ...prev,
+        resumeData: updatedData,
+        sections: nextSections,
+      };
+    });
+
+    setActiveSection(generatedId);
+    return true;
+  }, [sections, setAppState]);
+
+  const handleDropSection = useCallback((
+    payload: { type: string; label: string },
+    afterIdx?: number | null
+  ) => {
+    setIsDragActive(false);
+    const didInsert = handleAddFromModal(payload.type, payload.label, afterIdx);
+    if (didInsert) {
+      showStatus(`✓ Added "${payload.label}" section`);
+    }
+  }, [handleAddFromModal, showStatus]);
 
   const sectionOrder = sections.map(s => s.id);
 
@@ -282,9 +403,19 @@ export default function BuilderPage() {
           onChange={(patch) => setAppState(p => ({ ...p, designSettings: { ...p.designSettings, ...patch } }))} 
         />
 
-        {/* Scrollable canvas area */}
+        {/* ── Left Custom Section Sidebar ── */}
+        <SectionsPanelSidebar
+          accentColor={designSettings.themeColor}
+          usedSectionLabels={sections.map(s => s.label || s.id)}
+          onAdd={(type, title) => handleAddFromModal(type, title)}
+          onDragStateChange={setIsDragActive}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed(v => !v)}
+        />
+
+        {/* Scrollable canvas area — shifted right to use empty space */}
         <main 
-          className="flex-1 overflow-y-auto py-8 px-4 flex flex-col justify-start items-center"
+          className="flex-1 overflow-y-auto py-8 px-6 sm:px-10 flex flex-col justify-start items-center"
           ref={containerRef as React.RefObject<HTMLDivElement>}
           {...panHandlers}
           style={{ cursor: mode === 'pan' ? (isPanning ? 'grabbing' : 'grab') : 'default' }}
@@ -305,6 +436,8 @@ export default function BuilderPage() {
                     onSectionsChange={handleSectionsChange}
                     isAtsMode={isAtsMode}
                     designSettings={designSettings}
+                    isDragActive={isDragActive}
+                    onDropSection={handleDropSection}
                   />
                 </div>
             </div>
@@ -366,7 +499,7 @@ export default function BuilderPage() {
       
       {isExportingPdf && (
         <div 
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-y-auto"
+          className="fixed inset-0 z-100 flex flex-col items-center justify-center overflow-y-auto"
           style={{ background: 'rgba(30,27,46,0.94)' }}
         >
           <span className="loader scale-150"></span>
