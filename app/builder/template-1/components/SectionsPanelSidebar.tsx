@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   SectionPreview, CustomPreview, StrengthsPreview, VolunteeringPreview,
   IndustryExpertisePreview, MyTimePreview, FindMeOnlinePreview,
@@ -67,11 +67,16 @@ export default function SectionsPanelSidebar({
   targetInfo,
   onClearTarget,
 }: Props) {
+  const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showUsed, setShowUsed] = useState(false);
   const [isCustomConfigMode, setIsCustomConfigMode] = useState(false);
   const [customTitleInput, setCustomTitleInput] = useState('Custom Section');
   const [draggingId, setDraggingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleCardClick = (section: SectionDef) => {
     if (section.id === 'custom') {
@@ -121,6 +126,43 @@ export default function SectionsPanelSidebar({
 
   const unusedSections = filteredSections.filter(s => !isSectionUsed(s));
   const usedSections = filteredSections.filter(s => isSectionUsed(s));
+
+  if (!mounted) {
+    return (
+      <aside
+        className="w-[350px] sm:w-[360px] bg-white border-r border-gray-200 flex flex-col shrink-0 z-30 select-none h-full shadow-xs"
+        aria-label="Add Section Panel"
+        suppressHydrationWarning
+      >
+        <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white shadow-2xs shrink-0"
+              style={{ backgroundColor: accentColor || '#1f2937' }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-[16px] font-bold text-gray-900 leading-tight truncate">Add Section</h2>
+              <p className="text-[11px] text-gray-500 mt-0.5 truncate">Drag to canvas or click + Add</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/60 shrink-0">
+          <div className="h-8 bg-gray-200/60 rounded-lg animate-pulse" />
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3.5">
+          <div className="h-44 bg-gray-100/70 border border-gray-200 rounded-xl animate-pulse" />
+          <div className="h-44 bg-gray-100/70 border border-gray-200 rounded-xl animate-pulse" />
+        </div>
+      </aside>
+    );
+  }
 
   if (isCollapsed) {
     return (
