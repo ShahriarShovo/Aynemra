@@ -22,6 +22,8 @@ interface Props {
   pageMarginLeft?: number;
   pageMarginRight?: number;
   buttonLabel?: string;
+  isDragActive?: boolean;
+  onDropHere?: (payload: { type: string; label: string }) => void;
 }
 
 export default function SectionDivider({
@@ -35,9 +37,12 @@ export default function SectionDivider({
   pageMarginLeft = 20,
   pageMarginRight = 28,
   buttonLabel,
+  isDragActive = false,
+  onDropHere,
 }: Props) {
   const [hovered, setHovered] = useState(false);
   const [btnHovered, setBtnHovered] = useState(false);
+  const [isDropOver, setIsDropOver] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   const isDark = theme === 'dark';
@@ -56,49 +61,90 @@ export default function SectionDivider({
     >
       {/* Center divider interactive hit area (strictly inside resume container) */}
       <div
-        className="absolute inset-x-0 -top-3.5 h-7 flex items-center justify-center cursor-pointer z-10"
+        className={`absolute inset-x-0 ${isDropOver ? '-top-4 h-8' : '-top-3.5 h-7'} flex items-center justify-center cursor-pointer z-10 transition-all`}
         onClick={onAddSection}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes('application/x-t1-section')) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+          if (!isDropOver) setIsDropOver(true);
+        }}
+        onDragLeave={(e) => {
+          if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) {
+            setIsDropOver(false);
+          }
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDropOver(false);
+          const raw = e.dataTransfer.getData('application/x-t1-section');
+          if (!raw) return;
+          try {
+            const payload = JSON.parse(raw);
+            onDropHere?.(payload);
+          } catch {}
+        }}
       >
-        {/* Dashed separator line — always visible */}
-        <div
-          className={`absolute inset-x-0 border-t border-dashed transition-colors duration-150 pointer-events-none ${
-            isDark
-              ? (hovered ? 'border-white/50' : 'border-white/20')
-              : (hovered ? 'border-brand-green/50' : 'border-gray-200')
-          }`}
-          style={{
-            ...(!isDark && hovered ? { borderColor: `${accentColor}80` } : {}),
-          }}
-        />
+        {isDropOver ? (
+          <div
+            className="w-full h-full rounded-md border-2 border-dashed flex items-center justify-center shadow-xs"
+            style={{
+              borderColor: accentColor,
+              backgroundColor: `${accentColor}18`,
+            }}
+          >
+            <span
+              className="text-[10px] font-bold px-2.5 py-0.5 rounded-full text-white shadow-sm flex items-center gap-1"
+              style={{ backgroundColor: accentColor }}
+            >
+              + Drop to insert here
+            </span>
+          </div>
+        ) : (
+          <>
+            {/* Dashed separator line — always visible */}
+            <div
+              className={`absolute inset-x-0 border-t border-dashed transition-colors duration-150 pointer-events-none ${
+                isDark
+                  ? (hovered || isDragActive ? 'border-white/50' : 'border-white/20')
+                  : (hovered || isDragActive ? 'border-brand-green/50' : 'border-gray-200')
+              }`}
+              style={{
+                ...(!isDark && (hovered || isDragActive) ? { borderColor: `${accentColor}80` } : {}),
+              }}
+            />
 
-        {/* + button in center — only visible on hover */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onAddSection();
-          }}
-          aria-label="Add section"
-          className={`relative z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center text-sm font-bold
-            transition-all duration-200 shadow-sm select-none cursor-pointer
-            ${hovered
-              ? (isDark 
-                 ? 'bg-transparent border-white text-white opacity-100 scale-100'
-                 : 'bg-white opacity-100 scale-100')
-              : (isDark
-                 ? 'opacity-0 scale-75 pointer-events-none bg-transparent border-white/30 text-white/50'
-                 : 'opacity-0 scale-75 pointer-events-none bg-white border-gray-300 text-gray-400')
-            }`}
-          style={{
-            ...(!isDark && hovered ? { borderColor: accentColor, color: accentColor } : {})
-          }}
-        >
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-        </button>
+            {/* + button in center — only visible on hover */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onAddSection();
+              }}
+              aria-label="Add section"
+              className={`relative z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center text-sm font-bold
+                transition-all duration-200 shadow-sm select-none cursor-pointer
+                ${hovered
+                  ? (isDark 
+                     ? 'bg-transparent border-white text-white opacity-100 scale-100'
+                     : 'bg-white opacity-100 scale-100')
+                  : (isDark
+                     ? 'opacity-0 scale-75 pointer-events-none bg-transparent border-white/30 text-white/50'
+                     : 'opacity-0 scale-75 pointer-events-none bg-white border-gray-300 text-gray-400')
+                }`}
+              style={{
+                ...(!isDark && hovered ? { borderColor: accentColor, color: accentColor } : {})
+              }}
+            >
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+          </>
+        )}
       </div>
 
       {/* ── Outside Quick Add Feature (OUTSIDE the resume container, inline with divider, pops on mouseover) ── */}

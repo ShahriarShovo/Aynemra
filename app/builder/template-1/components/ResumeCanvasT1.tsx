@@ -17,12 +17,19 @@ interface Props {
   isPreviewMode?: boolean;
   onOpenAddSection?: (afterIdx: number, target?: 'main' | 'sidebar') => void;
   newAddedSectionId?: string | null;
+  isDragActive?: boolean;
+  onDropSection?: (payload: { type: string; label: string }, target: 'main' | 'sidebar', afterIdx?: number | null) => void;
 }
 
 export default function ResumeCanvasT1({
   data, onChange, designSettings, isPreviewMode = false, onOpenAddSection, newAddedSectionId,
+  isDragActive = false, onDropSection,
 }: Props) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const sidebarColRef = useRef<HTMLDivElement>(null);
+  const mainColRef = useRef<HTMLDivElement>(null);
+  const [isSidebarDropOver, setIsSidebarDropOver] = useState(false);
+  const [isMainDropOver, setIsMainDropOver] = useState(false);
   const [activeEntry, setActiveEntry] = useState<string | null>(null);
 
   React.useEffect(() => {
@@ -225,7 +232,8 @@ export default function ResumeCanvasT1({
           }}
         >
           <div
-            className="w-[220px] shrink-0 flex flex-col relative"
+            ref={sidebarColRef}
+            className="w-[220px] shrink-0 flex flex-col relative transition-all"
             style={{
               backgroundColor: sidebarColor,
               paddingTop: `${32 * scale}px`,
@@ -233,7 +241,46 @@ export default function ResumeCanvasT1({
               paddingLeft: `${20 * scale}px`,
               paddingRight: `${20 * scale}px`,
             }}
+            onDragOver={(e) => {
+              if (!isDragActive || !e.dataTransfer.types.includes('application/x-t1-section')) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'copy';
+              if (!isSidebarDropOver) setIsSidebarDropOver(true);
+            }}
+            onDragLeave={(e) => {
+              if (sidebarColRef.current && !sidebarColRef.current.contains(e.relatedTarget as Node)) {
+                setIsSidebarDropOver(false);
+              }
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsSidebarDropOver(false);
+              const raw = e.dataTransfer.getData('application/x-t1-section');
+              if (!raw) return;
+              try {
+                const payload = JSON.parse(raw);
+                onDropSection?.(payload, 'sidebar', null);
+              } catch {}
+            }}
           >
+            {/* Sidebar Column Drop Overlay */}
+            {isDragActive && !isPreviewMode && (
+              <div
+                className={`absolute inset-0 pointer-events-none transition-all duration-150 z-30 ${
+                  isSidebarDropOver
+                    ? 'border-2 border-dashed border-sky-400 bg-sky-500/15'
+                    : 'border border-dashed border-white/20'
+                }`}
+              >
+                {isSidebarDropOver && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="px-3 py-1.5 rounded-full bg-sky-500 text-white text-[11px] font-bold shadow-lg">
+                      Drop → Sidebar Column
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
             {!isPreviewMode && (
               <div className="absolute top-4 left-4 z-10">
                 <button
@@ -380,6 +427,8 @@ export default function ResumeCanvasT1({
                         pageMarginLeft={20 * scale}
                         accentColor={designSettings.accentColor}
                         sidebarColor={sidebarColor}
+                        isDragActive={isDragActive}
+                        onDropHere={(payload) => onDropSection?.(payload, 'sidebar', idx - 1)}
                       />
                     </div>
                   )}
@@ -389,7 +438,8 @@ export default function ResumeCanvasT1({
           </div>
 
           <div
-            className="flex-1 bg-white/95 flex flex-col"
+            ref={mainColRef}
+            className="flex-1 bg-white/95 flex flex-col relative transition-all"
             style={{
               paddingTop: `${32 * scale}px`,
               paddingBottom: `${32 * scale}px`,
@@ -397,7 +447,50 @@ export default function ResumeCanvasT1({
               paddingRight: `${28 * scale}px`,
             }}
             onClick={e => e.stopPropagation()}
+            onDragOver={(e) => {
+              if (!isDragActive || !e.dataTransfer.types.includes('application/x-t1-section')) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'copy';
+              if (!isMainDropOver) setIsMainDropOver(true);
+            }}
+            onDragLeave={(e) => {
+              if (mainColRef.current && !mainColRef.current.contains(e.relatedTarget as Node)) {
+                setIsMainDropOver(false);
+              }
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsMainDropOver(false);
+              const raw = e.dataTransfer.getData('application/x-t1-section');
+              if (!raw) return;
+              try {
+                const payload = JSON.parse(raw);
+                onDropSection?.(payload, 'main', null);
+              } catch {}
+            }}
           >
+            {/* Main Column Drop Overlay */}
+            {isDragActive && !isPreviewMode && (
+              <div
+                className={`absolute inset-0 pointer-events-none transition-all duration-150 z-30 ${
+                  isMainDropOver
+                    ? 'border-2 border-dashed bg-emerald-500/10'
+                    : 'border border-dashed border-gray-300'
+                }`}
+                style={isMainDropOver ? { borderColor: accentColor, backgroundColor: `${accentColor}15` } : {}}
+              >
+                {isMainDropOver && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span
+                      className="px-3 py-1.5 rounded-full text-white text-[11px] font-bold shadow-lg"
+                      style={{ backgroundColor: accentColor }}
+                    >
+                      Drop → Main Column
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
             {data.mainSections.map((id, idx) => {
               const nextId = data.mainSections[idx + 1];
               const nextLabel = nextId ? getSectionLabel(nextId) : 'Section';
@@ -415,6 +508,8 @@ export default function ResumeCanvasT1({
                       onAddNextSection={() => setActiveSection(nextId)}
                       pageMarginRight={28 * scale}
                       accentColor={designSettings.accentColor}
+                      isDragActive={isDragActive}
+                      onDropHere={(payload) => onDropSection?.(payload, 'main', idx)}
                     />
                   )}
                 </React.Fragment>
@@ -430,6 +525,8 @@ export default function ResumeCanvasT1({
                 onAddNextSection={() => openAddSection(data.mainSections.length - 1)}
                 pageMarginRight={28 * scale}
                 accentColor={designSettings.accentColor}
+                isDragActive={isDragActive}
+                onDropHere={(payload) => onDropSection?.(payload, 'main', data.mainSections.length - 1)}
               />
             )}
             {designSettings.signatureUrl && (
