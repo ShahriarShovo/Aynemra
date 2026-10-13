@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { nanoid } from 'nanoid';
 import { ResumeData, CustomSection, CustomSectionFields, DesignSettings } from '../types';
 import { A4_W, A4_H } from '../a4';
@@ -42,8 +42,10 @@ interface Props {
   onSectionsChange: (order: string[]) => void;
   isPreviewMode?: boolean;
   isAtsMode?: boolean;
-  designSettings?: any;
+  designSettings?: DesignSettings;
   hideBranding?: boolean;
+  isDragActive?: boolean;
+  onDropSection?: (payload: { type: string; label: string }, afterIdx?: number | null) => void;
 }
 
 export default function ResumeCanvas({
@@ -57,11 +59,15 @@ export default function ResumeCanvas({
   isAtsMode = false,
   designSettings,
   hideBranding = false,
+  isDragActive = false,
+  onDropSection,
 }: Props) {
   const [activeEntry, setActiveEntry] = useState<string | null>(null);
   const [datePickerId, setDatePickerId] = useState<string | null>(null);
   const [sectionModalOpen, setSectionModalOpen] = useState(false);
   const [insertIndex, setInsertIndex] = useState<number | null>(null);
+  const [isCanvasDropOver, setIsCanvasDropOver] = useState(false);
+  const canvasRef = useRef<HTMLDivElement>(null);
 
   const [labels, setLabels] = useState<Record<string, string>>({
     summary: 'PROFESSIONAL SUMMARY',
@@ -87,6 +93,18 @@ export default function ResumeCanvas({
     signature: 'SIGNATURE',
   });
 
+  const liveLabels = React.useMemo(() => {
+    const customMap = new Map((data.customSections || []).map(section => [section.id, section.label]));
+    const next = { ...labels };
+    for (const [id, label] of customMap.entries()) {
+      next[id] = label;
+    }
+    for (const id of sectionOrder) {
+      if (customMap.has(id)) next[id] = customMap.get(id)!;
+    }
+    return next;
+  }, [data.customSections, labels, sectionOrder]);
+
   const up = useCallback(
     (p: Partial<ResumeData>) => onChange({ ...data, ...p }),
     [data, onChange]
@@ -101,52 +119,56 @@ export default function ResumeCanvas({
 
   const removeSection = (id: string) => {
     onSectionsChange(sectionOrder.filter(s => s !== id));
+    setLabels(prev => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
     if (activeSection === id) onSectionClick('header');
   };
 
   const moveEntryByIndex = (arrKey: keyof ResumeData, fromIndex: number, direction: number) => {
-    const arr = data[arrKey] as any[];
+    const arr = data[arrKey] as Array<Record<string, unknown>> | undefined;
     if (!arr || fromIndex < 0 || fromIndex >= arr.length) return;
     const toIndex = fromIndex + direction;
     if (toIndex < 0 || toIndex >= arr.length) return;
     const next = [...arr];
     const [item] = next.splice(fromIndex, 1);
     next.splice(toIndex, 0, item);
-    up({ [arrKey]: next });
+    up({ [arrKey]: next } as Partial<ResumeData>);
   };
 
   const deleteEntryByIndex = (arrKey: keyof ResumeData, index: number) => {
-    const arr = data[arrKey] as any[];
+    const arr = data[arrKey] as Array<Record<string, unknown>> | undefined;
     if (!arr || index < 0 || index >= arr.length) return;
     const next = arr.filter((_, i) => i !== index);
-    up({ [arrKey]: next });
+    up({ [arrKey]: next } as Partial<ResumeData>);
   };
 
   const reorderEntryByIndex = (arrKey: keyof ResumeData, fromIndex: number, toIndex: number) => {
-    const arr = data[arrKey] as any[];
+    const arr = data[arrKey] as Array<Record<string, unknown>> | undefined;
     if (!arr || fromIndex < 0 || fromIndex >= arr.length || toIndex < 0 || toIndex >= arr.length) return;
     if (fromIndex === toIndex) return;
     const next = [...arr];
     const [item] = next.splice(fromIndex, 1);
     next.splice(toIndex, 0, item);
-    up({ [arrKey]: next });
+    up({ [arrKey]: next } as Partial<ResumeData>);
   };
 
-  const handleOpenAddSectionModal = (index: number) => {
-    setInsertIndex(index);
-    setSectionModalOpen(true);
-  };
+  const usedSectionLabels = React.useMemo(
+    () => sectionOrder.map(id => liveLabels[id] || data.customSections?.find(s => s.id === id)?.label || id),
+    [sectionOrder, liveLabels, data.customSections]
+  );
 
   const handleAddSectionFromModal = (type: string, title: string) => {
     let id = type;
     if (type === 'certifications') id = 'certification';
-    if (type === 'custom' || sectionOrder.includes(id)) {
-      id = `custom-${nanoid(6)}`;
-    }
 
-    const idx = insertIndex !== null ? insertIndex : sectionOrder.length;
-    const nextOrder = [...sectionOrder];
-    nextOrder.splice(idx, 0, id);
+    const currentOrder = [...sectionOrder];
+    const nextId = type === 'custom' || currentOrder.includes(id) ? `custom-${nanoid(6)}` : id;
+    const idx = insertIndex !== null ? insertIndex : currentOrder.length;
+    const nextOrder = [...currentOrder];
+    nextOrder.splice(idx, 0, nextId);
 
     const updatedData: ResumeData = { ...data };
 
@@ -195,23 +217,24 @@ export default function ResumeCanvas({
 
     onChange(updatedData);
     onSectionsChange(nextOrder);
-    setLabels(p => ({ ...p, [id]: title }));
-    onSectionClick(id);
+    setLabels(p => ({ ...p, [nextId]: title }));
+    onSectionClick(nextId);
 
     setSectionModalOpen(false);
     setInsertIndex(null);
   };
 
-  const handleAddCustomSectionFromModal = (fields: CustomSectionFields) => {
+  const handleAddCustomSectionFromModal = (fields: CustomSectionFields, customTitle: string) => {
+    const title = customTitle.trim() || 'Custom Section';
     const id = `custom-${nanoid(6)}`;
     const newSection: CustomSection = {
       id,
-      label: 'Custom Title',
+      label: title,
       fields,
       entries: [
         {
           id: nanoid(),
-          title: 'Title',
+          title: fields.title ? title : 'Title',
           datePeriod: fields.date ? 'Date' : undefined,
           icon: fields.icon ? '◈' : undefined,
           bullets: fields.description ? ['Description'] : [],
@@ -228,11 +251,16 @@ export default function ResumeCanvas({
       customSections: [...(data.customSections || []), newSection],
     });
     onSectionsChange(nextOrder);
-    setLabels(p => ({ ...p, [id]: 'Custom Title' }));
+    setLabels(p => ({ ...p, [id]: title }));
     onSectionClick(id);
 
     setSectionModalOpen(false);
     setInsertIndex(null);
+  };
+
+  const handleOpenAddSectionModal = (index: number) => {
+    setInsertIndex(index);
+    setSectionModalOpen(true);
   };
 
   const handleAddSpecificSection = (targetId: string, index: number) => {
@@ -240,7 +268,6 @@ export default function ResumeCanvas({
       const nextOrder = [...sectionOrder];
       nextOrder.splice(index + 1, 0, targetId);
 
-      // Initialize section data if needed
       const updatedData: ResumeData = { ...data };
       if (targetId === 'languages' && (!data.languages || data.languages.length === 0)) {
         updatedData.languages = [{ id: nanoid(), name: '', level: 5, label: 'Proficient' }];
@@ -290,7 +317,7 @@ export default function ResumeCanvas({
     activeSection,
     activeEntry,
     setActiveEntry,
-    labels,
+    labels: liveLabels,
     onLabelChange: setLabel,
     onSectionClick: clickSection,
     sectionOrder,
@@ -343,7 +370,8 @@ export default function ResumeCanvas({
 
   return (
     <div
-      className={`canvas-container bg-white shadow-xl w-full relative ${isPreviewMode ? 'pointer-events-none' : 'pointer-events-auto'
+      ref={canvasRef}
+      className={`canvas-container bg-white shadow-xl w-full relative transition-all ${isPreviewMode ? 'pointer-events-none' : 'pointer-events-auto'
         } ${isAtsMode ? 'ats-mode' : ''} text-gray-800 flex flex-col font-sans mb-10`}
       style={{
         width: A4_W,
@@ -362,18 +390,43 @@ export default function ResumeCanvas({
         '--section-spacing': secSpacingMap[ds.sectionSpacing] || '14px',
         '--font-scale': ds.fontSize === 1 ? '0.9' : ds.fontSize === 3 ? '1.1' : '1',
       } as React.CSSProperties}
+      onDragOver={(e) => {
+        if (!isDragActive || !e.dataTransfer.types.includes('application/x-t1-section')) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        if (!isCanvasDropOver) setIsCanvasDropOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (canvasRef.current && !canvasRef.current.contains(e.relatedTarget as Node)) {
+          setIsCanvasDropOver(false);
+        }
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setIsCanvasDropOver(false);
+        const raw = e.dataTransfer.getData('application/x-t1-section');
+        if (!raw) return;
+        try {
+          const payload = JSON.parse(raw);
+          if (onDropSection) {
+            onDropSection(payload, null);
+          } else {
+            handleAddSectionFromModal(payload.type, payload.label);
+          }
+        } catch {}
+      }}
     >
       <style>{`
         .active-section-style { box-shadow: 0 0 0 1px rgba(45, 192, 141, 0.2), 0 4px 15px rgba(0,0,0,0.03); }
         .canvas-container .sec-head-title,
-        .canvas-container .text-\\[13px\\] { font-size: calc(13px * var(--font-scale)) !important; }
-        .canvas-container .text-\\[14px\\] { font-size: calc(14px * var(--font-scale)) !important; }
-        .canvas-container .text-\\[9px\\] { font-size: calc(10px * var(--font-scale)) !important; }
-        .canvas-container .text-\\[10px\\] { font-size: calc(12px * var(--font-scale)) !important; }
-        .canvas-container .text-\\[11px\\] { font-size: calc(12px * var(--font-scale)) !important; }
-        .canvas-container .text-\\[12px\\] { font-size: calc(12px * var(--font-scale)) !important; }
-        .canvas-container .text-\\[18px\\] { font-size: calc(18px * var(--font-scale)) !important; }
-        .canvas-container .text-\\[22px\\] { font-size: calc(22px * var(--font-scale)) !important; }
+        .canvas-container .text-\[13px\] { font-size: calc(13px * var(--font-scale)) !important; }
+        .canvas-container .text-\[14px\] { font-size: calc(14px * var(--font-scale)) !important; }
+        .canvas-container .text-\[9px\] { font-size: calc(10px * var(--font-scale)) !important; }
+        .canvas-container .text-\[10px\] { font-size: calc(12px * var(--font-scale)) !important; }
+        .canvas-container .text-\[11px\] { font-size: calc(12px * var(--font-scale)) !important; }
+        .canvas-container .text-\[12px\] { font-size: calc(12px * var(--font-scale)) !important; }
+        .canvas-container .text-\[18px\] { font-size: calc(18px * var(--font-scale)) !important; }
+        .canvas-container .text-\[22px\] { font-size: calc(22px * var(--font-scale)) !important; }
         .canvas-container .sec-wrapper {
           margin-bottom: var(--section-spacing);
         }
@@ -381,17 +434,17 @@ export default function ResumeCanvas({
         .canvas-container .text-brand-green { color: var(--theme-color) !important; }
         .canvas-container .bg-brand-green { background-color: var(--theme-color) !important; }
         .canvas-container .border-brand-green { border-color: var(--theme-color) !important; }
-        .canvas-container .border-brand-green\\/30 { border-color: var(--theme-color-30) !important; }
-        .canvas-container .border-brand-green\\/40 { border-color: var(--theme-color-30) !important; }
-        .canvas-container .border-brand-green\\/60 { border-color: var(--theme-color-60) !important; }
-        .canvas-container .border-brand-green\\/70 { border-color: var(--theme-color-60) !important; }
-        .canvas-container .bg-green-50\\/10 { background-color: var(--theme-color-10) !important; }
-        .canvas-container .bg-green-50\\/30 { background-color: var(--theme-color-10) !important; }
-        .canvas-container .bg-green-50\\/40 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .border-brand-green\/30 { border-color: var(--theme-color-30) !important; }
+        .canvas-container .border-brand-green\/40 { border-color: var(--theme-color-30) !important; }
+        .canvas-container .border-brand-green\/60 { border-color: var(--theme-color-60) !important; }
+        .canvas-container .border-brand-green\/70 { border-color: var(--theme-color-60) !important; }
+        .canvas-container .bg-green-50\/10 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .bg-green-50\/30 { background-color: var(--theme-color-10) !important; }
+        .canvas-container .bg-green-50\/40 { background-color: var(--theme-color-10) !important; }
         .canvas-container .bg-green-50 { background-color: var(--theme-color-10) !important; }
-        .canvas-container .hover\\:bg-brand-green-hover:hover { background-color: var(--theme-color-60) !important; }
-        .canvas-container .hover\\:bg-green-50:hover { background-color: var(--theme-color-10) !important; }
-        .canvas-container .hover\\:text-brand-green:hover { color: var(--theme-color) !important; }
+        .canvas-container .hover\:bg-brand-green-hover:hover { background-color: var(--theme-color-60) !important; }
+        .canvas-container .hover\:bg-green-50:hover { background-color: var(--theme-color-10) !important; }
+        .canvas-container .hover\:text-brand-green:hover { color: var(--theme-color) !important; }
         .canvas-container p,
         .canvas-container [contenteditable] {
           line-height: ${ds.lineHeight === 1 ? '1.3' : ds.lineHeight === 3 ? '1.65' : '1.45'} !important;
@@ -415,18 +468,21 @@ export default function ResumeCanvas({
               ? idx >= summaryIndex && idx < sectionOrder.length - 1
               : idx < sectionOrder.length - 1);
           const nextSectionId = shouldShowDivider ? sectionOrder[idx + 1] : null;
-          const nextSectionLabel = nextSectionId ? labels[nextSectionId] || nextSectionId : 'Section';
 
           return (
             <React.Fragment key={id}>
               {Renderer ? Renderer() : null}
               {shouldShowDivider && nextSectionId && (
                 <SectionDivider
-                  nextSectionLabel={nextSectionLabel}
-                  onAddSection={() => handleOpenAddSectionModal(idx + 1)}
-                  onAddNextSection={() => handleAddSpecificSection(nextSectionId, idx)}
                   accentColor={ds.themeColor || '#2DC08D'}
-                  pageMarginLeft={40 * scale}
+                  isDragActive={isDragActive}
+                  onDropHere={(payload) => {
+                    if (onDropSection) {
+                      onDropSection(payload, idx);
+                    } else {
+                      handleAddSectionFromModal(payload.type, payload.label);
+                    }
+                  }}
                 />
               )}
             </React.Fragment>
@@ -450,7 +506,7 @@ export default function ResumeCanvas({
         onClose={() => setSectionModalOpen(false)}
         onAdd={handleAddSectionFromModal}
         onAddCustom={handleAddCustomSectionFromModal}
-        usedSectionLabels={sectionOrder.map(s => labels[s] || s)}
+        usedSectionLabels={usedSectionLabels}
       />
     </div>
   );

@@ -1,7 +1,6 @@
 import React from 'react';
 import { SectionProps } from './types';
 import { Editable } from '../ui/BuilderUI';
-import { SecHead } from '../canvas/SecHead';
 import { Toolbar } from '../canvas/Toolbar';
 import { DraggableEntry as Entry } from '../canvas/DraggableEntry';
 import { DatePeriodField } from '../canvas/DatePeriodField';
@@ -31,6 +30,7 @@ export const CustomSectionRenderer = ({
   closeDatePicker,
   section,
 }: CustomSectionProps) => {
+  void isAtsMode;
   const up = (patch: Partial<ResumeData>) => onChange({ ...data, ...patch });
   const clickSection = (id: string) => onSectionClick(id);
   const setLabel = (key: string, v: string) => onLabelChange(key, v);
@@ -117,10 +117,6 @@ export const CustomSectionRenderer = ({
 
   return (
     <div className={secCls(section.id)} onClick={() => clickSection(section.id)}>
-      <SecHead
-        label={labels[section.id] || section.label}
-        onChange={v => setLabel(section.id, v)}
-      />
       {activeSection === section.id && (
         <Toolbar
           onAdd={addCustEntry}
@@ -153,7 +149,6 @@ export const CustomSectionRenderer = ({
             onAddEntry={addCustEntry}
           >
             <div className="w-full h-full flex flex-col gap-1 p-2 rounded-md border border-gray-200 bg-white">
-              {/* Row 1: icon + title (left)  |  date (right) */}
               <div className="flex items-baseline justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-1 min-w-0 flex-1">
                   {section.fields.icon && (
@@ -188,7 +183,6 @@ export const CustomSectionRenderer = ({
                 )}
               </div>
 
-              {/* Row 2: description bullets */}
               {section.fields.description && (
                 <div className="text-[10px] text-gray-600 leading-relaxed">
                   {(e.bullets && e.bullets.length > 0 ? e.bullets : ['Description']).map(

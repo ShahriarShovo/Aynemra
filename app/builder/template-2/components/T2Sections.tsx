@@ -522,12 +522,12 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
   };
   const addNew = () => upEntries([...entries, newCustomEntry()]);
 
-  const moveArr = (arr: any[], from: number, dir: number) => {
+  const moveArr = <T,>(arr: T[], from: number, dir: number): T[] => {
     const to = from + dir;
     if (to < 0 || to >= arr.length) return arr;
     const n = [...arr]; [n[from], n[to]] = [n[to], n[from]]; return n;
   };
-  const reorder = (arr: any[], f: number, t: number) => {
+  const reorder = <T,>(arr: T[], f: number, t: number): T[] => {
     const n = [...arr]; const [m] = n.splice(f, 1); n.splice(t, 0, m); return n;
   };
 

@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   SectionPreview, CustomPreview, LanguagesPreview, StrengthsPreview, VolunteeringPreview,
@@ -46,7 +46,7 @@ interface Props {
   onClose: () => void;
   onAdd: (type: string, title: string) => void;
   usedSectionLabels?: string[];
-  onAddCustom?: (fields: CustomSectionFields) => void;
+  onAddCustom?: (fields: CustomSectionFields, title: string) => void;
   onShowPremiumUpsell?: (sectionId: string) => void;
 }
 
@@ -56,9 +56,8 @@ export default function AddSectionModal({
   onAdd,
   usedSectionLabels = [],
   onAddCustom,
-  onShowPremiumUpsell,
+  onShowPremiumUpsell: _onShowPremiumUpsell,
 }: Props) {
-  const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showUsed, setShowUsed] = useState(false);
   const [isCustomConfigMode, setIsCustomConfigMode] = useState(false);
@@ -69,6 +68,7 @@ export default function AddSectionModal({
     icon: false,
   });
   const [customTitleInput, setCustomTitleInput] = useState('Custom Section');
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -100,9 +100,10 @@ export default function AddSectionModal({
   };
 
   const handleCustomConfirm = () => {
-    onAddCustom?.(customFields);
-    onAdd('custom', customTitleInput.trim() || 'Custom Section');
+    const title = customTitleInput.trim() || 'Custom Section';
+    onAddCustom?.(customFields, title);
     setIsCustomConfigMode(false);
+    setSearchQuery('');
     onClose();
   };
 
@@ -131,7 +132,11 @@ export default function AddSectionModal({
         className={`fixed inset-0 z-[9998] bg-black/25 backdrop-blur-[1px] transition-opacity duration-300 ${
           isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
-        onClick={onClose}
+        onClick={() => {
+          setIsCustomConfigMode(false);
+          setSearchQuery('');
+          onClose();
+        }}
         aria-hidden="true"
       />
 
@@ -163,7 +168,11 @@ export default function AddSectionModal({
           </div>
 
           <button
-            onClick={onClose}
+            onClick={() => {
+              setIsCustomConfigMode(false);
+              setSearchQuery('');
+              onClose();
+            }}
             className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-lg"
             aria-label="Close drawer"
           >
