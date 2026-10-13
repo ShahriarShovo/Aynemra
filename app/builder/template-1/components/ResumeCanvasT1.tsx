@@ -9,8 +9,6 @@ import SectionDivider from './SectionDivider';
 import T1HeaderSettingsPanel from './T1HeaderSettingsPanel';
 import { SettingsIcon } from './Primitives';
 import { A4_H } from '../a4';
-import CanvasDropZone from './CanvasDropZone';
-import { SectionDragData } from './SectionsPaletteSidebar';
 
 interface Props {
   data: T1ResumeData;
@@ -19,15 +17,10 @@ interface Props {
   isPreviewMode?: boolean;
   onOpenAddSection?: (afterIdx: number, target?: 'main' | 'sidebar') => void;
   newAddedSectionId?: string | null;
-  /** Set true when a drag is active from the section palette (shows drop overlays) */
-  isDragActive?: boolean;
-  /** Called when the user drops a palette card onto a canvas column */
-  onColumnDrop?: (data: SectionDragData, target: 'main' | 'sidebar') => void;
 }
 
 export default function ResumeCanvasT1({
   data, onChange, designSettings, isPreviewMode = false, onOpenAddSection, newAddedSectionId,
-  isDragActive = false, onColumnDrop,
 }: Props) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [activeEntry, setActiveEntry] = useState<string | null>(null);
@@ -231,12 +224,6 @@ export default function ResumeCanvasT1({
             backgroundRepeat: 'repeat-y',
           }}
         >
-          <CanvasDropZone
-            target="sidebar"
-            accentColor={accentColor}
-            onDrop={onColumnDrop ?? (() => {})}
-            isDragActive={isDragActive && !isPreviewMode}
-          >
           <div
             className="w-[220px] shrink-0 flex flex-col relative"
             style={{
@@ -400,14 +387,7 @@ export default function ResumeCanvasT1({
               );
             })}
           </div>
-          </CanvasDropZone>
 
-          <CanvasDropZone
-            target="main"
-            accentColor={accentColor}
-            onDrop={onColumnDrop ?? (() => {})}
-            isDragActive={isDragActive && !isPreviewMode}
-          >
           <div
             className="flex-1 bg-white/95 flex flex-col"
             style={{
@@ -462,7 +442,6 @@ export default function ResumeCanvasT1({
               </div>
             )}
           </div>
-          </CanvasDropZone>
         </div>
 
         {designSettings.showBranding && (
