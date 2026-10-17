@@ -75,34 +75,44 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
           <p className="mt-8 text-lg font-medium text-gray-700 animate-pulse">Loading template...</p>
         </div>
       )}
-      <div className="group/card relative w-[260px] sm:w-[300px] shrink-0 rounded-[28px] border border-gray-100 bg-white p-3.5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgb(45,192,141,0.12)] hover:border-emerald-100">
+      <div className="group/card relative w-full max-w-[370px] mx-auto rounded-[28px] border border-gray-100 bg-white p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgb(45,192,141,0.12)] hover:border-emerald-100">
         
         {/* Discount Badge */}
         {t.discount && (
-          <div className="absolute top-7 left-7 z-20 bg-gradient-to-r from-[#2DC08D] to-[#25A175] text-white text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-md backdrop-blur-sm">
+          <div className="absolute top-7 left-7 z-20 bg-gradient-to-r from-[#2DC08D] to-[#25A175] text-white text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-md backdrop-blur-sm pointer-events-none">
             {t.discount}
           </div>
         )}
 
-        <div className="overflow-hidden rounded-[20px] border border-gray-100 bg-gray-50 mb-5 relative group-hover/card:border-emerald-50 transition-colors duration-500">
+        <div 
+          onClick={onPreview}
+          className="overflow-hidden rounded-[20px] border border-gray-100 bg-gray-50 mb-5 relative group-hover/card:border-emerald-50 transition-colors duration-500 cursor-pointer"
+        >
           <div className="relative aspect-[1/1.42] w-full overflow-hidden">
             <Image
               src={t.src}
               alt={`${t.name} template`}
               fill
-              sizes="(max-width: 640px) 260px, 300px"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 370px"
               className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/card:scale-105"
+              style={{ imageRendering: '-webkit-optimize-contrast' }}
               unoptimized
               priority={t.id <= 3}
             />
             {/* Overlay on hover */}
-            <div className="absolute inset-0 bg-gray-900/30 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100 flex items-center justify-center backdrop-blur-[2px]">
+            <div className="absolute inset-0 bg-gray-900/35 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100 flex flex-col items-center justify-center backdrop-blur-[2px] gap-2">
               <button 
+                type="button"
                 onClick={(e) => { e.stopPropagation(); onPreview?.(); }}
-                className="bg-white text-gray-900 font-bold py-2.5 px-6 rounded-full shadow-lg transform translate-y-4 transition-all duration-300 group-hover/card:translate-y-0 hover:bg-gray-100 hover:scale-105"
+                className="bg-white text-gray-900 font-bold py-2.5 px-6 rounded-full shadow-lg transform translate-y-3 transition-all duration-300 group-hover/card:translate-y-0 hover:bg-gray-100 hover:scale-105 flex items-center gap-2 text-sm"
               >
-                Preview
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                Preview Template
               </button>
+              <span className="text-white text-[11px] font-semibold opacity-90 drop-shadow">Click to inspect</span>
             </div>
           </div>
         </div>

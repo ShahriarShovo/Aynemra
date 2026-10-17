@@ -326,10 +326,7 @@ export default function AddSectionModalT2({
                     e.currentTarget.style.borderColor = '#E5E7EB';
                   }}
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[13px] font-bold text-gray-800 transition-colors">
-                      {sec.label}
-                    </span>
+                  <div className="flex items-center justify-end mb-2">
                     <span
                       className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full transition-colors"
                       style={{

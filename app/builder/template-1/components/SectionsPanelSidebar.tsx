@@ -403,13 +403,10 @@ export default function SectionsPanelSidebar({
                   }}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="flex items-center text-gray-300 group-hover:text-gray-500 select-none">
                       {/* Drag handle dots */}
-                      <span className="text-gray-300 group-hover:text-gray-500 text-[11px] leading-none select-none">
+                      <span className="text-[13px] leading-none tracking-tight">
                         ⠿
-                      </span>
-                      <span className="text-[13px] font-bold text-gray-800 transition-colors truncate">
-                        {sec.label}
                       </span>
                     </div>
                     <button
@@ -423,6 +420,7 @@ export default function SectionsPanelSidebar({
                         backgroundColor: accentColor ? `${accentColor}18` : '#f3f4f6',
                         color: accentColor || '#1f2937',
                       }}
+                      title={`Add ${sec.label}`}
                     >
                       + Add
                     </button>
@@ -464,10 +462,7 @@ export default function SectionsPanelSidebar({
                         key={sec.id}
                         className="relative bg-gray-50 rounded-xl border border-gray-200 p-3 opacity-60 text-left select-none"
                       >
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-[13px] font-bold text-gray-600 truncate">
-                            {sec.label}
-                          </span>
+                        <div className="flex items-center justify-end mb-2">
                           <span className="text-[10px] font-semibold bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full shrink-0">
                             In Resume
                           </span>

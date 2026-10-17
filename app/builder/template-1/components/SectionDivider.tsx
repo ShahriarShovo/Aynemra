@@ -3,6 +3,13 @@ import React, { useState } from 'react';
 
 interface Props {
   theme?: 'light' | 'dark';
+  align?: 'left' | 'right' | 'center';
+  buttonLabel?: string;
+  nextSectionLabel?: string;
+  onAddSection?: () => void;
+  onAddNextSection?: () => void;
+  pageMarginLeft?: number;
+  pageMarginRight?: number;
   accentColor?: string;
   sidebarColor?: string;
   isDragActive?: boolean;
