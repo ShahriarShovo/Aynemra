@@ -75,6 +75,7 @@ export default function TemplatesPage() {
                 alt={template.name} 
                 fill 
                 className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                style={{ imageRendering: '-webkit-optimize-contrast' }}
                 unoptimized
               />
               

@@ -28,8 +28,8 @@ export default function Templates() {
         </p>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-8">
-        <div className="grid gap-8 lg:grid-cols-3 md:grid-cols-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-6 lg:gap-8 md:grid-cols-2 lg:grid-cols-3 justify-items-center">
           {originalTemplates.map((template) => (
             <TemplateCard
               key={template.id}
