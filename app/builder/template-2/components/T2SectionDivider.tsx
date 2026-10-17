@@ -7,6 +7,7 @@ interface Props {
   data: T2ResumeData;
   onChange: (d: T2ResumeData) => void;
   isPreview: boolean;
+  onAddSection?: (afterIdx: number) => void;
   accentColor?: string;
   pageMarginLeft?: number;
   isDragActive?: boolean;
