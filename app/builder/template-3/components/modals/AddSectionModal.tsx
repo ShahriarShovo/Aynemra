@@ -322,10 +322,7 @@ export default function AddSectionModal({
                   onClick={() => handleCardClick(sec)}
                   className="group relative bg-white rounded-xl border border-gray-200 hover:border-[#2DC08D] hover:shadow-md transition-all duration-200 p-3 cursor-pointer text-left"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[13px] font-bold text-gray-800 group-hover:text-[#2DC08D] transition-colors">
-                      {sec.label}
-                    </span>
+                  <div className="flex items-center justify-end mb-2">
                     <span className="text-[11px] font-semibold text-[#2DC08D] bg-[#2DC08D]/10 px-2.5 py-0.5 rounded-full group-hover:bg-[#2DC08D] group-hover:text-white transition-colors">
                       + Add
                     </span>
