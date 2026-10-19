@@ -1,0 +1,178 @@
+CV Builder Project Structure
+===========================
+
+Project type: Next.js resume/CV builder app
+Framework: Next.js 16 (App Router)
+Language: TypeScript
+Styling: Tailwind CSS
+
+root/
+├── app/
+│   ├── (auth)/
+│   │   ├── layout.tsx
+│   │   ├── forgot-password/
+│   │   │   └── page.tsx
+│   │   ├── login/
+│   │   │   └── page.tsx
+│   │   └── signup/
+│   │       └── page.tsx
+│   ├── (dashboard)/
+│   │   ├── layout.tsx
+│   │   └── dashboard/
+│   │       ├── page.tsx
+│   │       ├── billing/
+│   │       │   └── page.tsx
+│   │       ├── settings/
+│   │       │   └── page.tsx
+│   │       └── templates/
+│   │           └── page.tsx
+│   ├── (landing)/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   ├── components/
+│   │   │   ├── CTA.tsx
+│   │   │   ├── FAQ.tsx
+│   │   │   ├── Features.tsx
+│   │   │   ├── Footer.tsx
+│   │   │   ├── Hero.tsx
+│   │   │   ├── HowItWorks.tsx
+│   │   │   ├── LogoIcon.tsx
+│   │   │   ├── Navbar.tsx
+│   │   │   ├── PricingAdvertisement.tsx
+│   │   │   ├── Stats.tsx
+│   │   │   ├── SupportSection.tsx
+│   │   │   ├── Templates.tsx
+│   │   │   ├── Testimonials.tsx
+│   │   │   └── templates/
+│   │   │       ├── Icons.tsx
+│   │   │       ├── TemplateCard.tsx
+│   │   │       └── template-data.ts
+│   │   ├── cookies/
+│   │   │   └── page.tsx
+│   │   ├── privacy/
+│   │   │   └── page.tsx
+│   │   └── terms/
+│   │       └── page.tsx
+│   ├── admin/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   ├── api-docs/
+│   │   │   └── page.tsx
+│   │   ├── resumes/
+│   │   │   └── page.tsx
+│   │   ├── settings/
+│   │   │   └── page.tsx
+│   │   ├── subscriptions/
+│   │   │   └── page.tsx
+│   │   ├── support/
+│   │   │   └── page.tsx
+│   │   ├── templates/
+│   │   │   └── page.tsx
+│   │   └── users/
+│   │       └── page.tsx
+│   ├── api/
+│   │   ├── export/
+│   │   │   └── route.ts
+│   │   └── payment/
+│   │       └── sslcommerz/
+│   │           ├── cancel/
+│   │           ├── fail/
+│   │           ├── init/
+│   │           └── success/
+│   ├── builder/
+│   │   ├── 1/
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   ├── types.ts
+│   │   │   └── components/
+│   │   │       ├── MainSections.tsx
+│   │   │       ├── PreviewModalT1.tsx
+│   │   │       ├── Primitives.tsx
+│   │   │       ├── RearrangeModalT1.tsx
+│   │   │       ├── ResumeCanvasT1.tsx
+│   │   │       ├── SidebarSections.tsx
+│   │   │       └── T1HeaderSettingsPanel.tsx
+│   │   ├── 2/
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   ├── types.ts
+│   │   │   └── components/
+│   │   ├── 3/
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   ├── types.ts
+│   │   │   └── components/
+│   │   ├── components/
+│   │   │   └── SignatureModal.tsx
+│   │   ├── template-1/
+│   │   │   ├── a4.ts
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   ├── paginateLayout.ts
+│   │   │   ├── paginateRender.ts
+│   │   │   ├── pdfExport.ts
+│   │   │   ├── types.ts
+│   │   │   └── components/
+│   │   ├── template-2/
+│   │   │   ├── a4.ts
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   ├── paginate.ts
+│   │   │   ├── types.ts
+│   │   │   └── components/
+│   │   ├── template-3/
+│   │   │   ├── a4.ts
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   ├── paginate.ts
+│   │   │   ├── paginateSource.ts
+│   │   │   ├── preparePagedResume.ts
+│   │   │   ├── types.ts
+│   │   │   ├── waitForLayout.ts
+│   │   │   ├── components/
+│   │   │   ├── export/
+│   │   │   └── hooks/
+│   │   └── globals.css
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+│
+├── components/
+│   └── admin/
+│       ├── AdminHeader.tsx
+│       ├── AdminSidebar.tsx
+│       └── AdminToastContext.tsx
+│
+├── lib/
+│   ├── admin-store.ts
+│   └── apiClient.ts
+│
+├── public/
+│   ├── llms.txt
+│   ├── landing_page/
+│   │   ├── support_sections/
+│   │   └── templates/
+│   └── patterns/
+│
+├── .env.example
+├── .env.local
+├── .gitignore
+├── AGENTS.md
+├── CLAUDE.md
+├── eslint.config.mjs
+├── next-env.d.ts
+├── next.config.ts
+├── package.json
+├── postcss.config.mjs
+├── README.md
+├── structure.md
+├── structure.txt
+├── tsconfig.json
+└── node_modules/
+
+Notes:
+- The app is organized by route groups and feature domains.
+- Builder logic is split by template and version.
+- Public marketing pages and private app sections are separated.
+- Admin pages and shared utilities live outside the route folders.
+- API routes handle export/payout-related actions.
