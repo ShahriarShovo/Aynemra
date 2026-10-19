@@ -1,15 +1,34 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
+import { fetchClient } from "@/lib/apiClient";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
+    if (!email) return;
+    
+    setIsLoading(true);
+    setErrorMsg(null);
+
+    try {
+      await fetchClient("accounts/password_reset/request/", {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      });
       setIsSubmitted(true);
+    } catch (error: any) {
+      // Note: For security, many backends always return success even if the email doesn't exist.
+      // But if your backend returns an error, we display it here.
+      setErrorMsg(error.message || "Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -24,6 +43,13 @@ export default function ForgotPasswordPage() {
 
       {!isSubmitted ? (
         <form onSubmit={handleSubmit} className="space-y-4">
+          
+          {errorMsg && (
+            <div className="p-2.5 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs font-semibold text-center">
+              {errorMsg}
+            </div>
+          )}
+
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Email Address</label>
             <input 
@@ -38,9 +64,10 @@ export default function ForgotPasswordPage() {
 
           <button 
             type="submit"
-            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-lg mt-2"
+            disabled={isLoading}
+            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-lg mt-2 disabled:opacity-50"
           >
-            Send reset link
+            {isLoading ? "Sending..." : "Send reset link"}
           </button>
         </form>
       ) : (
@@ -50,7 +77,7 @@ export default function ForgotPasswordPage() {
           </div>
           <h3 className="text-teal-900 font-bold text-lg mb-2">Check your inbox</h3>
           <p className="text-teal-800/80 text-sm mb-6">
-            We've sent a password reset link to <span className="font-semibold">{email}</span>.
+            If an account exists for <span className="font-semibold">{email}</span>, we've sent a password reset link.
           </p>
           <button 
             onClick={() => setIsSubmitted(false)}

@@ -2,40 +2,52 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { fetchClient } from "@/lib/apiClient"; 
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loginMessage, setLoginMessage] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleSignIn = (e?: React.SyntheticEvent) => {
+  const handleSignIn = async (e?: React.SyntheticEvent) => {
     if (e) e.preventDefault();
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanPass = password.trim();
+    setErrorMsg(null);
+    setLoginMessage(null);
+    setIsLoading(true);
 
-    // Check admin credentials
-    const isAdmin =
-      (cleanEmail === "admin@aynemra.com" || cleanEmail === "admin") &&
-      (cleanPass === "admin123" || cleanPass === "admin");
+    try {
+      // 1. Call the backend
+      const res = await fetchClient<any>('accounts/login/', {
+        method: 'POST',
+        body: JSON.stringify({ email: email.trim(), password: password.trim() })
+      });
 
-    localStorage.setItem("isLoggedIn", "true");
-
-    if (isAdmin) {
-      localStorage.setItem("isAdmin", "true");
-      localStorage.setItem("userRole", "admin");
-      localStorage.setItem("userEmail", "admin@aynemra.com");
+      // 2. Save the tokens (Notice they are nested in res.token)
+      localStorage.setItem('access_token', res.token.access);
+      localStorage.setItem('refresh_token', res.token.refresh);
+      localStorage.setItem('user_role', res.user.role);
+      localStorage.setItem('user_full_name', res.user.full_name);
+      
       window.dispatchEvent(new Event("auth-change"));
-      setLoginMessage("Authenticated as Administrator. Redirecting to Admin Dashboard...");
+      setLoginMessage("Login successful! Redirecting...");
+
+      // 3. Redirect based on role
       setTimeout(() => {
-        router.push("/admin");
-      }, 400);
-    } else {
-      localStorage.setItem("isAdmin", "false");
-      localStorage.setItem("userRole", "user");
-      window.dispatchEvent(new Event("auth-change"));
-      router.push("/dashboard");
+        if (res.user.role === 'admin') {
+          router.push("/admin");
+        } else {
+          router.push("/dashboard");
+        }
+      }, 500);
+
+    } catch (err: any) {
+      setErrorMsg(err.message || "Invalid email or password.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -46,9 +58,17 @@ export default function LoginPage() {
         <p className="text-gray-500 text-sm">Please enter your details to sign in.</p>
       </div>
 
+      {/* Success Message */}
       {loginMessage && (
         <div className="mb-4 p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold text-center">
           {loginMessage}
+        </div>
+      )}
+
+      {/* Error Message */}
+      {errorMsg && (
+        <div className="mb-4 p-2.5 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs font-semibold text-center">
+          {errorMsg}
         </div>
       )}
 
@@ -82,6 +102,7 @@ export default function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
             className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-purple focus:border-transparent transition-all text-sm placeholder:text-gray-400"
             placeholder="you@company.com"
+            required
           />
         </div>
         
@@ -97,6 +118,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-purple focus:border-transparent transition-all text-sm placeholder:text-gray-400 pr-12"
               placeholder="••••••••"
+              required
             />
             <button 
               type="button"
@@ -114,10 +136,10 @@ export default function LoginPage() {
 
         <button 
           type="submit"
-          onClick={handleSignIn}
-          className="w-full bg-brand-charcoal hover:bg-black text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-lg mt-2"
+          disabled={isLoading}
+          className="w-full bg-brand-charcoal hover:bg-black text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-lg mt-2 disabled:opacity-50"
         >
-          Sign in
+          {isLoading ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
