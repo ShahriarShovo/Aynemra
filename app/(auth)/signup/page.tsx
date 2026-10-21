@@ -36,9 +36,17 @@ export default function SignupPage() {
         })
       });
 
-      // Save tokens
+      // Persist tokens and user info
       localStorage.setItem('access_token', res.token.access);
       localStorage.setItem('refresh_token', res.token.refresh);
+      localStorage.setItem('user_full_name', res.user?.full_name ?? name);
+      localStorage.setItem('user_email', res.user?.email ?? email);
+      localStorage.setItem('user_role', res.user?.role ?? 'user');
+
+      // Set session cookie so middleware can protect routes
+      document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+
+      window.dispatchEvent(new Event("auth-change"));
 
       // Redirect to dashboard after successful signup
       router.push("/dashboard");

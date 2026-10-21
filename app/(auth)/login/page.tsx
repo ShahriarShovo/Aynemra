@@ -1,10 +1,10 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { fetchClient } from "@/lib/apiClient"; 
+import { useRouter, useSearchParams } from "next/navigation";
+import { fetchClient } from "@/lib/apiClient";
 
-export default function LoginPage() {
+function LoginContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const handleSignIn = async (e?: React.SyntheticEvent) => {
     if (e) e.preventDefault();
@@ -20,24 +21,32 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      // 1. Call the backend
+      // 1. Call the backend login endpoint
       const res = await fetchClient<any>('accounts/login/', {
         method: 'POST',
-        body: JSON.stringify({ email: email.trim(), password: password.trim() })
+        body: JSON.stringify({ email: email.trim(), password: password.trim() }),
       });
 
-      // 2. Save the tokens (Notice they are nested in res.token)
+      // 2. Persist tokens and user info in localStorage
       localStorage.setItem('access_token', res.token.access);
       localStorage.setItem('refresh_token', res.token.refresh);
       localStorage.setItem('user_role', res.user.role);
       localStorage.setItem('user_full_name', res.user.full_name);
-      
+      localStorage.setItem('user_email', res.user.email ?? email.trim());
+
+      // 3. Set a lightweight session cookie so Next.js middleware can protect routes.
+      //    This is NOT the token — it's just a presence flag (readable by middleware).
+      document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+
       window.dispatchEvent(new Event("auth-change"));
       setLoginMessage("Login successful! Redirecting...");
 
-      // 3. Redirect based on role
+      // 4. Redirect to the originally requested page or role-based default
       setTimeout(() => {
-        if (res.user.role === 'admin') {
+        const next = searchParams.get('next');
+        if (next) {
+          router.push(next);
+        } else if (res.user.role === 'admin') {
           router.push("/admin");
         } else {
           router.push("/dashboard");
@@ -150,5 +159,13 @@ export default function LoginPage() {
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center"><div className="w-8 h-8 border-4 border-brand-purple border-t-transparent rounded-full animate-spin" /></div>}>
+      <LoginContent />
+    </Suspense>
   );
 }

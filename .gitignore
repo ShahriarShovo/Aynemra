@@ -41,4 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 
-app/builder/template-1/code.txt
+structure.txt
+structure.md 
