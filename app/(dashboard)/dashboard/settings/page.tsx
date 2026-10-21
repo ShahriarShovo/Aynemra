@@ -40,7 +40,12 @@ export default function SettingsPage() {
         setFullName(data.full_name || "");
         setEmail(data.email || "");
       } catch (error) {
-        console.error("Failed to load profile", error);
+        console.error("Failed to load profile from API, using localStorage fallback.", error);
+        // FALLBACK: If API fails (like CORS), grab data from localStorage so UI doesn't break
+        const cachedName = localStorage.getItem("user_full_name");
+        const cachedEmail = localStorage.getItem("user_email");
+        if (cachedName) setFullName(cachedName);
+        if (cachedEmail) setEmail(cachedEmail);
       } finally {
         setIsLoading(false);
       }
@@ -131,6 +136,9 @@ export default function SettingsPage() {
     }
   };
 
+  // Generate a dynamic avatar based on the user's name
+  const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName || "User")}&background=6B46C1&color=fff&size=128`;
+
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-5xl mx-auto">
       {/* Header Section */}
@@ -156,8 +164,8 @@ export default function SettingsPage() {
                   setStatusMsg(null); // clear messages on tab switch
                 }}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${activeTab === tab.id
-                    ? "bg-brand-purple text-white shadow-md"
-                    : "text-gray-600 hover:bg-gray-100"
+                  ? "bg-brand-purple text-white shadow-md"
+                  : "text-gray-600 hover:bg-gray-100"
                   }`}
               >
                 {tab.icon}
@@ -177,8 +185,8 @@ export default function SettingsPage() {
                 {/* Status Message */}
                 {statusMsg && (
                   <div className={`mb-6 p-3 rounded-xl text-sm font-semibold border ${statusMsg.type === "success"
-                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                      : "bg-red-50 border-red-200 text-red-800"
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                    : "bg-red-50 border-red-200 text-red-800"
                     }`}>
                     {statusMsg.text}
                   </div>
@@ -187,9 +195,9 @@ export default function SettingsPage() {
                 {/* Avatar upload */}
                 <div className="flex items-center gap-6 mb-8">
                   <img
-                    src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
+                    src={avatarUrl}
                     alt="Profile"
-                    className="w-20 h-20 rounded-full object-cover border-4 border-gray-50"
+                    className="w-20 h-20 rounded-full object-cover border-4 border-gray-50 shadow-sm"
                   />
                   <div>
                     <button className="bg-white border border-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-50 transition-colors text-sm mb-2 shadow-sm">
