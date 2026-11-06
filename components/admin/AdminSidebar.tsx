@@ -2,6 +2,8 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { logout } from '@/lib/apiClient';
+import { useState } from "react";
 import {
   ShoppingBag,
   LayoutTemplate,
@@ -29,12 +31,17 @@ export default function AdminSidebar({
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useAdminToast();
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
-  const handleSignOut = () => {
-    localStorage.removeItem("isAdmin");
-    localStorage.removeItem("userRole");
-    toast("Signed out from Admin", "info");
-    router.push("/login");
+  const handleSignOut = async () => {
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    try {
+      toast('Signing out…', 'info');
+    } catch {
+      /* toast context may not be mounted — non-fatal */
+    }
+    await logout(); // revokes refresh token + clears tokens + redirects
   };
 
   const navItems = [
@@ -57,11 +64,9 @@ export default function AdminSidebar({
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-40 bg-[#0B0F19] text-slate-300 transition-all duration-300 flex flex-col border-r border-slate-800 ${
-          collapsed ? "w-20" : "w-64"
-        } ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        }`}
+        className={`fixed top-0 bottom-0 left-0 z-40 bg-[#0B0F19] text-slate-300 transition-all duration-300 flex flex-col border-r border-slate-800 ${collapsed ? "w-20" : "w-64"
+          } ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          }`}
       >
         {/* Brand */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-slate-800">
@@ -100,11 +105,10 @@ export default function AdminSidebar({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                  isActive
-                    ? "bg-brand-purple text-white shadow-sm"
-                    : "text-slate-400 hover:text-slate-100 hover:bg-slate-900"
-                }`}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${isActive
+                  ? "bg-brand-purple text-white shadow-sm"
+                  : "text-slate-400 hover:text-slate-100 hover:bg-slate-900"
+                  }`}
                 title={collapsed ? item.title : undefined}
               >
                 <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-white" : "text-slate-400"}`} />
@@ -128,9 +132,10 @@ export default function AdminSidebar({
 
               <button
                 onClick={handleSignOut}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 transition-colors"
+                disabled={isSigningOut}
+                className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 transition-colors disabled:opacity-50"
               >
-                <span>Sign Out</span>
+                <span>{isSigningOut ? 'Signing out…' : 'Sign Out'}</span>
                 <LogOut className="w-3.5 h-3.5" />
               </button>
             </div>

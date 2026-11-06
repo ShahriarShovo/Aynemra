@@ -7,6 +7,7 @@ Language: TypeScript
 Styling: Tailwind CSS
 
 root/
+├── .next/
 ├── app/
 │   ├── (auth)/
 │   │   ├── layout.tsx
@@ -14,7 +15,12 @@ root/
 │   │   │   └── page.tsx
 │   │   ├── login/
 │   │   │   └── page.tsx
-│   │   └── signup/
+│   │   ├── password-reset/
+│   │   │   └── confirm/
+│   │   │       └── [uidb64]/
+│   │   ├── signup/
+│   │   │   └── page.tsx
+│   │   └── verify-email/
 │   │       └── page.tsx
 │   ├── (dashboard)/
 │   │   ├── layout.tsx
@@ -97,11 +103,30 @@ root/
 │   │   │   ├── page.tsx
 │   │   │   ├── types.ts
 │   │   │   └── components/
+│   │   │       ├── PreviewModalT2.tsx
+│   │   │       ├── RearrangeModalT2.tsx
+│   │   │       ├── ResumeCanvasT2.tsx
+│   │   │       ├── T2Primitives.tsx
+│   │   │       ├── T2SectionDivider.tsx
+│   │   │       └── T2Sections.tsx
 │   │   ├── 3/
 │   │   │   ├── defaults.ts
 │   │   │   ├── page.tsx
 │   │   │   ├── types.ts
 │   │   │   └── components/
+│   │   │       ├── AddSectionModal.tsx
+│   │   │       ├── AuthModal.tsx
+│   │   │       ├── BuilderNavbar.tsx
+│   │   │       ├── BuilderUI.tsx
+│   │   │       ├── DatePickerModal.tsx
+│   │   │       ├── DesignSidebar.tsx
+│   │   │       ├── HeaderSettingsPanel.tsx
+│   │   │       ├── PagedView.tsx
+│   │   │       ├── pdfExport.ts
+│   │   │       ├── PreviewModal.tsx
+│   │   │       ├── RearrangeModal.tsx
+│   │   │       ├── ResumeCanvas.tsx
+│   │   │       └── RightSidebar.tsx
 │   │   ├── components/
 │   │   │   └── SignatureModal.tsx
 │   │   ├── template-1/
@@ -113,13 +138,32 @@ root/
 │   │   │   ├── pdfExport.ts
 │   │   │   ├── types.ts
 │   │   │   └── components/
+│   │   │       ├── AddSectionModalT1.tsx
+│   │   │       ├── MainSections.tsx
+│   │   │       ├── PagedView.tsx
+│   │   │       ├── PreviewModalT1.tsx
+│   │   │       ├── Primitives.tsx
+│   │   │       ├─ RearrangeModalT1.tsx
+│   │   │       ├── ResumeCanvasT1.tsx
+│   │   │       ├── SectionDivider.tsx
+│   │   │       ├── SectionsPanelSidebar.tsx
+│   │   │       ├── SidebarSections.tsx
+│   │   │       └── T1HeaderSettingsPanel.tsx
 │   │   ├── template-2/
 │   │   │   ├── a4.ts
 │   │   │   ├── defaults.ts
 │   │   │   ├── page.tsx
 │   │   │   ├── paginate.ts
+│   │   │   ├── pdfExport.ts
 │   │   │   ├── types.ts
 │   │   │   └── components/
+│   │   │       ├── AddSectionModalT2.tsx
+│   │   │       ├── PreviewModalT2.tsx
+│   │   │       ├── RearrangeModalT2.tsx
+│   │   │       ├── ResumeCanvasT2.tsx
+│   │   │       ├── T2Primitives.tsx
+│   │   │       ├── T2SectionDivider.tsx
+│   │   │       └── T2Sections.tsx
 │   │   ├── template-3/
 │   │   │   ├── a4.ts
 │   │   │   ├── defaults.ts
@@ -130,6 +174,13 @@ root/
 │   │   │   ├── types.ts
 │   │   │   ├── waitForLayout.ts
 │   │   │   ├── components/
+│   │   │   │   ├── ResumeCanvas.tsx
+│   │   │   │   ├── canvas/
+│   │   │   │   ├── icons/
+│   │   │   │   ├── modals/
+│   │   │   │   ├── previews/
+│   │   │   │   ├── sections/
+│   │   │   │   └── ui/
 │   │   │   ├── export/
 │   │   │   └── hooks/
 │   │   └── globals.css
@@ -149,10 +200,16 @@ root/
 │
 ├── public/
 │   ├── llms.txt
+│   ├── aynemra-meta.ico
+│   ├── file.svg
+│   ├── globe.svg
+│   ├── next.svg
+│   ├── vercel.svg
 │   ├── landing_page/
 │   │   ├── support_sections/
 │   │   └── templates/
-│   └── patterns/
+│   ├── patterns/
+│   └── ...
 │
 ├── .env.example
 ├── .env.local
@@ -162,17 +219,19 @@ root/
 ├── eslint.config.mjs
 ├── next-env.d.ts
 ├── next.config.ts
+├── package-lock.json
 ├── package.json
 ├── postcss.config.mjs
 ├── README.md
 ├── structure.md
 ├── structure.txt
 ├── tsconfig.json
-└── node_modules/
+├── node_modules/
+└── .git/
 
 Notes:
 - The app is organized by route groups and feature domains.
 - Builder logic is split by template and version.
 - Public marketing pages and private app sections are separated.
 - Admin pages and shared utilities live outside the route folders.
-- API routes handle export/payout-related actions.
+- API routes handle export and payment-related actions.

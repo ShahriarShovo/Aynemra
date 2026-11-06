@@ -16,16 +16,26 @@ function setToken(key: string, value: string): void {
   if (typeof window !== 'undefined') localStorage.setItem(key, value);
 }
 
+const LOGOUT_ENDPOINT = 'accounts/logout/';
+const LOGOUT_TIMEOUT_MS = 2500;
+
 function clearTokens(): void {
   if (typeof window !== 'undefined') {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem('user_role');
     localStorage.removeItem('user_full_name');
-    document.cookie = "auth_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+    localStorage.removeItem('user_email');   
+    localStorage.removeItem('isAdmin');
+    localStorage.removeItem('userRole');
+    document.cookie =
+      'auth_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
     window.dispatchEvent(new Event('auth-change'));
   }
 }
+
+// Guards against double-click / two-tab races.
+let _logoutInFlight: Promise<void> | null = null;
 
 /**
  * Attempts a silent token refresh using the stored refresh token.
@@ -166,11 +176,73 @@ export async function fetchClient<T>(
 /**
  * Utility to log out the current user — clears tokens and redirects to login.
  */
-export function logout(): void {
-  clearTokens();
-  if (typeof window !== 'undefined') {
-    window.location.href = '/login';
-  }
+/**
+ * Professional logout:
+ *   1. Best-effort POST to revoke the refresh token server-side.
+ *   2. Sends the access token (required — endpoint is IsAuthenticated),
+ *      retrying once via silentRefresh() if the access token is expired.
+ *   3. Guaranteed local cleanup regardless of network/server failure.
+ *   4. Redirect to /login (full reload → middleware re-check, state flush).
+ *
+ * Idempotent & race-safe. Never throws.
+ */
+export async function logout(): Promise<void> {
+  if (_logoutInFlight) return _logoutInFlight;
+
+  _logoutInFlight = (async () => {
+    const refreshToken = getToken(REFRESH_TOKEN_KEY);
+    const cleanBase = BASE_URL.endsWith('/') ? BASE_URL : `${BASE_URL}/`;
+
+    const attemptLogout = (accessToken: string | null): Promise<Response> => {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        // REQUIRED: endpoint is IsAuthenticated, otherwise you get
+        // 401 "Authentication credentials were not provided."
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        // 'ngrok-skip-browser-warning': 'true',
+      };
+      return fetch(`${cleanBase}${LOGOUT_ENDPOINT}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ refresh: refreshToken }),
+        keepalive: true,
+      });
+    };
+
+    if (refreshToken) {
+      try {
+        const work = (async () => {
+          let res = await attemptLogout(getToken(ACCESS_TOKEN_KEY));
+
+          // Access token missing/expired → refresh once, then retry.
+          if (res.status === 401) {
+            const refreshed = await silentRefresh();
+            if (refreshed) {
+              res = await attemptLogout(refreshed);
+            }
+          }
+          return res;
+        })();
+
+        const timeout = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('logout timeout')), LOGOUT_TIMEOUT_MS)
+        );
+        await Promise.race([work, timeout]);
+      } catch {
+        // Best-effort — network down / timeout / server error.
+        // We still log out locally below.
+      }
+    }
+
+    clearTokens();
+    if (typeof window !== 'undefined') {
+      window.location.href = '/login';
+    }
+  })().finally(() => {
+    _logoutInFlight = null;
+  });
+
+  return _logoutInFlight;
 }
 
 /**

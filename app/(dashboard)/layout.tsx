@@ -25,6 +25,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [userName, setUserName] = useState("User");
   const [userEmail, setUserEmail] = useState("");
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Hydrate user info from localStorage (set on login)
   useEffect(() => {
@@ -39,10 +40,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return () => window.removeEventListener("auth-change", syncUser);
   }, []);
 
-  const handleLogout = () => {
-    // Clear the session cookie
-    document.cookie = "auth_session=; path=/; max-age=0; SameSite=Lax";
-    logout(); // clears localStorage and redirects to /login
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    await logout(); // clears cookie + tokens, redirects to /login
   };
 
   const navLinks = [
@@ -76,11 +77,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <Link
                       key={link.name}
                       href={link.href}
-                      className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${
-                        isActive 
-                          ? "bg-gray-100 text-brand-charcoal" 
-                          : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-                      }`}
+                      className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${isActive
+                        ? "bg-gray-100 text-brand-charcoal"
+                        : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                        }`}
                     >
                       {link.name}
                     </Link>
@@ -93,9 +93,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <button className="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-full hover:bg-gray-50">
                 <BellIcon />
               </button>
-              
+
               <div className="relative">
-                <button 
+                <button
                   onClick={() => setIsProfileOpen(!isProfileOpen)}
                   className="flex items-center gap-2 p-1 rounded-full border border-gray-200 hover:border-gray-300 transition-all focus:outline-none focus:ring-2 focus:ring-brand-purple focus:ring-offset-2"
                 >
@@ -116,9 +116,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <div className="border-t border-gray-100 my-1"></div>
                     <button
                       onClick={handleLogout}
-                      className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium"
+                      disabled={isLoggingOut}
+                      className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      Sign out
+                      {isLoggingOut ? 'Signing out…' : 'Sign out'}
                     </button>
                   </div>
                 )}
