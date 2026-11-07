@@ -10,6 +10,15 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/api/export': ['./node_modules/playwright-core/**/*'],
   },
+
+  async rewrites() {
+    return [
+      {
+        source: '/accounts/password_reset/confirm/:uidb64/:token/',
+        destination: '/password-reset/confirm/:uidb64/:token',
+      },
+    ];
+  },
 };
 
 export default nextConfig;

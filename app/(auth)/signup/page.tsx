@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { fetchClient } from "@/lib/apiClient";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
@@ -58,6 +59,45 @@ export default function SignupPage() {
     }
   };
 
+  const handleGoogleCredential = async (credential: string) => {
+    setErrorMsg(null);
+    setIsLoading(true);
+
+    try {
+      const res = await fetchClient<any>(
+        "accounts/google/login/",
+        {
+          method: "POST",
+          body: JSON.stringify({ credential }),
+        },
+        true
+      );
+
+      localStorage.setItem("access_token", res.token.access);
+      localStorage.setItem("refresh_token", res.token.refresh);
+      localStorage.setItem("user_role", res.user.role);
+      localStorage.setItem("user_full_name", res.user.full_name);
+      localStorage.setItem("user_email", res.user.email);
+
+      document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+      window.dispatchEvent(new Event("auth-change"));
+
+      setTimeout(() => {
+        if (res.user.role === "admin") {
+          router.push("/admin");
+        } else if (res.redirect_url && res.redirect_url !== "/") {
+          router.push(res.redirect_url);
+        } else {
+          router.push("/dashboard");
+        }
+      }, 500);
+    } catch (err: any) {
+      setErrorMsg(err.message || "Google sign-up failed. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="mb-6 text-center lg:text-left">
@@ -74,7 +114,12 @@ export default function SignupPage() {
 
       {/* OAuth Buttons */}
       <div className="flex flex-col gap-2.5 mb-5">
-        <button className="w-full flex items-center justify-center gap-3 bg-white border border-gray-200 text-gray-700 font-semibold py-2.5 px-4 rounded-xl hover:bg-gray-50 transition-all shadow-sm">
+        <GoogleSignInButton
+          onCredential={handleGoogleCredential}
+          onError={(msg) => setErrorMsg(msg)}
+          text="signup_with"
+          disabled={isLoading}
+        >
           <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
             <g transform="matrix(1, 0, 0, 1, 27.009001, -39.238998)">
               <path fill="#4285F4" d="M -3.264 51.509 C -3.264 50.719 -3.334 49.969 -3.454 49.239 L -14.754 49.239 L -14.754 53.749 L -8.284 53.749 C -8.574 55.229 -9.424 56.479 -10.684 57.329 L -10.684 60.329 L -6.824 60.329 C -4.564 58.239 -3.264 55.159 -3.264 51.509 Z" />
@@ -84,7 +129,7 @@ export default function SignupPage() {
             </g>
           </svg>
           Sign up with Google
-        </button>
+        </GoogleSignInButton>
       </div>
 
       <div className="relative flex items-center mb-5">
@@ -170,7 +215,7 @@ export default function SignupPage() {
           </div>
         </div>
 
-        <button 
+        <button
           type="submit"
           disabled={isLoading}
           className="w-full bg-brand-green hover:bg-brand-green-hover text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-lg mt-3 disabled:opacity-50"

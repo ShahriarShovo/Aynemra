@@ -81,14 +81,15 @@ export default function SettingsPage() {
     }
   };
 
-  // Handle Email Change Request
+    // Handle Email Change Request
   const handleEmailChangeRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsRequestingEmail(true);
     setEmailStatusMsg(null);
 
     try {
-      await fetchClient("accounts/email_change/request/", {
+      // UPDATED: Changed endpoint to match new Swagger
+      await fetchClient("accounts/email/change/request/", {
         method: "POST",
         body: JSON.stringify({ new_email: newEmail }),
       });

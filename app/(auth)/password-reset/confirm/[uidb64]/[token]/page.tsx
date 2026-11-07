@@ -7,7 +7,7 @@ import { fetchClient } from "@/lib/apiClient";
 export default function ConfirmPasswordResetPage() {
   const params = useParams();
   const router = useRouter();
-  
+
   // Extract from URL: e.g. /password-reset/confirm/MQ/abc123token
   const uidb64 = params.uidb64 as string;
   const token = params.token as string;
@@ -41,6 +41,15 @@ export default function ConfirmPasswordResetPage() {
       });
 
       setIsSuccess(true);
+
+      // Clear any existing tokens to force a fresh login
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
+      localStorage.removeItem("user_email");
+      localStorage.removeItem("user_role");
+      localStorage.removeItem("user_full_name");
+      document.cookie = "auth_session=; path=/; max-age=0; SameSite=Lax";
+
       // Automatically redirect to login after 3 seconds
       setTimeout(() => {
         router.push("/login");
@@ -57,7 +66,7 @@ export default function ConfirmPasswordResetPage() {
     return (
       <div className="animate-in zoom-in duration-500 text-center">
         <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
         </div>
         <h2 className="text-2xl font-extrabold text-brand-charcoal mb-2">Password Reset!</h2>
         <p className="text-gray-500 text-sm mb-6">
@@ -86,8 +95,8 @@ export default function ConfirmPasswordResetPage() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-gray-700 mb-1.5">New Password</label>
-          <input 
-            type="password" 
+          <input
+            type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-purple focus:border-transparent transition-all text-sm placeholder:text-gray-400"
@@ -96,11 +105,11 @@ export default function ConfirmPasswordResetPage() {
             minLength={8}
           />
         </div>
-        
+
         <div>
           <label className="block text-sm font-semibold text-gray-700 mb-1.5">Confirm New Password</label>
-          <input 
-            type="password" 
+          <input
+            type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-purple focus:border-transparent transition-all text-sm placeholder:text-gray-400"
@@ -110,7 +119,7 @@ export default function ConfirmPasswordResetPage() {
           />
         </div>
 
-        <button 
+        <button
           type="submit"
           disabled={isLoading}
           className="w-full bg-brand-purple hover:bg-brand-purple-dark text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-lg mt-2 disabled:opacity-50"
