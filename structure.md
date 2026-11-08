@@ -237,6 +237,8 @@ components/
    ├─ AdminHeader.tsx
    ├─ AdminSidebar.tsx
    └─ AdminToastContext.tsx
+└─ auth/
+   ├─ GoogleSigninButton.tsx
 ```
 
 ```text

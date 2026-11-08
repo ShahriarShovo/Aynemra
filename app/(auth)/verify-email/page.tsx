@@ -1,48 +1,49 @@
 "use client";
 import React, { useEffect, useState, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { fetchClient } from "@/lib/apiClient";
 
-// We separate the inner component because Next.js requires useSearchParams to be wrapped in Suspense
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
   const [message, setMessage] = useState("Verifying your new email address...");
 
   useEffect(() => {
     const verifyEmail = async () => {
-      // Read the parameters from the URL. Adjust these names if your backend uses different ones (e.g., 'uid' instead of 'uidb64')
-      const uidb64 = searchParams.get("uidb64");
+      // Backend now only requires the token
       const token = searchParams.get("token");
 
-      if (!uidb64 || !token) {
+      if (!token) {
         setStatus("error");
-        setMessage("Invalid verification link. Missing token or UID.");
+        setMessage("Invalid verification link. Missing token.");
         return;
       }
 
       try {
-        // Based on your Swagger screenshot, this is a GET request
-        await fetchClient(`accounts/email_change/verify/?uidb64=${uidb64}&token=${token}`, {
-          method: "GET",
+        // UPDATED: POST request to the new endpoint with token in the body
+        await fetchClient("accounts/email/change/verify/", {
+          method: "POST",
+          body: JSON.stringify({ token }),
         });
 
         setStatus("success");
-        setMessage("Your email has been successfully updated! You can now log in with your new email address.");
+        setMessage("Your email has been successfully updated! You can now use your new email address.");
         
-        // Optional: If you want to force them to log in again with the new email
-        // localStorage.removeItem("access_token"); 
+        // Optional: Update local storage if you have a cached email
+        // localStorage.removeItem("user_email"); 
         
       } catch (error: any) {
         setStatus("error");
-        setMessage(error.message || "Verification failed. The link may have expired.");
+        setMessage(error.message || "Verification failed. The link may have expired or been used already.");
       }
     };
 
-    verifyEmail();
+    // Only run if we have searchParams ready
+    if (searchParams) {
+      verifyEmail();
+    }
   }, [searchParams]);
 
   return (
@@ -77,7 +78,7 @@ function VerifyEmailContent() {
             </div>
             <h2 className="text-2xl font-extrabold text-brand-charcoal mb-2">Verification Failed</h2>
             <p className="text-red-500 text-sm mb-6">{message}</p>
-            <Link href="/settings" className="w-full bg-gray-800 hover:bg-black text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md">
+            <Link href="/dashboard/settings" className="w-full bg-gray-800 hover:bg-black text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md">
               Back to Settings
             </Link>
           </div>
@@ -88,7 +89,6 @@ function VerifyEmailContent() {
   );
 }
 
-// Next.js requires useSearchParams to be wrapped in a Suspense boundary for static rendering
 export default function VerifyEmailPage() {
   return (
     <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
