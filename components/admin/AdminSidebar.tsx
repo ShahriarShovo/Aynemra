@@ -1,9 +1,8 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation"; 
 import { logout } from '@/lib/apiClient';
-import { useState } from "react";
 import {
   ShoppingBag,
   LayoutTemplate,
@@ -11,7 +10,8 @@ import {
   LogOut,
   ShieldCheck,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Tags
 } from "lucide-react";
 import { useAdminToast } from "./AdminToastContext";
 
@@ -29,7 +29,6 @@ export default function AdminSidebar({
   setMobileOpen
 }: AdminSidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const { toast } = useAdminToast();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -49,6 +48,18 @@ export default function AdminSidebar({
       title: "Store Dashboard",
       href: "/admin",
       icon: ShoppingBag,
+      exact: true
+    },
+    {
+      title: "Manage Templates",
+      href: "/admin/templates",
+      icon: LayoutTemplate,
+      exact: false // Not exact, so it stays active on sub-routes if any
+    },
+    {
+      title: "Template Names",
+      href: "/admin/template-names",
+      icon: Tags,
       exact: true
     }
   ];
@@ -93,7 +104,7 @@ export default function AdminSidebar({
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-3 space-y-1.5">
+         <nav className="flex-1 p-3 space-y-1.5">
           {navItems.map((item) => {
             const isActive = item.exact
               ? pathname === item.href
@@ -150,7 +161,8 @@ export default function AdminSidebar({
               </Link>
               <button
                 onClick={handleSignOut}
-                className="p-2 text-rose-400 hover:text-rose-300 hover:bg-slate-800 rounded-lg"
+                disabled={isSigningOut}
+                className="p-2 text-rose-400 hover:text-rose-300 hover:bg-slate-800 rounded-lg disabled:opacity-50"
                 title="Sign Out"
               >
                 <LogOut className="w-4 h-4" />
