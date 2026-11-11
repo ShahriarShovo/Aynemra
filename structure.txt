@@ -75,6 +75,8 @@ root/
 │   │   ├── templates/
 │   │   │   └── page.tsx
 │   │   └── users/
+│   │   |   └── page.tsx
+|   |   └── template-names
 │   │       └── page.tsx
 │   ├── api/
 │   │   ├── export/

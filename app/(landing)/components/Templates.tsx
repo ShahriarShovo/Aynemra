@@ -1,8 +1,9 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { CheckIcon } from "./templates/Icons";
 import { originalTemplates } from "./templates/template-data";
 import TemplateCard from "./templates/TemplateCard";
+import { fetchClient } from "@/lib/apiClient";
 
 import PreviewModalT1 from "@/app/builder/template-1/components/PreviewModalT1";
 import { defaultT1Data, defaultT1DesignSettings } from "@/app/builder/template-1/defaults";
@@ -16,6 +17,35 @@ import { defaultResumeData as defaultT3Data, defaultDesignSettings as defaultT3D
 
 export default function Templates() {
   const [previewId, setPreviewId] = useState<number | null>(null);
+  const [liveTemplates, setLiveTemplates] = useState(originalTemplates);
+
+  useEffect(() => {
+    const fetchHomeTemplates = async () => {
+      try {
+        const data = await fetchClient<any[]>("product/home/cv-templates/");
+        
+        // Merge backend prices with frontend static assets
+        const merged = originalTemplates.map(localTpl => {
+          // Find matching template from backend (assuming template: 1 matches id: 1)
+          const apiData = data.find(d => d.template === localTpl.id);
+          if (apiData) {
+            return {
+              ...localTpl,
+              basePrice: parseFloat(apiData.final_price) || 0,
+              baseOriginalPrice: parseFloat(apiData.price) || 0,
+              isAvailable: true, // Could be mapped to is_free
+              discount: apiData.has_discount ? "SALE" : ""
+            };
+          }
+          return localTpl;
+        });
+        setLiveTemplates(merged);
+      } catch (error) {
+        console.log("Using fallback static templates due to API error", error);
+      }
+    };
+    fetchHomeTemplates();
+  }, []);
 
   return (
     <section className="py-24 bg-[#F9FAFB] border-b border-[#E8ECF0] overflow-hidden" id="templates">
@@ -30,7 +60,7 @@ export default function Templates() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:gap-8 md:grid-cols-2 lg:grid-cols-3 justify-items-center">
-          {originalTemplates.map((template) => (
+          {liveTemplates.map((template) => (
             <TemplateCard
               key={template.id}
               t={{ ...template, uniqueId: String(template.id), originalIndex: template.id - 1 }}
