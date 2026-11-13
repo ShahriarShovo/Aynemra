@@ -22,24 +22,44 @@ export default function Templates() {
   useEffect(() => {
     const fetchHomeTemplates = async () => {
       try {
-        const data = await fetchClient<any[]>("product/home/cv-templates/");
-        
-        // Merge backend prices with frontend static assets
-        const merged = originalTemplates.map(localTpl => {
-          // Find matching template from backend (assuming template: 1 matches id: 1)
-          const apiData = data.find(d => d.template === localTpl.id);
-          if (apiData) {
-            return {
-              ...localTpl,
-              basePrice: parseFloat(apiData.final_price) || 0,
-              baseOriginalPrice: parseFloat(apiData.price) || 0,
-              isAvailable: true, // Could be mapped to is_free
-              discount: apiData.has_discount ? "SALE" : ""
-            };
-          }
-          return localTpl;
-        });
-        setLiveTemplates(merged);
+        // Fetch cv-template-details or home endpoint
+        let data: any[] = [];
+        try {
+          data = await fetchClient<any[]>("product/home/cv-templates/");
+        } catch {
+          // Fallback to cv-template-details if home endpoint is not configured
+          data = await fetchClient<any[]>("product/cv-template-details/");
+        }
+
+        if (Array.isArray(data) && data.length > 0) {
+          const merged = originalTemplates.map((localTpl) => {
+            const apiData = data.find((d) => d.template === localTpl.id);
+            if (apiData) {
+              const basePrice = parseFloat(apiData.final_price ?? apiData.price) || 0;
+              const originalPrice = parseFloat(apiData.price) || basePrice;
+              const hasDiscount = apiData.has_discount || (originalPrice > basePrice);
+
+              let discountText = "";
+              if (hasDiscount && originalPrice > basePrice && originalPrice > 0) {
+                const percent = Math.round(((originalPrice - basePrice) / originalPrice) * 100);
+                discountText = `${percent}% OFF`;
+              } else if (hasDiscount) {
+                discountText = "SALE";
+              }
+
+              return {
+                ...localTpl,
+                name: apiData.template_name || localTpl.name,
+                basePrice: apiData.is_free ? 0 : basePrice,
+                baseOriginalPrice: originalPrice,
+                isAvailable: true,
+                discount: apiData.is_free ? "FREE" : discountText,
+              };
+            }
+            return localTpl;
+          });
+          setLiveTemplates(merged);
+        }
       } catch (error) {
         console.log("Using fallback static templates due to API error", error);
       }

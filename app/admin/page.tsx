@@ -243,7 +243,7 @@ export default function AdminModernDashboardPage() {
 
       {/* ── Section 1: Manage the Three Core Templates ── */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
               <LayoutTemplate className="w-5 h-5 text-brand-purple" />
@@ -253,6 +253,15 @@ export default function AdminModernDashboardPage() {
               Directly control template availability, access tiers (Free vs Pro), and ATS scoring
             </p>
           </div>
+
+          {/* Quick link button to Template & Pricing Manager */}
+          <Link
+            href="/admin/templates"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-brand-purple hover:bg-brand-purple-dark text-white text-xs font-bold rounded-xl transition-all shadow-sm"
+          >
+            <span>Manage Categories, Names & Discounts</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

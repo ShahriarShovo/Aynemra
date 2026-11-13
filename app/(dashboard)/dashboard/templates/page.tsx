@@ -19,7 +19,7 @@ const LOCAL_UI_MAP: Record<number, { name: string; category: string; image: stri
   3: { name: "Executive Suite", category: "Corporate", image: "/landing_page/templates/template-3.png" },
 };
 
-const categories = ["All", "Corporate", "Creative", "Simple"];
+const DEFAULT_CATEGORIES = ["All", "Corporate", "Creative", "Simple"];
 
 const CheckIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -38,18 +38,67 @@ interface ApiTemplate {
   final_price: string;
 }
 
+interface ApiTemplateName {
+  id: number;
+  name: string;
+}
+
+interface CustomCategoryItem {
+  id: string;
+  name: string;
+  templateNameIds: number[];
+}
+
 export default function TemplatesPage() {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [categories, setCategories] = useState<string[]>(DEFAULT_CATEGORIES);
+  const [categoryMap, setCategoryMap] = useState<Record<number, string>>({});
   const [previewTemplate, setPreviewTemplate] = useState<{ id: number, name: string, image: string } | null>(null);
   
   const [templates, setTemplates] = useState<ApiTemplate[]>([]);
+  const [templateNames, setTemplateNames] = useState<ApiTemplateName[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Load custom categories from admin storage
+  const loadAdminCategories = () => {
+    try {
+      const stored = localStorage.getItem("aynemra_custom_categories");
+      if (stored) {
+        const parsed: CustomCategoryItem[] = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const namesList = ["All", ...parsed.map((c) => c.name)];
+          setCategories(namesList);
+
+          // Build mapping from templateNameId -> category name
+          const mapping: Record<number, string> = {};
+          parsed.forEach((cat) => {
+            cat.templateNameIds?.forEach((tid) => {
+              mapping[tid] = cat.name;
+            });
+          });
+          setCategoryMap(mapping);
+        }
+      }
+    } catch {
+      // fallback to DEFAULT_CATEGORIES
+    }
+  };
+
+  useEffect(() => {
+    loadAdminCategories();
+    window.addEventListener("admin_categories_updated", loadAdminCategories);
+    return () => window.removeEventListener("admin_categories_updated", loadAdminCategories);
+  }, []);
 
   useEffect(() => {
     const fetchTemplates = async () => {
       try {
-        const data = await fetchClient<ApiTemplate[]>("product/cv-template-details/");
-        setTemplates(data);
+        const [detailsData, namesData] = await Promise.all([
+          fetchClient<ApiTemplate[]>("product/cv-template-details/"),
+          fetchClient<ApiTemplateName[]>("product/template-names/").catch(() => []),
+        ]);
+        setTemplates(detailsData);
+        setTemplateNames(namesData);
       } catch (error) {
         console.error("Failed to load templates", error);
       } finally {
@@ -59,13 +108,19 @@ export default function TemplatesPage() {
     fetchTemplates();
   }, []);
 
-  // Merge backend data with local UI data
-  const mergedTemplates = templates.map((t) => ({
-    ...t,
-    name: LOCAL_UI_MAP[t.template]?.name || t.template_name || `Template ${t.template}`,
-    category: LOCAL_UI_MAP[t.template]?.category || "Corporate",
-    image: LOCAL_UI_MAP[t.template]?.image || "/landing_page/templates/template-1.png",
-  }));
+  // Merge backend data with local UI data and dynamic template names & categories
+  const mergedTemplates = templates.map((t) => {
+    const foundNameObj = templateNames.find((n) => n.id === t.template);
+    const dynamicName = foundNameObj?.name || t.template_name || LOCAL_UI_MAP[t.template]?.name || `Template ${t.template}`;
+    const dynamicCategory = categoryMap[t.template] || LOCAL_UI_MAP[t.template]?.category || "Corporate";
+
+    return {
+      ...t,
+      name: dynamicName,
+      category: dynamicCategory,
+      image: LOCAL_UI_MAP[t.template]?.image || "/landing_page/templates/template-1.png",
+    };
+  });
 
   const filteredTemplates = activeCategory === "All" 
     ? mergedTemplates 
