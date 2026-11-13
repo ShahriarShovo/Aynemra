@@ -1,7 +1,8 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { logout } from '@/lib/apiClient';
 import {
   ExternalLink,
   LogOut,
@@ -9,7 +10,11 @@ import {
   Sparkles,
   ChevronDown,
   Layers,
-  LayoutDashboard
+  LayoutDashboard,
+  LayoutTemplate,
+  Tags,
+  FolderPlus,
+  DollarSign
 } from "lucide-react";
 import { AccoladeIcon } from "@/app/(landing)/components/LogoIcon";
 import {
@@ -26,10 +31,11 @@ interface AdminHeaderProps {
 }
 
 export default function AdminHeader({}: AdminHeaderProps = {}) {
-  const router = useRouter();
+  const pathname = usePathname();
   const { toast } = useAdminToast();
   const [activeCurrency, setActiveCurrency] = useState<CurrencyCode>("USD");
   const [currencyDropdownOpen, setCurrencyDropdownOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
     setActiveCurrency(adminStore.getActiveCurrency());
@@ -47,11 +53,15 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
     toast(`Regional currency updated to ${REGIONAL_CURRENCIES[code].label}`, "info");
   };
 
-  const handleSignOut = () => {
-    localStorage.removeItem("isAdmin");
-    localStorage.removeItem("userRole");
-    toast("Signed out successfully", "info");
-    router.push("/login");
+  const handleSignOut = async () => {
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    try {
+      toast("Signing out…", "info");
+    } catch {
+      /* non-fatal */
+    }
+    await logout(); // This revokes the token, clears storage, and redirects
   };
 
   const currentConf = REGIONAL_CURRENCIES[activeCurrency] || REGIONAL_CURRENCIES.USD;
@@ -60,7 +70,7 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
     <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200">
       <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Left: Brand Identity with Official Project Logo & Admin Badge */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-6">
           <Link href="/admin" className="flex items-center gap-2.5 group">
             <AccoladeIcon className="w-8 h-8 shrink-0 group-hover:scale-105 transition-transform" />
             <div className="flex items-center gap-2">
@@ -72,6 +82,33 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
               </span>
             </div>
           </Link>
+
+          {/* Navigation Links */}
+          <nav className="hidden sm:flex items-center gap-1">
+            <Link
+              href="/admin"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                pathname === "/admin"
+                  ? "bg-slate-900 text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>Overview</span>
+            </Link>
+
+            <Link
+              href="/admin/templates"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                pathname.startsWith("/admin/templates")
+                  ? "bg-brand-purple text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              <LayoutTemplate className="w-3.5 h-3.5" />
+              <span>Templates & Pricing</span>
+            </Link>
+          </nav>
         </div>
 
         {/* Right: Regional Currency Switcher, Back to App & User Profile */}
@@ -132,7 +169,8 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
 
             <button
               onClick={handleSignOut}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors ml-1"
+              disabled={isSigningOut}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors ml-1 disabled:opacity-50"
               title="Sign Out"
             >
               <LogOut className="w-4 h-4" />
