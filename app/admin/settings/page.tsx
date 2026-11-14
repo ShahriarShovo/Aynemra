@@ -18,9 +18,11 @@ import {
 } from "lucide-react";
 import { adminStore, SystemSettings, AuditLog } from "@/lib/admin-store";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 
 export default function AdminSettingsPage() {
   const { toast } = useAdminToast();
+  const { confirm } = useAdminConfirm();
   const [settings, setSettings] = useState<SystemSettings>(adminStore.getSettings());
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [importJson, setImportJson] = useState("");
@@ -43,8 +45,14 @@ export default function AdminSettingsPage() {
     toast("Platform settings saved successfully!", "success");
   };
 
-  const handleResetDefaults = () => {
-    if (confirm("Reset all platform mock data and settings to initial factory state?")) {
+  const handleResetDefaults = async () => {
+    const ok = await confirm({
+      title: "Reset Platform Settings",
+      message: "Reset all platform mock data and settings to initial factory state? This cannot be undone.",
+      confirmText: "Reset to Factory",
+      isDestructive: true
+    });
+    if (ok) {
       adminStore.resetToDefaults();
       toast("Platform restored to default factory state", "info");
     }

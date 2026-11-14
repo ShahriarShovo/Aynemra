@@ -83,7 +83,8 @@ async function silentRefresh(): Promise<string | null> {
 export async function fetchClient<T>(
   endpoint: string,
   options: RequestInit = {},
-  skipRefresh = false
+  skipRefresh = false,
+  autoRedirectOn401 = true
 ): Promise<T> {
   // Normalize the endpoint — remove leading slash to avoid double slashes
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
@@ -122,9 +123,9 @@ export async function fetchClient<T>(
         if (retryResponse.status === 204) return {} as T;
         if (retryResponse.ok) return retryResponse.json() as Promise<T>;
       }
-      // Refresh failed — force logout
+      // Refresh failed — force logout if autoRedirectOn401 is enabled
       clearTokens();
-      if (typeof window !== 'undefined') {
+      if (autoRedirectOn401 && typeof window !== 'undefined') {
         window.location.href = '/login';
       }
       throw new Error('Session expired. Please log in again.');

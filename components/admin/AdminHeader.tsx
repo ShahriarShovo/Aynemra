@@ -82,33 +82,6 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
               </span>
             </div>
           </Link>
-
-          {/* Navigation Links */}
-          <nav className="hidden sm:flex items-center gap-1">
-            <Link
-              href="/admin"
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                pathname === "/admin"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
-            >
-              <LayoutDashboard className="w-3.5 h-3.5" />
-              <span>Overview</span>
-            </Link>
-
-            <Link
-              href="/admin/templates"
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                pathname.startsWith("/admin/templates")
-                  ? "bg-brand-purple text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
-            >
-              <LayoutTemplate className="w-3.5 h-3.5" />
-              <span>Templates & Pricing</span>
-            </Link>
-          </nav>
         </div>
 
         {/* Right: Regional Currency Switcher, Back to App & User Profile */}

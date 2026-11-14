@@ -23,9 +23,11 @@ import {
 } from "lucide-react";
 import { adminStore, User } from "@/lib/admin-store";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 
 export default function AdminUsersPage() {
   const { toast } = useAdminToast();
+  const { confirm } = useAdminConfirm();
   const [users, setUsers] = useState<User[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
@@ -123,8 +125,14 @@ export default function AdminUsersPage() {
   };
 
   // Delete User
-  const handleDeleteUser = (id: string, name: string) => {
-    if (confirm(`Are you sure you want to delete user ${name}? This action cannot be undone.`)) {
+  const handleDeleteUser = async (id: string, name: string) => {
+    const ok = await confirm({
+      title: "Delete User",
+      message: `Are you sure you want to delete user ${name}? This action cannot be undone.`,
+      confirmText: "Delete User",
+      isDestructive: true
+    });
+    if (ok) {
       adminStore.deleteUser(id);
       toast(`User ${name} deleted`, "info");
       setSelectedIds((prev) => prev.filter((i) => i !== id));
@@ -146,8 +154,14 @@ export default function AdminUsersPage() {
     setSelectedIds([]);
   };
 
-  const handleBulkDelete = () => {
-    if (confirm(`Delete ${selectedIds.length} selected users permanently?`)) {
+  const handleBulkDelete = async () => {
+    const ok = await confirm({
+      title: "Delete Users",
+      message: `Delete ${selectedIds.length} selected users permanently? This action cannot be undone.`,
+      confirmText: "Delete Selected",
+      isDestructive: true
+    });
+    if (ok) {
       adminStore.bulkDeleteUsers(selectedIds);
       toast(`Deleted ${selectedIds.length} users`, "info");
       setSelectedIds([]);
