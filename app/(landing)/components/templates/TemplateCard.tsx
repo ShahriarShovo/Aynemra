@@ -51,6 +51,7 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
       }
 
       const formatValue = (base: number) => {
+         if (base === 0) return "FREE";
          const calculated = base * multiplier;
          if (calculated >= 100) {
            return `${symbol}${Math.round(calculated)}`;
@@ -58,9 +59,11 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
          return `${symbol}${calculated.toFixed(2)}`;
       };
 
+      const isFree = t.basePrice === 0 || t.discount === "FREE";
+
       setPricing({
-        price: formatValue(t.basePrice),
-        originalPrice: formatValue(t.baseOriginalPrice),
+        price: isFree ? "FREE" : formatValue(t.basePrice),
+        originalPrice: isFree && t.baseOriginalPrice === 0 ? "" : formatValue(t.baseOriginalPrice),
       });
     } catch (e) {
       console.warn("Pricing format error", e);
@@ -125,8 +128,12 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
               <h3 className="font-extrabold text-gray-900 text-[17px] leading-tight">{t.name}</h3>
             </div>
             <div className="text-right flex flex-col items-end justify-end">
-              <span className="block text-gray-400 text-[11px] font-bold line-through mb-0.5">{pricing.originalPrice}</span>
-              <span className="block text-[#2DC08D] text-[19px] font-black leading-none">{pricing.price}</span>
+              {pricing.originalPrice && (pricing.price !== pricing.originalPrice) && (
+                <span className="block text-gray-400 text-[11px] font-bold line-through mb-0.5">{pricing.originalPrice}</span>
+              )}
+              <span className={`block text-[19px] font-black leading-none ${pricing.price === "FREE" ? "text-brand-purple" : "text-[#2DC08D]"}`}>
+                {pricing.price}
+              </span>
             </div>
           </div>
 

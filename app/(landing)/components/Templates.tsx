@@ -22,46 +22,76 @@ export default function Templates() {
   useEffect(() => {
     const fetchHomeTemplates = async () => {
       try {
-        // Fetch cv-template-details or home endpoint
-        let data: any[] = [];
+        // First try the public home endpoint: GET product/home/cv-templates/ (No auth required)
+        // Fall back to product/cv-template-details/ with autoRedirectOn401 = false so landing page NEVER redirects unauthenticated visitors to /login
+        let detailsData: any[] = [];
         try {
-          data = await fetchClient<any[]>("product/home/cv-templates/");
+          detailsData = await fetchClient<any[]>("product/home/cv-templates/", {}, false, false);
         } catch {
-          // Fallback to cv-template-details if home endpoint is not configured
-          data = await fetchClient<any[]>("product/cv-template-details/");
+          detailsData = await fetchClient<any[]>("product/cv-template-details/", {}, false, false).catch(() => []);
         }
 
-        if (Array.isArray(data) && data.length > 0) {
+        // Template names endpoint (also with autoRedirectOn401 = false)
+        const namesData = await fetchClient<any[]>("product/template-names/", {}, false, false).catch(() => []);
+
+        // Load any category mapping from admin localStorage
+        let categoryMap: Record<number, string> = {};
+        try {
+          const stored = localStorage.getItem("aynemra_custom_categories");
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed)) {
+              parsed.forEach((c: any) => {
+                c.templateNameIds?.forEach((tid: number) => {
+                  categoryMap[tid] = c.name;
+                });
+              });
+            }
+          }
+        } catch {}
+
+        if (Array.isArray(detailsData) && detailsData.length > 0) {
           const merged = originalTemplates.map((localTpl) => {
-            const apiData = data.find((d) => d.template === localTpl.id);
+            // Match api detail where detail.template === localTpl.id
+            const apiData = detailsData.find((d) => Number(d.template) === localTpl.id);
             if (apiData) {
+              // Get dynamic name from namesData or apiData
+              const nameObj = namesData.find((n) => n.id === apiData.template);
+              const displayName = nameObj?.name || apiData.template_name || localTpl.name;
+              const displayCategory = categoryMap[apiData.template] || localTpl.format;
+
+              const isFree = Boolean(apiData.is_free);
               const basePrice = parseFloat(apiData.final_price ?? apiData.price) || 0;
               const originalPrice = parseFloat(apiData.price) || basePrice;
-              const hasDiscount = apiData.has_discount || (originalPrice > basePrice);
+              const hasDiscount = !isFree && (Boolean(apiData.has_discount) || originalPrice > basePrice);
 
               let discountText = "";
-              if (hasDiscount && originalPrice > basePrice && originalPrice > 0) {
+              if (isFree) {
+                discountText = "FREE";
+              } else if (hasDiscount && originalPrice > basePrice && originalPrice > 0) {
                 const percent = Math.round(((originalPrice - basePrice) / originalPrice) * 100);
-                discountText = `${percent}% OFF`;
+                discountText = percent > 0 ? `${percent}% OFF` : "SALE";
               } else if (hasDiscount) {
                 discountText = "SALE";
               }
 
               return {
                 ...localTpl,
-                name: apiData.template_name || localTpl.name,
-                basePrice: apiData.is_free ? 0 : basePrice,
-                baseOriginalPrice: originalPrice,
+                name: displayName,
+                format: (displayCategory as any) || localTpl.format,
+                basePrice: isFree ? 0 : basePrice,
+                baseOriginalPrice: isFree ? 0 : originalPrice,
                 isAvailable: true,
-                discount: apiData.is_free ? "FREE" : discountText,
+                discount: discountText,
               };
             }
             return localTpl;
           });
+
           setLiveTemplates(merged);
         }
       } catch (error) {
-        console.log("Using fallback static templates due to API error", error);
+        console.warn("Using fallback static templates due to API error", error);
       }
     };
     fetchHomeTemplates();
