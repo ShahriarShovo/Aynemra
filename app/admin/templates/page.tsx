@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { fetchClient } from "@/lib/apiClient";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 
 // ─── Interfaces ─────────────────────────────────────────────────────────────
 
@@ -78,6 +79,7 @@ const CATEGORY_STORAGE_KEY = "aynemra_custom_categories";
 
 export default function AdminManageTemplatesPage() {
   const { toast } = useAdminToast();
+  const { confirm } = useAdminConfirm();
 
   // Active view tab
   const [activeTab, setActiveTab] = useState<"pricing" | "categories" | "names">("pricing");
@@ -218,14 +220,18 @@ export default function AdminManageTemplatesPage() {
     setCatModal({ open: false, data: {} });
   };
 
-  const handleDeleteCategory = (catId: string, name: string) => {
+  const handleDeleteCategory = async (catId: string, name: string) => {
     if (categories.length <= 1) {
       toast("You must have at least one category.", "error");
       return;
     }
-    if (!confirm(`Are you sure you want to delete category "${name}"? Templates inside will remain unaffected.`)) {
-      return;
-    }
+    const ok = await confirm({
+      title: "Delete Category",
+      message: `Are you sure you want to delete category "${name}"? Templates inside will remain unaffected.`,
+      confirmText: "Delete Category",
+      isDestructive: true
+    });
+    if (!ok) return;
     const filtered = categories.filter(c => c.id !== catId);
     saveCategoriesToStorage(filtered);
     toast(`Category "${name}" removed`, "success");
@@ -324,7 +330,13 @@ export default function AdminManageTemplatesPage() {
       toast(`Cannot delete "${item.name}" — it has active pricing details assigned. Remove the pricing detail first.`, "error");
       return;
     }
-    if (!confirm(`Delete template name "${item.name}"?`)) return;
+    const ok = await confirm({
+      title: "Delete Template Name",
+      message: `Delete template name "${item.name}"? This cannot be undone.`,
+      confirmText: "Delete Name",
+      isDestructive: true
+    });
+    if (!ok) return;
 
     try {
       await fetchClient(`product/template-names/${item.id}/`, { method: "DELETE" });
@@ -430,7 +442,13 @@ export default function AdminManageTemplatesPage() {
       toast("The 3 core builder templates are permanent and cannot be deleted. You can edit their pricing.", "error");
       return;
     }
-    if (!confirm(`Delete template pricing for Template #${tpl.template}?`)) return;
+    const ok = await confirm({
+      title: "Delete Template Pricing",
+      message: `Delete template pricing for Template #${tpl.template}? This cannot be undone.`,
+      confirmText: "Delete Pricing",
+      isDestructive: true
+    });
+    if (!ok) return;
 
     try {
       await fetchClient(`product/cv-template-details/${tpl.id}/`, { method: "DELETE" });

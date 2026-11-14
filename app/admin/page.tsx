@@ -183,6 +183,21 @@ export default function AdminModernDashboardPage() {
   // Categories Manager Modal (To see & manage all categories in one view)
   const [isCategoriesManagerOpen, setIsCategoriesManagerOpen] = useState(false);
 
+  // Custom Confirmation Modal state
+  const [confirmModal, setConfirmModal] = useState<{
+    open: boolean;
+    title: string;
+    message: string;
+    confirmText?: string;
+    isDestructive?: boolean;
+    onConfirm: () => void | Promise<void>;
+  }>({
+    open: false,
+    title: "",
+    message: "",
+    onConfirm: () => {}
+  });
+
   // ── Local Storage for Categories ──
   const loadCategoriesFromStorage = (): CustomCategory[] => {
     if (typeof window === "undefined") return DEFAULT_CATEGORIES;
@@ -266,10 +281,17 @@ export default function AdminModernDashboardPage() {
   };
 
   const handleRefund = (id: string, invoice: string, amount: number) => {
-    if (confirm(`Issue refund for ${invoice}?`)) {
-      adminStore.refundTransaction(id);
-      toast(`Refund processed for ${invoice}`, "info");
-    }
+    setConfirmModal({
+      open: true,
+      title: "Process Refund",
+      message: `Are you sure you want to issue a full refund for invoice ${invoice}? This action cannot be reversed.`,
+      confirmText: "Issue Refund",
+      isDestructive: true,
+      onConfirm: () => {
+        adminStore.refundTransaction(id);
+        toast(`Refund processed for ${invoice}`, "info");
+      }
+    });
   };
 
   // ── Category Modal Handlers ──
@@ -322,10 +344,18 @@ export default function AdminModernDashboardPage() {
       toast("You must have at least one category.", "error");
       return;
     }
-    if (!confirm(`Delete category "${name}"? Templates inside will remain safe.`)) return;
-    const filtered = categories.filter(c => c.id !== catId);
-    saveCategoriesToStorage(filtered);
-    toast(`Category "${name}" removed. Note: Backend API for categories is pending.`, "info");
+    setConfirmModal({
+      open: true,
+      title: "Delete Category",
+      message: `Delete category "${name}"? Templates inside will remain safe.`,
+      confirmText: "Delete Category",
+      isDestructive: true,
+      onConfirm: () => {
+        const filtered = categories.filter(c => c.id !== catId);
+        saveCategoriesToStorage(filtered);
+        toast(`Category "${name}" removed. Note: Backend API for categories is pending.`, "info");
+      }
+    });
   };
 
   const handleToggleNameInCategory = (nameId: number) => {
@@ -406,48 +436,64 @@ export default function AdminModernDashboardPage() {
     }
   };
 
-  const handleDeleteName = async (nameId: number, nameTitle?: string) => {
+  const handleDeleteName = (nameId: number, nameTitle?: string) => {
     // Check if this template name is linked to active pricing details
     const inUse = apiDetails.some(d => d.template === nameId);
     if (inUse) {
       toast(`Cannot delete "${nameTitle || `ID #${nameId}`}" — it has active pricing details assigned. Remove or reassign the pricing detail first.`, "error");
       return;
     }
-    if (!confirm(`Delete template name "${nameTitle || `ID #${nameId}`}" (ID: ${nameId})? This cannot be undone.`)) return;
 
-    try {
-      await fetchClient(`product/template-names/${nameId}/`, { method: "DELETE" });
-      // Remove from local categories
-      const updatedCats = categories.map(c => ({
-        ...c,
-        templateNameIds: c.templateNameIds.filter(id => id !== nameId)
-      }));
-      saveCategoriesToStorage(updatedCats);
+    setConfirmModal({
+      open: true,
+      title: "Delete Template Name",
+      message: `Delete template name "${nameTitle || `ID #${nameId}`}" (ID: ${nameId})? This cannot be undone.`,
+      confirmText: "Delete Name",
+      isDestructive: true,
+      onConfirm: async () => {
+        try {
+          await fetchClient(`product/template-names/${nameId}/`, { method: "DELETE" });
+          // Remove from local categories
+          const updatedCats = categories.map(c => ({
+            ...c,
+            templateNameIds: c.templateNameIds.filter(id => id !== nameId)
+          }));
+          saveCategoriesToStorage(updatedCats);
 
-      toast(`Template name deleted successfully`, "success");
-      setNameModal({ open: false, data: {} });
-      loadApiData(true);
-    } catch (err: any) {
-      toast(err.message || "Failed to delete template name", "error");
-    }
+          toast(`Template name deleted successfully`, "success");
+          setNameModal({ open: false, data: {} });
+          loadApiData(true);
+        } catch (err: any) {
+          toast(err.message || "Failed to delete template name", "error");
+        }
+      }
+    });
   };
 
-  const handleDeleteDetail = async (detailId: number, templateNum?: number) => {
+  const handleDeleteDetail = (detailId: number, templateNum?: number) => {
     // Protect core permanent templates
     if (templateNum && templateNum <= 3) {
       toast("The 3 core builder templates are permanent and cannot be deleted. You can edit their pricing.", "error");
       return;
     }
-    if (!confirm(`Delete template pricing detail (ID: ${detailId})? This cannot be undone.`)) return;
 
-    try {
-      await fetchClient(`product/cv-template-details/${detailId}/`, { method: "DELETE" });
-      toast("Template pricing detail deleted successfully", "success");
-      setDetailModal({ open: false, data: {} });
-      loadApiData(true);
-    } catch (err: any) {
-      toast(err.message || "Failed to delete template pricing detail", "error");
-    }
+    setConfirmModal({
+      open: true,
+      title: "Delete Pricing Detail",
+      message: `Delete template pricing detail (ID: ${detailId})? This cannot be undone.`,
+      confirmText: "Delete Pricing",
+      isDestructive: true,
+      onConfirm: async () => {
+        try {
+          await fetchClient(`product/cv-template-details/${detailId}/`, { method: "DELETE" });
+          toast("Template pricing detail deleted successfully", "success");
+          setDetailModal({ open: false, data: {} });
+          loadApiData(true);
+        } catch (err: any) {
+          toast(err.message || "Failed to delete template pricing detail", "error");
+        }
+      }
+    });
   };
 
   // ── Template Detail / Pricing & Discount Handlers ──
@@ -1568,6 +1614,52 @@ export default function AdminModernDashboardPage() {
                 className="px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 rounded-xl transition-colors"
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Custom Confirmation Modal ── */}
+      {confirmModal.open && (
+        <div 
+          onClick={() => setConfirmModal(prev => ({ ...prev, open: false }))}
+          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-150 p-6 space-y-4 border border-slate-100"
+          >
+            <div className="flex items-start gap-3">
+              <div className={`p-2.5 rounded-xl shrink-0 ${confirmModal.isDestructive ? "bg-rose-50 text-rose-600" : "bg-purple-50 text-brand-purple"}`}>
+                {confirmModal.isDestructive ? <Trash2 className="w-5 h-5" /> : <Layers className="w-5 h-5" />}
+              </div>
+              <div className="space-y-1">
+                <h3 className="font-bold text-slate-900 text-base">{confirmModal.title}</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">{confirmModal.message}</p>
+              </div>
+            </div>
+
+            <div className="pt-3 flex justify-end gap-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setConfirmModal(prev => ({ ...prev, open: false }))}
+                className="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 rounded-xl text-xs transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const onConf = confirmModal.onConfirm;
+                  setConfirmModal(prev => ({ ...prev, open: false }));
+                  await onConf();
+                }}
+                className={`px-4 py-2 font-bold text-white rounded-xl text-xs shadow-md transition-colors ${
+                  confirmModal.isDestructive ? "bg-rose-600 hover:bg-rose-700" : "bg-brand-purple hover:bg-brand-purple-dark"
+                }`}
+              >
+                {confirmModal.confirmText || "Confirm"}
               </button>
             </div>
           </div>

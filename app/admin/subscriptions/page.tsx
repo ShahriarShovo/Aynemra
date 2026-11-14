@@ -17,9 +17,11 @@ import {
 } from "lucide-react";
 import { adminStore, PricingPlan, Transaction } from "@/lib/admin-store";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 
 export default function AdminSubscriptionsPage() {
   const { toast } = useAdminToast();
+  const { confirm } = useAdminConfirm();
   const [plans, setPlans] = useState<PricingPlan[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [editingPlan, setEditingPlan] = useState<PricingPlan | null>(null);
@@ -43,8 +45,14 @@ export default function AdminSubscriptionsPage() {
     .filter((t) => t.status === "refunded")
     .reduce((sum, t) => sum + t.amount, 0);
 
-  const handleRefund = (id: string, invoice: string, amount: number) => {
-    if (confirm(`Issue full refund of $${amount.toFixed(2)} for ${invoice}?`)) {
+  const handleRefund = async (id: string, invoice: string, amount: number) => {
+    const ok = await confirm({
+      title: "Process Refund",
+      message: `Issue full refund of $${amount.toFixed(2)} for ${invoice}? This action cannot be reversed.`,
+      confirmText: "Issue Refund",
+      isDestructive: true
+    });
+    if (ok) {
       adminStore.refundTransaction(id);
       toast(`Refund processed for ${invoice}`, "info");
     }

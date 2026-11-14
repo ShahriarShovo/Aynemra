@@ -17,9 +17,11 @@ import {
 } from "lucide-react";
 import { adminStore, ResumeDoc } from "@/lib/admin-store";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 
 export default function AdminResumesPage() {
   const { toast } = useAdminToast();
+  const { confirm } = useAdminConfirm();
   const [resumes, setResumes] = useState<ResumeDoc[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -55,8 +57,14 @@ export default function AdminResumesPage() {
     }
   };
 
-  const handleDelete = (id: string, title: string) => {
-    if (confirm(`Permanently remove resume document "${title}"?`)) {
+  const handleDelete = async (id: string, title: string) => {
+    const ok = await confirm({
+      title: "Delete Resume",
+      message: `Permanently remove resume document "${title}"? This cannot be undone.`,
+      confirmText: "Delete Resume",
+      isDestructive: true
+    });
+    if (ok) {
       adminStore.deleteResume(id);
       toast(`Deleted resume "${title}"`, "info");
       if (selectedResume?.id === id) setSelectedResume(null);

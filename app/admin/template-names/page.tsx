@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Plus, Edit, Trash2, LayoutTemplate } from "lucide-react";
 import { fetchClient } from "@/lib/apiClient";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 
 interface ApiTemplateName {
   id: number;
@@ -13,6 +14,7 @@ interface ApiTemplateName {
 
 export default function AdminTemplateNamesPage() {
   const { toast } = useAdminToast();
+  const { confirm } = useAdminConfirm();
   const [names, setNames] = useState<ApiTemplateName[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -63,7 +65,13 @@ export default function AdminTemplateNamesPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Are you sure? Deleting a Template Name might break existing pricing details linked to it.")) return;
+    const ok = await confirm({
+      title: "Delete Template Name",
+      message: "Are you sure? Deleting a Template Name might break existing pricing details linked to it.",
+      confirmText: "Delete Name",
+      isDestructive: true
+    });
+    if (!ok) return;
     try {
       await fetchClient(`product/template-names/${id}/`, { method: "DELETE" });
       toast("Template Name deleted", "success");
