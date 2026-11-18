@@ -21,42 +21,15 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
 
   const handleClick = () => {
     setIsNavigating(true);
-    router.push(`/builder/${t.id}`);
+    router.push(`/builder/template-${t.id}`);
   };
 
   React.useEffect(() => {
     try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      let multiplier = 1;
-      let symbol = "$";
-
-      if (tz === "Asia/Dhaka") {
-        multiplier = 120;
-        symbol = "৳";
-      } else if (tz === "Asia/Calcutta" || tz === "Asia/Kolkata") {
-        multiplier = 83;
-        symbol = "₹";
-      } else if (tz === "Europe/London") {
-        multiplier = 0.79;
-        symbol = "£";
-      } else if (tz.startsWith("Europe/")) {
-        multiplier = 0.92;
-        symbol = "€";
-      } else if (tz.startsWith("Australia/")) {
-        multiplier = 1.5;
-        symbol = "A$";
-      } else if (tz.startsWith("America/Toronto") || tz.startsWith("America/Vancouver")) {
-        multiplier = 1.35;
-        symbol = "C$";
-      }
-
+      // Standardize pricing display in USD ($) matching admin configuration
       const formatValue = (base: number) => {
-         if (base === 0) return "FREE";
-         const calculated = base * multiplier;
-         if (calculated >= 100) {
-           return `${symbol}${Math.round(calculated)}`;
-         }
-         return `${symbol}${calculated.toFixed(2)}`;
+        if (base === 0) return "FREE";
+        return `$${base.toFixed(2)}`;
       };
 
       const isFree = t.basePrice === 0 || t.discount === "FREE";

@@ -1,54 +1,23 @@
 "use client";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  DollarSign,
-  TrendingUp,
-  CreditCard,
-  LayoutTemplate,
-  CheckCircle,
-  XCircle,
-  RotateCcw,
-  Edit,
-  Plus,
-  ExternalLink,
-  Star,
-  Sparkles,
-  Search,
-  Check,
-  Globe,
-  Eye,
-  FileText,
-  FolderPlus,
-  Tags,
-  Percent,
-  RefreshCw,
-  Layers,
-  ArrowRight,
-  ShieldCheck,
-  ChevronRight,
-  Trash2,
-  Filter
+  DollarSign, TrendingUp, CreditCard, LayoutTemplate,
+  RotateCcw, Edit3, ExternalLink, Sparkles, Search,
+  Eye, FileText, Tags, Percent, RefreshCw, Trash2,
+  Plus, Check, CheckCircle, XCircle, ShieldCheck,
+  AlertTriangle, ArrowRight, ListFilter, PenLine, X
 } from "lucide-react";
-import {
-  adminStore,
-  TemplateItem,
-  Transaction,
-  CurrencyCode,
-  REGIONAL_CURRENCIES,
-  formatRegionalPrice
-} from "@/lib/admin-store";
 import { fetchClient } from "@/lib/apiClient";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 
-// Live Preview Modals
+// Live Interactive Preview Modals
 import PreviewModalT1 from "@/app/builder/template-1/components/PreviewModalT1";
 import { defaultT1Data, defaultT1DesignSettings } from "@/app/builder/template-1/defaults";
-
 import PreviewModalT2 from "@/app/builder/template-2/components/PreviewModalT2";
 import { defaultT2Data, defaultT2DesignSettings } from "@/app/builder/template-2/defaults";
-
 import PreviewModalT3 from "@/app/builder/template-3/components/modals/PreviewModalT3";
 import ResumeCanvasT3 from "@/app/builder/template-3/components/ResumeCanvas";
 import {
@@ -57,20 +26,12 @@ import {
   defaultSections as defaultT3Sections
 } from "@/app/builder/template-3/defaults";
 
-// ─── Interfaces ─────────────────────────────────────────────────────────────
-export interface CustomCategory {
-  id: string;
-  name: string;
-  description?: string;
-  templateNameIds: number[];
-  createdAt: string;
-}
-
+// ─── Interfaces (Strictly matching Swagger APIs) ──────────────────────────────
 export interface ApiTemplateName {
   id: number;
   name: string;
-  slug: string;
-  is_active: boolean;
+  slug?: string;
+  is_active?: boolean;
   created_at?: string;
   updated_at?: string;
 }
@@ -87,508 +48,566 @@ export interface ApiTemplateDetail {
   updated_at?: string;
 }
 
-const BUILDER_VISUAL_MAP: Record<number, { image: string; builderSlug: string }> = {
-  1: { image: "/landing_page/templates/template-1.png", builderSlug: "template-1" },
-  2: { image: "/landing_page/templates/template-2.png", builderSlug: "template-2" },
-  3: { image: "/landing_page/templates/template-3.png", builderSlug: "template-3" },
-};
+export interface MockTransaction {
+  id: string;
+  invoiceNumber: string;
+  customerName: string;
+  customerEmail: string;
+  plan: string;
+  amount: number;
+  status: "succeeded" | "refunded";
+  date: string;
+}
 
-const DEFAULT_CATEGORIES: CustomCategory[] = [
+export interface SystemSlot {
+  slot: number;
+  title: string;
+  displayName: string;
+  subtitle: string;
+  builderSlug: string;
+  image: string;
+  atsScore: number;
+  defaultPrice: string;
+  defaultIsFree: boolean;
+}
+
+export const SYSTEM_SLOTS: SystemSlot[] = [
   {
-    id: "cat_corporate",
-    name: "Corporate",
-    description: "Tailored for business, finance, management, and executive positions",
-    templateNameIds: [1, 3],
-    createdAt: new Date().toISOString()
+    slot: 1,
+    title: "Template 1",
+    displayName: "The Professional",
+    subtitle: "Single-Column Executive Layout",
+    builderSlug: "template-1",
+    image: "/landing_page/templates/template-1.png",
+    atsScore: 99,
+    defaultPrice: "0.00",
+    defaultIsFree: true,
   },
   {
-    id: "cat_creative",
-    name: "Creative & Tech",
-    description: "Designed for developers, designers, product managers, and digital creatives",
-    templateNameIds: [2],
-    createdAt: new Date().toISOString()
+    slot: 2,
+    title: "Template 2",
+    displayName: "Modern Tech",
+    subtitle: "Two-Column Minimalist Layout",
+    builderSlug: "template-2",
+    image: "/landing_page/templates/template-2.png",
+    atsScore: 96,
+    defaultPrice: "19.99",
+    defaultIsFree: false,
   },
   {
-    id: "cat_simple",
-    name: "Simple / ATS",
-    description: "Ultra-clean single column structures for strict ATS screening systems",
-    templateNameIds: [1],
-    createdAt: new Date().toISOString()
-  }
+    slot: 3,
+    title: "Template 3",
+    displayName: "Executive ATS",
+    subtitle: "Multi-Section Leadership Layout",
+    builderSlug: "template-3",
+    image: "/landing_page/templates/template-3.png",
+    atsScore: 98,
+    defaultPrice: "14.99",
+    defaultIsFree: false,
+  },
 ];
 
-const CATEGORY_STORAGE_KEY = "aynemra_custom_categories";
+const INITIAL_TRANSACTIONS: MockTransaction[] = [
+  { id: "txn_101", invoiceNumber: "INV-2026-0401", customerName: "Alex Morgan", customerEmail: "alex.morgan@techcorp.io", plan: "Modern Minimalist", amount: 19.99, status: "succeeded", date: "2026-04-01" },
+  { id: "txn_102", invoiceNumber: "INV-2026-0402", customerName: "Sophia Ramirez", customerEmail: "sophia.r@designhub.co", plan: "Executive ATS", amount: 14.99, status: "succeeded", date: "2026-04-03" },
+  { id: "txn_103", invoiceNumber: "INV-2026-0403", customerName: "Marcus Vance", customerEmail: "marcus.v@cloudscale.net", plan: "Modern Tech", amount: 9.99, status: "succeeded", date: "2026-04-05" },
+  { id: "txn_104", invoiceNumber: "INV-2026-0404", customerName: "Elena Rostova", customerEmail: "elena.r@innovate.de", plan: "The Professional", amount: 0.00, status: "succeeded", date: "2026-04-07" },
+  { id: "txn_105", invoiceNumber: "INV-2026-0405", customerName: "Liam O'Connor", customerEmail: "liam.oconnor@dublin.ie", plan: "Executive ATS", amount: 14.99, status: "refunded", date: "2026-04-08" },
+];
 
-export default function AdminModernDashboardPage() {
+export default function AdminUnifiedDashboardPage() {
   const { toast } = useAdminToast();
+  const { confirm } = useAdminConfirm();
 
-  // ── Regional Currency & Local Store state ──
-  const [currency, setCurrency] = useState<CurrencyCode>("USD");
-  const [templates, setTemplates] = useState<TemplateItem[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  // State
+  const [transactions, setTransactions] = useState<MockTransaction[]>(INITIAL_TRANSACTIONS);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  // Paywall pricing state
-  const [paywallConfig, setPaywallConfig] = useState({
-    baseUsd: 2.99,
-    promoUsd: 1.99,
-    promoActive: true
-  });
-
-  // ── API Template State (Real Backend Sync) ──
-  const [categories, setCategories] = useState<CustomCategory[]>([]);
   const [apiNames, setApiNames] = useState<ApiTemplateName[]>([]);
   const [apiDetails, setApiDetails] = useState<ApiTemplateDetail[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // ── Modals state ──
+  // Modals
   const [previewTemplateId, setPreviewTemplateId] = useState<number | null>(null);
 
-  // Category Modal
-  const [catModal, setCatModal] = useState<{
-    open: boolean;
-    data: Partial<CustomCategory>;
-  }>({
-    open: false,
-    data: { name: "", description: "", templateNameIds: [] }
-  });
-
-  // Template Name Modal
-  const [nameModal, setNameModal] = useState<{
-    open: boolean;
-    data: Partial<ApiTemplateName> & { categoryId?: string };
-  }>({
-    open: false,
-    data: { name: "", is_active: true }
-  });
-  const [isSavingName, setIsSavingName] = useState(false);
-
-  // Template Detail / Pricing & Discount Modal
+  // Template Detail / Pricing Modal
   const [detailModal, setDetailModal] = useState<{
     open: boolean;
-    data: Partial<ApiTemplateDetail> & { categoryId?: string };
+    targetVisualKey: number;
+    data: {
+      id?: number;
+      template: number;
+      template_name: string;
+      nameMode: "dropdown" | "manual";
+      manualName: string;
+      price: string;
+      discount_price: string;
+      is_free: boolean;
+    };
   }>({
     open: false,
+    targetVisualKey: 1,
     data: {
-      template: undefined,
-      price: "",
-      has_discount: false,
+      id: undefined,
+      template: 0,
+      template_name: "",
+      nameMode: "dropdown",
+      manualName: "",
+      price: "19.99",
       discount_price: "",
-      is_free: false
+      is_free: false,
     }
   });
   const [isSavingDetail, setIsSavingDetail] = useState(false);
 
-  // Categories Manager Modal (To see & manage all categories in one view)
-  const [isCategoriesManagerOpen, setIsCategoriesManagerOpen] = useState(false);
-
-  // Custom Confirmation Modal state
-  const [confirmModal, setConfirmModal] = useState<{
+  // Unified Template Names Management Modal (Interactive CRUD + Dropdown Selection + Manual Input)
+  const [namesManagerModal, setNamesManagerModal] = useState<{
     open: boolean;
-    title: string;
-    message: string;
-    confirmText?: string;
-    isDestructive?: boolean;
-    onConfirm: () => void | Promise<void>;
+    newManualName: string;
+    selectedNameId: number | null;
+    editingId: number | null;
+    editingText: string;
+    searchFilter: string;
   }>({
     open: false,
-    title: "",
-    message: "",
-    onConfirm: () => {}
+    newManualName: "",
+    selectedNameId: null,
+    editingId: null,
+    editingText: "",
+    searchFilter: "",
   });
+  const [isAddingName, setIsAddingName] = useState(false);
+  const [isUpdatingName, setIsUpdatingName] = useState(false);
 
-  // ── Local Storage for Categories ──
-  const loadCategoriesFromStorage = (): CustomCategory[] => {
-    if (typeof window === "undefined") return DEFAULT_CATEGORIES;
-    try {
-      const stored = localStorage.getItem(CATEGORY_STORAGE_KEY);
-      if (!stored) {
-        localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(DEFAULT_CATEGORIES));
-        return DEFAULT_CATEGORIES;
-      }
-      return JSON.parse(stored);
-    } catch {
-      return DEFAULT_CATEGORIES;
-    }
-  };
-
-  const saveCategoriesToStorage = (cats: CustomCategory[]) => {
-    setCategories(cats);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(cats));
-      window.dispatchEvent(new Event("admin_categories_updated"));
-    }
-  };
-
-  // ── Load Real API Template Data ──
+  // ── Load Real API Data ──
   const loadApiData = useCallback(async (silent = false) => {
     if (!silent) setIsRefreshing(true);
     try {
       const [namesData, detailsData] = await Promise.all([
-        fetchClient<ApiTemplateName[]>("product/template-names/").catch(() => []),
-        fetchClient<ApiTemplateDetail[]>("product/cv-template-details/").catch(() => [])
+        fetchClient<ApiTemplateName[]>("product/template-names/", {}, false, false).catch(() => [] as ApiTemplateName[]),
+        fetchClient<ApiTemplateDetail[]>("product/cv-template-details/", {}, false, false).catch(() => [] as ApiTemplateDetail[])
       ]);
-      setApiNames(namesData);
-      setApiDetails(detailsData);
-      setCategories(loadCategoriesFromStorage());
+      setApiNames(Array.isArray(namesData) ? namesData : []);
+      setApiDetails(Array.isArray(detailsData) ? detailsData : []);
     } catch (err: any) {
       console.warn("API load error", err);
     } finally {
       setIsRefreshing(false);
+      setIsLoading(false);
     }
   }, []);
 
-  const loadData = () => {
-    setCurrency(adminStore.getActiveCurrency());
-    setTemplates(adminStore.getTemplates());
-    setTransactions(adminStore.getTransactions());
-    setPaywallConfig(adminStore.getDownloadPrice());
-  };
-
   useEffect(() => {
-    loadData();
     loadApiData(true);
-    window.addEventListener("admin_store_updated", loadData);
-    return () => window.removeEventListener("admin_store_updated", loadData);
   }, [loadApiData]);
 
-  const currencyConf = REGIONAL_CURRENCIES[currency] || REGIONAL_CURRENCIES.USD;
+  // ── Sorted details by primary ID ascending ──
+  const sortedDetails = useMemo(() => {
+    return [...apiDetails].sort((a, b) => a.id - b.id);
+  }, [apiDetails]);
 
-  // ── Template Status & Tier Toggles ──
-  const handleToggleActive = (id: string, name: string) => {
-    const updated = adminStore.toggleTemplateStatus(id);
-    if (updated) {
-      toast(`"${name}" is now ${updated.status === "active" ? "Active" : "Disabled"}`, "info");
+  // ── Helper: Name Resolution ──
+  const resolveTemplateName = (tpl?: ApiTemplateDetail): { name: string; isUnassigned: boolean } => {
+    if (!tpl) return { name: "", isUnassigned: true };
+    // 1. Check if ID matches an entry in apiNames
+    if (tpl.template > 0) {
+      const found = apiNames.find(n => n.id === tpl.template);
+      if (found && found.name?.trim() && found.name.trim().toLowerCase() !== "unassigned") {
+        return { name: found.name.trim(), isUnassigned: false };
+      }
     }
-  };
-
-  const handleTogglePremium = (id: string, name: string) => {
-    const updated = adminStore.toggleTemplatePremium(id);
-    if (updated) {
-      toast(
-        `"${name}" access tier set to ${updated.isPremium ? "Pro Only" : "Free Tier"}`,
-        "success"
-      );
+    // 2. Check if tpl.template_name is populated and not "unassigned"
+    if (tpl.template_name && tpl.template_name.trim() && tpl.template_name.trim().toLowerCase() !== "unassigned") {
+      return { name: tpl.template_name.trim(), isUnassigned: false };
     }
+    // 3. Mark as unassigned
+    return { name: "", isUnassigned: true };
   };
 
-  // Paywall Pricing Save
-  const handleSavePricing = (e: React.FormEvent) => {
-    e.preventDefault();
-    adminStore.setDownloadPrice(paywallConfig);
-    toast(`Updated paywall pricing! Base: $${paywallConfig.baseUsd}, Promo: $${paywallConfig.promoUsd}`, "success");
+  const calcDiscountPercent = (base: string, discount: string): number => {
+    const b = parseFloat(base) || 0;
+    const d = parseFloat(discount) || 0;
+    if (b <= 0 || d >= b || d <= 0) return 0;
+    return Math.round(((b - d) / b) * 100);
   };
 
-  const handleRefund = (id: string, invoice: string, amount: number) => {
-    setConfirmModal({
-      open: true,
+  // ── Refund Handler ──
+  const handleRefund = async (id: string, invoice: string) => {
+    const ok = await confirm({
       title: "Process Refund",
       message: `Are you sure you want to issue a full refund for invoice ${invoice}? This action cannot be reversed.`,
       confirmText: "Issue Refund",
-      isDestructive: true,
-      onConfirm: () => {
-        adminStore.refundTransaction(id);
-        toast(`Refund processed for ${invoice}`, "info");
-      }
+      isDestructive: true
     });
+    if (!ok) return;
+
+    setTransactions(prev => prev.map(t => t.id === id ? { ...t, status: "refunded" } : t));
+    toast(`Refund processed for ${invoice}`, "info");
   };
 
-  // ── Category Modal Handlers ──
-  const handleOpenCatModal = (cat?: CustomCategory) => {
-    setCatModal({
-      open: true,
-      data: cat
-        ? { ...cat, templateNameIds: [...cat.templateNameIds] }
-        : { name: "", description: "", templateNameIds: [] }
-    });
-  };
+  // ── Open Template Pricing Modal ──
+  const handleOpenDetailModal = (tpl?: ApiTemplateDetail, visualKey = 1) => {
+    const { name: currentName } = resolveTemplateName(tpl);
 
-  const handleSaveCategory = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!catModal.data.name?.trim()) {
-      toast("Category name is required", "error");
-      return;
-    }
+    const initialTemplateId = tpl?.template && tpl.template > 0
+      ? tpl.template
+      : (apiNames.find(n => n.name.toLowerCase() !== "unassigned")?.id ?? 0);
+    const hasExistingMatch = apiNames.some(n => n.id === tpl?.template && n.name.toLowerCase() !== "unassigned");
 
-    const current = [...categories];
-    if (catModal.data.id) {
-      const idx = current.findIndex(c => c.id === catModal.data.id);
-      if (idx !== -1) {
-        current[idx] = {
-          ...current[idx],
-          name: catModal.data.name.trim(),
-          description: catModal.data.description?.trim() || "",
-          templateNameIds: catModal.data.templateNameIds || []
-        };
-      }
-      toast(`Category "${catModal.data.name}" updated! Note: Category endpoints are pending backend API creation.`, "info");
-    } else {
-      const newCat: CustomCategory = {
-        id: `cat_${Date.now().toString(36)}`,
-        name: catModal.data.name.trim(),
-        description: catModal.data.description?.trim() || "",
-        templateNameIds: catModal.data.templateNameIds || [],
-        createdAt: new Date().toISOString()
-      };
-      current.push(newCat);
-      toast(`Category "${newCat.name}" created! Note: Backend API for categories (/product/categories/) is pending.`, "info");
-    }
-
-    saveCategoriesToStorage(current);
-    setCatModal({ open: false, data: {} });
-  };
-
-  const handleDeleteCategory = (catId: string, name: string) => {
-    if (categories.length <= 1) {
-      toast("You must have at least one category.", "error");
-      return;
-    }
-    setConfirmModal({
-      open: true,
-      title: "Delete Category",
-      message: `Delete category "${name}"? Templates inside will remain safe.`,
-      confirmText: "Delete Category",
-      isDestructive: true,
-      onConfirm: () => {
-        const filtered = categories.filter(c => c.id !== catId);
-        saveCategoriesToStorage(filtered);
-        toast(`Category "${name}" removed. Note: Backend API for categories is pending.`, "info");
-      }
-    });
-  };
-
-  const handleToggleNameInCategory = (nameId: number) => {
-    const list = catModal.data.templateNameIds || [];
-    const exists = list.includes(nameId);
-    setCatModal(prev => ({
-      ...prev,
-      data: {
-        ...prev.data,
-        templateNameIds: exists ? list.filter(id => id !== nameId) : [...list, nameId]
-      }
-    }));
-  };
-
-  // ── Template Name Modal Handlers ──
-  const handleOpenNameModal = async (item?: ApiTemplateName) => {
-    const assignedCat = categories.find(c => item && c.templateNameIds.includes(item.id));
-    let freshData = item ? { ...item } : { name: "", is_active: true };
-    if (item?.id) {
-      try {
-        const fetched = await fetchClient<ApiTemplateName>(`product/template-names/${item.id}/`);
-        if (fetched) freshData = fetched;
-      } catch (e) {
-        console.warn("Could not fetch individual template name", e);
-      }
-    }
-
-    setNameModal({
-      open: true,
-      data: {
-        ...freshData,
-        categoryId: assignedCat?.id ?? categories[0]?.id
-      }
-    });
-  };
-
-  const handleSaveName = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!nameModal.data.name?.trim()) return;
-
-    setIsSavingName(true);
-    const { id, name, categoryId } = nameModal.data;
-    const isEdit = !!id;
-
-    try {
-      const res = await fetchClient<ApiTemplateName>(
-        isEdit ? `product/template-names/${id}/` : "product/template-names/",
-        {
-          method: isEdit ? "PATCH" : "POST",
-          body: JSON.stringify({ name: name?.trim() })
-        }
-      );
-
-      const targetId = isEdit ? id : res?.id;
-      if (categoryId && targetId) {
-        const updatedCats = categories.map(c => {
-          if (c.id === categoryId) {
-            return {
-              ...c,
-              templateNameIds: Array.from(new Set([...c.templateNameIds, targetId]))
-            };
-          }
-          return {
-            ...c,
-            templateNameIds: c.templateNameIds.filter(tid => tid !== targetId)
-          };
-        });
-        saveCategoriesToStorage(updatedCats);
-      }
-
-      toast(`Template name "${name}" ${isEdit ? "updated" : "created"}!`, "success");
-      setNameModal({ open: false, data: {} });
-      loadApiData(true);
-    } catch (err: any) {
-      toast(err.message || "Failed to save template name", "error");
-    } finally {
-      setIsSavingName(false);
-    }
-  };
-
-  const handleDeleteName = (nameId: number, nameTitle?: string) => {
-    // Check if this template name is linked to active pricing details
-    const inUse = apiDetails.some(d => d.template === nameId);
-    if (inUse) {
-      toast(`Cannot delete "${nameTitle || `ID #${nameId}`}" — it has active pricing details assigned. Remove or reassign the pricing detail first.`, "error");
-      return;
-    }
-
-    setConfirmModal({
-      open: true,
-      title: "Delete Template Name",
-      message: `Delete template name "${nameTitle || `ID #${nameId}`}" (ID: ${nameId})? This cannot be undone.`,
-      confirmText: "Delete Name",
-      isDestructive: true,
-      onConfirm: async () => {
-        try {
-          await fetchClient(`product/template-names/${nameId}/`, { method: "DELETE" });
-          // Remove from local categories
-          const updatedCats = categories.map(c => ({
-            ...c,
-            templateNameIds: c.templateNameIds.filter(id => id !== nameId)
-          }));
-          saveCategoriesToStorage(updatedCats);
-
-          toast(`Template name deleted successfully`, "success");
-          setNameModal({ open: false, data: {} });
-          loadApiData(true);
-        } catch (err: any) {
-          toast(err.message || "Failed to delete template name", "error");
-        }
-      }
-    });
-  };
-
-  const handleDeleteDetail = (detailId: number, templateNum?: number) => {
-    // Protect core permanent templates
-    if (templateNum && templateNum <= 3) {
-      toast("The 3 core builder templates are permanent and cannot be deleted. You can edit their pricing.", "error");
-      return;
-    }
-
-    setConfirmModal({
-      open: true,
-      title: "Delete Pricing Detail",
-      message: `Delete template pricing detail (ID: ${detailId})? This cannot be undone.`,
-      confirmText: "Delete Pricing",
-      isDestructive: true,
-      onConfirm: async () => {
-        try {
-          await fetchClient(`product/cv-template-details/${detailId}/`, { method: "DELETE" });
-          toast("Template pricing detail deleted successfully", "success");
-          setDetailModal({ open: false, data: {} });
-          loadApiData(true);
-        } catch (err: any) {
-          toast(err.message || "Failed to delete template pricing detail", "error");
-        }
-      }
-    });
-  };
-
-  // ── Template Detail / Pricing & Discount Handlers ──
-  const handleOpenDetailModal = async (templateId?: number) => {
-    let existingDetail = apiDetails.find(d => d.template === templateId);
-    let freshData = existingDetail ? { ...existingDetail } : null;
-
-    if (existingDetail?.id) {
-      try {
-        const fetched = await fetchClient<ApiTemplateDetail>(`product/cv-template-details/${existingDetail.id}/`);
-        if (fetched) freshData = fetched;
-      } catch (e) {
-        console.warn("Could not fetch detail", e);
-      }
-    }
-
-    const assignedCat = categories.find(c => templateId && c.templateNameIds.includes(templateId));
+    const slotInfo = SYSTEM_SLOTS.find(s => s.slot === visualKey) || SYSTEM_SLOTS[0];
 
     setDetailModal({
       open: true,
-      data: freshData
-        ? { ...freshData, categoryId: assignedCat?.id }
-        : {
-          template: templateId || apiNames[0]?.id || 1,
-          price: "9.99",
-          has_discount: false,
-          discount_price: "4.99",
-          is_free: false,
-          categoryId: categories[0]?.id
-        }
+      targetVisualKey: visualKey,
+      data: {
+        id: tpl?.id,
+        template: hasExistingMatch ? initialTemplateId : 0,
+        template_name: currentName,
+        nameMode: hasExistingMatch ? "dropdown" : "manual",
+        manualName: currentName || slotInfo.displayName,
+        price: tpl ? tpl.price : slotInfo.defaultPrice,
+        discount_price: tpl?.has_discount && tpl.discount_price !== "0.00" ? tpl.discount_price : "",
+        is_free: tpl ? Boolean(tpl.is_free) : slotInfo.defaultIsFree,
+      }
     });
   };
 
+  // ── Save Template Pricing Configuration ──
   const handleSaveDetail = async (e: React.FormEvent) => {
     e.preventDefault();
-    const { id, template, price, has_discount, discount_price, is_free, categoryId } = detailModal.data;
-    const isEdit = !!id;
-
-    if (!template) {
-      toast("Please select a template name", "error");
-      return;
-    }
+    const { id, template, price, discount_price, is_free, nameMode, manualName } = detailModal.data;
 
     setIsSavingDetail(true);
     try {
-      await fetchClient(
+      let finalTemplateId = template;
+      let finalTemplateName = "";
+
+      // 1. Handle Manual Name Creation or Assignment
+      if (nameMode === "manual" && manualName.trim()) {
+        const trimmed = manualName.trim();
+        finalTemplateName = trimmed;
+
+        // If this template detail already has an assigned TemplateName that is NOT shared and NOT "unassigned",
+        // update that specific template's dedicated name via PATCH!
+        const currentNameObj = apiNames.find(n => n.id === template);
+        const isCurrentDedicated = template > 0 && currentNameObj && currentNameObj.name.toLowerCase() !== "unassigned";
+        const isSharedWithOtherDetails = isCurrentDedicated && apiDetails.filter(d => d.template === template && d.id !== id).length > 0;
+
+        if (isCurrentDedicated && !isSharedWithOtherDetails) {
+          // Dedicated to this template: PATCH it directly
+          try {
+            await fetchClient(`product/template-names/${template}/`, {
+              method: "PATCH",
+              body: JSON.stringify({ name: trimmed })
+            }, false, false);
+            finalTemplateId = template;
+            setApiNames(prev => prev.map(n => n.id === template ? { ...n, name: trimmed } : n));
+          } catch {
+            // Fallback to creating a new one if PATCH failed
+            const created = await fetchClient<ApiTemplateName>("product/template-names/", {
+              method: "POST",
+              body: JSON.stringify({ name: trimmed })
+            }, false, false);
+            if (created?.id) {
+              finalTemplateId = created.id;
+              setApiNames(prev => [...prev.filter(n => n.id !== created.id), created]);
+            }
+          }
+        } else {
+          // No restriction from frontend on duplicate names:
+          // Try to create an independent TemplateName record via POST
+          try {
+            const createdName = await fetchClient<ApiTemplateName>(
+              "product/template-names/",
+              {
+                method: "POST",
+                body: JSON.stringify({ name: trimmed })
+              },
+              false,
+              false
+            );
+            if (createdName?.id) {
+              finalTemplateId = createdName.id;
+              setApiNames(prev => [...prev.filter(n => n.id !== createdName.id), createdName]);
+            }
+          } catch (postErr: any) {
+            // Only if backend rejects duplicate name with unique constraint, fallback to linking to existing
+            const existing = apiNames.find(n => n.name.toLowerCase() === trimmed.toLowerCase());
+            if (existing) {
+              finalTemplateId = existing.id;
+            } else {
+              throw postErr;
+            }
+          }
+        }
+      } else if (finalTemplateId) {
+        const selected = apiNames.find(n => n.id === finalTemplateId);
+        if (selected) finalTemplateName = selected.name;
+      }
+
+      if (!finalTemplateId) {
+        toast("Please select or enter a template name", "error");
+        setIsSavingDetail(false);
+        return;
+      }
+
+      // 2. Prepare Payload
+      const priceNum = parseFloat(price || "0");
+      const discountNum = parseFloat(discount_price || "0");
+      const hasDiscount = !is_free && discountNum > 0 && discountNum < priceNum;
+
+      const payload = {
+        template: Number(finalTemplateId),
+        price: is_free ? "0.00" : (price || "0.00"),
+        has_discount: hasDiscount,
+        discount_price: hasDiscount ? (discount_price || "0.00") : "0.00",
+        is_free: Boolean(is_free)
+      };
+
+      const isEdit = typeof id === "number" && id > 0;
+      const res = await fetchClient<ApiTemplateDetail>(
         isEdit ? `product/cv-template-details/${id}/` : "product/cv-template-details/",
         {
           method: isEdit ? "PATCH" : "POST",
-          body: JSON.stringify({
-            template: Number(template),
-            price: price || "0.00",
-            has_discount: !!has_discount,
-            discount_price: has_discount ? (discount_price || "0.00") : "0.00",
-            is_free: !!is_free
-          })
-        }
+          body: JSON.stringify(payload)
+        },
+        false,
+        false
       );
 
-      if (categoryId && template) {
-        const updatedCats = categories.map(c => {
-          if (c.id === categoryId) {
-            return {
-              ...c,
-              templateNameIds: Array.from(new Set([...c.templateNameIds, Number(template)]))
-            };
-          }
-          return c;
-        });
-        saveCategoriesToStorage(updatedCats);
-      }
+      toast("Template pricing updated successfully!", "success");
 
-      toast(`Template pricing & discounts saved!`, "success");
-      setDetailModal({ open: false, data: {} });
-      loadApiData(true);
+      // 3. Update State for THIS specific template record only
+      const updatedRecord: ApiTemplateDetail = {
+        id: id || res?.id || Date.now(),
+        template: Number(finalTemplateId),
+        template_name: finalTemplateName || res?.template_name || "",
+        price: payload.price,
+        has_discount: payload.has_discount,
+        discount_price: payload.discount_price,
+        is_free: payload.is_free,
+        final_price: payload.is_free
+          ? "0.00"
+          : (payload.has_discount && discountNum > 0 ? payload.discount_price : payload.price),
+        updated_at: new Date().toISOString()
+      };
+
+      setApiDetails(prev => {
+        if (isEdit) {
+          // Updates ONLY this specific record by its primary ID!
+          return prev.map(d => d.id === id ? { ...d, ...updatedRecord } : d);
+        } else {
+          return [...prev, updatedRecord];
+        }
+      });
+
+      setDetailModal(prev => ({ ...prev, open: false }));
+      await loadApiData(true);
     } catch (err: any) {
-      toast(err.message || "Failed to save pricing", "error");
+      toast(err.message || "Failed to save template configuration", "error");
     } finally {
       setIsSavingDetail(false);
     }
   };
 
-  // ── Calculations & Helpers ──
-  const calcDiscountPercent = (base: string, discount: string): number => {
-    const b = parseFloat(base) || 0;
-    const d = parseFloat(discount) || 0;
-    if (b <= 0 || d >= b) return 0;
-    return Math.round(((b - d) / b) * 100);
+  // ── Delete Template Pricing Detail ──
+  const handleDeleteDetail = async (detailId: number) => {
+    const target = apiDetails.find(d => d.id === detailId);
+    const { name } = target ? resolveTemplateName(target) : { name: "this template" };
+
+    const ok = await confirm({
+      title: "Delete Template Pricing",
+      message: `Are you sure you want to unpublish pricing for "${name || "this template"}"? The template design will remain in the system and you can reconfigure it anytime.`,
+      confirmText: "Unpublish Template",
+      isDestructive: true
+    });
+    if (!ok) return;
+
+    try {
+      await fetchClient(`product/cv-template-details/${detailId}/`, { method: "DELETE" }, false, false);
+      toast("Template pricing deleted successfully", "success");
+      setApiDetails(prev => prev.filter(d => d.id !== detailId));
+      await loadApiData(true);
+    } catch (err: any) {
+      toast(err.message || "Failed to delete pricing detail", "error");
+    }
   };
 
-  const getCategoryForTemplate = (templateId: number): string => {
-    const found = categories.find(c => c.templateNameIds.includes(templateId));
-    return found ? found.name : "Corporate";
+  // ── Open Template Names Registry Modal ──
+  const handleOpenNamesModal = (focusNameId?: number) => {
+    setNamesManagerModal(prev => ({
+      ...prev,
+      open: true,
+      selectedNameId: focusNameId || null,
+      editingId: null,
+      editingText: "",
+    }));
   };
 
+  // ── Add New Template Name via Registry Modal ──
+  const handleAddNameInModal = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = namesManagerModal.newManualName.trim();
+    if (!trimmed) {
+      toast("Please enter a template name", "error");
+      return;
+    }
+
+    setIsAddingName(true);
+    try {
+      const res = await fetchClient<ApiTemplateName>(
+        "product/template-names/",
+        {
+          method: "POST",
+          body: JSON.stringify({ name: trimmed })
+        },
+        false,
+        false
+      );
+      toast(`Template name "${trimmed}" registered successfully!`, "success");
+      if (res?.id) {
+        setApiNames(prev => [...prev.filter(n => n.id !== res.id), res]);
+      }
+      setNamesManagerModal(prev => ({ ...prev, newManualName: "", selectedNameId: res?.id || null }));
+      await loadApiData(true);
+    } catch (err: any) {
+      toast(err.message || "Failed to register template name", "error");
+    } finally {
+      setIsAddingName(false);
+    }
+  };
+
+  // ── Inline Edit / Update Existing Template Name ──
+  const handleSaveInlineEditName = async (nameId: number) => {
+    const trimmed = namesManagerModal.editingText.trim();
+    if (!trimmed) {
+      toast("Template name cannot be empty", "error");
+      return;
+    }
+
+    setIsUpdatingName(true);
+    try {
+      const res = await fetchClient<ApiTemplateName>(
+        `product/template-names/${nameId}/`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ name: trimmed })
+        },
+        false,
+        false
+      );
+      const savedName = res?.name || trimmed;
+      toast(`Updated template name to "${savedName}"`, "success");
+
+      setApiNames(prev => prev.map(n => n.id === nameId ? { ...n, name: savedName } : n));
+      setApiDetails(prev => prev.map(d => d.template === nameId ? { ...d, template_name: savedName } : d));
+
+      setNamesManagerModal(prev => ({ ...prev, editingId: null, editingText: "" }));
+      await loadApiData(true);
+    } catch (err: any) {
+      toast(err.message || "Failed to update template name", "error");
+    } finally {
+      setIsUpdatingName(false);
+    }
+  };
+
+  // ── Safe Delete Template Name (Preserves Templates with Frontend Shield) ──
+  const handleDeleteName = async (nameId: number, nameTitle?: string) => {
+    const affected = apiDetails.filter(d => d.template === nameId);
+    const ok = await confirm({
+      title: "Delete Template Name",
+      message: affected.length > 0
+        ? `Delete "${nameTitle || "this template name"}"? It is assigned to ${affected.length} active template(s). The templates will NOT be deleted; their names will simply be cleared so you can assign new names anytime.`
+        : `Delete "${nameTitle || "this template name"}"? This action cannot be undone.`,
+      confirmText: "Delete Name",
+      isDestructive: true
+    });
+    if (!ok) return;
+
+    try {
+      // ── FRONTEND SHIELD AGAINST BACKEND on_delete=CASCADE ──
+      // In the Django backend, CvTemplateDetail.template has on_delete=models.CASCADE.
+      // If we delete the TemplateName directly, Django's database CASCADE would delete
+      // the CvTemplateDetail record! To prevent this, we repoint the template detail
+      // to an unassigned placeholder BEFORE issuing the delete request.
+      if (affected.length > 0) {
+        let placeholder = apiNames.find(n => n.name.toLowerCase() === "unassigned" && n.id !== nameId);
+        if (!placeholder) {
+          try {
+            placeholder = await fetchClient<ApiTemplateName>(
+              "product/template-names/",
+              { method: "POST", body: JSON.stringify({ name: "Unassigned" }) },
+              false,
+              false
+            );
+            if (placeholder?.id) {
+              setApiNames(prev => [...prev.filter(n => n.id !== placeholder!.id), placeholder!]);
+            }
+          } catch (placeholderErr) {
+            console.warn("Could not create unassigned placeholder", placeholderErr);
+          }
+        }
+
+        if (placeholder?.id) {
+          for (const aff of affected) {
+            try {
+              await fetchClient(`product/cv-template-details/${aff.id}/`, {
+                method: "PATCH",
+                body: JSON.stringify({
+                  template: placeholder.id,
+                  price: aff.price || "0.00",
+                  has_discount: Boolean(aff.has_discount),
+                  discount_price: aff.discount_price || "0.00",
+                  is_free: Boolean(aff.is_free)
+                })
+              }, false, false);
+            } catch (patchErr) {
+              console.warn(`Failed to repoint detail ${aff.id}`, patchErr);
+            }
+          }
+        }
+      }
+
+      // Safe to delete now!
+      await fetchClient(`product/template-names/${nameId}/`, { method: "DELETE" }, false, false);
+      toast("Template name deleted successfully. Linked templates preserved.", "success");
+
+      // Update local state
+      setApiNames(prev => prev.filter(n => n.id !== nameId));
+      setApiDetails(prev => prev.map(d => {
+        if (d.template === nameId) {
+          return { ...d, template: 0, template_name: "" };
+        }
+        return d;
+      }));
+
+      setNamesManagerModal(prev => ({
+        ...prev,
+        editingId: prev.editingId === nameId ? null : prev.editingId,
+        selectedNameId: prev.selectedNameId === nameId ? null : prev.selectedNameId,
+      }));
+      await loadApiData(true);
+    } catch (err: any) {
+      toast(err.message || "Failed to delete template name", "error");
+    }
+  };
+
+  // ── Calculated KPIs ──
+  const totalRevenueUsd = transactions.filter((t) => t.status === "succeeded").reduce((sum, t) => sum + t.amount, 0);
+  const completedDownloadsCount = transactions.filter((t) => t.status === "succeeded").length;
+
+  // ── Filtered Names for Management Modal (Excluding internal unassigned placeholder) ──
+  const filteredRegistryNames = useMemo(() => {
+    return apiNames.filter(n => {
+      if (n.name.trim().toLowerCase() === "unassigned") return false;
+      if (!namesManagerModal.searchFilter) return true;
+      return n.name.toLowerCase().includes(namesManagerModal.searchFilter.toLowerCase());
+    });
+  }, [apiNames, namesManagerModal.searchFilter]);
+
+  // ── Filtered Transactions ──
   const filteredTxns = transactions.filter((t) => {
     const matchesStatus = statusFilter === "all" || t.status === statusFilter;
     const matchesSearch =
@@ -598,84 +617,66 @@ export default function AdminModernDashboardPage() {
     return matchesStatus && matchesSearch;
   });
 
-  const totalRevenueUsd = transactions
-    .filter((t) => t.status === "succeeded")
-    .reduce((sum, t) => sum + t.amount, 0);
-
-  const completedDownloadsCount = transactions.filter(
-    (t) => t.status === "succeeded"
-  ).length;
-
   return (
-    <div className="space-y-8 animate-in fade-in duration-300 pb-12">
+    <div className="space-y-8 animate-in fade-in duration-300 pb-16">
+      
       {/* ── Page Header ── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 font-heading break-words">
-            Admin Dashboard & Templates Center
+          
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 font-heading">
+            Admin Panel
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Manage everything in one page: Create categories, assign template names, set discounts, and control live pricing via modals.
+            Manage store templates, live pricing rules, dynamic template names, and export transactions.
           </p>
         </div>
 
-        {/* ── Action Buttons (Modal Triggers at Top-Right) ── */}
-        <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-          {/* Refresh */}
+        {/* Top-Right Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
           <button
-            onClick={() => { loadData(); loadApiData(true); }}
+            onClick={() => loadApiData()}
             disabled={isRefreshing}
             className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors disabled:opacity-50 shadow-xs shrink-0"
-            title="Refresh data"
+            title="Refresh from server"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-brand-purple" : ""}`} />
           </button>
 
-          {/* Create Category Modal */}
           <button
-            onClick={() => handleOpenCatModal()}
-            className="px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-brand-purple text-xs font-bold rounded-xl transition-all flex items-center gap-2 shadow-xs whitespace-nowrap"
-          >
-            <FolderPlus className="w-4 h-4 text-brand-purple shrink-0" />
-            Create Category
-          </button>
-
-          {/* Add Template Name Modal */}
-          <button
-            onClick={() => handleOpenNameModal()}
+            onClick={() => handleOpenNamesModal()}
             className="px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-brand-purple text-xs font-bold rounded-xl transition-all flex items-center gap-2 shadow-xs whitespace-nowrap"
           >
             <Tags className="w-4 h-4 text-brand-purple shrink-0" />
-            Add Template Name
+            Manage Template Names
           </button>
 
-          {/* Manage Pricing & Discounts Modal */}
           <button
             onClick={() => handleOpenDetailModal()}
             className="px-4 py-2.5 bg-brand-purple hover:bg-brand-purple-dark text-white text-xs font-bold rounded-xl transition-all flex items-center gap-2 shadow-sm whitespace-nowrap"
           >
             <DollarSign className="w-4 h-4 shrink-0" />
-            Manage Pricing & Discounts
+            Assign New Pricing
           </button>
         </div>
       </div>
 
-      {/* ── Regional KPI Cards ── */}
+      {/* ── KPI Summary Cards ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Revenue ({currencyConf.code})</span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Revenue (USD)</span>
+            <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center shrink-0">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <div className="my-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight block truncate">
-              {formatRegionalPrice(totalRevenueUsd, currency)}
+              ${totalRevenueUsd.toFixed(2)}
             </span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full flex items-center shrink-0">
+            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center shrink-0">
               <TrendingUp className="w-3 h-3 mr-0.5" /> +22.4%
             </span>
             <span className="text-xs text-slate-400">vs last month</span>
@@ -685,7 +686,7 @@ export default function AdminModernDashboardPage() {
         <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Paid CV Downloads</span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center shrink-0">
               <FileText className="w-4 h-4" />
             </div>
           </div>
@@ -696,977 +697,1005 @@ export default function AdminModernDashboardPage() {
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full shrink-0">
-              All-Time
+              All-Time Exports
             </span>
-            <span className="text-xs text-slate-400">Watermark-free exports</span>
           </div>
         </div>
 
-        <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full">
+        <div
+          onClick={() => {
+            const el = document.getElementById("store-templates-section");
+            el?.scrollIntoView({ behavior: "smooth" });
+          }}
+          className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full cursor-pointer hover:border-brand-purple transition-all group"
+        >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Core Templates</span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Store Templates</span>
+            <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <LayoutTemplate className="w-4 h-4" />
             </div>
           </div>
           <div className="my-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight block">
-              3
+              {apiDetails.length}
             </span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full shrink-0">
-              Permanent
+            <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
+              View Templates ↓
             </span>
-            <span className="text-xs text-slate-400">{categories.length} Categories active</span>
           </div>
         </div>
 
-        <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full">
+        <div
+          onClick={() => handleOpenNamesModal()}
+          className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full cursor-pointer hover:border-brand-purple transition-all group"
+        >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Categories & Names</span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
-              <Layers className="w-4 h-4" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Registered Names</span>
+            <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <Tags className="w-4 h-4" />
             </div>
           </div>
           <div className="my-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight block">
-              {categories.length} <span className="text-sm font-normal text-slate-400">/ {apiNames.length} names</span>
+              {apiNames.length}
             </span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
-            <button
-              onClick={() => setIsCategoriesManagerOpen(true)}
-              className="text-xs font-bold text-brand-purple hover:underline"
-            >
-              View Categories List →
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Section 1: Core Templates Grid with In-Modal Discount & Pricing Editing ── */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
-              <LayoutTemplate className="w-5 h-5 text-brand-purple" />
-              The Three Core Templates (Permanent)
-            </h3>
-            <p className="text-xs text-slate-500">
-              Manage category assignment, prices, discounts, and preview builder renders directly.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsCategoriesManagerOpen(true)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5"
-            >
-              <FolderPlus className="w-3.5 h-3.5 text-brand-purple" />
-              <span>Manage Categories ({categories.length})</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {templates.slice(0, 3).map((tpl, index) => {
-            const templateNumber = index + 1;
-            const isActive = tpl.status === "active";
-            const isPro = tpl.isPremium;
-
-            // Find matching API detail if available
-            const apiDetail = apiDetails.find(d => d.template === templateNumber);
-            const dynamicCategory = getCategoryForTemplate(templateNumber);
-            const basePrice = apiDetail?.price || (templateNumber === 1 ? "0.00" : "9.99");
-            const finalPrice = apiDetail?.final_price || (templateNumber === 1 ? "0.00" : "4.99");
-            const hasDiscount = apiDetail ? apiDetail.has_discount : (templateNumber !== 1);
-            const isFree = apiDetail ? apiDetail.is_free : (templateNumber === 1);
-            const discountPct = hasDiscount ? calcDiscountPercent(basePrice, apiDetail?.discount_price || finalPrice) : 0;
-
-            return (
-              <div
-                key={tpl.id}
-                className={`bg-white rounded-2xl border transition-all duration-300 flex flex-col overflow-hidden shadow-xs hover:shadow-md ${isActive ? "border-slate-200" : "border-slate-300 opacity-80"
-                  }`}
-              >
-                {/* Thumbnail Preview */}
-                <div className="relative aspect-[16/11] bg-slate-100 overflow-hidden border-b border-slate-100 group">
-                  <Image
-                    src={tpl.image}
-                    alt={tpl.name}
-                    fill
-                    className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                    unoptimized
-                  />
-
-                  {/* Badges on Thumbnail */}
-                  <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-                    <span
-                      className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs ${isActive ? "bg-slate-900 text-white" : "bg-slate-700 text-slate-200"
-                        }`}
-                    >
-                      {isActive ? "Active" : "Disabled"}
-                    </span>
-
-                    <span
-                      className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-xs flex items-center gap-1 ${isFree
-                          ? "bg-emerald-600 text-white"
-                          : "bg-brand-purple text-white"
-                        }`}
-                    >
-                      {isFree ? "Free Tier" : "Pro Paid"}
-                    </span>
-
-                    {hasDiscount && !isFree && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shadow-xs bg-rose-600 text-white flex items-center gap-1">
-                        <Percent className="w-2.5 h-2.5" />
-                        {discountPct > 0 ? `${discountPct}% OFF` : "Sale"}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="absolute top-3 right-3 z-10">
-                    <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-slate-900 shadow-xs border border-slate-200">
-                      {tpl.atsScore}% ATS
-                    </span>
-                  </div>
-
-                  {/* Hover Actions */}
-                  <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-4 backdrop-blur-xs">
-                    <button
-                      onClick={() => setPreviewTemplateId(templateNumber)}
-                      className="w-full py-2 px-3 bg-brand-purple hover:bg-brand-purple-dark text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5"
-                    >
-                      <Eye className="w-3.5 h-3.5" /> Live Preview
-                    </button>
-
-                    <Link
-                      href={`/builder/${tpl.slug}`}
-                      target="_blank"
-                      className="w-full text-center py-2 px-3 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-500" /> Launch in Builder
-                    </Link>
-
-                    <button
-                      onClick={() => handleOpenDetailModal(templateNumber)}
-                      className="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5"
-                    >
-                      <Edit className="w-3.5 h-3.5 text-slate-300" /> Edit Pricing & Discount
-                    </button>
-                  </div>
-                </div>
-
-                {/* Content & Direct Controls */}
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-1 mb-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-brand-purple bg-brand-purple/10 px-2 py-0.5 rounded-md">
-                        Category: {dynamicCategory}
-                      </span>
-                      <span className="text-[10px] text-slate-400 font-mono">Template {templateNumber}</span>
-                    </div>
-
-                    <h4 className="font-extrabold text-slate-900 text-base leading-snug">
-                      {tpl.name}
-                    </h4>
-
-                    {/* Price and Discount preview */}
-                    <div className="mt-3 p-2.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
-                      <span className="text-slate-500 font-semibold">Live Price:</span>
-                      <div className="text-right">
-                        {isFree ? (
-                          <span className="font-black text-emerald-600">FREE</span>
-                        ) : (
-                          <div className="flex items-center gap-1.5">
-                            {hasDiscount && (
-                              <span className="text-slate-400 line-through">${parseFloat(basePrice).toFixed(2)}</span>
-                            )}
-                            <span className="font-black text-slate-900">${parseFloat(finalPrice).toFixed(2)}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Direct Toggle Controls */}
-                  <div className="pt-3 border-t border-slate-100 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-700">Online Status</span>
-                      <button
-                        onClick={() => handleToggleActive(tpl.id, tpl.name)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${isActive ? "bg-brand-purple" : "bg-slate-200"
-                          }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isActive ? "translate-x-6" : "translate-x-1"
-                            }`}
-                        />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-700">Requires Pro Upgrade</span>
-                      <button
-                        onClick={() => handleTogglePremium(tpl.id, tpl.name)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${isPro ? "bg-brand-purple" : "bg-slate-200"
-                          }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isPro ? "translate-x-6" : "translate-x-1"
-                            }`}
-                        />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Actions footer */}
-                  <div className="pt-2 flex items-center gap-2">
-                    <button
-                      onClick={() => handleOpenDetailModal(templateNumber)}
-                      className="flex-1 py-2 px-3 rounded-xl bg-purple-50 hover:bg-purple-100/70 border border-purple-200 text-brand-purple text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
-                    >
-                      <DollarSign className="w-3.5 h-3.5" /> Edit Pricing & Discount
-                    </button>
-
-                    <button
-                      onClick={() => handleOpenNameModal({ id: templateNumber, name: tpl.name, slug: tpl.slug, is_active: true })}
-                      className="py-2 px-3 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-semibold transition-colors flex items-center justify-center gap-1"
-                      title="Edit Category & Name"
-                    >
-                      <Edit className="w-3 h-3 text-slate-500" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── Section 2: Regional Paywall Pricing Controller ── */}
-      <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
-              <Globe className="w-5 h-5 text-brand-purple" />
-              Regional Paywall & Download Pricing Controller
-            </h3>
-            <p className="text-xs text-slate-500">
-              Set the price users pay in the builder download modal. Prices automatically adapt across all regions.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-mono">
-            <span className="text-slate-500">Active Display:</span>
-            <strong className="text-brand-purple font-bold">{currencyConf.label}</strong>
-          </div>
-        </div>
-
-        <form onSubmit={handleSavePricing} className="space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Standard Download Fee (USD Base)
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={paywallConfig.baseUsd}
-                    onChange={(e) =>
-                      setPaywallConfig({ ...paywallConfig, baseUsd: parseFloat(e.target.value) || 0 })
-                    }
-                    className="w-full pl-7 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold font-mono focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
-                  />
-                </div>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-3 pt-2 border-t border-slate-200/60">
-                Converts to: <strong className="text-emerald-700 font-bold">{formatRegionalPrice(paywallConfig.baseUsd, currency)}</strong> in {currencyConf.code}
-              </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Landing Promo Deal (USD Base)
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={paywallConfig.promoUsd}
-                    onChange={(e) =>
-                      setPaywallConfig({ ...paywallConfig, promoUsd: parseFloat(e.target.value) || 0 })
-                    }
-                    className="w-full pl-7 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold font-mono focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
-                  />
-                </div>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-3 pt-2 border-t border-slate-200/60">
-                Converts to: <strong className="text-brand-purple font-bold">{formatRegionalPrice(paywallConfig.promoUsd, currency)}</strong> in {currencyConf.code}
-              </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-bold text-slate-700 block mb-2">
-                  Global Rate Equivalents
-                </span>
-                <div className="grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs">
-                  <div>BDT: <strong className="font-mono text-slate-900">{formatRegionalPrice(paywallConfig.baseUsd, "BDT")}</strong></div>
-                  <div>INR: <strong className="font-mono text-slate-900">{formatRegionalPrice(paywallConfig.baseUsd, "INR")}</strong></div>
-                  <div>EUR: <strong className="font-mono text-slate-900">{formatRegionalPrice(paywallConfig.baseUsd, "EUR")}</strong></div>
-                  <div>GBP: <strong className="font-mono text-slate-900">{formatRegionalPrice(paywallConfig.baseUsd, "GBP")}</strong></div>
-                </div>
-              </div>
-              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-200/60 font-medium">
-                Auto-calculated via exchange store
-              </p>
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <span className="text-xs text-slate-500">
-              Live prices update instantly in all 3 builder download modals and SSLCommerz checkout.
+            <span className="text-xs text-brand-purple group-hover:underline font-bold">
+              View Names →
             </span>
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-brand-purple hover:bg-brand-purple-dark text-white text-xs font-bold shadow-xs transition-colors shrink-0"
-            >
-              Save Paywall Pricing
-            </button>
           </div>
-        </form>
+        </div>
       </div>
 
-      {/* ── Section 3: Recent Buyer Downloads & Transaction Log ── */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* ── SECTION 1: STORE TEMPLATES & PRICING (Unified Single Page) ── */}
+      <div id="store-templates-section" className="space-y-6 pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white rounded-2xl border border-slate-200 shadow-xs">
           <div>
-            <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-brand-purple" />
-              Recent Resume Downloads & Activity Log
-            </h3>
+            <h2 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
+              <LayoutTemplate className="w-5 h-5 text-brand-purple" />
+              Store Templates & Live Pricing
+            </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Users who paid and downloaded their resumes ({currencyConf.code} display)
+              Live pricing, dynamic names, and discount configurations published on store & builder.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Search Input */}
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search buyer or invoice..."
-                className="h-9 pl-9 pr-3 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple"
+                placeholder="Search templates..."
+                className="h-8.5 pl-8.5 pr-3 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple w-40 sm:w-56"
               />
             </div>
 
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-1 focus:ring-brand-purple"
+            {/* Setup / Assign Pricing Button */}
+            <button
+              onClick={() => handleOpenDetailModal()}
+              className="px-3.5 py-2 bg-brand-purple hover:bg-brand-purple-dark text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-xs shrink-0"
             >
-              <option value="all">All Statuses</option>
-              <option value="succeeded">Completed</option>
-              <option value="refunded">Refunded</option>
-            </select>
+              <Plus className="w-3.5 h-3.5" />
+              <span>Assign Pricing</span>
+            </button>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="px-4 py-3.5 align-middle">Invoice #</th>
-                  <th className="px-4 py-3.5 align-middle">Customer Name & Email</th>
-                  <th className="px-4 py-3.5 align-middle">Template Downloaded</th>
-                  <th className="px-4 py-3.5 align-middle">Paid Amount ({currencyConf.code})</th>
-                  <th className="px-4 py-3.5 align-middle">Method</th>
-                  <th className="px-4 py-3.5 align-middle">Status</th>
-                  <th className="px-4 py-3.5 align-middle">Date</th>
-                  <th className="px-4 py-3.5 align-middle text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredTxns.map((txn) => (
-                  <tr key={txn.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="px-4 py-3.5 align-middle font-mono font-bold text-slate-900">
-                      {txn.invoiceNumber}
-                    </td>
-                    <td className="px-4 py-3.5 align-middle">
-                      <p className="font-bold text-slate-900">{txn.customerName}</p>
-                      <p className="text-[11px] text-slate-400 font-mono">{txn.customerEmail}</p>
-                    </td>
-                    <td className="px-4 py-3.5 align-middle font-semibold text-slate-700">
-                      {txn.plan}
-                    </td>
-                    <td className="px-4 py-3.5 align-middle font-bold text-slate-900 font-mono">
-                      {formatRegionalPrice(txn.amount, currency)}
-                    </td>
-                    <td className="px-4 py-3.5 align-middle text-slate-600">
-                      {txn.paymentMethod}
-                    </td>
-                    <td className="px-4 py-3.5 align-middle">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${txn.status === "succeeded"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                            : "bg-slate-100 text-slate-600 border border-slate-200"
-                          }`}
-                      >
-                        {txn.status === "succeeded" ? "Completed" : "Refunded"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 align-middle text-slate-400 font-mono text-[11px]">
-                      {txn.date}
-                    </td>
-                    <td className="px-4 py-3.5 align-middle text-right">
-                      {txn.status === "succeeded" ? (
-                        <button
-                          onClick={() => handleRefund(txn.id, txn.invoiceNumber, txn.amount)}
-                          className="px-2.5 py-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-[11px] font-semibold transition-colors inline-flex items-center gap-1 ml-auto"
-                        >
-                          <RotateCcw className="w-3 h-3" /> Refund
-                        </button>
-                      ) : (
-                        <span className="text-[11px] text-slate-400 font-medium">Refunded</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+        {/* Dynamic Cards Grid: 3 Core Visual Templates */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {SYSTEM_SLOTS.map((slot) => {
+                const detail = sortedDetails[slot.slot - 1];
+                const isConfigured = Boolean(detail);
+                const { name, isUnassigned } = resolveTemplateName(detail);
+                const basePrice = detail?.price || slot.defaultPrice;
+                const finalPrice = detail?.final_price || detail?.price || slot.defaultPrice;
+                const hasDiscount = detail?.has_discount || false;
+                const isFree = detail ? detail.is_free : slot.defaultIsFree;
+                const discountPct = hasDiscount ? calcDiscountPercent(basePrice, detail?.discount_price || finalPrice) : 0;
 
-      {/* ════════════════════════════════════════════════════════════
-          MODAL 1: CREATE / EDIT CATEGORY WITH MULTI-NAME SELECTION
-      ════════════════════════════════════════════════════════════ */}
-      {catModal.open && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FolderPlus className="w-5 h-5 text-brand-purple" />
-                <h3 className="font-bold text-slate-900">
-                  {catModal.data.id ? "Edit Category & Names" : "Create New Category"}
-                </h3>
-              </div>
-              <button
-                onClick={() => setCatModal({ open: false, data: {} })}
-                className="text-slate-400 hover:text-slate-700 text-lg"
-              >
-                ✕
-              </button>
-            </div>
+                if (searchQuery) {
+                  const matchName = name && name.toLowerCase().includes(searchQuery.toLowerCase());
+                  const matchSlot = slot.displayName.toLowerCase().includes(searchQuery.toLowerCase());
+                  if (!matchName && !matchSlot) return null;
+                }
 
-            <form onSubmit={handleSaveCategory} className="p-6 space-y-4 text-sm">
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Category Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Modern, Corporate, ATS-Optimized"
-                  value={catModal.data.name || ""}
-                  onChange={(e) => setCatModal(prev => ({ ...prev, data: { ...prev.data, name: e.target.value } }))}
-                  className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900"
-                />
-              </div>
+                return (
+                  <div
+                    key={slot.slot}
+                    className={`bg-white rounded-2xl border ${
+                      !isConfigured
+                        ? "border-slate-200 border-dashed"
+                        : isUnassigned
+                        ? "border-amber-300 ring-2 ring-amber-100"
+                        : "border-slate-200"
+                    } flex flex-col overflow-hidden shadow-xs hover:shadow-md transition-all group`}
+                  >
+                    {/* Visual Thumbnail */}
+                    <div className="relative aspect-[16/11] bg-slate-100 overflow-hidden border-b border-slate-100">
+                      <Image
+                        src={slot.image}
+                        alt={name || slot.title}
+                        fill
+                        className={`object-cover object-top transition-transform duration-500 group-hover:scale-105 ${
+                          !isConfigured ? "opacity-80" : ""
+                        }`}
+                        unoptimized
+                      />
 
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Description (Optional)</label>
-                <textarea
-                  rows={2}
-                  placeholder="Brief description of this category..."
-                  value={catModal.data.description || ""}
-                  onChange={(e) => setCatModal(prev => ({ ...prev, data: { ...prev.data, description: e.target.value } }))}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900 text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Assign Template Names ({catModal.data.templateNameIds?.length || 0} selected)
-                </label>
-                <p className="text-xs text-slate-400 mb-2">Check each template name that belongs in this category:</p>
-
-                <div className="max-h-48 overflow-y-auto space-y-1.5 p-3 bg-slate-50 rounded-xl border border-slate-200">
-                  {apiNames.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic">No template names available.</p>
-                  ) : (
-                    apiNames.map((n) => {
-                      const isChecked = catModal.data.templateNameIds?.includes(n.id);
-                      return (
-                        <div
-                          key={n.id}
-                          onClick={() => handleToggleNameInCategory(n.id)}
-                          className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-colors ${isChecked
-                              ? "bg-purple-100/70 border border-brand-purple/30 text-brand-purple font-bold"
-                              : "hover:bg-slate-100 text-slate-700"
+                      {/* Top-Left Badges */}
+                      <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+                        {!isConfigured ? (
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs bg-slate-700 text-white flex items-center gap-1">
+                            Unpublished
+                          </span>
+                        ) : isUnassigned ? (
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs bg-amber-500 text-white flex items-center gap-1">
+                            <AlertTriangle className="w-3 h-3" /> No Name Assigned
+                          </span>
+                        ) : (
+                          <span
+                            className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs ${
+                              isFree ? "bg-emerald-600 text-white" : "bg-brand-purple text-white"
                             }`}
-                        >
-                          <span className="text-xs">{n.name} (ID: {n.id})</span>
-                          <div
-                            className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${isChecked
-                                ? "bg-brand-purple border-brand-purple text-white"
-                                : "border-slate-300 bg-white"
-                              }`}
                           >
-                            {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                            {isFree ? "Free Tier" : "Pro Paid"}
+                          </span>
+                        )}
+
+                        {hasDiscount && !isFree && (
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shadow-xs bg-rose-600 text-white flex items-center gap-1">
+                            <Percent className="w-2.5 h-2.5" />
+                            {discountPct > 0 ? `${discountPct}% OFF` : "Sale"}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Top-Right ATS Score */}
+                      <div className="absolute top-3 right-3 z-10">
+                        <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-slate-900 shadow-xs border border-slate-200">
+                          {slot.atsScore}% ATS
+                        </span>
+                      </div>
+
+                      {/* Hover Overlay Buttons */}
+                      <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-4 backdrop-blur-xs">
+                        <button
+                          onClick={() => setPreviewTemplateId(slot.slot)}
+                          className="w-full py-2 bg-brand-purple hover:bg-brand-purple-dark text-white text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                          <Eye className="w-3.5 h-3.5" /> Live Preview
+                        </button>
+                        <Link
+                          href={`/builder/${slot.builderSlug}`}
+                          target="_blank"
+                          className="w-full text-center py-2 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 text-slate-500" /> Launch in Builder
+                        </Link>
+                      </div>
+                    </div>
+
+                    {/* Card Details Body */}
+                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                      <div>
+                        <div className="flex items-center justify-between gap-1 mb-1.5">
+                          <span className="text-xs font-bold text-slate-700">
+                            {slot.title}
+                          </span>
+                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <ShieldCheck className="w-3 h-3" /> ATS Ready
+                          </span>
+                        </div>
+
+                        {/* Template Name Display */}
+                        {!isConfigured ? (
+                          <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-0.5">
+                            <h3 className="font-extrabold text-slate-700 text-sm">{slot.displayName}</h3>
+                            <p className="text-[11px] text-slate-400">Not published to store yet</p>
+                          </div>
+                        ) : isUnassigned ? (
+                          <div className="p-2.5 bg-amber-50/90 rounded-xl border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-2">
+                            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                            <span>No Template Name Assigned</span>
+                          </div>
+                        ) : (
+                          <h3 className="font-extrabold text-slate-900 text-base leading-snug break-words">
+                            {name || slot.displayName}
+                          </h3>
+                        )}
+
+                        {/* Pricing Box */}
+                        <div className="mt-3.5 p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+                          <span className="text-slate-500 font-semibold">Store Price:</span>
+                          <div className="text-right">
+                            {!isConfigured ? (
+                              <span className="font-bold text-slate-400 text-xs italic">Unpublished</span>
+                            ) : isFree ? (
+                              <span className="font-black text-emerald-600 text-sm">FREE</span>
+                            ) : (
+                              <div className="flex items-center gap-1.5">
+                                {hasDiscount && (
+                                  <span className="text-slate-400 line-through font-semibold text-xs">
+                                    ${parseFloat(basePrice).toFixed(2)}
+                                  </span>
+                                )}
+                                <span className="font-black text-slate-900 text-sm">
+                                  ${parseFloat(finalPrice).toFixed(2)}
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
+                      </div>
 
-              <div className="pt-4 border-t border-slate-100 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCatModal({ open: false, data: {} })}
-                  className="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 font-bold bg-brand-purple text-white hover:bg-brand-purple-dark rounded-xl shadow-md"
-                >
-                  {catModal.data.id ? "Update Category" : "Create Category"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ════════════════════════════════════════════════════════════
-          MODAL 2: ADD / EDIT TEMPLATE NAME
-      ════════════════════════════════════════════════════════════ */}
-      {nameModal.open && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900">
-                {nameModal.data.id ? "Edit Template Name" : "Add New Template Name"}
-              </h3>
-              <button onClick={() => setNameModal({ open: false, data: {} })} className="text-slate-400 hover:text-slate-700 text-lg">
-                ✕
-              </button>
+                      {/* Card Action Button */}
+                      <div className="pt-2 flex items-center gap-2">
+                        {!isConfigured ? (
+                          <button
+                            onClick={() => handleOpenDetailModal(undefined, slot.slot)}
+                            className="w-full py-2.5 px-3 bg-brand-purple hover:bg-brand-purple-dark text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            Setup & Publish {slot.title}
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => handleOpenDetailModal(detail, slot.slot)}
+                              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs ${
+                                isUnassigned
+                                  ? "bg-amber-500 hover:bg-amber-600 text-white"
+                                  : "bg-purple-50 hover:bg-purple-100/70 border border-purple-200 text-brand-purple"
+                              }`}
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              {isUnassigned ? "Assign Name & Pricing" : "Edit Pricing & Template"}
+                            </button>
+                            <button
+                              onClick={() => handleDeleteDetail(detail.id)}
+                              className="p-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-500 transition-colors"
+                              title="Unpublish Pricing Configuration"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
-            <form onSubmit={handleSaveName} className="p-6 space-y-4 text-sm">
+            {/* Extra Custom Templates if any exist */}
+            {sortedDetails.length > 3 && (
+              <div className="space-y-4 pt-6 border-t border-slate-200">
+                <h4 className="font-bold text-slate-800 text-sm">
+                  Additional Store Templates ({sortedDetails.length - 3})
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {sortedDetails.slice(3).map((extra, extraIdx) => {
+                    const visualSlot = SYSTEM_SLOTS[extraIdx % 3];
+                    const { name } = resolveTemplateName(extra);
+                    const finalPrice = parseFloat(extra.final_price || extra.price) || 0;
+                    return (
+                      <div key={extra.id} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-400">Custom Template #{extraIdx + 4}</span>
+                          <button onClick={() => handleDeleteDetail(extra.id)} className="text-red-500 hover:text-red-700">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <h5 className="font-bold text-slate-900 text-base">{name || "(No Name Assigned)"}</h5>
+                        <div className="flex items-center justify-between text-xs p-2.5 bg-slate-50 rounded-xl">
+                          <span>Price:</span>
+                          <span className="font-bold">${finalPrice.toFixed(2)}</span>
+                        </div>
+                        <button
+                          onClick={() => handleOpenDetailModal(extra, visualSlot.slot)}
+                          className="w-full py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold transition-colors"
+                        >
+                          Edit Pricing & Name
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* ── SECTION 2: RECENT RESUME DOWNLOADS & SALES ── */}
+          <div className="space-y-4 pt-6 border-t border-slate-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Template Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Modern Minimalist"
-                  value={nameModal.data.name || ""}
-                  onChange={(e) => setNameModal(prev => ({ ...prev, data: { ...prev.data, name: e.target.value } }))}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900"
-                />
+                <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
+                  <CreditCard className="w-5 h-5 text-brand-purple" />
+                  Recent Resume Downloads & Sales
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">Users who paid and downloaded their resumes (USD)</p>
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Assign to Category</label>
+              <div className="flex items-center gap-2.5">
                 <select
-                  value={nameModal.data.categoryId || ""}
-                  onChange={(e) => setNameModal(prev => ({ ...prev, data: { ...prev.data, categoryId: e.target.value } }))}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900 text-xs"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="h-9 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-1 focus:ring-brand-purple"
                 >
-                  <option value="">Uncategorized</option>
-                  {categories.map(c => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
+                  <option value="all">All Statuses</option>
+                  <option value="succeeded">Completed</option>
+                  <option value="refunded">Refunded</option>
                 </select>
               </div>
+            </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                <div>
-                  {nameModal.data.id && (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteName(nameModal.data.id!, nameModal.data.name)}
-                      className="px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1.5"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      Delete
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setNameModal({ open: false, data: {} })}
-                    className="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSavingName}
-                    className="px-5 py-2 font-bold bg-brand-purple text-white hover:bg-brand-purple-dark rounded-xl shadow-md disabled:opacity-50"
-                  >
-                    {isSavingName ? "Saving..." : nameModal.data.id ? "Update" : "Save Name"}
-                  </button>
-                </div>
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th className="px-4 py-3.5 align-middle">Invoice #</th>
+                      <th className="px-4 py-3.5 align-middle">Customer Name & Email</th>
+                      <th className="px-4 py-3.5 align-middle">Template Downloaded</th>
+                      <th className="px-4 py-3.5 align-middle">Paid Amount</th>
+                      <th className="px-4 py-3.5 align-middle">Status</th>
+                      <th className="px-4 py-3.5 align-middle">Date</th>
+                      <th className="px-4 py-3.5 align-middle text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredTxns.map((txn) => (
+                      <tr key={txn.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="px-4 py-3.5 align-middle font-mono font-bold text-slate-900">{txn.invoiceNumber}</td>
+                        <td className="px-4 py-3.5 align-middle">
+                          <p className="font-bold text-slate-900">{txn.customerName}</p>
+                          <p className="text-[11px] text-slate-400 font-mono">{txn.customerEmail}</p>
+                        </td>
+                        <td className="px-4 py-3.5 align-middle font-semibold text-slate-700">{txn.plan}</td>
+                        <td className="px-4 py-3.5 align-middle font-bold text-slate-900 font-mono">${txn.amount.toFixed(2)}</td>
+                        <td className="px-4 py-3.5 align-middle">
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${txn.status === "succeeded" ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60" : "bg-slate-100 text-slate-600 border border-slate-200"}`}>
+                            {txn.status === "succeeded" ? "Completed" : "Refunded"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 align-middle text-slate-400 font-mono text-[11px]">{txn.date}</td>
+                        <td className="px-4 py-3.5 align-middle text-right">
+                          {txn.status === "succeeded" ? (
+                            <button onClick={() => handleRefund(txn.id, txn.invoiceNumber)} className="px-2.5 py-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-[11px] font-semibold transition-colors inline-flex items-center gap-1 ml-auto">
+                              <RotateCcw className="w-3 h-3" /> Refund
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-slate-400 font-medium">Refunded</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </form>
+            </div>
           </div>
-        </div>
-      )}
+
+
 
       {/* ════════════════════════════════════════════════════════════
-          MODAL 3: PRICING & FULL PROMOTIONAL DISCOUNT MODAL
+          MODAL 1: TEMPLATE PRICING & NAME ASSIGNMENT
       ════════════════════════════════════════════════════════════ */}
       {detailModal.open && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <DollarSign className="w-5 h-5 text-brand-purple" />
-                <h3 className="font-bold text-slate-900">
-                  {detailModal.data.id ? "Edit Pricing & Discounts" : "Configure Template Pricing"}
-                </h3>
-              </div>
-              <button onClick={() => setDetailModal({ open: false, data: {} })} className="text-slate-400 hover:text-slate-700 text-lg">
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveDetail} className="p-6 space-y-4 text-sm">
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Select Template <span className="text-red-500">*</span>
-                </label>
-                <select
-                  required
-                  value={detailModal.data.template ?? ""}
-                  onChange={(e) => setDetailModal(prev => ({ ...prev, data: { ...prev.data, template: Number(e.target.value) } }))}
-                  className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900"
-                >
-                  <option value="" disabled>Choose a template...</option>
-                  {apiNames.length > 0 ? (
-                    apiNames.map(n => (
-                      <option key={n.id} value={n.id}>{n.name} (ID: {n.id})</option>
-                    ))
-                  ) : (
-                    templates.slice(0, 3).map((t, idx) => (
-                      <option key={idx + 1} value={idx + 1}>{t.name} (Template {idx + 1})</option>
-                    ))
-                  )}
-                </select>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  IDs 1, 2, and 3 correspond directly to the 3 permanent built-in templates.
-                </p>
-              </div>
-
-              {/* Free Tier Option */}
-              <div className="flex items-center justify-between p-3.5 bg-emerald-50 border border-emerald-200/60 rounded-xl">
-                <div>
-                  <p className="font-bold text-slate-800 text-sm">Free Template</p>
-                  <p className="text-xs text-slate-500">Allow users to export and use without charge</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDetailModal(prev => ({ ...prev, data: { ...prev.data, is_free: !prev.data.is_free } }))}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${detailModal.data.is_free ? "bg-emerald-500" : "bg-slate-200"
-                    }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${detailModal.data.is_free ? "translate-x-6" : "translate-x-1"
-                      }`}
-                  />
-                </button>
-              </div>
-
-              {/* Base Price */}
-              {!detailModal.data.is_free && (
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Standard Base Price ($ USD) <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      required={!detailModal.data.is_free}
-                      placeholder="9.99"
-                      value={detailModal.data.price || ""}
-                      onChange={(e) => setDetailModal(prev => ({ ...prev, data: { ...prev.data, price: e.target.value } }))}
-                      className="w-full pl-7 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900 font-mono"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Discount Section */}
-              {!detailModal.data.is_free && (
-                <div className="space-y-3 p-3.5 bg-orange-50/60 border border-orange-200/70 rounded-xl">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
-                        <Percent className="w-3.5 h-3.5 text-orange-600" />
-                        Enable Promotional Discount
-                      </p>
-                      <p className="text-xs text-slate-500">Show a crossed-out original price & sale badge</p>
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 border border-slate-100">
+            {(() => {
+              const activeSlot = SYSTEM_SLOTS.find(s => s.slot === detailModal.targetVisualKey) || SYSTEM_SLOTS[0];
+              return (
+                <>
+                  <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center">
+                        <DollarSign className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-slate-900 text-sm">
+                          {detailModal.data.id ? `Edit ${activeSlot.title}` : `Configure & Publish ${activeSlot.title}`}
+                        </h3>
+                        <p className="text-[11px] text-slate-500">{activeSlot.atsScore}% ATS Ready</p>
+                      </div>
                     </div>
                     <button
-                      type="button"
-                      onClick={() => setDetailModal(prev => ({ ...prev, data: { ...prev.data, has_discount: !prev.data.has_discount } }))}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${detailModal.data.has_discount ? "bg-orange-500" : "bg-slate-200"
-                        }`}
+                      onClick={() => setDetailModal(prev => ({ ...prev, open: false }))}
+                      className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition-colors"
                     >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${detailModal.data.has_discount ? "translate-x-6" : "translate-x-1"
-                          }`}
-                      />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
 
-                  {detailModal.data.has_discount && (
-                    <div className="pt-2 border-t border-orange-200/60">
-                      <label className="block font-bold text-slate-700 mb-1">
-                        Discounted Sale Price ($ USD) <span className="text-red-500">*</span>
+                  <form onSubmit={handleSaveDetail} className="p-6 space-y-5 text-sm max-h-[85vh] overflow-y-auto">
+                    
+                    {/* Visual Design Info Banner */}
+                    <div className="flex items-center gap-3.5 p-3 bg-purple-50/70 rounded-2xl border border-purple-100">
+                      <div className="relative w-16 h-12 rounded-xl overflow-hidden border border-purple-200 shrink-0 bg-slate-100">
+                        <Image
+                          src={activeSlot.image}
+                          alt={activeSlot.title}
+                          fill
+                          className="object-cover object-top"
+                          unoptimized
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <p className="text-xs font-bold text-slate-900">{activeSlot.title}: {activeSlot.displayName}</p>
+                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                            {activeSlot.atsScore}% ATS
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-0.5">Interactive ATS Resume Canvas</p>
+                      </div>
+                    </div>
+
+                    {/* Template Name Section */}
+                    <div className="space-y-3 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80">
+                      <div className="flex items-center justify-between">
+                        <label className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                          <Tags className="w-3.5 h-3.5 text-brand-purple" />
+                          Template Display Name <span className="text-red-500">*</span>
+                        </label>
+                      </div>
+
+                      {/* Clean Segmented Control: Dropdown vs Manual (No Emojis) */}
+                      <div className="grid grid-cols-2 p-1 bg-white rounded-xl border border-slate-200 gap-1 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setDetailModal(prev => ({ ...prev, data: { ...prev.data, nameMode: "dropdown" } }))}
+                          className={`py-1.5 font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                            detailModal.data.nameMode === "dropdown"
+                              ? "bg-brand-purple text-white shadow-xs"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          <ListFilter className="w-3.5 h-3.5" />
+                          <span>Select from List</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDetailModal(prev => ({ ...prev, data: { ...prev.data, nameMode: "manual" } }))}
+                          className={`py-1.5 font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                            detailModal.data.nameMode === "manual"
+                              ? "bg-brand-purple text-white shadow-xs"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          <PenLine className="w-3.5 h-3.5" />
+                          <span>Enter Manually</span>
+                        </button>
+                      </div>
+
+                      {/* Mode 1: Select from Registered Names Dropdown */}
+                      {detailModal.data.nameMode === "dropdown" && (
+                        <div className="space-y-1.5">
+                          <select
+                            required={detailModal.data.nameMode === "dropdown"}
+                            value={detailModal.data.template || ""}
+                            onChange={(e) => {
+                              const selId = Number(e.target.value);
+                              const selName = apiNames.find(n => n.id === selId)?.name;
+                              setDetailModal(prev => ({
+                                ...prev,
+                                data: {
+                                  ...prev.data,
+                                  template: selId,
+                                  manualName: selName || "",
+                                  template_name: selName || prev.data.template_name
+                                }
+                              }));
+                            }}
+                            className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900 font-semibold cursor-pointer text-xs"
+                          >
+                            <option value="" disabled>Choose a template name...</option>
+                            {apiNames
+                              .filter(n => n.name.trim().toLowerCase() !== "unassigned")
+                              .map(n => {
+                                const linkedDetail = apiDetails.find(d => d.template === n.id);
+                                const isCurrent = detailModal.data.id && linkedDetail?.id === detailModal.data.id;
+                                let labelSuffix = "";
+                                if (isCurrent) {
+                                  labelSuffix = " — (Current Name)";
+                                } else if (linkedDetail) {
+                                  labelSuffix = ` — (Assigned to ${linkedDetail.template_name || `Template #${linkedDetail.id}`})`;
+                                } else {
+                                  labelSuffix = " — (Not assigned)";
+                                }
+
+                                return (
+                                  <option key={n.id} value={n.id}>
+                                    {n.name}{labelSuffix}
+                                  </option>
+                                );
+                              })}
+                          </select>
+                          <p className="text-[11px] text-slate-500">
+                            Names marked &quot;(Not assigned)&quot; are available to use.
+                          </p>
+                          {apiNames.filter(n => n.name.trim().toLowerCase() !== "unassigned").length === 0 && (
+                            <p className="text-xs text-amber-600">
+                              No registered template names found. Switch to &quot;Enter Manually&quot; to type a name.
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Mode 2: Enter Name Manually */}
+                      {detailModal.data.nameMode === "manual" && (
+                        <div className="space-y-1.5">
+                          <input
+                            type="text"
+                            required={detailModal.data.nameMode === "manual"}
+                            placeholder={`e.g. ${activeSlot.displayName}`}
+                            value={detailModal.data.manualName || ""}
+                            onChange={(e) => setDetailModal(prev => ({ ...prev, data: { ...prev.data, manualName: e.target.value } }))}
+                            className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900 font-medium text-xs"
+                          />
+                          <p className="text-[11px] text-slate-400">
+                            This name will be saved in the backend registry and assigned to {activeSlot.title}.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+              {/* Pricing Section (Clean, without 'Enable Promotional Discount') */}
+              <div className="space-y-4 pt-1">
+                {/* Free Tier Option */}
+                <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+                  <div>
+                    <p className="font-bold text-slate-800 text-xs sm:text-sm">Free Template</p>
+                    <p className="text-[11px] text-slate-500">Allow users to export this resume template without charge</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDetailModal(prev => ({
+                      ...prev,
+                      data: { ...prev.data, is_free: !prev.data.is_free }
+                    }))}
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                      detailModal.data.is_free ? "bg-emerald-500" : "bg-slate-200"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        detailModal.data.is_free ? "translate-x-6" : "translate-x-1"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Paid Pricing Fields */}
+                {!detailModal.data.is_free && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Regular Price ($ USD) <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">$</span>
                         <input
                           type="number"
                           step="0.01"
                           min="0"
-                          required
-                          placeholder="4.99"
-                          value={detailModal.data.discount_price || ""}
-                          onChange={(e) => setDetailModal(prev => ({ ...prev, data: { ...prev.data, discount_price: e.target.value } }))}
-                          className="w-full pl-7 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900 font-mono"
+                          required={!detailModal.data.is_free}
+                          placeholder="19.99"
+                          value={detailModal.data.price || ""}
+                          onChange={(e) => setDetailModal(prev => ({
+                            ...prev,
+                            data: { ...prev.data, price: e.target.value }
+                          }))}
+                          className="w-full pl-7 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-brand-purple"
                         />
                       </div>
+                    </div>
 
-                      {detailModal.data.price && detailModal.data.discount_price && (
-                        <p className="text-xs text-emerald-700 font-bold mt-1.5 flex items-center gap-1">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Discount Price ($ USD) <span className="text-slate-400 font-normal">(Optional)</span>
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">$</span>
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          placeholder="9.99"
+                          value={detailModal.data.discount_price || ""}
+                          onChange={(e) => setDetailModal(prev => ({
+                            ...prev,
+                            data: { ...prev.data, discount_price: e.target.value }
+                          }))}
+                          className="w-full pl-7 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                        />
+                      </div>
+                      {parseFloat(detailModal.data.discount_price || "0") > 0 && parseFloat(detailModal.data.price || "0") > parseFloat(detailModal.data.discount_price || "0") && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 mt-1">
                           <Sparkles className="w-3 h-3" />
-                          Users save: {calcDiscountPercent(detailModal.data.price, detailModal.data.discount_price)}% OFF!
-                        </p>
+                          Saves {calcDiscountPercent(detailModal.data.price || "0", detailModal.data.discount_price || "0")}% OFF
+                        </span>
                       )}
                     </div>
-                  )}
-                </div>
-              )}
+                  </div>
+                )}
+              </div>
 
+              {/* Action Buttons */}
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
                 <div>
                   {detailModal.data.id && (
                     <button
                       type="button"
-                      onClick={() => handleDeleteDetail(detailModal.data.id!, detailModal.data.template)}
+                      onClick={() => handleDeleteDetail(detailModal.data.id!)}
                       className="px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1.5"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      Delete
+                      <Trash2 className="w-3.5 h-3.5" /> Delete
                     </button>
                   )}
                 </div>
-
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setDetailModal({ open: false, data: {} })}
-                    className="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                    onClick={() => setDetailModal(prev => ({ ...prev, open: false }))}
+                    className="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 rounded-xl text-xs"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSavingDetail}
-                    className="px-5 py-2 font-bold bg-brand-purple text-white hover:bg-brand-purple-dark rounded-xl shadow-md disabled:opacity-50"
+                    className="px-5 py-2 font-bold bg-brand-purple text-white hover:bg-brand-purple-dark rounded-xl shadow-md disabled:opacity-50 text-xs"
                   >
-                    {isSavingDetail ? "Saving..." : "Save Pricing & Discount"}
+                    {isSavingDetail ? "Saving..." : "Save Configuration"}
                   </button>
                 </div>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        );
+      })()}
+    </div>
+  </div>
+)}
 
       {/* ════════════════════════════════════════════════════════════
-          MODAL 4: FULL CATEGORIES MANAGER POPUP
+          MODAL 2: TEMPLATE NAMES REGISTRY & MANAGEMENT (CRUD + DROPDOWN + MANUAL)
       ════════════════════════════════════════════════════════════ */}
-      {isCategoriesManagerOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FolderPlus className="w-5 h-5 text-brand-purple" />
-                <h3 className="font-bold text-slate-900 text-base">Categories & Assigned Names</h3>
+      {namesManagerModal.open && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 border border-slate-100 flex flex-col max-h-[90vh]">
+            
+            {/* Modal Header */}
+            <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center">
+                  <Tags className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Template Names Registry & Management
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Register new names, select from existing names, and manage template naming with zero data loss.
+                  </p>
+                </div>
               </div>
               <button
-                onClick={() => setIsCategoriesManagerOpen(false)}
-                className="text-slate-400 hover:text-slate-700 text-lg"
+                onClick={() => setNamesManagerModal(prev => ({ ...prev, open: false, editingId: null, editingText: "" }))}
+                className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                title="Close"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-4 flex-1">
-              <div className="flex items-center justify-between pb-2">
-                <p className="text-xs text-slate-500">
-                  Manage domain categories and view which templates belong to each category.
-                </p>
-                <button
-                  onClick={() => { setIsCategoriesManagerOpen(false); handleOpenCatModal(); }}
-                  className="px-3 py-1.5 bg-brand-purple hover:bg-brand-purple-dark text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-xs shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5" /> New Category
-                </button>
+            {/* Modal Body (Scrollable) */}
+            <div className="p-6 space-y-6 overflow-y-auto flex-1 text-sm">
+              
+              {/* SECTION A: Register New Name (Manual Input) */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                    <PenLine className="w-3.5 h-3.5 text-brand-purple" />
+                    Register New Template Name
+                  </label>
+                  <span className="text-[10px] text-slate-400 font-medium">Saves directly to backend registry</span>
+                </div>
+
+                <form onSubmit={handleAddNameInModal} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="e.g. Modern Minimalist, Executive ATS, Compact Clean"
+                    value={namesManagerModal.newManualName}
+                    onChange={(e) => setNamesManagerModal(prev => ({ ...prev, newManualName: e.target.value }))}
+                    className="flex-1 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900 font-medium text-xs placeholder:text-slate-400"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isAddingName || !namesManagerModal.newManualName.trim()}
+                    className="px-4 py-2.5 bg-brand-purple hover:bg-brand-purple-dark text-white rounded-xl text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center gap-1.5 shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{isAddingName ? "Adding..." : "+ Add Name"}</span>
+                  </button>
+                </form>
               </div>
 
-              <div className="space-y-3">
-                {categories.map((c) => {
-                  const assignedNames = apiNames.filter(n => c.templateNameIds.includes(n.id));
+              {/* SECTION B: Quick Select Dropdown */}
+              <div className="p-4 bg-purple-50/50 rounded-2xl border border-purple-100 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                    <ListFilter className="w-3.5 h-3.5 text-brand-purple" />
+                    Select from Existing Registered Names
+                  </label>
+                  <span className="text-[10px] font-bold text-brand-purple bg-purple-100/70 px-2 py-0.5 rounded-full">
+                    {filteredRegistryNames.length} Available
+                  </span>
+                </div>
+
+                <select
+                  value={namesManagerModal.selectedNameId || ""}
+                  onChange={(e) => {
+                    const id = e.target.value ? Number(e.target.value) : null;
+                    setNamesManagerModal(prev => ({ ...prev, selectedNameId: id }));
+                  }}
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-purple text-slate-900 font-medium text-xs cursor-pointer"
+                >
+                  <option value="">-- Choose a registered template name from dropdown --</option>
+                  {filteredRegistryNames.map(n => {
+                    const isLinked = apiDetails.some(d => d.template === n.id);
+                    return (
+                      <option key={n.id} value={n.id}>
+                        {n.name} {isLinked ? "• (Assigned to Store Template)" : "• (Not assigned)"}
+                      </option>
+                    );
+                  })}
+                </select>
+
+                {/* Selected Name Quick Info & Actions */}
+                {namesManagerModal.selectedNameId && (() => {
+                  const sel = apiNames.find(n => n.id === namesManagerModal.selectedNameId);
+                  if (!sel) return null;
+                  const linkedTemplates = apiDetails.filter(d => d.template === sel.id);
                   return (
-                    <div
-                      key={c.id}
-                      className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col gap-2 hover:border-slate-300 transition-colors"
-                    >
-                      <div className="flex items-center justify-between">
+                    <div className="p-3 bg-white rounded-xl border border-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <Layers className="w-4 h-4 text-brand-purple" />
-                          <h4 className="font-bold text-slate-900 text-sm">{c.name}</h4>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold font-mono">
-                            {c.templateNameIds.length} names
-                          </span>
+                          <span className="font-bold text-slate-900 text-xs">{sel.name}</span>
+                          {linkedTemplates.length > 0 ? (
+                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                              Linked to {linkedTemplates.length} Template(s)
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
+                              Not assigned
+                            </span>
+                          )}
                         </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            onClick={() => { setIsCategoriesManagerOpen(false); handleOpenCatModal(c); }}
-                            className="p-1.5 text-slate-400 hover:text-brand-purple hover:bg-white rounded-lg transition-colors"
-                            title="Edit"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteCategory(c.id, c.name)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
+                        <p className="text-[11px] text-slate-400">
+                          {linkedTemplates.length > 0
+                            ? `Active on: ${linkedTemplates.map(t => t.template_name || `Template #${t.id}`).join(", ")}`
+                            : "Available to assign to any store template slot"}
+                        </p>
                       </div>
 
-                      {c.description && (
-                        <p className="text-xs text-slate-500">{c.description}</p>
-                      )}
-
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {assignedNames.length === 0 ? (
-                          <span className="text-[11px] text-slate-400 italic">No template names assigned yet</span>
-                        ) : (
-                          assignedNames.map(n => (
-                            <span
-                              key={n.id}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 group"
-                            >
-                              <span>{n.name}</span>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteName(n.id, n.name)}
-                                className="text-slate-400 hover:text-rose-600 transition-colors"
-                                title={`Delete "${n.name}"`}
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </span>
-                          ))
-                        )}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNamesManagerModal(prev => ({
+                              ...prev,
+                              editingId: sel.id,
+                              editingText: sel.name
+                            }));
+                          }}
+                          className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors"
+                        >
+                          <Edit3 className="w-3 h-3" /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNamesManagerModal(prev => ({ ...prev, open: false }));
+                            handleOpenDetailModal();
+                            setDetailModal(prev => ({
+                              ...prev,
+                              data: {
+                                ...prev.data,
+                                template: sel.id,
+                                manualName: sel.name,
+                                nameMode: "dropdown"
+                              }
+                            }));
+                          }}
+                          className="px-3 py-1.5 bg-brand-purple hover:bg-brand-purple-dark text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-xs transition-colors"
+                        >
+                          <Plus className="w-3 h-3" /> Assign to Template
+                        </button>
                       </div>
                     </div>
                   );
-                })}
+                })()}
+              </div>
+
+              {/* SECTION C: Registered Names Management Table (CRUD: Inline Edit & Safe Delete) */}
+              <div className="space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-xs">
+                      All Registered Names ({filteredRegistryNames.length})
+                    </h4>
+                    <p className="text-[11px] text-slate-400">
+                      Edit names inline or safely delete without deleting template configurations.
+                    </p>
+                  </div>
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      placeholder="Filter names..."
+                      value={namesManagerModal.searchFilter}
+                      onChange={(e) => setNamesManagerModal(prev => ({ ...prev, searchFilter: e.target.value }))}
+                      className="h-8 pl-8 pr-3 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple w-44"
+                    />
+                  </div>
+                </div>
+
+                <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                  <div className="max-h-60 overflow-y-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500 sticky top-0 z-10">
+                        <tr>
+                          <th className="px-3.5 py-2.5">#</th>
+                          <th className="px-3.5 py-2.5">Template Name</th>
+                          <th className="px-3.5 py-2.5">Store Assignment</th>
+                          <th className="px-3.5 py-2.5 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {filteredRegistryNames.length === 0 ? (
+                          <tr>
+                            <td colSpan={4} className="px-4 py-8 text-center text-slate-400 italic">
+                              No registered template names found. Use the input above to add one.
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredRegistryNames.map((item, idx) => {
+                            const isEditing = namesManagerModal.editingId === item.id;
+                            const isSelected = namesManagerModal.selectedNameId === item.id;
+                            const linkedDetail = apiDetails.find(d => d.template === item.id);
+
+                            return (
+                              <tr
+                                key={item.id}
+                                className={`transition-colors ${
+                                  isSelected ? "bg-purple-50/60" : "hover:bg-slate-50/80"
+                                }`}
+                              >
+                                <td className="px-3.5 py-2.5 font-mono text-slate-400 text-[11px] align-middle">
+                                  {idx + 1}
+                                </td>
+                                
+                                <td className="px-3.5 py-2.5 align-middle">
+                                  {isEditing ? (
+                                    <div className="flex items-center gap-1.5">
+                                      <input
+                                        type="text"
+                                        autoFocus
+                                        value={namesManagerModal.editingText}
+                                        onChange={(e) => setNamesManagerModal(prev => ({ ...prev, editingText: e.target.value }))}
+                                        onKeyDown={(e) => {
+                                          if (e.key === "Enter") handleSaveInlineEditName(item.id);
+                                          if (e.key === "Escape") setNamesManagerModal(prev => ({ ...prev, editingId: null, editingText: "" }));
+                                        }}
+                                        className="px-2.5 py-1 bg-white border border-brand-purple rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-brand-purple"
+                                      />
+                                      <button
+                                        type="button"
+                                        disabled={isUpdatingName}
+                                        onClick={() => handleSaveInlineEditName(item.id)}
+                                        className="p-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors"
+                                        title="Save Name"
+                                      >
+                                        <Check className="w-3 h-3" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setNamesManagerModal(prev => ({ ...prev, editingId: null, editingText: "" }))}
+                                        className="p-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition-colors"
+                                        title="Cancel"
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <div className="flex items-center gap-2">
+                                      <Tags className="w-3.5 h-3.5 text-brand-purple shrink-0" />
+                                      <span className="font-bold text-slate-900">{item.name}</span>
+                                      {isSelected && (
+                                        <span className="text-[9px] font-bold text-brand-purple bg-purple-100 px-1.5 py-0.2 rounded-full">
+                                          Selected
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                </td>
+
+                                <td className="px-3.5 py-2.5 align-middle">
+                                  {linkedDetail ? (
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                      <span>
+                                        {linkedDetail.is_free ? "Free Tier" : `$${parseFloat(linkedDetail.final_price || linkedDetail.price).toFixed(2)}`}
+                                      </span>
+                                    </span>
+                                  ) : (
+                                    <span className="text-[11px] text-slate-400 italic">Not assigned</span>
+                                  )}
+                                </td>
+
+                                <td className="px-3.5 py-2.5 align-middle text-right">
+                                  {!isEditing && (
+                                    <div className="flex items-center justify-end gap-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setNamesManagerModal(prev => ({
+                                            ...prev,
+                                            editingId: item.id,
+                                            editingText: item.name
+                                          }));
+                                        }}
+                                        className="p-1.5 text-slate-400 hover:text-brand-purple hover:bg-slate-100 rounded-lg transition-colors"
+                                        title="Edit Template Name"
+                                      >
+                                        <Edit3 className="w-3.5 h-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteName(item.id, item.name)}
+                                        className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                        title="Delete Template Name (Safe)"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="px-6 py-3 border-t border-slate-100 bg-slate-50 flex justify-end">
+            {/* Modal Footer */}
+            <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end shrink-0">
               <button
-                onClick={() => setIsCategoriesManagerOpen(false)}
-                className="px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 rounded-xl transition-colors"
+                type="button"
+                onClick={() => setNamesManagerModal(prev => ({ ...prev, open: false, editingId: null, editingText: "" }))}
+                className="px-5 py-2 bg-brand-purple hover:bg-brand-purple-dark text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
               >
-                Close
+                Done
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* ── Custom Confirmation Modal ── */}
-      {confirmModal.open && (
-        <div 
-          onClick={() => setConfirmModal(prev => ({ ...prev, open: false }))}
-          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
-        >
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-150 p-6 space-y-4 border border-slate-100"
-          >
-            <div className="flex items-start gap-3">
-              <div className={`p-2.5 rounded-xl shrink-0 ${confirmModal.isDestructive ? "bg-rose-50 text-rose-600" : "bg-purple-50 text-brand-purple"}`}>
-                {confirmModal.isDestructive ? <Trash2 className="w-5 h-5" /> : <Layers className="w-5 h-5" />}
-              </div>
-              <div className="space-y-1">
-                <h3 className="font-bold text-slate-900 text-base">{confirmModal.title}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">{confirmModal.message}</p>
-              </div>
-            </div>
-
-            <div className="pt-3 flex justify-end gap-2 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => setConfirmModal(prev => ({ ...prev, open: false }))}
-                className="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 rounded-xl text-xs transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  const onConf = confirmModal.onConfirm;
-                  setConfirmModal(prev => ({ ...prev, open: false }));
-                  await onConf();
-                }}
-                className={`px-4 py-2 font-bold text-white rounded-xl text-xs shadow-md transition-colors ${
-                  confirmModal.isDestructive ? "bg-rose-600 hover:bg-rose-700" : "bg-brand-purple hover:bg-brand-purple-dark"
-                }`}
-              >
-                {confirmModal.confirmText || "Confirm"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Live Preview Modals ── */}
+      {/* ── Live Interactive Preview Modals ── */}
       {previewTemplateId === 1 && (
         <PreviewModalT1
           isOpen={true}
@@ -1675,7 +1704,6 @@ export default function AdminModernDashboardPage() {
           designSettings={defaultT1DesignSettings}
         />
       )}
-
       {previewTemplateId === 2 && (
         <PreviewModalT2
           isOpen={true}
@@ -1684,7 +1712,6 @@ export default function AdminModernDashboardPage() {
           designSettings={defaultT2DesignSettings as any}
         />
       )}
-
       {previewTemplateId === 3 && (
         <>
           <PreviewModalT3
@@ -1692,29 +1719,21 @@ export default function AdminModernDashboardPage() {
             onClose={() => setPreviewTemplateId(null)}
             data={defaultT3Data}
             designSettings={defaultT3DesignSettings}
-            sectionOrder={defaultT3Sections.map((s) => s.id)}
+            sectionOrder={defaultT3Sections.map(s => s.id)}
             isAtsMode={true}
           />
           <div
             id="t3-shared-canvas"
             aria-hidden
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: 794,
-              opacity: 0,
-              pointerEvents: "none",
-              zIndex: -1
-            }}
+            style={{ position: 'fixed', top: 0, left: 0, width: 794, opacity: 0, pointerEvents: 'none', zIndex: -1 }}
           >
             <ResumeCanvasT3
               data={defaultT3Data}
-              sectionOrder={defaultT3Sections.map((s) => s.id)}
+              sectionOrder={defaultT3Sections.map(s => s.id)}
               activeSection={null}
-              onSectionClick={() => { }}
-              onChange={() => { }}
-              onSectionsChange={() => { }}
+              onSectionClick={() => {}}
+              onChange={() => {}}
+              onSectionsChange={() => {}}
               isAtsMode={true}
               isPreviewMode={true}
               designSettings={defaultT3DesignSettings}
@@ -1723,6 +1742,7 @@ export default function AdminModernDashboardPage() {
           </div>
         </>
       )}
+
     </div>
   );
 }

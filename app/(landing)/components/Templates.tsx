@@ -28,37 +28,32 @@ export default function Templates() {
         try {
           detailsData = await fetchClient<any[]>("product/home/cv-templates/", {}, false, false);
         } catch {
+          detailsData = await fetchClient<any[]>(
+            "product/home/cv-templates/",
+            { headers: { Authorization: "none" } },
+            false,
+            false
+          ).catch(() => []);
+        }
+        if (!Array.isArray(detailsData) || detailsData.length === 0) {
           detailsData = await fetchClient<any[]>("product/cv-template-details/", {}, false, false).catch(() => []);
         }
 
         // Template names endpoint (also with autoRedirectOn401 = false)
         const namesData = await fetchClient<any[]>("product/template-names/", {}, false, false).catch(() => []);
 
-        // Load any category mapping from admin localStorage
-        let categoryMap: Record<number, string> = {};
-        try {
-          const stored = localStorage.getItem("aynemra_custom_categories");
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed)) {
-              parsed.forEach((c: any) => {
-                c.templateNameIds?.forEach((tid: number) => {
-                  categoryMap[tid] = c.name;
-                });
-              });
-            }
-          }
-        } catch {}
-
         if (Array.isArray(detailsData) && detailsData.length > 0) {
-          const merged = originalTemplates.map((localTpl) => {
-            // Match api detail where detail.template === localTpl.id
-            const apiData = detailsData.find((d) => Number(d.template) === localTpl.id);
+          const sortedDetails = [...detailsData].sort((a, b) => Number(a.id) - Number(b.id));
+          const merged = originalTemplates.map((localTpl, idx) => {
+            // Match api detail by stable sorted index (Card 1 -> detail 0, Card 2 -> detail 1, Card 3 -> detail 2)
+            const apiData = sortedDetails[idx];
             if (apiData) {
               // Get dynamic name from namesData or apiData
-              const nameObj = namesData.find((n) => n.id === apiData.template);
-              const displayName = nameObj?.name || apiData.template_name || localTpl.name;
-              const displayCategory = categoryMap[apiData.template] || localTpl.format;
+              const nameObj = namesData.find((n) => n.id === apiData.template && n.name.trim().toLowerCase() !== "unassigned");
+              const rawName = nameObj?.name || apiData.template_name;
+              const displayName = (rawName && rawName.trim().toLowerCase() !== "unassigned")
+                ? rawName.trim()
+                : localTpl.name;
 
               const isFree = Boolean(apiData.is_free);
               const basePrice = parseFloat(apiData.final_price ?? apiData.price) || 0;
@@ -78,7 +73,7 @@ export default function Templates() {
               return {
                 ...localTpl,
                 name: displayName,
-                format: (displayCategory as any) || localTpl.format,
+                format: localTpl.format,
                 basePrice: isFree ? 0 : basePrice,
                 baseOriginalPrice: isFree ? 0 : originalPrice,
                 isAvailable: true,

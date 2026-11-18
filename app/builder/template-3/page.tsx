@@ -176,7 +176,8 @@ export default function BuilderPage() {
   }, []);
 
   const handleDownload = useCallback(() => {
-    if (localStorage.getItem('isLoggedIn') === 'true') {
+    const isAuthed = typeof window !== 'undefined' && Boolean(localStorage.getItem('access_token') || localStorage.getItem('isLoggedIn') === 'true');
+    if (isAuthed) {
       setShowPayment(true);
     } else {
       setShowAuth(true);

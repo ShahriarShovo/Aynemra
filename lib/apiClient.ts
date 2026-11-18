@@ -28,8 +28,11 @@ function clearTokens(): void {
     localStorage.removeItem('user_email');   
     localStorage.removeItem('isAdmin');
     localStorage.removeItem('userRole');
+    localStorage.removeItem('isLoggedIn');
     document.cookie =
       'auth_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+    document.cookie =
+      'role_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
     window.dispatchEvent(new Event('auth-change'));
   }
 }
@@ -51,16 +54,11 @@ async function silentRefresh(): Promise<string | null> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        // Required to bypass the ngrok browser warning interstitial
-        // 'ngrok-skip-browser-warning': 'true',
       },
       body: JSON.stringify({ refresh: refreshToken }),
     });
 
-    if (!response.ok) {
-      clearTokens();
-      return null;
-    }
+    if (!response.ok) return null;
 
     const data = await response.json();
     if (data.access) {
@@ -80,11 +78,63 @@ async function silentRefresh(): Promise<string | null> {
  * - Attempts silent token refresh on 401
  * - Provides structured error messages from the Django backend
  */
+/**
+ * Recursively parses and formats Django Rest Framework error responses
+ * into clean, user-friendly sentences without "[object Object]" artifacts.
+ */
+export function formatApiError(data: any): string {
+  if (!data) return "An unexpected error occurred.";
+  if (typeof data === "string") return data;
+
+  if (Array.isArray(data)) {
+    return data
+      .map((item) => formatApiError(item))
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  if (typeof data === "object") {
+    // If it has 'detail' or 'message' string
+    if (typeof data.detail === "string") return data.detail;
+    if (typeof data.message === "string") return data.message;
+
+    // Check for nested 'errors' container
+    if (data.errors) {
+      return formatApiError(data.errors);
+    }
+
+    // Check for 'non_field_errors' container
+    if (data.non_field_errors) {
+      return formatApiError(data.non_field_errors);
+    }
+
+    const messages: string[] = [];
+    for (const [key, value] of Object.entries(data)) {
+      const formatted = formatApiError(value);
+      if (!formatted) continue;
+
+      if (["non_field_errors", "detail", "message", "error", "errors"].includes(key)) {
+        messages.push(formatted);
+      } else {
+        const fieldName = key.replace(/_/g, " ");
+        const capitalizedField = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
+        messages.push(`${capitalizedField}: ${formatted}`);
+      }
+    }
+
+    if (messages.length > 0) {
+      return messages.join(" ");
+    }
+  }
+
+  return String(data);
+}
+
 export async function fetchClient<T>(
   endpoint: string,
   options: RequestInit = {},
   skipRefresh = false,
-  autoRedirectOn401 = true
+  autoRedirectOn401 = false
 ): Promise<T> {
   // Normalize the endpoint — remove leading slash to avoid double slashes
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
@@ -101,10 +151,12 @@ export async function fetchClient<T>(
   // REQUIRED: Skip the ngrok browser warning page that blocks API responses
   // headers.set('ngrok-skip-browser-warning', 'true');
 
-  // Attach JWT access token if available
+  // Attach JWT access token if available (unless caller passed Authorization: 'none' or custom)
   const token = getToken(ACCESS_TOKEN_KEY);
-  if (token) {
+  if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
+  } else if (headers.get('Authorization') === 'none' || headers.get('Authorization') === '') {
+    headers.delete('Authorization');
   }
 
   try {
@@ -123,42 +175,29 @@ export async function fetchClient<T>(
         if (retryResponse.status === 204) return {} as T;
         if (retryResponse.ok) return retryResponse.json() as Promise<T>;
       }
-      // Refresh failed — force logout if autoRedirectOn401 is enabled
-      clearTokens();
-      if (autoRedirectOn401 && typeof window !== 'undefined') {
-        window.location.href = '/login';
+      // Refresh failed
+      if (autoRedirectOn401) {
+        clearTokens();
+        if (typeof window !== 'undefined') {
+          // Dispatch event so UI can show a friendly message / modal before redirect
+          window.dispatchEvent(new CustomEvent('auth-session-expired', { detail: { redirectTo: '/login' } }));
+          // Small delay so the event can be caught before navigation
+          await new Promise(r => setTimeout(r, 100));
+          window.location.href = '/login';
+        }
       }
-      throw new Error('Session expired. Please log in again.');
+      throw new Error('Incorrect Email or Password');
     }
 
     if (!response.ok) {
-      // Parse Django error responses (DRF returns structured JSON errors)
       let errorMessage = `Request failed with status ${response.status}`;
       try {
         const errorData = await response.json();
-        // DRF can return errors in multiple shapes
-        if (typeof errorData === 'string') {
-          errorMessage = errorData;
-        } else if (errorData.detail) {
-          errorMessage = errorData.detail;
-        } else if (errorData.message) {
-          errorMessage = errorData.message;
-        } else if (errorData.non_field_errors) {
-          errorMessage = Array.isArray(errorData.non_field_errors)
-            ? errorData.non_field_errors.join(' ')
-            : errorData.non_field_errors;
-        } else {
-          // Collect field-level errors (e.g., { email: ["Already exists."] })
-          const fieldErrors = Object.entries(errorData)
-            .map(([field, msgs]) => {
-              const msgStr = Array.isArray(msgs) ? msgs.join(', ') : String(msgs);
-              return `${field}: ${msgStr}`;
-            })
-            .join(' | ');
-          if (fieldErrors) errorMessage = fieldErrors;
+        const parsed = formatApiError(errorData);
+        if (parsed) {
+          errorMessage = parsed;
         }
       } catch {
-        // Response body was not JSON (e.g., HTML error page)
         errorMessage = `Server error (${response.status}). Please try again.`;
       }
       throw new Error(errorMessage);

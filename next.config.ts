@@ -14,8 +14,20 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        source: '/accounts/password_reset/confirm/:uidb64/:token',
+        destination: '/password-reset/confirm/:uidb64/:token',
+      },
+      {
         source: '/accounts/password_reset/confirm/:uidb64/:token/',
         destination: '/password-reset/confirm/:uidb64/:token',
+      },
+      {
+        source: '/accounts/email/change/verify',
+        destination: '/accounts/email_change/verify',
+      },
+      {
+        source: '/accounts/email/change/verify/',
+        destination: '/accounts/email_change/verify',
       },
     ];
   },

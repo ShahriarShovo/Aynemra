@@ -49,6 +49,7 @@ export default function ConfirmPasswordResetPage() {
       localStorage.removeItem("user_role");
       localStorage.removeItem("user_full_name");
       document.cookie = "auth_session=; path=/; max-age=0; SameSite=Lax";
+      document.cookie = "role_session=; path=/; max-age=0; SameSite=Lax";
 
       // Automatically redirect to login after 3 seconds
       setTimeout(() => {
@@ -87,8 +88,13 @@ export default function ConfirmPasswordResetPage() {
       </div>
 
       {errorMsg && (
-        <div className="mb-4 p-2.5 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs font-semibold text-center">
-          {errorMsg}
+        <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs font-medium leading-relaxed flex items-start gap-2.5">
+          <svg className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <div className="flex-1">{errorMsg}</div>
         </div>
       )}
 

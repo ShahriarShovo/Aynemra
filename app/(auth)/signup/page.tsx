@@ -43,14 +43,16 @@ export default function SignupPage() {
       localStorage.setItem('user_full_name', res.user?.full_name ?? name);
       localStorage.setItem('user_email', res.user?.email ?? email);
       localStorage.setItem('user_role', res.user?.role ?? 'user');
+      localStorage.setItem('isLoggedIn', 'true');
 
       // Set session cookie so middleware can protect routes
       document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+      document.cookie = `role_session=${res.user?.role ?? 'user'}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
 
       window.dispatchEvent(new Event("auth-change"));
 
-      // Redirect to dashboard after successful signup
-      router.push("/dashboard");
+      // Redirect to templates dashboard after successful signup
+      router.push("/dashboard/templates");
     } catch (err: any) {
       // Handle Django validation errors (like "Email already exists")
       setErrorMsg(err.message || "Failed to create account.");
@@ -78,17 +80,19 @@ export default function SignupPage() {
       localStorage.setItem("user_role", res.user.role);
       localStorage.setItem("user_full_name", res.user.full_name);
       localStorage.setItem("user_email", res.user.email);
+      localStorage.setItem("isLoggedIn", "true");
 
       document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+      document.cookie = `role_session=${res.user.role}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
       window.dispatchEvent(new Event("auth-change"));
 
       setTimeout(() => {
         if (res.user.role === "admin") {
           router.push("/admin");
-        } else if (res.redirect_url && res.redirect_url !== "/") {
+        } else if (res.redirect_url && res.redirect_url !== "/" && res.redirect_url !== "/dashboard") {
           router.push(res.redirect_url);
         } else {
-          router.push("/dashboard");
+          router.push("/dashboard/templates");
         }
       }, 500);
     } catch (err: any) {

@@ -117,9 +117,8 @@ export default function DashboardPage() {
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
         <div>
-          {/* Show their real name! */}
           <h1 className="text-3xl font-extrabold text-brand-charcoal tracking-tight mb-1 font-heading">
-            Welcome, {userProfile?.full_name || "User"}!
+            Template Gallery
           </h1>
           <p className="text-gray-500 text-sm">Manage and edit your professional resumes.</p>
         </div>

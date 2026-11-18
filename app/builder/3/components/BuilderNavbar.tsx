@@ -71,27 +71,32 @@ const NavItem = ({ icon, label, onClick, badge }: { icon: React.ReactNode; label
 );
 
 export default function BuilderNavbar({ onRearrange, onFixResume, onCheckTailor, onTemplates, onDesign }: BuilderNavbarProps) {
+  const [isLoggedIn, setIsLoggedIn] = React.useState(false);
+
+  React.useEffect(() => {
+    const isAuthed =
+      typeof window !== 'undefined' &&
+      Boolean(localStorage.getItem('access_token') || localStorage.getItem('isLoggedIn') === 'true');
+    setIsLoggedIn(isAuthed);
+  }, []);
+
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
       {/* Warning bar */}
-      <div className="bg-red-50 border-b border-red-100 px-6 py-1.5 flex items-center gap-2">
-        <div className="w-4 h-4 rounded-full bg-red-500 flex items-center justify-center text-white text-[10px] font-bold">!</div>
-        <span className="text-[12px] text-red-600 font-medium">Sign up to save your work</span>
-        <div className="ml-auto flex items-center gap-3">
-          <button className="text-[12px] text-gray-600 hover:text-gray-900 font-medium flex items-center gap-1">
-            Help <ChevronDownIcon />
-          </button>
-          <button className="text-[12px] text-brand-purple font-semibold flex items-center gap-1 hover:underline">
-            Upload Resume ↑
-          </button>
-          <button className="border border-gray-300 text-[12px] text-gray-700 font-semibold px-3 py-1 rounded hover:bg-gray-50 transition-colors">
-            Login
-          </button>
-          <button className="bg-brand-green hover:bg-brand-green-hover text-white text-[12px] font-bold px-4 py-1 rounded transition-colors">
-            Sign Up
-          </button>
+      {!isLoggedIn && (
+        <div className="bg-amber-50/90 border-b border-amber-200/60 px-6 py-1.5 flex items-center gap-2">
+          <div className="w-4 h-4 rounded-full bg-amber-500 flex items-center justify-center text-white text-[10px] font-bold">!</div>
+          <span className="text-[12px] text-amber-900 font-medium">You are in guest preview mode. Sign in to save your progress.</span>
+          <div className="ml-auto flex items-center gap-3">
+            <a href="/login" className="border border-gray-300 text-[12px] text-gray-700 font-semibold px-3 py-1 rounded hover:bg-white transition-colors">
+              Login
+            </a>
+            <a href="/signup" className="bg-brand-green hover:bg-brand-green-hover text-white text-[12px] font-bold px-4 py-1 rounded transition-colors">
+              Sign Up
+            </a>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Main toolbar */}
       <div className="px-4 py-1.5 flex items-center gap-1 overflow-x-auto">
