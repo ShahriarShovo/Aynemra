@@ -12,14 +12,11 @@ import PreviewModalT3 from "@/app/builder/template-3/components/modals/PreviewMo
 import ResumeCanvasT3 from "@/app/builder/template-3/components/ResumeCanvas";
 import { defaultResumeData as defaultT3Data, defaultDesignSettings as defaultT3DesignSettings, defaultSections as defaultT3Sections } from "@/app/builder/template-3/defaults";
 
-// 1. Local UI Map (Backend doesn't send images/names yet)
-const LOCAL_UI_MAP: Record<number, { name: string; category: string; image: string }> = {
-  1: { name: "The Professional", category: "Corporate", image: "/landing_page/templates/template-1.png" },
-  2: { name: "Modern Tech", category: "Creative", image: "/landing_page/templates/template-2.png" },
-  3: { name: "Executive Suite", category: "Corporate", image: "/landing_page/templates/template-3.png" },
-};
-
-const DEFAULT_CATEGORIES = ["All", "Corporate", "Creative", "Simple"];
+const VISUAL_TEMPLATES = [
+  { visualId: 1, builderSlug: "template-1", defaultName: "The Professional", atsScore: 99, image: "/landing_page/templates/template-1.png", type: "Single-Column Executive" },
+  { visualId: 2, builderSlug: "template-2", defaultName: "Modern Tech", atsScore: 96, image: "/landing_page/templates/template-2.png", type: "Two-Column Minimal" },
+  { visualId: 3, builderSlug: "template-3", defaultName: "Executive Suite", atsScore: 98, image: "/landing_page/templates/template-3.png", type: "Multi-Section Leadership" },
+];
 
 const CheckIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -29,7 +26,7 @@ const CheckIcon = () => (
 
 interface ApiTemplate {
   id: number;
-  template: number; // 1, 2, or 3
+  template: number;
   template_name: string;
   is_free: boolean;
   has_discount: boolean;
@@ -43,62 +40,23 @@ interface ApiTemplateName {
   name: string;
 }
 
-interface CustomCategoryItem {
-  id: string;
-  name: string;
-  templateNameIds: number[];
-}
-
 export default function TemplatesPage() {
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [categories, setCategories] = useState<string[]>(DEFAULT_CATEGORIES);
-  const [categoryMap, setCategoryMap] = useState<Record<number, string>>({});
-  const [previewTemplate, setPreviewTemplate] = useState<{ id: number, name: string, image: string } | null>(null);
+  const [filterType, setFilterType] = useState<"All" | "Free" | "Pro">("All");
+  const [previewTemplate, setPreviewTemplate] = useState<{ visualId: number; name: string; image: string } | null>(null);
   
   const [templates, setTemplates] = useState<ApiTemplate[]>([]);
   const [templateNames, setTemplateNames] = useState<ApiTemplateName[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load custom categories from admin storage
-  const loadAdminCategories = () => {
-    try {
-      const stored = localStorage.getItem("aynemra_custom_categories");
-      if (stored) {
-        const parsed: CustomCategoryItem[] = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const namesList = ["All", ...parsed.map((c) => c.name)];
-          setCategories(namesList);
-
-          // Build mapping from templateNameId -> category name
-          const mapping: Record<number, string> = {};
-          parsed.forEach((cat) => {
-            cat.templateNameIds?.forEach((tid) => {
-              mapping[tid] = cat.name;
-            });
-          });
-          setCategoryMap(mapping);
-        }
-      }
-    } catch {
-      // fallback to DEFAULT_CATEGORIES
-    }
-  };
-
-  useEffect(() => {
-    loadAdminCategories();
-    window.addEventListener("admin_categories_updated", loadAdminCategories);
-    return () => window.removeEventListener("admin_categories_updated", loadAdminCategories);
-  }, []);
-
   useEffect(() => {
     const fetchTemplates = async () => {
       try {
         const [detailsData, namesData] = await Promise.all([
-          fetchClient<ApiTemplate[]>("product/cv-template-details/"),
-          fetchClient<ApiTemplateName[]>("product/template-names/").catch(() => []),
+          fetchClient<ApiTemplate[]>("product/cv-template-details/", {}, false, false).catch(() => [] as ApiTemplate[]),
+          fetchClient<ApiTemplateName[]>("product/template-names/", {}, false, false).catch(() => [] as ApiTemplateName[]),
         ]);
-        setTemplates(detailsData);
-        setTemplateNames(namesData);
+        setTemplates(Array.isArray(detailsData) ? detailsData : []);
+        setTemplateNames(Array.isArray(namesData) ? namesData : []);
       } catch (error) {
         console.error("Failed to load templates", error);
       } finally {
@@ -108,142 +66,222 @@ export default function TemplatesPage() {
     fetchTemplates();
   }, []);
 
-  // Merge backend data with local UI data and dynamic template names & categories
-  const mergedTemplates = templates.map((t) => {
-    const foundNameObj = templateNames.find((n) => n.id === t.template);
-    const dynamicName = foundNameObj?.name || t.template_name || LOCAL_UI_MAP[t.template]?.name || `Template ${t.template}`;
-    const dynamicCategory = categoryMap[t.template] || LOCAL_UI_MAP[t.template]?.category || "Corporate";
+  // Merge the 3 core visual designs with real API pricing and names
+  const sortedDetails = [...templates].sort((a, b) => a.id - b.id);
+  const mergedTemplates = VISUAL_TEMPLATES.map((visual, idx) => {
+    const apiData = sortedDetails[idx];
+    const foundNameObj = apiData
+      ? templateNames.find((n) => n.id === apiData.template && n.name.trim().toLowerCase() !== "unassigned")
+      : undefined;
+    const dynamicName = (foundNameObj?.name && foundNameObj.name.trim().toLowerCase() !== "unassigned")
+      ? foundNameObj.name.trim()
+      : (apiData?.template_name && apiData.template_name.trim().toLowerCase() !== "unassigned")
+      ? apiData.template_name.trim()
+      : visual.defaultName;
+
+    const isFree = apiData ? Boolean(apiData.is_free) : idx === 0;
+    const price = apiData ? apiData.price : (idx === 0 ? "0.00" : idx === 1 ? "19.99" : "14.99");
+    const hasDiscount = apiData ? Boolean(apiData.has_discount) : (idx === 1);
+    const discountPrice = apiData ? apiData.discount_price : (idx === 1 ? "9.99" : "0.00");
+    const finalPrice = apiData ? (apiData.final_price || apiData.price) : (isFree ? "0.00" : hasDiscount ? discountPrice : price);
 
     return {
-      ...t,
+      visualId: visual.visualId,
+      builderSlug: visual.builderSlug,
       name: dynamicName,
-      category: dynamicCategory,
-      image: LOCAL_UI_MAP[t.template]?.image || "/landing_page/templates/template-1.png",
+      type: visual.type,
+      atsScore: visual.atsScore,
+      image: visual.image,
+      is_free: isFree,
+      has_discount: hasDiscount,
+      price,
+      discount_price: discountPrice,
+      final_price: finalPrice,
     };
   });
 
-  const filteredTemplates = activeCategory === "All" 
-    ? mergedTemplates 
-    : mergedTemplates.filter(t => t.category === activeCategory);
+  const filteredTemplates = mergedTemplates.filter((t) => {
+    if (filterType === "Free") return t.is_free;
+    if (filterType === "Pro") return !t.is_free;
+    return true;
+  });
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Header Section */}
-      <div className="mb-10">
-        <h1 className="text-3xl font-extrabold text-brand-charcoal tracking-tight mb-2 font-heading">Template Gallery</h1>
-        <p className="text-gray-500 text-sm max-w-2xl">
-          Choose from our selection of ATS-optimized, professionally designed templates. Switch templates anytime without losing your content.
-        </p>
-      </div>
+      <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-extrabold text-brand-charcoal tracking-tight mb-2 font-heading">Template Gallery</h1>
+          <p className="text-gray-500 text-sm max-w-2xl">
+            Choose from our selection of ATS-optimized, professionally designed templates. Switch templates anytime without losing your content.
+          </p>
+        </div>
 
-      {/* Category Filter */}
-      <div className="flex flex-wrap gap-3 mb-8">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setActiveCategory(cat)}
-            className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${
-              activeCategory === cat 
-                ? "bg-brand-purple text-white shadow-md" 
-                : "bg-white text-gray-600 border border-gray-200 hover:border-brand-purple hover:text-brand-purple"
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+        {/* Clean Filter Controls */}
+        <div className="flex items-center gap-1.5 p-1 bg-gray-100 rounded-xl">
+          {(["All", "Free", "Pro"] as const).map((filter) => (
+            <button
+              key={filter}
+              onClick={() => setFilterType(filter)}
+              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                filterType === filter
+                  ? "bg-white text-brand-charcoal shadow-xs"
+                  : "text-gray-500 hover:text-gray-800"
+              }`}
+            >
+              {filter === "All" ? "All Templates" : filter === "Free" ? "Free Tier" : "Pro Tier"}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Grid Section */}
       {isLoading ? (
         <div className="flex justify-center py-20">
-          <div className="w-10 h-10 border-4 border-brand-purple border-t-transparent rounded-full animate-spin"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-purple"></div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredTemplates.map((template) => (
-            <div key={template.id} className="group relative bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-xl transition-all flex flex-col">
-              
-              {/* Thumbnail Area */}
-              <div className="relative aspect-[1/1.4] bg-gray-100 overflow-hidden">
-                <Image 
-                  src={template.image} 
-                  alt={template.name} 
-                  fill 
-                  className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                  style={{ imageRendering: '-webkit-optimize-contrast' }}
-                  unoptimized
+            <div 
+              key={template.visualId}
+              className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col group"
+            >
+              {/* Image Preview Container */}
+              <div className="relative aspect-[16/11] bg-gray-100 overflow-hidden">
+                <Image
+                  src={template.image}
+                  alt={template.name}
+                  fill
+                  className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
+
+                {/* Badges Overlay */}
+                <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase shadow-xs ${
+                    template.is_free 
+                      ? "bg-emerald-600 text-white" 
+                      : "bg-brand-purple text-white"
+                  }`}>
+                    {template.is_free ? "Free" : "Pro"}
+                  </span>
+
+                  {template.has_discount && !template.is_free && (
+                    <span className="bg-rose-500 text-white px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shadow-xs">
+                      Sale
+                    </span>
+                  )}
+                </div>
+
+                <div className="absolute top-3 right-3 z-10">
+                  <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-slate-900 shadow-xs border border-slate-200">
+                    {template.atsScore}% ATS
+                  </span>
+                </div>
                 
                 {/* Hover Overlay */}
-                <div className="absolute inset-0 bg-brand-charcoal/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-6 backdrop-blur-sm gap-4">
+                <div className="absolute inset-0 bg-brand-charcoal/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-6 backdrop-blur-xs gap-3">
                   <Link 
-                    href={`/builder/template-${template.template}`}
-                    className="w-full text-center bg-brand-green hover:bg-brand-green-hover text-white font-bold py-3 px-4 rounded-xl transition-transform transform hover:scale-105 shadow-lg"
+                    href={`/builder/${template.builderSlug}`}
+                    className="w-full text-center bg-brand-purple hover:bg-brand-purple-dark text-white font-bold py-2.5 px-4 rounded-xl transition-transform transform hover:scale-105 shadow-md text-sm"
                   >
                     Use this template
                   </Link>
                   <button 
-                    onClick={() => setPreviewTemplate({ id: template.template, name: template.name, image: template.image })}
-                    className="w-full bg-white text-brand-charcoal hover:bg-gray-100 font-bold py-3 px-4 rounded-xl transition-colors shadow-lg"
+                    onClick={() => setPreviewTemplate({ visualId: template.visualId, name: template.name, image: template.image })}
+                    className="w-full bg-white text-brand-charcoal hover:bg-gray-100 font-bold py-2.5 px-4 rounded-xl transition-colors shadow-md text-sm"
                   >
-                    Preview
+                    Live Preview
                   </button>
                 </div>
               </div>
 
               {/* Info Area */}
-              <div className="p-5 border-t border-gray-100">
-                <div className="flex justify-between items-center mb-1">
-                  <h3 className="font-bold text-gray-900 text-base">{template.name}</h3>
-                  
-                  {/* Pricing Display */}
-                  <div className="text-right">
-                    {template.is_free ? (
-                      <span className="text-brand-green font-bold text-sm bg-emerald-50 px-2 py-1 rounded">Free</span>
-                    ) : (
-                      <div className="flex flex-col">
-                        {template.has_discount && (
-                          <span className="text-xs text-gray-400 line-through">${template.price}</span>
-                        )}
-                        <span className="text-brand-purple font-bold text-sm">${template.final_price}</span>
-                      </div>
-                    )}
+              <div className="p-5 border-t border-gray-100 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="flex justify-between items-start mb-1 gap-2">
+                    <h3 className="font-extrabold text-gray-900 text-base leading-snug">{template.name}</h3>
+                    
+                    {/* Pricing Display */}
+                    <div className="text-right shrink-0">
+                      {template.is_free ? (
+                        <span className="text-emerald-700 font-black text-xs bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">FREE</span>
+                      ) : (
+                        <div className="flex items-center gap-1.5">
+                          {template.has_discount && (
+                            <span className="text-xs text-gray-400 line-through">${template.price}</span>
+                          )}
+                          <span className="text-brand-purple font-black text-sm">${template.final_price || template.price}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
+                  <p className="text-xs font-semibold text-gray-400">{template.type}</p>
                 </div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{template.category}</p>
                 
                 {/* Features snippet */}
-                <div className="mt-4 flex flex-col gap-1.5">
-                  <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <span className="text-brand-green"><CheckIcon /></span>
-                    ATS-Friendly format
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <span className="text-brand-green"><CheckIcon /></span>
-                    Customizable colors
-                  </div>
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-gray-500 font-medium">
+                  <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
+                    <CheckIcon /> ATS Optimized
+                  </span>
+                  <span>Instant Export</span>
                 </div>
               </div>
+
             </div>
           ))}
         </div>
       )}
 
-      {/* Preview Modals (Actual Builder Renderers) */}
-      {previewTemplate?.id === 1 && (
-        <PreviewModalT1 isOpen={true} onClose={() => setPreviewTemplate(null)} data={defaultT1Data} designSettings={defaultT1DesignSettings} />
+      {/* Preview Modals (Actual Builder Renderers mapped cleanly to visualId) */}
+      {previewTemplate?.visualId === 1 && (
+        <PreviewModalT1
+          isOpen={true}
+          onClose={() => setPreviewTemplate(null)}
+          data={defaultT1Data}
+          designSettings={defaultT1DesignSettings}
+        />
       )}
-      {previewTemplate?.id === 2 && (
-        <PreviewModalT2 isOpen={true} onClose={() => setPreviewTemplate(null)} data={defaultT2Data as any} designSettings={defaultT2DesignSettings as any} />
+      {previewTemplate?.visualId === 2 && (
+        <PreviewModalT2
+          isOpen={true}
+          onClose={() => setPreviewTemplate(null)}
+          data={defaultT2Data as any}
+          designSettings={defaultT2DesignSettings as any}
+        />
       )}
-      {previewTemplate?.id === 3 && (
+      {previewTemplate?.visualId === 3 && (
         <>
-          <PreviewModalT3 isOpen={true} onClose={() => setPreviewTemplate(null)} data={defaultT3Data} designSettings={defaultT3DesignSettings} sectionOrder={defaultT3Sections.map(s => s.id)} isAtsMode={true} />
-          <div id="t3-shared-canvas" aria-hidden style={{ position: 'fixed', top: 0, left: 0, width: 794, opacity: 0, pointerEvents: 'none', zIndex: -1 }}>
-            <ResumeCanvasT3 data={defaultT3Data} sectionOrder={defaultT3Sections.map(s => s.id)} activeSection={null} onSectionClick={() => {}} onChange={() => {}} onSectionsChange={() => {}} isAtsMode={true} isPreviewMode={true} designSettings={defaultT3DesignSettings} hideBranding />
+          <PreviewModalT3
+            isOpen={true}
+            onClose={() => setPreviewTemplate(null)}
+            data={defaultT3Data}
+            designSettings={defaultT3DesignSettings}
+            sectionOrder={defaultT3Sections.map(s => s.id)}
+            isAtsMode={true}
+          />
+          <div
+            id="t3-shared-canvas"
+            aria-hidden
+            style={{ position: 'fixed', top: 0, left: 0, width: 794, opacity: 0, pointerEvents: 'none', zIndex: -1 }}
+          >
+            <ResumeCanvasT3
+              data={defaultT3Data}
+              sectionOrder={defaultT3Sections.map(s => s.id)}
+              activeSection={null}
+              onSectionClick={() => {}}
+              onChange={() => {}}
+              onSectionsChange={() => {}}
+              isAtsMode={true}
+              isPreviewMode={true}
+              designSettings={defaultT3DesignSettings}
+              hideBranding
+            />
           </div>
         </>
       )}
+
     </div>
   );
 }

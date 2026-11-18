@@ -45,21 +45,9 @@ export default function AdminSidebar({
 
   const navItems = [
     {
-      title: "Store Dashboard",
+      title: "Store & Templates",
       href: "/admin",
-      icon: ShoppingBag,
-      exact: true
-    },
-    {
-      title: "Manage Templates",
-      href: "/admin/templates",
       icon: LayoutTemplate,
-      exact: false // Not exact, so it stays active on sub-routes if any
-    },
-    {
-      title: "Template Names",
-      href: "/admin/template-names",
-      icon: Tags,
       exact: true
     }
   ];

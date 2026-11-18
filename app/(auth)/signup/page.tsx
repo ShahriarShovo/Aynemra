@@ -46,6 +46,7 @@ export default function SignupPage() {
 
       // Set session cookie so middleware can protect routes
       document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+      document.cookie = `role_session=${res.user?.role ?? 'user'}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
 
       window.dispatchEvent(new Event("auth-change"));
 
@@ -80,6 +81,7 @@ export default function SignupPage() {
       localStorage.setItem("user_email", res.user.email);
 
       document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+      document.cookie = `role_session=${res.user.role}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
       window.dispatchEvent(new Event("auth-change"));
 
       setTimeout(() => {

@@ -21,7 +21,7 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
 
   const handleClick = () => {
     setIsNavigating(true);
-    router.push(`/builder/${t.id}`);
+    router.push(`/builder/template-${t.id}`);
   };
 
   React.useEffect(() => {

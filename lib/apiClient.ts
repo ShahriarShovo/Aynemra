@@ -30,6 +30,8 @@ function clearTokens(): void {
     localStorage.removeItem('userRole');
     document.cookie =
       'auth_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+    document.cookie =
+      'role_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
     window.dispatchEvent(new Event('auth-change'));
   }
 }
@@ -51,16 +53,11 @@ async function silentRefresh(): Promise<string | null> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        // Required to bypass the ngrok browser warning interstitial
-        // 'ngrok-skip-browser-warning': 'true',
       },
       body: JSON.stringify({ refresh: refreshToken }),
     });
 
-    if (!response.ok) {
-      clearTokens();
-      return null;
-    }
+    if (!response.ok) return null;
 
     const data = await response.json();
     if (data.access) {
@@ -84,7 +81,7 @@ export async function fetchClient<T>(
   endpoint: string,
   options: RequestInit = {},
   skipRefresh = false,
-  autoRedirectOn401 = true
+  autoRedirectOn401 = false
 ): Promise<T> {
   // Normalize the endpoint — remove leading slash to avoid double slashes
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
@@ -123,20 +120,24 @@ export async function fetchClient<T>(
         if (retryResponse.status === 204) return {} as T;
         if (retryResponse.ok) return retryResponse.json() as Promise<T>;
       }
-      // Refresh failed — force logout if autoRedirectOn401 is enabled
-      clearTokens();
-      if (autoRedirectOn401 && typeof window !== 'undefined') {
-        window.location.href = '/login';
+      // Refresh failed
+      if (autoRedirectOn401) {
+        clearTokens();
+        if (typeof window !== 'undefined') {
+          // Dispatch event so UI can show a friendly message / modal before redirect
+          window.dispatchEvent(new CustomEvent('auth-session-expired', { detail: { redirectTo: '/login' } }));
+          // Small delay so the event can be caught before navigation
+          await new Promise(r => setTimeout(r, 100));
+          window.location.href = '/login';
+        }
       }
-      throw new Error('Session expired. Please log in again.');
+      throw new Error('Incorrect Email or Password');
     }
 
     if (!response.ok) {
-      // Parse Django error responses (DRF returns structured JSON errors)
       let errorMessage = `Request failed with status ${response.status}`;
       try {
         const errorData = await response.json();
-        // DRF can return errors in multiple shapes
         if (typeof errorData === 'string') {
           errorMessage = errorData;
         } else if (errorData.detail) {
@@ -148,7 +149,6 @@ export async function fetchClient<T>(
             ? errorData.non_field_errors.join(' ')
             : errorData.non_field_errors;
         } else {
-          // Collect field-level errors (e.g., { email: ["Already exists."] })
           const fieldErrors = Object.entries(errorData)
             .map(([field, msgs]) => {
               const msgStr = Array.isArray(msgs) ? msgs.join(', ') : String(msgs);
@@ -158,7 +158,6 @@ export async function fetchClient<T>(
           if (fieldErrors) errorMessage = fieldErrors;
         }
       } catch {
-        // Response body was not JSON (e.g., HTML error page)
         errorMessage = `Server error (${response.status}). Please try again.`;
       }
       throw new Error(errorMessage);

@@ -38,6 +38,7 @@ function LoginContent() {
       // 3. Set a lightweight session cookie so Next.js middleware can protect routes.
       //    This is NOT the token — it's just a presence flag (readable by middleware).
       document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+      document.cookie = `role_session=${res.user.role}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
 
       window.dispatchEvent(new Event("auth-change"));
       setLoginMessage("Login successful! Redirecting...");
@@ -85,6 +86,7 @@ function LoginContent() {
       localStorage.setItem("user_email", res.user.email);
 
       document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+      document.cookie = `role_session=${res.user.role}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
       window.dispatchEvent(new Event("auth-change"));
       setLoginMessage("Google login successful! Redirecting...");
 

@@ -49,6 +49,7 @@ export default function ConfirmPasswordResetPage() {
       localStorage.removeItem("user_role");
       localStorage.removeItem("user_full_name");
       document.cookie = "auth_session=; path=/; max-age=0; SameSite=Lax";
+      document.cookie = "role_session=; path=/; max-age=0; SameSite=Lax";
 
       // Automatically redirect to login after 3 seconds
       setTimeout(() => {
