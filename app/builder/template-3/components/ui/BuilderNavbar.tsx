@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { logout } from '@/lib/apiClient';
 
 // ─── Top Builder Navbar ─────────────────────────────────────────────────────
 const UndoIcon = () => (
@@ -82,12 +83,27 @@ const NavItem = ({ icon, label, onClick, badge }: { icon: React.ReactNode; label
 
 export default function BuilderNavbar({ onRearrange, onDesign, onReset, onUndo, onRedo, canUndo, canRedo }: BuilderNavbarProps) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userName, setUserName] = useState('');
+  const [userEmail, setUserEmail] = useState('');
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   useEffect(() => {
     const checkAuth = () => {
-      setIsLoggedIn(localStorage.getItem('isLoggedIn') === 'true');
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
+      const legacyLogged = typeof window !== 'undefined' ? localStorage.getItem('isLoggedIn') === 'true' : false;
+      const isAuthed = Boolean(token || legacyLogged);
+
+      setIsLoggedIn(isAuthed);
+
+      if (isAuthed && typeof window !== 'undefined') {
+        if (!localStorage.getItem('isLoggedIn')) {
+          localStorage.setItem('isLoggedIn', 'true');
+        }
+        setUserName(localStorage.getItem('user_full_name') || 'User');
+        setUserEmail(localStorage.getItem('user_email') || '');
+      }
     };
+
     checkAuth();
     window.addEventListener('auth-change', checkAuth);
     return () => window.removeEventListener('auth-change', checkAuth);
@@ -95,62 +111,104 @@ export default function BuilderNavbar({ onRearrange, onDesign, onReset, onUndo, 
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
-      {/* Auth / Profile Bar */}
-      {!isLoggedIn ? (
-        <div className="bg-red-50 border-b border-red-100 px-6 py-1.5 flex items-center gap-2">
-          <div className="w-4 h-4 rounded-full bg-red-500 flex items-center justify-center text-white text-[10px] font-bold">!</div>
-          <span className="text-[12px] text-red-600 font-medium">Sign up to save your work</span>
-          <div className="ml-auto flex items-center gap-3">
-            <button className="text-[12px] text-gray-600 hover:text-gray-900 font-medium flex items-center gap-1">
-              Help <ChevronDownIcon />
-            </button>
-            <button className="text-[12px] text-brand-purple font-semibold flex items-center gap-1 hover:underline">
-              Upload Resume ↑
-            </button>
-            <button 
-              onClick={() => { localStorage.setItem('isLoggedIn', 'true'); window.dispatchEvent(new Event('auth-change')); }}
-              className="border border-gray-300 text-[12px] text-gray-700 font-semibold px-3 py-1 rounded hover:bg-gray-50 transition-colors"
+      {/* Top Header Bar */}
+      <div className="bg-white border-b border-gray-100 px-4 sm:px-6 py-2 flex items-center justify-between gap-4">
+        {/* Top Left: Back Button & Brand Title */}
+        <div className="flex items-center gap-3">
+          <Link
+            href={isLoggedIn ? "/dashboard/templates" : "/"}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-gray-200 hover:border-gray-300 bg-gray-50/80 hover:bg-gray-100 text-gray-700 hover:text-brand-purple transition-all group shadow-2xs"
+            title={isLoggedIn ? "Back to Templates" : "Back to Home"}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500 group-hover:text-brand-purple group-hover:-translate-x-0.5 transition-transform">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span className="text-xs font-bold text-gray-700 group-hover:text-brand-purple">
+              {isLoggedIn ? "Back to Templates" : "Back to Home"}
+            </span>
+          </Link>
+
+          <span className="h-4 w-px bg-gray-200 hidden sm:block"></span>
+
+          <Link
+            href={isLoggedIn ? "/dashboard/templates" : "/"}
+            className="flex items-center gap-1.5 font-heading font-extrabold text-brand-charcoal text-base no-underline hover:opacity-90 transition-opacity"
+            title={isLoggedIn ? "Templates Dashboard" : "Aynemra Home"}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-brand-green">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+            <span>Aynem<span className="text-brand-purple">ra</span></span>
+          </Link>
+        </div>
+
+        {/* Top Right: Auth State / Profile */}
+        {!isLoggedIn ? (
+          <div className="flex items-center gap-2.5">
+            <span className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md font-medium hidden md:inline-flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              Guest Mode
+            </span>
+            <Link 
+              href={`/login?next=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/dashboard/templates')}`}
+              className="border border-gray-300 text-[12px] text-gray-700 font-semibold px-3 py-1 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              Login
-            </button>
-            <button 
-              onClick={() => { localStorage.setItem('isLoggedIn', 'true'); window.dispatchEvent(new Event('auth-change')); }}
-              className="bg-brand-green hover:bg-brand-green-hover text-white text-[12px] font-bold px-4 py-1 rounded transition-colors"
+              Sign In
+            </Link>
+            <Link 
+              href={`/signup?next=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/dashboard/templates')}`}
+              className="bg-brand-green hover:bg-brand-green-hover text-white text-[12px] font-bold px-3.5 py-1 rounded-lg transition-colors shadow-xs"
             >
               Sign Up
-            </button>
+            </Link>
           </div>
-        </div>
-      ) : (
-        <div className="bg-white border-b border-gray-100 px-6 py-1 flex items-center justify-end gap-4 relative">
-          <button className="text-[12px] text-gray-600 hover:text-gray-900 font-medium flex items-center gap-1">
-            Help <ChevronDownIcon />
-          </button>
+        ) : (
           <div className="relative">
             <button 
               onClick={() => setIsProfileOpen(!isProfileOpen)}
-              className="flex items-center gap-2 rounded-full border border-gray-200 hover:border-gray-300 transition-all focus:outline-none"
+              className="flex items-center gap-2 rounded-full border border-gray-200 hover:border-brand-purple p-0.5 transition-all focus:outline-none"
+              aria-label="User profile"
             >
-              <img 
-                src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" 
-                alt="User" 
-                className="w-6 h-6 rounded-full object-cover"
-              />
+              <div className="w-7 h-7 rounded-full bg-brand-purple text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                {userName ? userName.charAt(0).toUpperCase() : 'U'}
+              </div>
             </button>
 
             {isProfileOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-1 border border-gray-100 z-50 animate-in fade-in slide-in-from-top-2">
+              <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg py-1 border border-gray-100 z-50 animate-in fade-in slide-in-from-top-2">
                 <div className="px-4 py-3 border-b border-gray-100">
-                  <p className="text-sm font-bold text-gray-900">John Doe</p>
-                  <p className="text-xs font-medium text-gray-500 truncate">john@example.com</p>
+                  <p className="text-sm font-bold text-gray-900 truncate">{userName || 'My Account'}</p>
+                  <p className="text-xs font-medium text-gray-500 truncate">{userEmail || ''}</p>
                 </div>
-                <Link href="/dashboard" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-purple transition-colors">Dashboard</Link>
+                <Link 
+                  href="/dashboard/templates" 
+                  onClick={() => setIsProfileOpen(false)} 
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-purple transition-colors"
+                >
+                  Templates
+                </Link>
+                <Link 
+                  href="/dashboard" 
+                  onClick={() => setIsProfileOpen(false)} 
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-purple transition-colors"
+                >
+                  My Resumes
+                </Link>
+                <Link 
+                  href="/dashboard/settings" 
+                  onClick={() => setIsProfileOpen(false)} 
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-purple transition-colors"
+                >
+                  Account Settings
+                </Link>
                 <div className="border-t border-gray-100 my-1"></div>
                 <button 
-                  onClick={() => {
-                    localStorage.removeItem('isLoggedIn');
+                  onClick={async () => {
                     setIsProfileOpen(false);
-                    window.dispatchEvent(new Event('auth-change'));
+                    await logout();
                   }}
                   className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium"
                 >
@@ -159,8 +217,8 @@ export default function BuilderNavbar({ onRearrange, onDesign, onReset, onUndo, 
               </div>
             )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Main toolbar */}
       <div className="px-4 py-1.5 flex items-center gap-1 overflow-x-auto">

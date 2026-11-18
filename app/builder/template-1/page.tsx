@@ -464,7 +464,8 @@ export default function Template1BuilderPage() {
         <RightSidebar
           onPreview={() => setShowPreview(true)}
           onDownload={() => {
-            if (localStorage.getItem('isLoggedIn') === 'true') setShowPayment(true);
+            const isAuthed = typeof window !== 'undefined' && Boolean(localStorage.getItem('access_token') || localStorage.getItem('isLoggedIn') === 'true');
+            if (isAuthed) setShowPayment(true);
             else setShowAuth(true);
           }}
           onShare={() => setShowShare(true)}

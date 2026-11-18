@@ -24,11 +24,11 @@ export function middleware(request: NextRequest) {
   }
 
   if (pathname.startsWith('/admin') && roleCookie && !isAdmin) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    return NextResponse.redirect(new URL('/dashboard/templates', request.url));
   }
 
   if (isAuthRoute && isAuthenticated) {
-    return NextResponse.redirect(new URL(isAdmin ? '/admin' : '/dashboard', request.url));
+    return NextResponse.redirect(new URL(isAdmin ? '/admin' : '/dashboard/templates', request.url));
   }
 
   return NextResponse.next();

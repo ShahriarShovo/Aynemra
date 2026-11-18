@@ -32,6 +32,48 @@ export default function SettingsPage() {
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [passwordStatusMsg, setPasswordStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
+  // State for Forgot Password in Security tab
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [isSendingReset, setIsSendingReset] = useState(false);
+  const [forgotResetMsg, setForgotResetMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const handleSendPasswordReset = async () => {
+    const targetEmail =
+      email || (typeof window !== "undefined" ? localStorage.getItem("user_email") : "") || "";
+
+    if (!targetEmail) {
+      setForgotResetMsg({ type: "error", text: "No email address found for your account." });
+      return;
+    }
+
+    setIsSendingReset(true);
+    setForgotResetMsg(null);
+
+    try {
+      await fetchClient(
+        "accounts/password_reset/request/",
+        {
+          method: "POST",
+          body: JSON.stringify({ email: targetEmail }),
+          headers: { Authorization: "none" },
+        },
+        true
+      );
+
+      setForgotResetMsg({
+        type: "success",
+        text: `A password reset link has been dispatched to ${targetEmail}. Please check your inbox and follow the link to set a new password.`,
+      });
+    } catch (error: any) {
+      setForgotResetMsg({
+        type: "error",
+        text: error?.message || "Failed to send reset link. Please try again later.",
+      });
+    } finally {
+      setIsSendingReset(false);
+    }
+  };
+
   // Fetch current profile data on load
   useEffect(() => {
     const fetchProfile = async () => {
@@ -283,7 +325,8 @@ export default function SettingsPage() {
           {activeTab === "security" && (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden animate-in fade-in">
               <div className="p-6 sm:p-8 border-b border-gray-100">
-                <h2 className="text-xl font-bold text-gray-900 mb-6">Update Password</h2>
+                <h2 className="text-xl font-bold text-gray-900 mb-2">Password & Security</h2>
+                <p className="text-gray-500 text-xs mb-6">Manage your credentials or reset your password if forgotten.</p>
 
                 {passwordStatusMsg && (
                   <div className={`mb-6 p-3 max-w-md rounded-xl text-sm font-semibold border ${passwordStatusMsg.type === "success" ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-red-50 border-red-200 text-red-800"}`}>
@@ -293,7 +336,19 @@ export default function SettingsPage() {
 
                 <form onSubmit={handlePasswordChange} className="space-y-5 max-w-md">
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-700">Current Password</label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-semibold text-gray-700">Current Password</label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowForgotModal(true);
+                          setForgotResetMsg(null);
+                        }}
+                        className="text-xs font-semibold text-brand-purple hover:text-brand-purple-dark hover:underline transition-colors focus:outline-none"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
                     <input type="password" value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} placeholder="••••••••" required className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm" />
                   </div>
                   <div className="space-y-2">
@@ -311,6 +366,34 @@ export default function SettingsPage() {
                     </button>
                   </div>
                 </form>
+
+                {/* Password Recovery Card */}
+                <div className="mt-8 pt-8 border-t border-gray-100 max-w-md">
+                  <div className="flex items-start gap-3.5 p-4 rounded-xl bg-gray-50 border border-gray-200">
+                    <div className="w-9 h-9 rounded-lg bg-purple-100 text-brand-purple flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                      </svg>
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="text-sm font-bold text-gray-800 mb-1">Forgot your current password?</h4>
+                      <p className="text-xs text-gray-500 mb-3 leading-relaxed">
+                        If you don&apos;t remember your current password, you can request a secure reset link sent to your registered email address.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowForgotModal(true);
+                          setForgotResetMsg(null);
+                        }}
+                        className="inline-flex items-center gap-2 text-xs font-bold text-brand-purple hover:text-brand-purple-dark bg-white border border-purple-200 hover:border-purple-300 px-3.5 py-2 rounded-lg shadow-xs transition-all hover:bg-purple-50/50"
+                      >
+                        Reset via Email
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -347,6 +430,113 @@ export default function SettingsPage() {
           )}
         </div>
       </div>
+
+      {/* Forgot Password Modal */}
+      {showForgotModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-gray-100 animate-in zoom-in-95 duration-200">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-bold text-gray-900">Reset Password</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowForgotModal(false);
+                  setForgotResetMsg(null);
+                }}
+                className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+                aria-label="Close"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            {forgotResetMsg?.type === "success" ? (
+              <div className="text-center py-3">
+                <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+                <h4 className="text-base font-bold text-gray-900 mb-2">Check Your Inbox</h4>
+                <p className="text-xs text-gray-600 leading-relaxed mb-6">
+                  {forgotResetMsg.text}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowForgotModal(false);
+                    setForgotResetMsg(null);
+                  }}
+                  className="w-full bg-brand-charcoal hover:bg-black text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-md text-sm"
+                >
+                  Got It
+                </button>
+              </div>
+            ) : (
+              <div>
+                <p className="text-xs text-gray-600 leading-relaxed mb-4">
+                  We will send a secure link to reset your account password to your registered email address:
+                </p>
+
+                <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl mb-4 text-xs font-semibold text-gray-800 break-all flex items-center gap-2">
+                  <svg className="w-4 h-4 text-gray-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                  </svg>
+                  <span>{email || (typeof window !== "undefined" ? localStorage.getItem("user_email") : "") || "Your registered email"}</span>
+                </div>
+
+                {forgotResetMsg?.type === "error" && (
+                  <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs font-medium leading-relaxed">
+                    {forgotResetMsg.text}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowForgotModal(false);
+                      setForgotResetMsg(null);
+                    }}
+                    className="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold text-xs transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSendPasswordReset}
+                    disabled={isSendingReset}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-purple hover:bg-brand-purple-dark text-white font-bold text-xs shadow-md transition-all disabled:opacity-50"
+                  >
+                    {isSendingReset ? (
+                      <>
+                        <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <span>Sending Link...</span>
+                      </>
+                    ) : (
+                      "Send Reset Link"
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

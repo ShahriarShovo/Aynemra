@@ -47,8 +47,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   const navLinks = [
-    { name: "My Resumes", href: "/dashboard" },
     { name: "Templates", href: "/dashboard/templates" },
+    { name: "My Resume", href: "/dashboard" },
     { name: "Settings", href: "/dashboard/settings" },
   ];
 

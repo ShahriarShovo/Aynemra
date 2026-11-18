@@ -17,25 +17,10 @@ export default function PricingAdvertisement() {
   useEffect(() => {
     // Determine user region by timezone for dynamic pricing
     try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (tz === "Asia/Dhaka") {
-        setPricing({ oldPrice: "৳999", newPrice: "৳199" });
-      } else if (tz === "Asia/Calcutta" || tz === "Asia/Kolkata") {
-        setPricing({ oldPrice: "₹999", newPrice: "₹199" });
-      } else if (tz === "Europe/London") {
-        setPricing({ oldPrice: "£9.99", newPrice: "£1.99" });
-      } else if (tz.startsWith("Europe/")) {
-        setPricing({ oldPrice: "€9.99", newPrice: "€1.99" });
-      } else if (tz.startsWith("Australia/")) {
-        setPricing({ oldPrice: "A$14.99", newPrice: "A$2.99" });
-      } else if (tz.startsWith("America/Toronto") || tz.startsWith("America/Vancouver")) {
-        setPricing({ oldPrice: "C$12.99", newPrice: "C$2.49" });
-      } else {
-        // Fallback to standard USD
-        setPricing({ oldPrice: "$9.99", newPrice: "$1.99" });
-      }
+      // Standardize to USD matching admin panel currency
+      setPricing({ oldPrice: "$9.99", newPrice: "$1.99" });
     } catch (e) {
-      console.warn("Could not determine timezone, falling back to USD.");
+      console.warn("Could not determine pricing, falling back to USD.");
     }
 
     const observer = new IntersectionObserver(

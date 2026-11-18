@@ -28,6 +28,14 @@ export default function Templates() {
         try {
           detailsData = await fetchClient<any[]>("product/home/cv-templates/", {}, false, false);
         } catch {
+          detailsData = await fetchClient<any[]>(
+            "product/home/cv-templates/",
+            { headers: { Authorization: "none" } },
+            false,
+            false
+          ).catch(() => []);
+        }
+        if (!Array.isArray(detailsData) || detailsData.length === 0) {
           detailsData = await fetchClient<any[]>("product/cv-template-details/", {}, false, false).catch(() => []);
         }
 

@@ -46,15 +46,74 @@ export default function TemplatesPage() {
   
   const [templates, setTemplates] = useState<ApiTemplate[]>([]);
   const [templateNames, setTemplateNames] = useState<ApiTemplateName[]>([]);
+  const [userName, setUserName] = useState<string>("User");
   const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch real profile name from API / cache
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const cached = localStorage.getItem("user_full_name");
+      if (cached && cached.trim()) setUserName(cached.trim());
+    }
+
+    const loadProfile = async () => {
+      try {
+        const profile = await fetchClient<{ full_name?: string }>("accounts/profile/");
+        if (profile?.full_name && profile.full_name.trim()) {
+          setUserName(profile.full_name.trim());
+          if (typeof window !== "undefined") {
+            localStorage.setItem("user_full_name", profile.full_name.trim());
+          }
+        }
+      } catch {
+        // Quiet fallback to cached name or "User"
+      }
+    };
+    loadProfile();
+
+    const handleAuthChange = () => {
+      const updated = localStorage.getItem("user_full_name");
+      if (updated && updated.trim()) setUserName(updated.trim());
+    };
+    window.addEventListener("auth-change", handleAuthChange);
+    return () => window.removeEventListener("auth-change", handleAuthChange);
+  }, []);
 
   useEffect(() => {
     const fetchTemplates = async () => {
       try {
-        const [detailsData, namesData] = await Promise.all([
-          fetchClient<ApiTemplate[]>("product/cv-template-details/", {}, false, false).catch(() => [] as ApiTemplate[]),
-          fetchClient<ApiTemplateName[]>("product/template-names/", {}, false, false).catch(() => [] as ApiTemplateName[]),
-        ]);
+        // 1. Fetch live store template details:
+        // Try public store endpoint first (works for all users including normal logged-in users)
+        let detailsData: ApiTemplate[] = [];
+        try {
+          detailsData = await fetchClient<ApiTemplate[]>("product/home/cv-templates/", {}, false, false);
+        } catch {
+          // If request with user token returned 401/403, retry without auth header
+          detailsData = await fetchClient<ApiTemplate[]>(
+            "product/home/cv-templates/",
+            { headers: { Authorization: "none" } },
+            false,
+            false
+          ).catch(() => [] as ApiTemplate[]);
+        }
+
+        // If product/home/cv-templates/ was empty or failed, fall back to product/cv-template-details/ (e.g. for admin users)
+        if (!Array.isArray(detailsData) || detailsData.length === 0) {
+          try {
+            detailsData = await fetchClient<ApiTemplate[]>("product/cv-template-details/", {}, false, false);
+          } catch {
+            detailsData = [];
+          }
+        }
+
+        // 2. Fetch template names (if user has permissions, e.g. admin, or fallback gracefully)
+        let namesData: ApiTemplateName[] = [];
+        try {
+          namesData = await fetchClient<ApiTemplateName[]>("product/template-names/", {}, false, false);
+        } catch {
+          namesData = [];
+        }
+
         setTemplates(Array.isArray(detailsData) ? detailsData : []);
         setTemplateNames(Array.isArray(namesData) ? namesData : []);
       } catch (error) {
@@ -111,7 +170,9 @@ export default function TemplatesPage() {
       {/* Header Section */}
       <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-brand-charcoal tracking-tight mb-2 font-heading">Template Gallery</h1>
+          <h1 className="text-3xl font-extrabold text-brand-charcoal tracking-tight mb-2 font-heading">
+            Welcome, {userName}!
+          </h1>
           <p className="text-gray-500 text-sm max-w-2xl">
             Choose from our selection of ATS-optimized, professionally designed templates. Switch templates anytime without losing your content.
           </p>
@@ -147,14 +208,15 @@ export default function TemplatesPage() {
               key={template.visualId}
               className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col group"
             >
-              {/* Image Preview Container */}
-              <div className="relative aspect-[16/11] bg-gray-100 overflow-hidden">
+              {/* Image Preview Container - aspect-[1/1.2] matching My Resume */}
+              <div className="relative aspect-[1/1.2] bg-gray-100 overflow-hidden border-b border-gray-100">
                 <Image
                   src={template.image}
                   alt={template.name}
                   fill
                   className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  unoptimized
                 />
 
                 {/* Badges Overlay */}
@@ -210,9 +272,9 @@ export default function TemplatesPage() {
                       ) : (
                         <div className="flex items-center gap-1.5">
                           {template.has_discount && (
-                            <span className="text-xs text-gray-400 line-through">${template.price}</span>
+                            <span className="text-xs text-gray-400 line-through">${parseFloat(template.price).toFixed(2)}</span>
                           )}
-                          <span className="text-brand-purple font-black text-sm">${template.final_price || template.price}</span>
+                          <span className="text-brand-purple font-black text-sm">${parseFloat(template.final_price || template.price).toFixed(2)}</span>
                         </div>
                       )}
                     </div>

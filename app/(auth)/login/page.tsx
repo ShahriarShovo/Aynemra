@@ -34,6 +34,7 @@ function LoginContent() {
       localStorage.setItem('user_role', res.user.role);
       localStorage.setItem('user_full_name', res.user.full_name);
       localStorage.setItem('user_email', res.user.email ?? email.trim());
+      localStorage.setItem('isLoggedIn', 'true');
 
       // 3. Set a lightweight session cookie so Next.js middleware can protect routes.
       //    This is NOT the token — it's just a presence flag (readable by middleware).
@@ -46,12 +47,12 @@ function LoginContent() {
       // 4. Redirect to the originally requested page or role-based default
       setTimeout(() => {
         const next = searchParams.get('next');
-        if (next) {
+        if (next && next !== '/dashboard') {
           router.push(next);
         } else if (res.user.role === 'admin') {
           router.push("/admin");
         } else {
-          router.push("/dashboard");
+          router.push("/dashboard/templates");
         }
       }, 500);
 
@@ -84,6 +85,7 @@ function LoginContent() {
       localStorage.setItem("user_role", res.user.role);
       localStorage.setItem("user_full_name", res.user.full_name);
       localStorage.setItem("user_email", res.user.email);
+      localStorage.setItem("isLoggedIn", "true");
 
       document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
       document.cookie = `role_session=${res.user.role}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
@@ -93,14 +95,14 @@ function LoginContent() {
       // Handle Redirect (Backend `redirect_url` > Role > Default)
       setTimeout(() => {
         const next = searchParams.get("next");
-        if (next) {
+        if (next && next !== '/dashboard') {
           router.push(next);
         } else if (res.user.role === "admin") {
           router.push("/admin");
-        } else if (res.redirect_url && res.redirect_url !== "/") {
+        } else if (res.redirect_url && res.redirect_url !== "/" && res.redirect_url !== "/dashboard") {
           router.push(res.redirect_url);
         } else {
-          router.push("/dashboard");
+          router.push("/dashboard/templates");
         }
       }, 500);
 
