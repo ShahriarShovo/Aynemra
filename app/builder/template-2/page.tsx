@@ -442,7 +442,7 @@ export default function Template7BuilderPage() {
 
       <PreviewModalT2 isOpen={showPreview} onClose={() => setShowPreview(false)} data={data} designSettings={design} />
       <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={() => { setShowAuth(false); setShowPayment(true); }} />
-      <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} />
+      <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} builderSlug="template-2" />
       <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
 
       {showRearrange && (

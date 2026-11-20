@@ -1,0 +1,90 @@
+'use client';
+import React, { Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+
+// ─── Icons ────────────────────────────────────────────────────────────────────
+const InfoCircleIcon = () => (
+  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-amber-500">
+    <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+  </svg>
+);
+const HomeIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" />
+  </svg>
+);
+const TemplatesIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
+  </svg>
+);
+
+function PaymentCancelContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const transaction_id = searchParams.get('transaction_id') ?? '';
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-gray-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-[460px] p-8 flex flex-col items-center gap-6">
+
+        {/* Cancel Header */}
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="w-20 h-20 rounded-full bg-amber-50 flex items-center justify-center ring-4 ring-amber-100">
+            <InfoCircleIcon />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 font-heading tracking-tight">
+            Payment Cancelled
+          </h1>
+          <p className="text-sm text-gray-500 leading-relaxed max-w-[340px]">
+            You cancelled the payment process. No charges have been made to your account.
+          </p>
+          {transaction_id && (
+            <p className="text-xs text-gray-400 font-mono bg-gray-50 px-3 py-1 rounded-lg border border-gray-100">
+              Ref: {transaction_id}
+            </p>
+          )}
+        </div>
+
+        {/* Info panel */}
+        <div className="w-full bg-blue-50/60 border border-blue-100 rounded-xl p-4 text-center">
+          <p className="text-xs text-blue-800 font-medium leading-relaxed">
+            Your resume progress is safely saved. You can continue editing and purchase anytime when you&apos;re ready.
+          </p>
+        </div>
+
+        {/* Actions */}
+        <div className="w-full flex flex-col sm:flex-row gap-2.5">
+          <button
+            onClick={() => router.push('/dashboard/templates')}
+            className="flex-1 flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
+          >
+            <TemplatesIcon />
+            Browse Templates
+          </button>
+          <button
+            onClick={() => router.push('/')}
+            className="flex-1 flex items-center justify-center gap-2 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl py-2.5 text-sm transition-colors"
+          >
+            <HomeIcon />
+            Go to Home
+          </button>
+        </div>
+
+        <p className="text-[11px] text-gray-400 text-center">
+          Questions? Reach us at <a href="mailto:support@aynemra.com" className="underline hover:text-brand-purple transition-colors">support@aynemra.com</a>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function PaymentCancelPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="text-gray-400 text-sm">Loading…</div></div>}>
+      <PaymentCancelContent />
+    </Suspense>
+  );
+}
+

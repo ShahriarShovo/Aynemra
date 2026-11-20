@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
 
   async rewrites() {
     return [
+      // ─── Auth email/password rewrites ─────────────────────────────────────
       {
         source: '/accounts/password_reset/confirm/:uidb64/:token',
         destination: '/password-reset/confirm/:uidb64/:token',
@@ -28,6 +29,20 @@ const nextConfig: NextConfig = {
       {
         source: '/accounts/email/change/verify/',
         destination: '/accounts/email_change/verify',
+      },
+      // ─── aamarPay callback rewrites ────────────────────────────────────────
+      // aamarPay posts to these URLs after payment; they proxy to our API routes.
+      {
+        source: '/payments/callback/aamarpay/success/',
+        destination: '/api/payment/aamarpay/success',
+      },
+      {
+        source: '/payments/callback/aamarpay/fail/',
+        destination: '/api/payment/aamarpay/fail',
+      },
+      {
+        source: '/payments/callback/aamarpay/cancel/',
+        destination: '/api/payment/aamarpay/cancel',
       },
     ];
   },
