@@ -170,6 +170,30 @@ export default function BuilderPage() {
     }
   }, [showDesignSidebar, showStatus]);
 
+  const preparePdf = useCallback(async (): Promise<Blob | null> => {
+    try {
+      const shared = document.querySelector('#t3-shared-canvas .canvas-container') as HTMLElement | null;
+      if (!shared) return null;
+      await waitForLayout(shared);
+      const { pageCount, preparedHtml } = preparePagedResume(shared);
+      const response = await fetch('/api/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          preparedHtml,
+          pageCount,
+          showBranding: false,
+          format: 'pdf',
+        }),
+      });
+      if (!response.ok) return null;
+      return await response.blob();
+    } catch (e) {
+      console.warn('preparePdf T3 failed', e);
+      return null;
+    }
+  }, []);
+
   const handlePreview = useCallback(() => {
     setActiveSection(null);
     setShowPreview(true);
@@ -493,6 +517,7 @@ export default function BuilderPage() {
         onClose={() => setShowPayment(false)} 
         onSuccess={executeDownload}
         builderSlug="template-3"
+        onPreparePdf={preparePdf}
       />
       <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
       {showResetModal && (

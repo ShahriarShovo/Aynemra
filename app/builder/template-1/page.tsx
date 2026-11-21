@@ -22,7 +22,7 @@ import { T1ResumeData, T1DesignSettings, CustomSection, CustomSectionEntry } fro
 import { defaultT1Data, defaultT1DesignSettings } from './defaults';
 import { DesignSettings } from '../template-3/types';
 import { nanoid } from 'nanoid';
-import { exportToPdf } from './pdfExport';
+import { exportToPdf, generateT1PdfBlob } from './pdfExport';
 
 // ─── Type bridges ─────────────────────────────────────────────────────────────
 function t1ToAts(d: T1DesignSettings): DesignSettings {
@@ -260,7 +260,19 @@ export default function Template1BuilderPage() {
     window.addEventListener('dragstart', onDragStart);
     window.addEventListener('dragend', onDragEnd);
     window.addEventListener('drop', onDragEnd);
-    return () => {
+    const preparePdf = useCallback(async (): Promise<Blob | null> => {
+    try {
+      const el = (document.querySelector('#t1-export-source .t1-canvas-container') ||
+        document.querySelector('.t1-canvas-container')) as HTMLElement;
+      if (!el) return null;
+      return await generateT1PdfBlob(el, false);
+    } catch (e) {
+      console.warn('preparePdf T1 failed', e);
+      return null;
+    }
+  }, []);
+
+  return () => {
       window.removeEventListener('dragstart', onDragStart);
       window.removeEventListener('dragend', onDragEnd);
       window.removeEventListener('drop', onDragEnd);
@@ -271,7 +283,19 @@ export default function Template1BuilderPage() {
   useEffect(() => {
     if (!status) return;
     const t = setTimeout(() => setStatus(null), 2400);
-    return () => clearTimeout(t);
+    const preparePdf = useCallback(async (): Promise<Blob | null> => {
+    try {
+      const el = (document.querySelector('#t1-export-source .t1-canvas-container') ||
+        document.querySelector('.t1-canvas-container')) as HTMLElement;
+      if (!el) return null;
+      return await generateT1PdfBlob(el, false);
+    } catch (e) {
+      console.warn('preparePdf T1 failed', e);
+      return null;
+    }
+  }, []);
+
+  return () => clearTimeout(t);
   }, [status]);
 
   const showMsg = useCallback((msg: string) => setStatus(msg), []);
@@ -384,6 +408,18 @@ export default function Template1BuilderPage() {
 
 
 
+  const preparePdf = useCallback(async (): Promise<Blob | null> => {
+    try {
+      const el = (document.querySelector('#t1-export-source .t1-canvas-container') ||
+        document.querySelector('.t1-canvas-container')) as HTMLElement;
+      if (!el) return null;
+      return await generateT1PdfBlob(el, false);
+    } catch (e) {
+      console.warn('preparePdf T1 failed', e);
+      return null;
+    }
+  }, []);
+
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-[#F5F5F5]">
       {/* ── Same navbar as ATS ── */}
@@ -485,7 +521,7 @@ export default function Template1BuilderPage() {
       <PreviewModalT1 isOpen={showPreview} onClose={() => setShowPreview(false)} data={data} designSettings={design} />
 
       <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={() => { setShowAuth(false); setShowPayment(true); }} />
-      <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} builderSlug="template-1" />
+      <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} builderSlug="template-1" onPreparePdf={preparePdf} />
       <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
 
       {isExporting && (
