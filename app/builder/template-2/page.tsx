@@ -20,7 +20,7 @@ import { nanoid } from 'nanoid';
 import { T2ResumeData, T2DesignSettings } from './types';
 import { defaultT2Data, defaultT2DesignSettings } from './defaults';
 import { DesignSettings, CustomSectionFields } from '../template-3/types';
-import { exportResumePDF } from './components/pdfExport';
+import { exportResumePDF, generateT2PdfBlob } from './components/pdfExport';
 import PagedEditorShell from '../template-3/components/ui/PagedView';
 import { A4_W } from './a4';
 
@@ -278,6 +278,17 @@ export default function Template7BuilderPage() {
     }, 800);
   }, [showMsg]);
 
+  const preparePdf = useCallback(async (): Promise<Blob | null> => {
+    try {
+      const el = document.querySelector('.t2-canvas-container') as HTMLElement;
+      if (!el) return null;
+      return await generateT2PdfBlob(el);
+    } catch (e) {
+      console.warn('preparePdf T2 failed', e);
+      return null;
+    }
+  }, []);
+
   const handleOpenAddSection = useCallback((afterIdx: number) => {
     setInsertAfterIdx(afterIdx);
     setShowAddSection(true);
@@ -442,7 +453,7 @@ export default function Template7BuilderPage() {
 
       <PreviewModalT2 isOpen={showPreview} onClose={() => setShowPreview(false)} data={data} designSettings={design} />
       <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={() => { setShowAuth(false); setShowPayment(true); }} />
-      <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} builderSlug="template-2" />
+      <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} builderSlug="template-2" onPreparePdf={preparePdf} />
       <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
 
       {showRearrange && (

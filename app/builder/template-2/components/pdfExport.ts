@@ -68,3 +68,53 @@ export async function exportResumePDF(
   onStatus?.('Saving PDF...');
   pdf.save(filename);
 }
+
+export async function generateT2PdfBlob(
+  canvasEl: HTMLElement
+): Promise<Blob> {
+  const breakables = Array.from(canvasEl.querySelectorAll<HTMLElement>('[data-page-breakable]'));
+  const originalMargins = breakables.map(el => el.style.marginTop);
+  breakables.forEach(el => {
+    el.style.marginTop = '0px';
+  });
+
+  const pageStarts = computePageBreaks(canvasEl);
+
+  const pdf = new jsPDF({
+    unit: 'mm',
+    format: 'a4',
+    orientation: 'portrait',
+    compress: true,
+  });
+
+  for (let i = 0; i < pageStarts.length; i++) {
+    const startY = pageStarts[i];
+    const endY = pageStarts[i + 1] ?? canvasEl.scrollHeight;
+    const sliceH = Math.min(A4_H, endY - startY);
+
+    const png = await toPng(canvasEl, {
+      width: A4_W,
+      height: sliceH,
+      pixelRatio: 2,
+      backgroundColor: '#ffffff',
+      style: {
+        transform: `translateY(-${startY}px)`,
+        transformOrigin: 'top left',
+        margin: '0',
+        boxShadow: 'none',
+        borderRadius: '0',
+      },
+    });
+
+    if (i > 0) pdf.addPage();
+    const sliceH_MM = (sliceH / A4_W) * A4_MM_W; 
+    const marginY_MM = i === 0 ? 0 : (PAGE_CUT_MARGIN / A4_W) * A4_MM_W;
+    pdf.addImage(png, 'PNG', 0, marginY_MM, A4_MM_W, sliceH_MM, undefined, 'FAST');
+  }
+
+  breakables.forEach((el, idx) => {
+    el.style.marginTop = originalMargins[idx] || '';
+  });
+
+  return pdf.output('blob');
+}

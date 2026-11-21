@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { formatApiError, fetchClient } from '@/lib/apiClient';
+import { savePendingPdf } from '@/lib/pdfStorage';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const LockIcon = () => (
@@ -37,9 +38,11 @@ interface PaymentModalProps {
   onSuccess: () => void;
   /** The builder slug of the current template, e.g. "template-1", "template-2", "template-3" */
   builderSlug?: string;
+  /** Optional function to generate and return the resume PDF Blob before redirecting to payment */
+  onPreparePdf?: () => Promise<Blob | null>;
 }
 
-export default function PaymentModal({ isOpen, onClose, onSuccess, builderSlug }: PaymentModalProps) {
+export default function PaymentModal({ isOpen, onClose, onSuccess, builderSlug, onPreparePdf }: PaymentModalProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -99,8 +102,29 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, builderSlug }
     }
 
     setIsProcessing(true);
-    setStatusMessage('Connecting to aamarPay Gateway…');
+    setStatusMessage('Preparing your CV document…');
     setErrorMessage(null);
+
+    // Save active template slug for post-payment recovery
+    const activeSlug = builderSlug || 'template-3';
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('active_builder_slug', activeSlug);
+    }
+
+    // Pre-generate PDF Blob and store in IndexedDB
+    if (onPreparePdf) {
+      try {
+        setStatusMessage('Generating high-resolution PDF…');
+        const pdfBlob = await onPreparePdf();
+        if (pdfBlob) {
+          await savePendingPdf(pdfBlob, activeSlug);
+        }
+      } catch (err) {
+        console.warn('[PaymentModal] Pre-generating PDF failed:', err);
+      }
+    }
+
+    setStatusMessage('Connecting to aamarPay Gateway…');
 
     try {
       const accessToken = typeof window !== 'undefined'
