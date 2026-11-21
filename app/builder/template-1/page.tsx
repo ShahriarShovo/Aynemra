@@ -485,7 +485,7 @@ export default function Template1BuilderPage() {
       <PreviewModalT1 isOpen={showPreview} onClose={() => setShowPreview(false)} data={data} designSettings={design} />
 
       <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={() => { setShowAuth(false); setShowPayment(true); }} />
-      <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} />
+      <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} builderSlug="template-1" />
       <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
 
       {isExporting && (

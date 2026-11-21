@@ -491,7 +491,8 @@ export default function BuilderPage() {
       <PaymentModal 
         isOpen={showPayment} 
         onClose={() => setShowPayment(false)} 
-        onSuccess={executeDownload} 
+        onSuccess={executeDownload}
+        builderSlug="template-3"
       />
       <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
       {showResetModal && (
