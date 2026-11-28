@@ -66,7 +66,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                   </svg>
                 </div>
                 <p className="text-gray-200 text-sm leading-relaxed mb-4 italic pl-4">
-                  "Aynemra made it incredibly easy to format my experience perfectly. I landed interviews at three top tech companies within a week of applying."
+                  &ldquo;Aynemra made it incredibly easy to format my experience perfectly. I landed interviews at three top tech companies within a week of applying.&ldquo;
                 </p>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-gray-600 overflow-hidden border-2 border-white/20">
@@ -116,7 +116,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 Secure your account.
               </h1>
               <p className="text-teal-100/80 text-lg leading-relaxed mb-8 max-w-sm">
-                Get back to building your career. We'll help you recover your access safely and quickly.
+                Get back to building your career. We&apos;ll help you recover your access safely and quickly.
               </p>
               
               <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm text-center">

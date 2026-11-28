@@ -2,18 +2,9 @@
 import React, { useState, useEffect } from "react";
 import {
   LifeBuoy,
-  MessageSquare,
   Send,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  User,
-  Shield,
   Search,
   CheckCheck,
-  ChevronRight,
-  Filter,
-  Tag
 } from "lucide-react";
 import { adminStore, SupportTicket } from "@/lib/admin-store";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
@@ -26,18 +17,23 @@ export default function AdminSupportPage() {
   const [replyText, setReplyText] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const loadTickets = () => {
-    const list = adminStore.getTickets();
-    setTickets(list);
-    if (!selectedTicketId && list.length > 0) {
-      setSelectedTicketId(list[0].id);
-    }
-  };
-
   useEffect(() => {
+    const loadTickets = () => {
+      const list = adminStore.getTickets();
+      setTickets(list);
+
+      if (list.length > 0) {
+        setSelectedTicketId((currentId) => currentId || list[0].id);
+      }
+    };
+
     loadTickets();
+
     window.addEventListener("admin_store_updated", loadTickets);
-    return () => window.removeEventListener("admin_store_updated", loadTickets);
+
+    return () => {
+      window.removeEventListener("admin_store_updated", loadTickets);
+    };
   }, []);
 
   const filteredTickets = tickets.filter((t) => {
@@ -117,11 +113,10 @@ export default function AdminSupportPage() {
                 <button
                   key={st}
                   onClick={() => setStatusFilter(st)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold capitalize transition-colors ${
-                    statusFilter === st
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold capitalize transition-colors ${statusFilter === st
                       ? "bg-slate-900 text-white"
                       : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
-                  }`}
+                    }`}
                 >
                   {st.replace("_", " ")}
                 </button>
@@ -138,24 +133,22 @@ export default function AdminSupportPage() {
                 <div
                   key={t.id}
                   onClick={() => setSelectedTicketId(t.id)}
-                  className={`p-4 cursor-pointer transition-all ${
-                    isSelected
+                  className={`p-4 cursor-pointer transition-all ${isSelected
                       ? "bg-purple-50/60 border-l-4 border-brand-purple"
                       : "hover:bg-slate-50/80"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <span className="font-mono text-[11px] font-bold text-slate-400">
                       {t.ticketNumber}
                     </span>
                     <span
-                      className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                        t.priority === "urgent"
+                      className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${t.priority === "urgent"
                           ? "bg-rose-100 text-rose-700"
                           : t.priority === "high"
-                          ? "bg-amber-100 text-amber-800"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
                     >
                       {t.priority}
                     </span>
@@ -172,13 +165,12 @@ export default function AdminSupportPage() {
                   <div className="mt-3 flex items-center justify-between text-[11px]">
                     <span className="font-semibold text-slate-700">{t.customerName}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                        t.status === "open"
+                      className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${t.status === "open"
                           ? "bg-amber-100 text-amber-800"
                           : t.status === "in_progress"
-                          ? "bg-blue-100 text-blue-800"
-                          : "bg-emerald-100 text-emerald-800"
-                      }`}
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-emerald-100 text-emerald-800"
+                        }`}
                     >
                       {t.status.replace("_", " ")}
                     </span>
@@ -223,31 +215,28 @@ export default function AdminSupportPage() {
                 <div className="flex items-center gap-1.5 self-start sm:self-auto">
                   <button
                     onClick={() => handleUpdateStatus("open")}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
-                      selectedTicket.status === "open"
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${selectedTicket.status === "open"
                         ? "bg-amber-600 text-white shadow-sm"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
+                      }`}
                   >
                     Open
                   </button>
                   <button
                     onClick={() => handleUpdateStatus("in_progress")}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
-                      selectedTicket.status === "in_progress"
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${selectedTicket.status === "in_progress"
                         ? "bg-blue-600 text-white shadow-sm"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
+                      }`}
                   >
                     In Progress
                   </button>
                   <button
                     onClick={() => handleUpdateStatus("resolved")}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
-                      selectedTicket.status === "resolved"
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${selectedTicket.status === "resolved"
                         ? "bg-emerald-600 text-white shadow-sm"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
+                      }`}
                   >
                     Resolved
                   </button>
@@ -270,11 +259,10 @@ export default function AdminSupportPage() {
                         <span>{m.timestamp}</span>
                       </div>
                       <div
-                        className={`max-w-md p-3.5 rounded-2xl text-xs leading-relaxed shadow-sm ${
-                          isAdmin
+                        className={`max-w-md p-3.5 rounded-2xl text-xs leading-relaxed shadow-sm ${isAdmin
                             ? "bg-brand-purple text-white rounded-br-xs"
                             : "bg-white border border-slate-200 text-slate-800 rounded-bl-xs"
-                        }`}
+                          }`}
                       >
                         {m.text}
                       </div>

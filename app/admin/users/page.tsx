@@ -3,21 +3,11 @@ import React, { useState, useEffect } from "react";
 import {
   Users,
   Search,
-  Filter,
   UserPlus,
-  MoreVertical,
-  Shield,
   Edit,
   Trash2,
-  CheckCircle,
-  XCircle,
   Download,
-  Mail,
-  Phone,
-  Globe,
-  FileText,
   KeyRound,
-  ExternalLink,
   Ban,
   Check
 } from "lucide-react";
@@ -51,14 +41,18 @@ export default function AdminUsersPage() {
     bio: ""
   });
 
-  const loadUsers = () => {
-    setUsers(adminStore.getUsers());
-  };
-
   useEffect(() => {
+    const loadUsers = () => {
+      setUsers(adminStore.getUsers());
+    };
+
     loadUsers();
+
     window.addEventListener("admin_store_updated", loadUsers);
-    return () => window.removeEventListener("admin_store_updated", loadUsers);
+
+    return () => {
+      window.removeEventListener("admin_store_updated", loadUsers);
+    };
   }, []);
 
   // Filter users
@@ -335,9 +329,8 @@ export default function AdminUsersPage() {
                 return (
                   <tr
                     key={user.id}
-                    className={`hover:bg-slate-50/80 transition-colors ${
-                      isSelected ? "bg-indigo-50/30" : ""
-                    }`}
+                    className={`hover:bg-slate-50/80 transition-colors ${isSelected ? "bg-indigo-50/30" : ""
+                      }`}
                   >
                     <td className="p-4 text-center">
                       <input
@@ -366,28 +359,26 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="p-4">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          user.role === "super_admin"
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${user.role === "super_admin"
                             ? "bg-purple-100 text-purple-700 border border-purple-200"
                             : user.role === "admin"
-                            ? "bg-blue-100 text-blue-700 border border-blue-200"
-                            : user.role === "editor"
-                            ? "bg-amber-100 text-amber-700 border border-amber-200"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
+                              ? "bg-blue-100 text-blue-700 border border-blue-200"
+                              : user.role === "editor"
+                                ? "bg-amber-100 text-amber-700 border border-amber-200"
+                                : "bg-slate-100 text-slate-600"
+                          }`}
                       >
                         {user.role}
                       </span>
                     </td>
                     <td className="p-4">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          user.plan === "enterprise"
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${user.plan === "enterprise"
                             ? "bg-emerald-100 text-emerald-800"
                             : user.plan.startsWith("pro")
-                            ? "bg-brand-purple/10 text-brand-purple"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
+                              ? "bg-brand-purple/10 text-brand-purple"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
                       >
                         {user.plan.replace("_", " ")}
                       </span>
@@ -399,22 +390,20 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="p-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          user.status === "active"
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${user.status === "active"
                             ? "bg-emerald-50 text-emerald-700"
                             : user.status === "suspended"
-                            ? "bg-rose-50 text-rose-700"
-                            : "bg-slate-100 text-slate-500"
-                        }`}
+                              ? "bg-rose-50 text-rose-700"
+                              : "bg-slate-100 text-slate-500"
+                          }`}
                       >
                         <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            user.status === "active"
+                          className={`w-1.5 h-1.5 rounded-full ${user.status === "active"
                               ? "bg-emerald-500"
                               : user.status === "suspended"
-                              ? "bg-rose-500"
-                              : "bg-slate-400"
-                          }`}
+                                ? "bg-rose-500"
+                                : "bg-slate-400"
+                            }`}
                         />
                         {user.status}
                       </span>
@@ -433,11 +422,10 @@ export default function AdminUsersPage() {
                         </button>
                         <button
                           onClick={() => handleToggleStatus(user)}
-                          className={`p-1.5 rounded-lg transition-colors ${
-                            user.status === "active"
+                          className={`p-1.5 rounded-lg transition-colors ${user.status === "active"
                               ? "text-slate-400 hover:text-amber-600 hover:bg-amber-50"
                               : "text-slate-400 hover:text-emerald-600 hover:bg-emerald-50"
-                          }`}
+                            }`}
                           title={user.status === "active" ? "Suspend Account" : "Activate Account"}
                         >
                           {user.status === "active" ? <Ban className="w-4 h-4" /> : <Check className="w-4 h-4" />}
