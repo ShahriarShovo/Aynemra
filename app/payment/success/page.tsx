@@ -1,9 +1,30 @@
 'use client';
 import React, { useEffect, useState, useCallback, Suspense, useRef } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { uploadCvPdf } from '@/lib/paymentClient';
-import { getPendingPdf, clearPendingPdf } from '@/lib/pdfStorage';
+import { getPendingPdf, savePendingPdf } from '@/lib/pdfStorage';
+
+// Fallback renderers in case IndexedDB cache was unavailable
+import ResumeCanvasT1 from '@/app/builder/template-1/components/ResumeCanvasT1';
+import { defaultT1Data, defaultT1DesignSettings } from '@/app/builder/template-1/defaults';
+import { generateT1PdfBlob } from '@/app/builder/template-1/pdfExport';
+import { T1ResumeData, T1DesignSettings } from '@/app/builder/template-1/types';
+
+import ResumeCanvasT2 from '@/app/builder/template-2/components/ResumeCanvasT2';
+import { defaultT2Data, defaultT2DesignSettings } from '@/app/builder/template-2/defaults';
+import { generateT2PdfBlob } from '@/app/builder/template-2/components/pdfExport';
+import { T2ResumeData, T2DesignSettings } from '@/app/builder/template-2/types';
+
+import ResumeCanvas from '@/app/builder/template-3/components/ResumeCanvas';
+import {
+  defaultResumeData as defaultT3Data,
+  defaultSections as defaultT3Sections,
+  defaultDesignSettings as defaultT3DesignSettings,
+} from '@/app/builder/template-3/defaults';
+import { preparePagedResume } from '@/app/builder/template-3/preparePagedResume';
+import { waitForLayout } from '@/app/builder/template-3/waitForLayout';
+import { ResumeData, Section, DesignSettings } from '@/app/builder/template-3/types';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const CheckCircleIcon = () => (
@@ -46,69 +67,163 @@ const LoadingSpinner = () => (
 );
 
 type Stage = 'processing' | 'success' | 'ready_no_cached';
+type CloudStatus = 'idle' | 'uploading' | 'synced' | 'error';
+
+const VALID_SLUGS = new Set(['template-1', 'template-2', 'template-3']);
+
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function detectTemplateSlug(urlTemplate: string | null, cachedSlug?: string | null): string | null {
+  if (urlTemplate && VALID_SLUGS.has(urlTemplate)) return urlTemplate;
+  if (cachedSlug && VALID_SLUGS.has(cachedSlug)) return cachedSlug;
+  if (typeof window !== 'undefined') {
+    const lsSlug = localStorage.getItem('active_builder_slug');
+    if (lsSlug && VALID_SLUGS.has(lsSlug)) return lsSlug;
+    const cookieSlug = readCookie('active_builder_slug');
+    if (cookieSlug && VALID_SLUGS.has(cookieSlug)) return cookieSlug;
+    // Detect from modified resume data in localStorage if slug wasn't explicitly saved
+    if (localStorage.getItem('t1-resume-data')) return 'template-1';
+    if (localStorage.getItem('t2-resume-data')) return 'template-2';
+    if (localStorage.getItem('t3-resume-data')) return 'template-3';
+  }
+  return null;
+}
+
+function hasSavedDataForSlug(slug: string): boolean {
+  if (typeof window === 'undefined') return false;
+  if (slug === 'template-1') return Boolean(localStorage.getItem('t1-resume-data'));
+  if (slug === 'template-2') return Boolean(localStorage.getItem('t2-resume-data'));
+  if (slug === 'template-3') return Boolean(localStorage.getItem('t3-resume-data'));
+  return false;
+}
+
+function triggerBrowserDownload(blobUrl: string, filename: string) {
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  window.setTimeout(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+  }, 1500);
+}
+
+function formatSlugLabel(slug: string | null): string {
+  if (slug === 'template-1') return 'Template 1';
+  if (slug === 'template-2') return 'Template 2';
+  if (slug === 'template-3') return 'Template 3';
+  return 'Resume Builder';
+}
 
 function PaymentSuccessContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
 
   const cv_document_id = searchParams.get('cv_document_id') ?? '';
   const transaction_id = searchParams.get('transaction_id') ?? '';
+  const urlTemplate = searchParams.get('template');
 
   const [stage, setStage] = useState<Stage>('processing');
-  const [statusText, setStatusText] = useState('Verifying payment and securing your CV document…');
+  const [cloudStatus, setCloudStatus] = useState<CloudStatus>('idle');
+  const [statusText, setStatusText] = useState('Verifying payment and preparing your PDF…');
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
-  const [templateSlug, setTemplateSlug] = useState('template-3');
-  const [cloudSynced, setCloudSynced] = useState(false);
-  const hasProcessed = useRef(false);
+  const [templateSlug, setTemplateSlug] = useState<string | null>(null);
 
-  // Automatically retrieve the pending PDF, upload to backend, and trigger download
+  // Offscreen fallback state when IndexedDB cache is empty
+  const [fallbackSlug, setFallbackSlug] = useState<'template-1' | 'template-2' | 'template-3' | null>(null);
+  const [t1Payload, setT1Payload] = useState<{ data: T1ResumeData; design: T1DesignSettings } | null>(null);
+  const [t2Payload, setT2Payload] = useState<{ data: T2ResumeData; design: T2DesignSettings } | null>(null);
+  const [t3Payload, setT3Payload] = useState<{ data: ResumeData; sections: Section[]; design: DesignSettings } | null>(null);
+
+  const hasProcessed = useRef(false);
+  const hasRunFallback = useRef(false);
+
+  const finalizeWithBlob = useCallback(async (blob: Blob, resolvedSlug: string) => {
+    const filename = `Aynemra_Resume_${resolvedSlug.replace('-', '_').toUpperCase()}.pdf`;
+    const blobUrl = URL.createObjectURL(blob);
+    setDownloadUrl(blobUrl);
+    setTemplateSlug(resolvedSlug);
+    setStage('success');
+    setStatusText('All done! Your resume download has started.');
+
+    // Auto-download immediately (do not wait for slow network upload)
+    const sessionKey = transaction_id ? `auto_dl_${transaction_id}` : null;
+    const alreadyAutoDownloaded = sessionKey ? sessionStorage.getItem(sessionKey) === '1' : false;
+    if (!alreadyAutoDownloaded) {
+      triggerBrowserDownload(blobUrl, filename);
+      if (sessionKey) sessionStorage.setItem(sessionKey, '1');
+    }
+
+    // Upload to backend Cloudinary in parallel without blocking the user's download
+    if (cv_document_id) {
+      setCloudStatus('uploading');
+      try {
+        const file = new File([blob], `${resolvedSlug}_Resume.pdf`, { type: 'application/pdf' });
+        await uploadCvPdf(Number(cv_document_id), file);
+        setCloudStatus('synced');
+      } catch (err) {
+        console.warn('[AutoUpload] Backend upload warning:', err);
+        setCloudStatus('error');
+      }
+    }
+  }, [cv_document_id, transaction_id]);
+
+  // Primary workflow: retrieve cached PDF from IndexedDB, or mount fallback offscreen generator
   useEffect(() => {
     if (hasProcessed.current) return;
     hasProcessed.current = true;
 
     const runAutoWorkflow = async () => {
-      const activeSlug = (typeof window !== 'undefined' ? localStorage.getItem('active_builder_slug') : null) || 'template-3';
-      setTemplateSlug(activeSlug);
-
       try {
         setStatusText('Retrieving your formatted resume…');
         const cached = await getPendingPdf();
+        const detectedSlug = detectTemplateSlug(urlTemplate, cached?.templateSlug);
+        setTemplateSlug(detectedSlug);
 
         if (cached && cached.blob) {
-          const blob = cached.blob;
-          const blobUrl = URL.createObjectURL(blob);
-          setDownloadUrl(blobUrl);
-
-          // Upload to backend Cloudinary if cv_document_id exists
-          if (cv_document_id) {
-            setStatusText('Securing & uploading your CV to cloud…');
-            try {
-              const file = new File([blob], `${activeSlug}_Resume.pdf`, { type: 'application/pdf' });
-              await uploadCvPdf(Number(cv_document_id), file);
-              setCloudSynced(true);
-            } catch (err) {
-              console.warn('[AutoUpload] Backend upload warning:', err);
-              // Non-blocking: Even if cloud archiving fails, user still gets their PDF!
-            }
-          }
-
-          setStatusText('All done! Your resume is ready.');
-          setStage('success');
-
-          // Trigger automatic browser download
-          const a = document.createElement('a');
-          a.href = blobUrl;
-          a.download = `Aynemra_Resume_${activeSlug.replace('-', '_').toUpperCase()}.pdf`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-
-          // Clean up cache after successful processing
-          await clearPendingPdf();
-        } else {
-          // If no cached blob exists (e.g. user refreshed or paid on a different device)
-          setStage('ready_no_cached');
+          await finalizeWithBlob(cached.blob, detectedSlug || cached.templateSlug || 'template-1');
+          return;
         }
+
+        // Fallback: if IndexedDB cache is missing but saved localStorage data exists, render & generate here
+        if (detectedSlug && hasSavedDataForSlug(detectedSlug)) {
+          setStatusText('Generating your PDF from your saved edits…');
+          if (detectedSlug === 'template-1') {
+            let d = defaultT1Data;
+            let ds = defaultT1DesignSettings;
+            try { d = JSON.parse(localStorage.getItem('t1-resume-data') || ''); } catch {}
+            try { const raw = localStorage.getItem('t1-design-settings'); if (raw) ds = JSON.parse(raw); } catch {}
+            setT1Payload({ data: d, design: ds });
+            setFallbackSlug('template-1');
+            return;
+          }
+          if (detectedSlug === 'template-2') {
+            let d = defaultT2Data;
+            let ds = defaultT2DesignSettings;
+            try { d = JSON.parse(localStorage.getItem('t2-resume-data') || ''); } catch {}
+            try { const raw = localStorage.getItem('t2-design-settings'); if (raw) ds = JSON.parse(raw); } catch {}
+            setT2Payload({ data: d, design: ds });
+            setFallbackSlug('template-2');
+            return;
+          }
+          if (detectedSlug === 'template-3') {
+            let d = defaultT3Data;
+            let sec = defaultT3Sections;
+            let ds = defaultT3DesignSettings;
+            try { d = JSON.parse(localStorage.getItem('t3-resume-data') || ''); } catch {}
+            try { const rawS = localStorage.getItem('t3-sections'); if (rawS) sec = JSON.parse(rawS); } catch {}
+            try { const rawDs = localStorage.getItem('t3-design-settings'); if (rawDs) ds = JSON.parse(rawDs); } catch {}
+            setT3Payload({ data: d, sections: sec, design: ds });
+            setFallbackSlug('template-3');
+            return;
+          }
+        }
+
+        setStage('ready_no_cached');
       } catch (err) {
         console.error('[PaymentSuccess] Error in workflow:', err);
         setStage('ready_no_cached');
@@ -116,16 +231,63 @@ function PaymentSuccessContent() {
     };
 
     runAutoWorkflow();
-  }, [cv_document_id]);
+  }, [urlTemplate, finalizeWithBlob]);
+
+  // Fallback effect: runs once offscreen canvas mounts
+  useEffect(() => {
+    if (!fallbackSlug || hasRunFallback.current) return;
+    hasRunFallback.current = true;
+
+    const generateFromFallback = async () => {
+      try {
+        await document.fonts.ready;
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await new Promise((r) => setTimeout(r, 350));
+
+        let blob: Blob | null = null;
+
+        if (fallbackSlug === 'template-1') {
+          const el = document.querySelector('#success-t1-source .t1-canvas-container') as HTMLElement | null;
+          if (el) blob = await generateT1PdfBlob(el, false);
+        } else if (fallbackSlug === 'template-2') {
+          const el = document.querySelector('#success-t2-source .t2-canvas-container') as HTMLElement | null;
+          if (el) blob = await generateT2PdfBlob(el);
+        } else if (fallbackSlug === 'template-3') {
+          const shared = document.querySelector('#success-t3-source .canvas-container') as HTMLElement | null;
+          if (shared) {
+            await waitForLayout(shared);
+            const { pageCount, preparedHtml } = preparePagedResume(shared);
+            const response = await fetch('/api/export', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ preparedHtml, pageCount, showBranding: false, format: 'pdf' }),
+            });
+            if (response.ok) blob = await response.blob();
+          }
+        }
+
+        if (blob) {
+          await savePendingPdf(blob, fallbackSlug);
+          await finalizeWithBlob(blob, fallbackSlug);
+        } else {
+          setStage('ready_no_cached');
+        }
+      } catch (err) {
+        console.error('[PaymentSuccess] Fallback PDF generation failed:', err);
+        setStage('ready_no_cached');
+      }
+    };
+
+    generateFromFallback();
+  }, [fallbackSlug, finalizeWithBlob]);
 
   const handleManualDownload = useCallback(() => {
     if (downloadUrl) {
-      const a = document.createElement('a');
-      a.href = downloadUrl;
-      a.download = `Aynemra_Resume_${templateSlug.replace('-', '_').toUpperCase()}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      const slug = templateSlug || 'resume';
+      triggerBrowserDownload(
+        downloadUrl,
+        `Aynemra_Resume_${slug.replace('-', '_').toUpperCase()}.pdf`
+      );
     }
   }, [downloadUrl, templateSlug]);
 
@@ -155,10 +317,9 @@ function PaymentSuccessContent() {
           </div>
         )}
 
-        {/* ── Success State: Auto-generated & Uploaded ──────────────────────── */}
+        {/* ── Success State: Auto-downloaded & Cloud Synced ──────────────────── */}
         {stage === 'success' && (
           <>
-            {/* Celebration Icon */}
             <div className="flex flex-col items-center gap-3 text-center">
               <div className="w-20 h-20 rounded-full bg-emerald-50 flex items-center justify-center ring-8 ring-emerald-50/60 animate-in zoom-in-75 duration-300">
                 <CheckCircleIcon />
@@ -167,11 +328,10 @@ function PaymentSuccessContent() {
                 Payment & CV Ready!
               </h1>
               <p className="text-sm text-gray-500 leading-relaxed max-w-[380px]">
-                Your payment was verified and your high-resolution watermark-free PDF has been generated and archived.
+                Your payment was verified and your high-resolution watermark-free PDF download has started automatically.
               </p>
             </div>
 
-            {/* Info Badges */}
             <div className="w-full bg-gradient-to-r from-emerald-50/60 to-purple-50/40 border border-emerald-100 rounded-2xl p-4 flex flex-col gap-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-gray-500 uppercase tracking-wider">Status</span>
@@ -187,7 +347,13 @@ function PaymentSuccessContent() {
                   </span>
                 </div>
               )}
-              {cloudSynced && (
+              {cloudStatus === 'uploading' && (
+                <div className="flex items-center gap-2 text-xs text-purple-700 border-t border-emerald-100/60 pt-2 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
+                  <span>Syncing PDF backup to Cloud…</span>
+                </div>
+              )}
+              {cloudStatus === 'synced' && (
                 <div className="flex items-center gap-1.5 text-xs text-emerald-800 border-t border-emerald-100/60 pt-2 font-medium">
                   <CloudDoneIcon />
                   <span>Archived to Cloudinary Cloud</span>
@@ -195,7 +361,6 @@ function PaymentSuccessContent() {
               )}
             </div>
 
-            {/* Primary Action: Re-download anytime */}
             <div className="w-full flex flex-col gap-3">
               <button
                 onClick={handleManualDownload}
@@ -204,15 +369,20 @@ function PaymentSuccessContent() {
                 <DownloadIcon />
                 <span>Download Resume (PDF)</span>
               </button>
+              <p className="text-[11px] text-gray-400 text-center -mt-1">
+                If your download didn&apos;t start automatically, click the button above.
+              </p>
 
               <div className="flex flex-col sm:flex-row gap-2.5">
-                <Link
-                  href={`/builder/${templateSlug}`}
-                  className="flex-1 flex items-center justify-center gap-2 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl py-2.5 text-xs transition-colors"
-                >
-                  <EditIcon />
-                  <span>Continue Editing</span>
-                </Link>
+                {templateSlug && (
+                  <Link
+                    href={`/builder/${templateSlug}`}
+                    className="flex-1 flex items-center justify-center gap-2 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl py-2.5 text-xs transition-colors"
+                  >
+                    <EditIcon />
+                    <span>Back to {formatSlugLabel(templateSlug)}</span>
+                  </Link>
+                )}
                 <Link
                   href="/dashboard/templates"
                   className="flex-1 flex items-center justify-center gap-2 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl py-2.5 text-xs transition-colors"
@@ -225,7 +395,7 @@ function PaymentSuccessContent() {
           </>
         )}
 
-        {/* ── Fallback State: No cached blob (open in builder) ───────────────── */}
+        {/* ── Fallback State: Cross-origin or empty local state ─────────────── */}
         {stage === 'ready_no_cached' && (
           <>
             <div className="flex flex-col items-center gap-3 text-center">
@@ -236,7 +406,9 @@ function PaymentSuccessContent() {
                 Payment Confirmed!
               </h1>
               <p className="text-sm text-gray-500 leading-relaxed max-w-[360px]">
-                Your transaction was verified. Return to the editor to preview or download your unlocked resume anytime.
+                {templateSlug
+                  ? 'Your transaction was verified. Open your modified resume below to automatically download your PDF.'
+                  : 'Your transaction was verified. Visit the template gallery or return to your builder tab to download your resume.'}
               </p>
               {transaction_id && (
                 <p className="text-xs text-gray-400 font-mono bg-gray-50 border border-gray-100 px-3 py-1 rounded-full">
@@ -246,20 +418,33 @@ function PaymentSuccessContent() {
             </div>
 
             <div className="w-full flex flex-col gap-2.5 pt-2">
-              <Link
-                href={`/builder/${templateSlug}`}
-                className="w-full flex items-center justify-center gap-2.5 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg"
-              >
-                <EditIcon />
-                <span>Open in Resume Builder</span>
-              </Link>
-              <Link
-                href="/dashboard/templates"
-                className="w-full flex items-center justify-center gap-2 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl py-2.5 text-xs transition-colors"
-              >
-                <TemplatesIcon />
-                <span>Go to Template Gallery</span>
-              </Link>
+              {templateSlug ? (
+                <Link
+                  href={`/builder/${templateSlug}?auto_download=1`}
+                  className="w-full flex items-center justify-center gap-2.5 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg"
+                >
+                  <DownloadIcon />
+                  <span>Download from {formatSlugLabel(templateSlug)}</span>
+                </Link>
+              ) : (
+                <Link
+                  href="/dashboard/templates"
+                  className="w-full flex items-center justify-center gap-2.5 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg"
+                >
+                  <TemplatesIcon />
+                  <span>Go to Template Gallery</span>
+                </Link>
+              )}
+
+              {templateSlug && (
+                <Link
+                  href="/dashboard/templates"
+                  className="w-full flex items-center justify-center gap-2 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl py-2.5 text-xs transition-colors"
+                >
+                  <TemplatesIcon />
+                  <span>Go to Template Gallery</span>
+                </Link>
+              )}
             </div>
           </>
         )}
@@ -269,6 +454,40 @@ function PaymentSuccessContent() {
           Need assistance with your purchase? Reach us at <a href="mailto:support@aynemra.com" className="underline hover:text-brand-purple transition-colors">support@aynemra.com</a>
         </p>
       </div>
+
+      {/* Offscreen Fallback Export Canvases (only mounted when cache wasn't in IndexedDB) */}
+      {fallbackSlug === 'template-1' && t1Payload && (
+        <div style={{ position: 'fixed', top: -99999, left: -99999, width: 794, pointerEvents: 'none', zIndex: -1 }}>
+          <div id="success-t1-source">
+            <ResumeCanvasT1 data={t1Payload.data} onChange={() => {}} designSettings={t1Payload.design} isPreviewMode={true} />
+          </div>
+        </div>
+      )}
+      {fallbackSlug === 'template-2' && t2Payload && (
+        <div style={{ position: 'fixed', top: -99999, left: -99999, width: 794, pointerEvents: 'none', zIndex: -1 }}>
+          <div id="success-t2-source">
+            <ResumeCanvasT2 data={t2Payload.data} onChange={() => {}} designSettings={t2Payload.design} isPreviewMode={true} />
+          </div>
+        </div>
+      )}
+      {fallbackSlug === 'template-3' && t3Payload && (
+        <div style={{ position: 'fixed', top: -99999, left: -99999, width: 794, pointerEvents: 'none', zIndex: -1 }}>
+          <div id="success-t3-source">
+            <ResumeCanvas
+              data={t3Payload.data}
+              sectionOrder={t3Payload.sections.map((s) => s.id)}
+              activeSection={null}
+              onSectionClick={() => {}}
+              onChange={() => {}}
+              onSectionsChange={() => {}}
+              designSettings={t3Payload.design}
+              isPreviewMode={true}
+              isAtsMode={true}
+              hideBranding={true}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

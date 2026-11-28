@@ -202,6 +202,7 @@ export default function Template7BuilderPage() {
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem('t2-resume-data', JSON.stringify(data));
+      localStorage.setItem('active_builder_slug', 'template-2');
     }
   }, [data, isLoaded]);
 
@@ -267,7 +268,8 @@ export default function Template7BuilderPage() {
     setIsExporting(true);
     setTimeout(async () => {
       try {
-        const el = document.querySelector('.t2-canvas-container') as HTMLElement;
+        const el = (document.querySelector('#t2-export-source .t2-canvas-container') ||
+          document.querySelector('.t2-canvas-container')) as HTMLElement;
         if (!el) throw new Error('Canvas not found');
         await exportResumePDF(el, 'Resume_ClassicPro.pdf', (msg) => showMsg(msg));
         showMsg('✓ Download complete!');
@@ -280,7 +282,11 @@ export default function Template7BuilderPage() {
 
   const preparePdf = useCallback(async (): Promise<Blob | null> => {
     try {
-      const el = document.querySelector('.t2-canvas-container') as HTMLElement;
+      await document.fonts.ready;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await new Promise((r) => setTimeout(r, 150));
+      const el = (document.querySelector('#t2-export-source .t2-canvas-container') ||
+        document.querySelector('.t2-canvas-container')) as HTMLElement;
       if (!el) return null;
       return await generateT2PdfBlob(el);
     } catch (e) {
@@ -288,6 +294,17 @@ export default function Template7BuilderPage() {
       return null;
     }
   }, []);
+
+  useEffect(() => {
+    if (!isLoaded || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('auto_download') === '1') {
+      params.delete('auto_download');
+      const clean = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${clean ? `?${clean}` : ''}`);
+      handleDownload();
+    }
+  }, [isLoaded, handleDownload]);
 
   const handleOpenAddSection = useCallback((afterIdx: number) => {
     setInsertAfterIdx(afterIdx);
@@ -455,6 +472,12 @@ export default function Template7BuilderPage() {
       <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} onLogin={() => { setShowAuth(false); setShowPayment(true); }} />
       <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} builderSlug="template-2" onPreparePdf={preparePdf} />
       <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
+
+      <div style={{ position: 'fixed', top: -99999, left: -99999, width: 794, pointerEvents: 'none', zIndex: -1 }}>
+        <div id="t2-export-source">
+          <ResumeCanvasT2 data={data} onChange={() => {}} designSettings={design} isPreviewMode={true} />
+        </div>
+      </div>
 
       {showRearrange && (
         <RearrangeModalT2

@@ -1,62 +1,63 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { logout } from '@/lib/apiClient';
 
 // ─── Top Builder Navbar ─────────────────────────────────────────────────────
 const UndoIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-  <path strokeLinecap="round" strokeLinejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
-</svg>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+  </svg>
 
 );
 const RedoIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-  <path strokeLinecap="round" strokeLinejoin="round" d="m15 15 6-6m0 0-6-6m6 6H9a6 6 0 0 0 0 12h3" />
-</svg>
+    <path strokeLinecap="round" strokeLinejoin="round" d="m15 15 6-6m0 0-6-6m6 6H9a6 6 0 0 0 0 12h3" />
+  </svg>
 
 );
 const HistoryIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+    <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
   </svg>
 );
 const ResetIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />
   </svg>
 );
 const WrenchIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
   </svg>
 );
 const CheckCircleIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/>
+    <circle cx="12" cy="12" r="10" /><polyline points="9 12 11 14 15 10" />
   </svg>
 );
 const ArrowUpDownIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/>
+    <polyline points="17 11 12 6 7 11" /><polyline points="17 18 12 13 7 18" />
   </svg>
 );
 const LayoutIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+    <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
   </svg>
 );
 const SunMoonIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-    <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    <circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+    <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
   </svg>
 );
 const ChevronDownIcon = () => (
   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="6 9 12 15 18 9"/>
+    <polyline points="6 9 12 15 18 9" />
   </svg>
 );
 
@@ -82,6 +83,7 @@ const NavItem = ({ icon, label, onClick, badge }: { icon: React.ReactNode; label
 );
 
 export default function BuilderNavbar({ onRearrange, onDesign, onReset, onUndo, onRedo, canUndo, canRedo }: BuilderNavbarProps) {
+  const pathname = usePathname();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userName, setUserName] = useState('');
   const [userEmail, setUserEmail] = useState('');
@@ -152,14 +154,17 @@ export default function BuilderNavbar({ onRearrange, onDesign, onReset, onUndo, 
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
               Guest Mode
             </span>
-            <Link 
-              href={`/login?next=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/dashboard/templates')}`}
+            {/* Sign In */}
+            <Link
+              href={`/login?next=${encodeURIComponent(pathname || '/dashboard/templates')}`}
               className="border border-gray-300 text-[12px] text-gray-700 font-semibold px-3 py-1 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Sign In
             </Link>
-            <Link 
-              href={`/signup?next=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/dashboard/templates')}`}
+
+            {/* Sign Up */}
+            <Link
+              href={`/signup?next=${encodeURIComponent(pathname || '/dashboard/templates')}`}
               className="bg-brand-green hover:bg-brand-green-hover text-white text-[12px] font-bold px-3.5 py-1 rounded-lg transition-colors shadow-xs"
             >
               Sign Up
@@ -167,7 +172,7 @@ export default function BuilderNavbar({ onRearrange, onDesign, onReset, onUndo, 
           </div>
         ) : (
           <div className="relative">
-            <button 
+            <button
               onClick={() => setIsProfileOpen(!isProfileOpen)}
               className="flex items-center gap-2 rounded-full border border-gray-200 hover:border-brand-purple p-0.5 transition-all focus:outline-none"
               aria-label="User profile"
@@ -183,29 +188,29 @@ export default function BuilderNavbar({ onRearrange, onDesign, onReset, onUndo, 
                   <p className="text-sm font-bold text-gray-900 truncate">{userName || 'My Account'}</p>
                   <p className="text-xs font-medium text-gray-500 truncate">{userEmail || ''}</p>
                 </div>
-                <Link 
-                  href="/dashboard/templates" 
-                  onClick={() => setIsProfileOpen(false)} 
+                <Link
+                  href="/dashboard/templates"
+                  onClick={() => setIsProfileOpen(false)}
                   className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-purple transition-colors"
                 >
                   Templates
                 </Link>
-                <Link 
-                  href="/dashboard" 
-                  onClick={() => setIsProfileOpen(false)} 
+                <Link
+                  href="/dashboard"
+                  onClick={() => setIsProfileOpen(false)}
                   className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-purple transition-colors"
                 >
                   My Resumes
                 </Link>
-                <Link 
-                  href="/dashboard/settings" 
-                  onClick={() => setIsProfileOpen(false)} 
+                <Link
+                  href="/dashboard/settings"
+                  onClick={() => setIsProfileOpen(false)}
                   className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-purple transition-colors"
                 >
                   Account Settings
                 </Link>
                 <div className="border-t border-gray-100 my-1"></div>
-                <button 
+                <button
                   onClick={async () => {
                     setIsProfileOpen(false);
                     await logout();
@@ -226,18 +231,18 @@ export default function BuilderNavbar({ onRearrange, onDesign, onReset, onUndo, 
         <NavItem icon={<SunMoonIcon />} label="Design & Font" onClick={onDesign} />
 
         <div className="flex items-center gap-1 ml-auto">
-          <button 
+          <button
             onClick={onUndo}
             disabled={!canUndo}
-            className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${canUndo ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' : 'text-gray-300 cursor-not-allowed'}`} 
+            className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${canUndo ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' : 'text-gray-300 cursor-not-allowed'}`}
             aria-label="Undo"
           >
             <UndoIcon />
           </button>
-          <button 
+          <button
             onClick={onRedo}
             disabled={!canRedo}
-            className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${canRedo ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' : 'text-gray-300 cursor-not-allowed'}`} 
+            className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${canRedo ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' : 'text-gray-300 cursor-not-allowed'}`}
             aria-label="Redo"
           >
             <RedoIcon />

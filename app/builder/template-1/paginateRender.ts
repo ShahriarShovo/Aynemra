@@ -1,10 +1,12 @@
-import { toPng } from 'html-to-image';
+import { toPng, getFontEmbedCSS } from 'html-to-image';
 import { A4_W } from './a4';
 import { applyPageLayout, A4_PX } from './paginateLayout';
 
 export interface RasterPage {
   dataUrl: string;
 }
+// Call this once, ideally when the component mounts or before the first export
+let cachedFontCSS: string | null = null;
 
 export async function rasterizePages(
   source: HTMLElement,
@@ -17,12 +19,26 @@ export async function rasterizePages(
 
   console.log('[rasterize] pageCount:', pageCount, 'totalH:', totalH, 'A4_PX:', A4_PX);
 
+  //wait for all fonts to load before taking the screenshot, otherwise the text may be rendered with fallback fonts and then re-rendered with the correct font, causing a mismatch between the screenshot and the final PDF.
+  await document.fonts.ready;
+
+  if (!cachedFontCSS) {
+    try {
+      // This function will still fail if the stylesheet is cross-origin.
+      // But if it succeeds (e.g., via a CORS-enabled font service), it caches the result.
+      cachedFontCSS = await getFontEmbedCSS(source);
+    } catch (e) {
+      console.warn('Could not pre-fetch font CSS, proceeding without embedding.', e);
+      cachedFontCSS = ''; // Fallback to no embedding
+    }
+  }
   // One full-height screenshot of the mutated canvas
   const fullDataUrl = await toPng(source, {
     width: A4_W,
     height: totalH,
     pixelRatio: 2,
     backgroundColor: '#ffffff',
+    fontEmbedCSS: cachedFontCSS,
     style: {
       opacity: '1',
       transform: 'none',

@@ -108,6 +108,7 @@ export default function BuilderPage() {
       localStorage.setItem('t3-resume-data', JSON.stringify(resumeData));
       localStorage.setItem('t3-sections', JSON.stringify(sections));
       localStorage.setItem('t3-design-settings', JSON.stringify(designSettings));
+      localStorage.setItem('active_builder_slug', 'template-3');
     }
   }, [resumeData, sections, designSettings, isLoaded]);
 
@@ -220,6 +221,17 @@ export default function BuilderPage() {
     setIsExportingPdf(true);
     setExportRequested(true);
   }, [showStatus]);
+
+  useEffect(() => {
+    if (!isLoaded || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('auto_download') === '1') {
+      params.delete('auto_download');
+      const clean = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${clean ? `?${clean}` : ''}`);
+      executeDownload();
+    }
+  }, [isLoaded, executeDownload]);
 
   useEffect(() => {
     if (!exportRequested || !isExportingPdf) return;
