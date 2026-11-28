@@ -26,6 +26,13 @@ function PaymentFailContent() {
   const transaction_id = searchParams.get('transaction_id') ?? '';
   const error = searchParams.get('error') ?? 'Your payment could not be processed.';
 
+  const handleTryAgain = () => {
+    const activeSlug = typeof window !== 'undefined'
+      ? (localStorage.getItem('active_builder_slug') || 'template-1')
+      : 'template-1';
+    router.push(`/builder/${activeSlug}`);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-gray-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-[460px] p-8 flex flex-col items-center gap-6">
@@ -58,7 +65,7 @@ function PaymentFailContent() {
         {/* Actions */}
         <div className="w-full flex flex-col sm:flex-row gap-2.5">
           <button
-            onClick={() => router.back()}
+            onClick={handleTryAgain}
             className="flex-1 flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
           >
             <RefreshIcon />
