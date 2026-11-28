@@ -42,6 +42,17 @@ interface PaymentModalProps {
   onPreparePdf?: () => Promise<Blob | null>;
 }
 
+function persistActiveBuilderSlug(slug: string) {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem('active_builder_slug', slug);
+  localStorage.setItem('active_builder_updated_at', String(Date.now()));
+  const maxAge = 60 * 60 * 24;
+  document.cookie = `active_builder_slug=${encodeURIComponent(slug)}; path=/; max-age=${maxAge}; SameSite=Lax`;
+  if (window.location.hostname === 'aynemra.site' || window.location.hostname.endsWith('.aynemra.site')) {
+    document.cookie = `active_builder_slug=${encodeURIComponent(slug)}; domain=.aynemra.site; path=/; max-age=${maxAge}; SameSite=Lax`;
+  }
+}
+
 export default function PaymentModal({ isOpen, onClose, onSuccess, builderSlug, onPreparePdf }: PaymentModalProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -105,11 +116,9 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, builderSlug, 
     setStatusMessage('Preparing your CV document…');
     setErrorMessage(null);
 
-    // Save active template slug for post-payment recovery
+    // Save active template slug for post-payment recovery (localStorage + cross-subdomain cookie)
     const activeSlug = builderSlug || 'template-3';
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('active_builder_slug', activeSlug);
-    }
+    persistActiveBuilderSlug(activeSlug);
 
     // Pre-generate PDF Blob and store in IndexedDB
     if (onPreparePdf) {

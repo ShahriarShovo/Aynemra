@@ -88,7 +88,7 @@ const SECTION_PRESETS: Record<string, EntryTemplate[]> = {
   }],
 
   strengths: [
-    { title: 'Go-getter',        bullets: ['Always looking for new challenges.'] },
+    { title: 'Go-getter', bullets: ['Always looking for new challenges.'] },
   ],
 
   volunteering: [{
@@ -109,15 +109,15 @@ const SECTION_PRESETS: Record<string, EntryTemplate[]> = {
   }],
 
   industryExpertise: [
-    { title: 'Leadership',  bullets: ['85'] },
+    { title: 'Leadership', bullets: ['85'] },
   ],
 
   myTime: [
     { title: 'Designing', bullets: ['40'] },
-    { title: 'Drawing',   bullets: ['25'] },
-    { title: 'Coding',    bullets: ['35'] },
-    { title: 'Reading',   bullets: ['20'] },
-    { title: 'Painting',  bullets: ['25'] },
+    { title: 'Drawing', bullets: ['25'] },
+    { title: 'Coding', bullets: ['35'] },
+    { title: 'Reading', bullets: ['20'] },
+    { title: 'Painting', bullets: ['25'] },
     { title: 'Listening', bullets: ['50'] },
   ],
 
@@ -181,7 +181,6 @@ const SECTION_PRESETS: Record<string, EntryTemplate[]> = {
   signature: [{ title: 'Your Signature', bullets: [] }],
 };
 export default function Template1BuilderPage() {
-  const router = useRouter();
   const [appState, setAppState, history] = useHistory({
     data: defaultT1Data,
     design: defaultT1DesignSettings,
@@ -192,13 +191,13 @@ export default function Template1BuilderPage() {
   useEffect(() => {
     let savedData = defaultT1Data;
     let savedDesign = defaultT1DesignSettings;
-    
+
     const sd = localStorage.getItem('t1-resume-data');
-    if (sd) { try { savedData = JSON.parse(sd); } catch (e) {} }
-    
+    if (sd) { try { savedData = JSON.parse(sd); } catch (e) { } }
+
     const sds = localStorage.getItem('t1-design-settings');
-    if (sds) { try { savedDesign = JSON.parse(sds); } catch (e) {} }
-    
+    if (sds) { try { savedDesign = JSON.parse(sds); } catch (e) { } }
+
     history.reset({ data: savedData, design: savedDesign });
     setIsLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -207,6 +206,7 @@ export default function Template1BuilderPage() {
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem('t1-resume-data', JSON.stringify(data));
+      localStorage.setItem('active_builder_slug', 'template-1');
     }
   }, [data, isLoaded]);
 
@@ -234,7 +234,7 @@ export default function Template1BuilderPage() {
   const [showAuth, setShowAuth] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
   const [showShare, setShowShare] = useState(false);
-  
+
   const { zoom, setZoom, mode, setMode, isPanning, containerRef, panHandlers } = useZoomPan();
   const [showRearrange, setShowRearrange] = useState(false);
   const [showAddSection, setShowAddSection] = useState(false);
@@ -260,19 +260,8 @@ export default function Template1BuilderPage() {
     window.addEventListener('dragstart', onDragStart);
     window.addEventListener('dragend', onDragEnd);
     window.addEventListener('drop', onDragEnd);
-    const preparePdf = useCallback(async (): Promise<Blob | null> => {
-    try {
-      const el = (document.querySelector('#t1-export-source .t1-canvas-container') ||
-        document.querySelector('.t1-canvas-container')) as HTMLElement;
-      if (!el) return null;
-      return await generateT1PdfBlob(el, false);
-    } catch (e) {
-      console.warn('preparePdf T1 failed', e);
-      return null;
-    }
-  }, []);
 
-  return () => {
+    return () => {
       window.removeEventListener('dragstart', onDragStart);
       window.removeEventListener('dragend', onDragEnd);
       window.removeEventListener('drop', onDragEnd);
@@ -283,19 +272,8 @@ export default function Template1BuilderPage() {
   useEffect(() => {
     if (!status) return;
     const t = setTimeout(() => setStatus(null), 2400);
-    const preparePdf = useCallback(async (): Promise<Blob | null> => {
-    try {
-      const el = (document.querySelector('#t1-export-source .t1-canvas-container') ||
-        document.querySelector('.t1-canvas-container')) as HTMLElement;
-      if (!el) return null;
-      return await generateT1PdfBlob(el, false);
-    } catch (e) {
-      console.warn('preparePdf T1 failed', e);
-      return null;
-    }
-  }, []);
 
-  return () => clearTimeout(t);
+    return () => clearTimeout(t);
   }, [status]);
 
   const showMsg = useCallback((msg: string) => setStatus(msg), []);
@@ -312,7 +290,7 @@ export default function Template1BuilderPage() {
     if (type === 'signature') {
       setShowAddSection(false);
       setPendingSignatureType(type);
-      
+
       // Calculate real page count based on canvas height
       const canvas = document.querySelector('.t1-canvas-container') as HTMLElement | null;
       if (canvas) {
@@ -321,7 +299,7 @@ export default function Template1BuilderPage() {
       } else {
         setSignaturePageCount(1);
       }
-      
+
       setShowSignatureModal(true);
       return;
     }
@@ -410,6 +388,9 @@ export default function Template1BuilderPage() {
 
   const preparePdf = useCallback(async (): Promise<Blob | null> => {
     try {
+      await document.fonts.ready;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await new Promise((r) => setTimeout(r, 150));
       const el = (document.querySelector('#t1-export-source .t1-canvas-container') ||
         document.querySelector('.t1-canvas-container')) as HTMLElement;
       if (!el) return null;
@@ -419,6 +400,17 @@ export default function Template1BuilderPage() {
       return null;
     }
   }, []);
+
+  useEffect(() => {
+    if (!isLoaded || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('auto_download') === '1') {
+      params.delete('auto_download');
+      const clean = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${clean ? `?${clean}` : ''}`);
+      handleDownload();
+    }
+  }, [isLoaded, handleDownload]);
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-[#F5F5F5]">
@@ -467,13 +459,13 @@ export default function Template1BuilderPage() {
         />
 
         {/* ── Scrollable canvas area — shifted right to use empty space ── */}
-        <main 
+        <main
           className="flex-1 overflow-y-auto py-8 px-6 sm:px-10 flex flex-col items-center"
           ref={containerRef as React.RefObject<HTMLDivElement>}
           {...panHandlers}
           style={{ cursor: mode === 'pan' ? (isPanning ? 'grabbing' : 'grab') : 'default' }}
         >
-          <div 
+          <div
             className={`t1-canvas-wrapper w-full max-w-[794px] overflow-visible ${isExporting ? 'pointer-events-none' : ''}`}
             style={{ transform: `scale(${zoom})`, transformOrigin: 'top center', transition: isPanning ? 'none' : 'transform 0.2s' }}
           >
@@ -493,7 +485,7 @@ export default function Template1BuilderPage() {
             Resumes recruiters love
           </footer>
         </main>
-        
+
         <CanvasToolbar zoom={zoom} setZoom={setZoom} mode={mode} setMode={setMode} />
 
         {/* ── Right sidebar — never in the scroll container, always visible ── */}
@@ -524,37 +516,21 @@ export default function Template1BuilderPage() {
       <PaymentModal isOpen={showPayment} onClose={() => setShowPayment(false)} onSuccess={handleDownload} builderSlug="template-1" onPreparePdf={preparePdf} />
       <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
 
-      {isExporting && (
-        <div
-          style={{
-            position: 'fixed',
-            top: -99999,
-            left: -99999,
-            width: 794,
-            pointerEvents: 'none',
-            zIndex: -1,
-          }}
-        >
-          <div id="t1-export-source">
-            <ResumeCanvasT1
-              data={data}
-              onChange={() => {}}
-              designSettings={design}
-              isPreviewMode={true}
-            />
-          </div>
+      <div style={{ position: 'fixed', top: -99999, left: -99999, width: 794, pointerEvents: 'none', zIndex: -1 }}>
+        <div id="t1-export-source">
+          <ResumeCanvasT1 data={data} onChange={() => { }} designSettings={design} isPreviewMode={true} />
         </div>
-      )}
+      </div>
 
       {showRearrange && (
         <RearrangeModalT1
           sections={buildRearrangeSections(data)}
-          onReorder={(sidebar, main) => setAppState(prev => ({ 
+          onReorder={(sidebar, main) => setAppState(prev => ({
             ...prev,
             data: {
               ...prev.data,
-              sidebarSections: sidebar.filter(s => s.id !== 'contact').map(s => s.id), 
-              mainSections: main.map(s => s.id) 
+              sidebarSections: sidebar.filter(s => s.id !== 'contact').map(s => s.id),
+              mainSections: main.map(s => s.id)
             }
           }))}
           onClose={() => setShowRearrange(false)}
@@ -582,7 +558,7 @@ export default function Template1BuilderPage() {
           resumePreview={
             <ResumeCanvasT1
               data={data}
-              onChange={() => {}}
+              onChange={() => { }}
               designSettings={design}
               isPreviewMode={true}
             />
@@ -595,7 +571,7 @@ export default function Template1BuilderPage() {
             // Save signature data
             const id = `custom-signature-${nanoid(5)}`;
             const title = sigData.type === 'text' ? sigData.content : 'Your Signature';
-            
+
             setAppState(prevAppState => {
               const prev = prevAppState.data;
               const updates: Partial<T1ResumeData> = {
@@ -617,11 +593,11 @@ export default function Template1BuilderPage() {
               const newSection: CustomSection = {
                 id,
                 label: 'Signature',
-                entries: [{ 
-                  id: nanoid(), 
-                  title: title, 
+                entries: [{
+                  id: nanoid(),
+                  title: title,
                   subtitle: sigData.type === 'text' ? sigData.font : '',
-                  bullets: sigData.type === 'image' ? [sigData.content] : [], 
+                  bullets: sigData.type === 'image' ? [sigData.content] : [],
                   datePeriod: JSON.stringify({ page: sigData.page, pos: sigData.pos })
                 }],
               };
