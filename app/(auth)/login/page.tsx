@@ -211,7 +211,7 @@ function LoginContent() {
       </form>
 
       <p className="text-center text-sm text-gray-600 mt-6">
-        Don't have an account?{" "}
+        Don&apos;t have an account?{" "}
         <Link href="/signup" className="font-bold text-brand-purple hover:text-brand-purple-dark transition-colors">
           Sign up
         </Link>
