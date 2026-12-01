@@ -61,8 +61,44 @@ export async function POST(req: NextRequest) {
       (window as any).__EXPORT_DATA__ = data;
     }, { preparedHtml, pageCount, showBranding });
 
-    await page.goto(exportUrl, { waitUntil: 'networkidle' });
-    await page.waitForSelector('#export-ready', { state: 'attached', timeout: 15000 });
+
+    page.on('console', (msg) => {
+      console.log('[Export Browser]', msg.type(), msg.text());
+    });
+
+    page.on('pageerror', (error) => {
+      console.error('[Export Browser Error]', error);
+    });
+
+    const response = await page.goto(exportUrl, {
+      waitUntil: 'networkidle',
+      timeout: 30000,
+    });
+
+    console.log('[Export Page] Status:', response?.status());
+    console.log('[Export Page] URL:', page.url());
+
+    await page.waitForSelector('#export-ready', {
+      state: 'attached',
+      timeout: 30000,
+    }).catch(async (error) => {
+      const diagnostics = await page.evaluate(() => ({
+        exportData: (window as any).__EXPORT_DATA__
+          ? {
+            hasHtml: !!(window as any).__EXPORT_DATA__.preparedHtml,
+            htmlLength:
+              (window as any).__EXPORT_DATA__.preparedHtml?.length ?? 0,
+            pageCount: (window as any).__EXPORT_DATA__.pageCount,
+          }
+          : null,
+        pageTitle: document.title,
+        bodyText: document.body.innerText.slice(0, 1000),
+        readyElement: !!document.querySelector('#export-ready'),
+      }));
+
+      console.error('[Export Page Diagnostics]', diagnostics);
+      throw error;
+    });
 
     // Extra settle frames so print layout is committed.
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));

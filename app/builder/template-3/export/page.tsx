@@ -12,19 +12,59 @@ export default function ExportPage() {
   const [data, setData] = useState<ExportData | null>(null);
   const [isReady, setIsReady] = useState(false);
 
+
   useEffect(() => {
-    const injected = (window as any).__EXPORT_DATA__ as ExportData | undefined;
-    if (!injected?.preparedHtml) {
-      console.error('[export] No prepared HTML injected');
-      return;
-    }
-    setData(injected);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => setIsReady(true))
-      )
-    );
+    let cancelled = false;
+    let attempts = 0;
+
+    const loadExportData = () => {
+      if (cancelled) return;
+
+      const injected = (window as any).__EXPORT_DATA__ as
+        | ExportData
+        | undefined;
+
+      if (injected?.preparedHtml && injected.pageCount > 0) {
+        console.log('[export] Data received:', {
+          htmlLength: injected.preparedHtml.length,
+          pageCount: injected.pageCount,
+          showBranding: injected.showBranding,
+        });
+
+        setData(injected);
+
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              if (!cancelled) {
+                setIsReady(true);
+              }
+            })
+          )
+        );
+
+        return;
+      }
+
+      attempts++;
+
+      if (attempts < 100) {
+        setTimeout(loadExportData, 100);
+      } else {
+        console.error(
+          '[export] Failed to receive __EXPORT_DATA__ after 10 seconds',
+          (window as any).__EXPORT_DATA__
+        );
+      }
+    };
+
+    loadExportData();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
 
   if (!data) return null;
 
@@ -32,7 +72,8 @@ export default function ExportPage() {
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         /* Make the PDF paper EXACTLY match the preview container.
            A4 is 793.7x1122.5 CSS px, which is 0.3x0.5 px smaller than
            our 794x1123 canvas. That sub-pixel difference is enough to

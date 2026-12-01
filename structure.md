@@ -41,31 +41,344 @@ This project is a Next.js resume/CV builder application for creating, customizin
 
 ---
 
-## 2. Root-Level Structure
+## 2. Complete Project Structure
 
 ```text
 cvbuilder/
-├─ .next/                       # Next.js build output & cache
-├─ app/                         # App Router routes and page definitions
-├─ components/                  # Shared / reusable UI components
-├─ lib/                         # Shared utilities, API client & stores
-├─ public/                      # Static assets, template graphics, icons
-├─ .env.example                 # Example environment variables
-├─ .env.local                   # Local environment configuration
-├─ .gitignore                   # Git ignore specifications
-├─ AGENTS.md                    # Agent instructions & guidelines
-├─ CLAUDE.md                    # Claude CLI reference
-├─ eslint.config.mjs            # ESLint configuration
-├─ middleware.ts                # Next.js route protection & role redirector
-├─ next-env.d.ts                # Next.js TypeScript declarations
-├─ next.config.ts               # Next.js rewrites, output tracing, external packages
-├─ package.json                 # Project dependencies & scripts
-├─ package-lock.json            # Locked dependency tree
-├─ postcss.config.mjs           # PostCSS configuration
-├─ README.md                    # Project overview & quickstart
-├─ structure.md                 # System architecture & file tree documentation
-├─ tsconfig.json                # TypeScript compiler configuration
-└─ node_modules/                # Installed Node.js dependencies
+├── app/
+│   ├── (auth)/
+│   │   ├── forgot-password/
+│   │   │   └── page.tsx
+│   │   ├── login/
+│   │   │   └── page.tsx
+│   │   ├── password-reset/
+│   │   │   └── confirm/
+│   │   │       └── [uidb64]/
+│   │   │           └── [token]/
+│   │   │               └── page.tsx
+│   │   ├── signup/
+│   │   │   └── page.tsx
+│   │   ├── verify-email/
+│   │   │   └── page.tsx
+│   │   └── layout.tsx
+│   ├── (dashboard)/
+│   │   ├── dashboard/
+│   │   │   ├── billing/
+│   │   │   │   └── page.tsx
+│   │   │   ├── settings/
+│   │   │   │   └── page.tsx
+│   │   │   ├── templates/
+│   │   │   │   └── page.tsx
+│   │   │   └── page.tsx
+│   │   └── layout.tsx
+│   ├── (landing)/
+│   │   ├── components/
+│   │   │   ├── templates/
+│   │   │   │   ├── Icons.tsx
+│   │   │   │   ├── TemplateCard.tsx
+│   │   │   │   └── template-data.ts
+│   │   │   ├── CTA.tsx
+│   │   │   ├── FAQ.tsx
+│   │   │   ├── Features.tsx
+│   │   │   ├── Footer.tsx
+│   │   │   ├── Hero.tsx
+│   │   │   ├── HowItWorks.tsx
+│   │   │   ├── LogoIcon.tsx
+│   │   │   ├── Navbar.tsx
+│   │   │   ├── PricingAdvertisement.tsx
+│   │   │   ├── Stats.tsx
+│   │   │   ├── SupportSection.tsx
+│   │   │   ├── Templates.tsx
+│   │   │   └── Testimonials.tsx
+│   │   ├── cookies/
+│   │   │   └── page.tsx
+│   │   ├── privacy/
+│   │   │   └── page.tsx
+│   │   ├── terms/
+│   │   │   └── page.tsx
+│   │   ├── layout.tsx
+│   │   └── page.tsx
+│   ├── accounts/
+│   │   └── email_change/
+│   │       └── verify/
+│   │           └── page.tsx
+│   ├── admin/
+│   │   ├── api-docs/
+│   │   │   └── page.tsx
+│   │   ├── resumes/
+│   │   │   └── page.tsx
+│   │   ├── settings/
+│   │   │   └── page.tsx
+│   │   ├── subscriptions/
+│   │   │   └── page.tsx
+│   │   ├── support/
+│   │   │   └── page.tsx
+│   │   ├── template-names/
+│   │   │   └── page.tsx
+│   │   ├── templates/
+│   │   │   └── page.tsx
+│   │   ├── users/
+│   │   │   └── page.tsx
+│   │   ├── layout.tsx
+│   │   └── page.tsx
+│   ├── api/
+│   │   ├── export/
+│   │   │   └── route.ts
+│   │   └── payment/
+│   │       └── aamarpay/
+│   │           ├── cancel/
+│   │           │   └── route.ts
+│   │           ├── fail/
+│   │           │   └── route.ts
+│   │           ├── init/
+│   │           │   └── route.ts
+│   │           └── success/
+│   │               └── route.ts
+│   ├── builder/
+│   │   ├── 1/
+│   │   │   ├── components/
+│   │   │   │   ├── MainSections.tsx
+│   │   │   │   ├── PreviewModalT1.tsx
+│   │   │   │   ├── Primitives.tsx
+│   │   │   │   ├── RearrangeModalT1.tsx
+│   │   │   │   ├── ResumeCanvasT1.tsx
+│   │   │   │   ├── SidebarSections.tsx
+│   │   │   │   └── T1HeaderSettingsPanel.tsx
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   └── types.ts
+│   │   ├── 2/
+│   │   │   ├── components/
+│   │   │   │   ├── PreviewModalT2.tsx
+│   │   │   │   ├── RearrangeModalT2.tsx
+│   │   │   │   ├── ResumeCanvasT2.tsx
+│   │   │   │   ├── T2Primitives.tsx
+│   │   │   │   ├── T2SectionDivider.tsx
+│   │   │   │   └── T2Sections.tsx
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   └── types.ts
+│   │   ├── 3/
+│   │   │   ├── components/
+│   │   │   │   ├── AddSectionModal.tsx
+│   │   │   │   ├── AuthModal.tsx
+│   │   │   │   ├── BuilderNavbar.tsx
+│   │   │   │   ├── BuilderUI.tsx
+│   │   │   │   ├── DatePickerModal.tsx
+│   │   │   │   ├── DesignSidebar.tsx
+│   │   │   │   ├── HeaderSettingsPanel.tsx
+│   │   │   │   ├── PagedView.tsx
+│   │   │   │   ├── pdfExport.ts
+│   │   │   │   ├── PreviewModal.tsx
+│   │   │   │   ├── RearrangeModal.tsx
+│   │   │   │   ├── ResumeCanvas.tsx
+│   │   │   │   ├── RightSidebar.tsx
+│   │   │   │   └── SectionDivider.tsx
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   └── types.ts
+│   │   ├── components/
+│   │   │   └── SignatureModal.tsx
+│   │   ├── template-1/
+│   │   │   ├── components/
+│   │   │   │   ├── AddSectionModalT1.tsx
+│   │   │   │   ├── MainSections.tsx
+│   │   │   │   ├── PagedView.tsx
+│   │   │   │   ├── PreviewModalT1.tsx
+│   │   │   │   ├── Primitives.tsx
+│   │   │   │   ├── RearrangeModalT1.tsx
+│   │   │   │   ├── ResumeCanvasT1.tsx
+│   │   │   │   ├── SectionDivider.tsx
+│   │   │   │   ├── SectionsPanelSidebar.tsx
+│   │   │   │   ├── SidebarSections.tsx
+│   │   │   │   └── T1HeaderSettingsPanel.tsx
+│   │   │   ├── a4.ts
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   ├── paginateLayout.ts
+│   │   │   ├── paginateRender.ts
+│   │   │   ├── pdfExport.ts
+│   │   │   └── types.ts
+│   │   ├── template-2/
+│   │   │   ├── components/
+│   │   │   │   ├── AddSectionModalT2.tsx
+│   │   │   │   ├── pdfExport.ts
+│   │   │   │   ├── PreviewModalT2.tsx
+│   │   │   │   ├── RearrangeModalT2.tsx
+│   │   │   │   ├── ResumeCanvasT2.tsx
+│   │   │   │   ├── T2Primitives.tsx
+│   │   │   │   ├── T2SectionDivider.tsx
+│   │   │   │   └── T2Sections.tsx
+│   │   │   ├── a4.ts
+│   │   │   ├── defaults.ts
+│   │   │   ├── page.tsx
+│   │   │   ├── paginate.ts
+│   │   │   └── types.ts
+│   │   └── template-3/
+│   │       ├── components/
+│   │       │   ├── canvas/
+│   │       │   │   ├── DatePeriodField.tsx
+│   │       │   │   ├── DraggableEntry.tsx
+│   │       │   │   ├── SecHead.tsx
+│   │       │   │   ├── SectionDivider.tsx
+│   │       │   │   └── Toolbar.tsx
+│   │       │   ├── icons/
+│   │       │   │   └── Icons.tsx
+│   │       │   ├── modals/
+│   │       │   │   ├── AddSectionModal.tsx
+│   │       │   │   ├── AuthModal.tsx
+│   │       │   │   ├── CustomSectionConfigModal.tsx
+│   │       │   │   ├── DatePickerModal.tsx
+│   │       │   │   ├── PaymentModal.tsx
+│   │       │   │   ├── PreviewModalT3.tsx
+│   │       │   │   ├── RearrangeModal.tsx
+│   │       │   │   ├── ResetConfirmModal.tsx
+│   │       │   │   └── ShareModal.tsx
+│   │       │   ├── previews/
+│   │       │   │   ├── AdditionalExperiencePreview.tsx
+│   │       │   │   ├── AdditionalPublicationsPreview.tsx
+│   │       │   │   ├── AdditionalSkillsPreview.tsx
+│   │       │   │   ├── AwardsPreview.tsx
+│   │       │   │   ├── BooksPreview.tsx
+│   │       │   │   ├── CertificationsPreview.tsx
+│   │       │   │   ├── CustomPreview.tsx
+│   │       │   │   ├── FindMeOnlinePreview.tsx
+│   │       │   │   ├── index.ts
+│   │       │   │   ├── IndustryExpertisePreview.tsx
+│   │       │   │   ├── InterestsPreview.tsx
+│   │       │   │   ├── LanguagesPreview.tsx
+│   │       │   │   ├── MyLifePhilosophyPreview.tsx
+│   │       │   │   ├── MyTimePreview.tsx
+│   │       │   │   ├── ProjectsPreview.tsx
+│   │       │   │   ├── PublicationsPreview.tsx
+│   │       │   │   ├── ReferencesPreview.tsx
+│   │       │   │   ├── SectionPreviewBase.tsx
+│   │       │   │   ├── SignaturePreview.tsx
+│   │       │   │   ├── StrengthsPreview.tsx
+│   │       │   │   └── VolunteeringPreview.tsx
+│   │       │   ├── sections/
+│   │       │   │   ├── AdditionalExperienceSection.tsx
+│   │       │   │   ├── AdditionalSkillsSection.tsx
+│   │       │   │   ├── AwardsSection.tsx
+│   │       │   │   ├── BooksSection.tsx
+│   │       │   │   ├── CertificationSection.tsx
+│   │       │   │   ├── CustomSectionRenderer.tsx
+│   │       │   │   ├── EducationSection.tsx
+│   │       │   │   ├── ExperienceSection.tsx
+│   │       │   │   ├── FindMeOnlineSection.tsx
+│   │       │   │   ├── HeaderSection.tsx
+│   │       │   │   ├── IndustryExpertiseSection.tsx
+│   │       │   │   ├── InterestsSection.tsx
+│   │       │   │   ├── KeyAchievementsSection.tsx
+│   │       │   │   ├── LanguagesSection.tsx
+│   │       │   │   ├── MyLifePhilosophySection.tsx
+│   │       │   │   ├── MyTimeSection.tsx
+│   │       │   │   ├── ProjectsSection.tsx
+│   │       │   │   ├── PublicationsSection.tsx
+│   │       │   │   ├── ReferencesSection.tsx
+│   │       │   │   ├── SignatureSection.tsx
+│   │       │   │   ├── SkillsSection.tsx
+│   │       │   │   ├── StrengthsSection.tsx
+│   │       │   │   ├── SummarySection.tsx
+│   │       │   │   ├── types.ts
+│   │       │   │   └── VolunteeringSection.tsx
+│   │       │   ├── ui/
+│   │       │   │   ├── BuilderNavbar.tsx
+│   │       │   │   ├── BuilderUI.tsx
+│   │       │   │   ├── CanvasToolbar.tsx
+│   │       │   │   ├── DesignSidebar.tsx
+│   │       │   │   ├── HeaderSettingsPanel.tsx
+│   │       │   │   ├── PagedView.tsx
+│   │       │   │   └── RightSidebar.tsx
+│   │       │   └── ResumeCanvas.tsx
+│   │       ├── export/
+│   │       │   └── page.tsx
+│   │       ├── hooks/
+│   │       │   ├── useHistory.ts
+│   │       │   └── useZoomPan.ts
+│   │       ├── a4.ts
+│   │       ├── defaults.ts
+│   │       ├── page.tsx
+│   │       ├── paginate.ts
+│   │       ├── paginateSource.ts
+│   │       ├── preparePagedResume.ts
+│   │       ├── types.ts
+│   │       └── waitForLayout.ts
+│   ├── payment/
+│   │   ├── cancel/
+│   │   │   └── page.tsx
+│   │   ├── fail/
+│   │   │   └── page.tsx
+│   │   └── success/
+│   │       └── page.tsx
+│   ├── favicon.ico
+│   ├── globals.css
+│   └── layout.tsx
+├── components/
+│   ├── admin/
+│   │   ├── AdminConfirmContext.tsx
+│   │   ├── AdminHeader.tsx
+│   │   ├── AdminSidebar.tsx
+│   │   └── AdminToastContext.tsx
+│   └── auth/
+│       └── GoogleSignInButton.tsx
+├── lib/
+│   ├── admin-store.ts
+│   ├── apiClient.ts
+│   ├── paymentClient.ts
+│   └── pdfStorage.ts
+├── public/
+│   ├── landing_page/
+│   │   ├── support_sections/
+│   │   │   ├── choose-resume.png
+│   │   │   ├── how-enhcv-helps.png
+│   │   │   ├── left-hand.png
+│   │   │   └── right-hand.png
+│   │   └── templates/
+│   │       ├── template-1.png
+│   │       ├── template-2.png
+│   │       └── template-3.png
+│   ├── patterns/
+│   │   ├── arrows.svg
+│   │   ├── curves.svg
+│   │   ├── diamonds.svg
+│   │   ├── dots.svg
+│   │   ├── gradient.svg
+│   │   ├── hexagons.svg
+│   │   ├── squares.svg
+│   │   ├── stripes.svg
+│   │   ├── tech.svg
+│   │   ├── waves.svg
+│   │   └── zigzag.svg
+│   ├── aynemra-meta.ico
+│   ├── file.svg
+│   ├── globe.svg
+│   ├── llms.txt
+│   ├── next.svg
+│   ├── vercel.svg
+│   └── window.svg
+├── scripts/
+│   ├── admin-login.js
+│   ├── login.js
+│   ├── package.json
+│   └── package-lock.json
+├── .env.example
+├── .env.local
+├── .gitignore
+├── AGENTS.md
+├── CLAUDE.md
+├── eslint.config.mjs
+├── google-test.html
+├── middleware.ts
+├── next.config.ts
+├── next-env.d.ts
+├── package.json
+├── package-lock.json
+├── postcss.config.mjs
+├── README.md
+├── structure.md
+├── tsconfig.json
+└── tsconfig.tsbuildinfo
 ```
 
 ---
@@ -172,6 +485,18 @@ app/
 │  ├─ components/
 │  │  └─ SignatureModal.tsx     # Canvas signature capture modal
 │  ├─ template-1/
+│  │  ├─ components/
+│  │  │  ├─ AddSectionModalT1.tsx
+│  │  │  ├─ MainSections.tsx
+│  │  │  ├─ PagedView.tsx
+│  │  │  ├─ PreviewModalT1.tsx
+│  │  │  ├─ Primitives.tsx
+│  │  │  ├─ RearrangeModalT1.tsx
+│  │  │  ├─ ResumeCanvasT1.tsx
+│  │  │  ├─ SectionDivider.tsx
+│  │  │  ├─ SectionsPanelSidebar.tsx
+│  │  │  ├─ SidebarSections.tsx
+│  │  │  └─ T1HeaderSettingsPanel.tsx
 │  │  ├─ a4.ts                  # Standard A4 sizing constants
 │  │  ├─ defaults.ts            # Default resume data and design settings
 │  │  ├─ page.tsx               # Template 1 builder editor (Single-Column)
@@ -192,6 +517,15 @@ app/
 │  │     ├─ SidebarSections.tsx
 │  │     └─ T1HeaderSettingsPanel.tsx
 │  ├─ template-2/
+│  │  ├─ components/
+│  │  │  ├─ AddSectionModalT2.tsx
+│  │  │  ├─ pdfExport.ts
+│  │  │  ├─ PreviewModalT2.tsx
+│  │  │  ├─ RearrangeModalT2.tsx
+│  │  │  ├─ ResumeCanvasT2.tsx
+│  │  │  ├─ T2Primitives.tsx
+│  │  │  ├─ T2SectionDivider.tsx
+│  │  │  └─ T2Sections.tsx
 │  │  ├─ a4.ts                  # Standard A4 sizing constants
 │  │  ├─ defaults.ts            # Template 2 defaults (Modern Tech)
 │  │  ├─ page.tsx               # Template 2 builder editor (Two-Column Minimal)
@@ -207,35 +541,82 @@ app/
 │  │     ├─ T2SectionDivider.tsx
 │  │     └─ T2Sections.tsx
 │  └─ template-3/
-│     ├─ a4.ts                  # Standard A4 sizing constants
-│     ├─ defaults.ts            # Template 3 defaults (Executive Suite)
-│     ├─ page.tsx               # Template 3 builder editor (Multi-Section Leadership)
-│     ├─ paginate.ts            # Dynamic height & page break engine
-│     ├─ paginateSource.ts      # Source node layout resolver
-│     ├─ preparePagedResume.ts  # Pre-render pagination utility
-│     ├─ types.ts               # Template 3 data contracts
-│     ├─ waitForLayout.ts       # DOM layout stabilization utility
 │     ├─ components/
-│     │  ├─ ResumeCanvas.tsx    # Core visual editing canvas
-│     │  ├─ canvas/             # Canvas toolbar and drop targets
-│     │  ├─ icons/              # Builder SVG icon set
+│     │  ├─ canvas/
+│     │  │  ├─ DatePeriodField.tsx
+│     │  │  ├─ DraggableEntry.tsx
+│     │  │  ├─ SecHead.tsx
+│     │  │  ├─ SectionDivider.tsx
+│     │  │  └─ Toolbar.tsx
+│     │  ├─ icons/
+│     │  │   └─ Icons.tsx
 │     │  ├─ modals/
-│     │  │  ├─ AuthModal.tsx    # Modal prompting guests to sign in/up to save
-│     │  │  ├─ PaymentModal.tsx # SSLCommerz checkout trigger modal
-│     │  │  ├─ PreviewModalT3.tsx # Fullscreen live ATS resume preview
-│     │  │  ├─ RearrangeModal.tsx # Drag-and-drop section order modal
-│     │  │  ├─ ResetConfirmModal.tsx # Confirmation for reset action
-│     │  │  └─ ShareModal.tsx   # Public link sharing modal
-│     │  ├─ previews/           # Read-only section preview components
-│     │  ├─ sections/           # Interactive in-place editable section components
-│     │  └─ ui/
-│     │     ├─ BuilderNavbar.tsx# Builder header (back button, logo, tools, profile)
-│     │     ├─ BuilderUI.tsx    # Main builder wrapper container
-│     │     ├─ CanvasToolbar.tsx# Zoom, pan, and page view controls
-│     │     ├─ DesignSidebar.tsx# Color, font, margin, and spacing controls
-│     │     ├─ HeaderSettingsPanel.tsx # Header alignment & style controls
-│     │     ├─ PagedView.tsx    # Paged editor layout shell
-│     │     └─ RightSidebar.tsx # Quick actions (Preview, Download, Share)
+│     │  │  ├─ AddSectionModal.tsx
+│     │  │  ├─ AuthModal.tsx
+│     │  │  ├─ CustomSectionConfigModal.tsx
+│     │  │  ├─ DatePickerModal.tsx
+│     │  │  ├─ PaymentModal.tsx
+│     │  │  ├─ PreviewModalT3.tsx
+│     │  │  ├─ RearrangeModal.tsx
+│     │  │  ├─ ResetConfirmModal.tsx
+│     │  │  └─ ShareModal.tsx
+│     │  ├─ previews/
+│     │  │   ├── AdditionalExperiencePreview.tsx
+│     │  │   ├── AdditionalPublicationsPreview.tsx
+│     │  │   ├── AdditionalSkillsPreview.tsx
+│     │  │   ├── AwardsPreview.tsx
+│     │  │   ├── BooksPreview.tsx
+│     │  │   ├── CertificationsPreview.tsx
+│     │  │   ├── CustomPreview.tsx
+│     │  │   ├── FindMeOnlinePreview.tsx
+│     │  │   ├── index.ts
+│     │  │   ├── IndustryExpertisePreview.tsx
+│     │  │   ├── InterestsPreview.tsx
+│     │  │   ├── LanguagesPreview.tsx
+│     │  │   ├── MyLifePhilosophyPreview.tsx
+│     │  │   ├── MyTimePreview.tsx
+│     │  │   ├── ProjectsPreview.tsx
+│     │  │   ├── PublicationsPreview.tsx
+│     │  │   ├── ReferencesPreview.tsx
+│     │  │   ├── SectionPreviewBase.tsx
+│     │  │   ├── SignaturePreview.tsx
+│     │  │   ├── StrengthsPreview.tsx
+│     │  │   └── VolunteeringPreview.tsx
+│     │  ├─ sections/
+│     │  │   ├── AdditionalExperienceSection.tsx
+│     │  │   ├── AdditionalSkillsSection.tsx
+│     │  │   ├── AwardsSection.tsx
+│     │  │   ├── BooksSection.tsx
+│     │  │   ├── CertificationSection.tsx
+│     │  │   ├── CustomSectionRenderer.tsx
+│     │  │   ├── EducationSection.tsx
+│     │  │   ├── ExperienceSection.tsx
+│     │  │   ├── FindMeOnlineSection.tsx
+│     │  │   ├── HeaderSection.tsx
+│     │  │   ├── IndustryExpertiseSection.tsx
+│     │  │   ├── InterestsSection.tsx
+│     │  │   ├── KeyAchievementsSection.tsx
+│     │  │   ├── LanguagesSection.tsx
+│     │  │   ├── MyLifePhilosophySection.tsx
+│     │  │   ├── MyTimeSection.tsx
+│     │  │   ├── ProjectsSection.tsx
+│     │  │   ├── PublicationsSection.tsx
+│     │  │   ├── ReferencesSection.tsx
+│     │  │   ├── SignatureSection.tsx
+│     │  │   ├── SkillsSection.tsx
+│     │  │   ├── StrengthsSection.tsx
+│     │  │   ├── SummarySection.tsx
+│     │  │   ├── types.ts
+│     │  │   └── VolunteeringSection.tsx
+│     │  ├─ ui/
+│     │  │   ├── BuilderNavbar.tsx
+│     │  │   ├── BuilderUI.tsx
+│     │  │   ├── CanvasToolbar.tsx
+│     │  │   ├── DesignSidebar.tsx
+│     │  │   ├── HeaderSettingsPanel.tsx
+│     │  │   ├── PagedView.tsx
+│     │  │   └── RightSidebar.tsx
+│     │  └── ResumeCanvas.tsx
 │     ├─ export/
 │     │  └─ page.tsx            # Clean serverless rendering target for PDF export
 │     └─ hooks/
@@ -246,81 +627,3 @@ app/
 ├─ layout.tsx                   # Root HTML shell & font providers
 └─ page.tsx                     # Root page loader (routes to landing page)
 ```
-
----
-
-## 4. Shared Components & Client Libraries
-
-### Components (`components/`)
-```text
-components/
-├─ admin/
-│  ├─ AdminConfirmContext.tsx   # Custom animated confirmation modal context
-│  ├─ AdminHeader.tsx           # Admin top navigation bar with user profile
-│  ├─ AdminSidebar.tsx          # Admin collapsible sidebar navigation
-│  └─ AdminToastContext.tsx     # Toast notification system for admin actions
-└─ auth/
-   └─ GoogleSignInButton.tsx    # Reusable Google One-Tap & standard OAuth button
-```
-
-### Libraries (`lib/`)
-```text
-lib/
-├─ admin-store.ts               # Admin caching, metrics, and template store
-└─ apiClient.ts                 # Centralized fetchClient with:
-                                # - Automatic token refresh on 401
-                                # - Recursive DRF error formatter (formatApiError)
-                                # - Dual session token storage (access_token, isLoggedIn)
-                                # - Clean centralized logout() function
-```
-
----
-
-## 5. Middleware & URL Rewrites
-
-### Middleware (`middleware.ts`)
-- **Protected Paths**: `/dashboard/*`, `/admin/*`, `/builder/*`.
-- **Role Enforcement**: Non-admin users visiting `/admin` are automatically redirected to `/dashboard/templates`.
-- **Session Preservation**: Unauthenticated users are redirected to `/login?next=<path>`.
-- **Auth Route Bypass**: Authenticated users visiting `/login` or `/signup` are redirected to `/dashboard/templates` (or `/admin` if admin).
-
-### Rewrites (`next.config.ts`)
-- `/accounts/password_reset/confirm/:uidb64/:token/` ➔ `/password-reset/confirm/:uidb64/:token`
-- `/accounts/password_reset/confirm/:uidb64/:token` ➔ `/password-reset/confirm/:uidb64/:token`
-- `/accounts/email/change/verify` ➔ `/accounts/email_change/verify`
-- `/accounts/email/change/verify/` ➔ `/accounts/email_change/verify`
-
----
-
-## 6. Functional Architecture by Feature
-
-### Landing Site (`app/(landing)/`)
-- Clean marketing experience presenting the CV Builder value proposition.
-- Template cards display live USD pricing synchronized with admin configs.
-- Interactive template previews accessible without signing in.
-
-### Authentication & Account Security (`app/(auth)/`, `app/accounts/`, `lib/apiClient.ts`)
-- **Login / Signup**: Synchronously writes `access_token`, `refresh_token`, `user_role`, `user_full_name`, `user_email`, `isLoggedIn = 'true'`, and sets the `auth_session` cookie.
-- **Email Change Verification**: Dedicated handler at `/accounts/email_change/verify` accepts JWT token, posts to `accounts/email/change/verify/`, updates local state, and auto-redirects.
-- **Password Reset Flow**: Request reset from `/forgot-password` or `/dashboard/settings`; confirm new password at `/password-reset/confirm/[uidb64]/[token]/` with clean validation feedback.
-
-### User Dashboard (`app/(dashboard)/dashboard/`)
-- **Templates** (`/dashboard/templates`): Primary post-login destination. Greets the user with `Welcome, {userName}!`, displays full-aspect portrait template cards (`aspect-[1/1.2]`), live pricing, and direct "Use this template" triggers.
-- **My Resume** (`/dashboard`): Displays draft resumes in progress and saved resumes.
-- **Settings** (`/dashboard/settings`): Profile management, name updating, email change request, password change form, and "Forgot Password" modal.
-
-### Unified Admin Center (`app/admin/page.tsx`)
-- Single-page command center replacing multi-tab fragmentation.
-- Real-time synchronization with Django backend endpoints (`product/home/cv-templates/`, `product/cv-template-details/`).
-- **Template Display Names**: Accessible via dedicated modal with instant dropdown, inline rename, create, and delete with CASCADE shield protection (deleting a display name resets the template to unassigned without deleting the template card).
-
-### CV / Resume Builder (`app/builder/`)
-- Unified top navbar with:
-  - **Top Left**: Back navigation button (`← Back to Templates` for authenticated users; `← Back to Home` for guests) and Aynemra logo.
-  - **Top Right**: Real user profile avatar with dropdown (Templates, My Resumes, Settings, Sign out).
-  - **Toolbar**: Undo, Redo, Reset, History, Rearrange, Design & Font.
-- Responsive canvas with real-time editing, ATS optimization score, and PDF export.
-
----
-
-*This document reflects the verified structure and state of the repository as of November 2026.*

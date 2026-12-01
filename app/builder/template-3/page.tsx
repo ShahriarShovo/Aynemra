@@ -38,7 +38,7 @@ export default function BuilderPage() {
     sections: defaultSections,
     designSettings: defaultDesignSettings,
   });
-  
+
   const { resumeData, sections, designSettings } = appState;
   const [isLoaded, setIsLoaded] = useState(false);
   const [showDesignSidebar, setShowDesignSidebar] = useState(false);
@@ -171,15 +171,33 @@ export default function BuilderPage() {
     }
   }, [showDesignSidebar, showStatus]);
 
-  const preparePdf = useCallback(async (): Promise<Blob | null> => {
+  const preparePdf = useCallback(async (): Promise<Blob> => {
     try {
-      const shared = document.querySelector('#t3-shared-canvas .canvas-container') as HTMLElement | null;
-      if (!shared) return null;
+      await document.fonts.ready;
+
+      const shared = document.querySelector(
+        '#t3-shared-canvas .canvas-container'
+      ) as HTMLElement | null;
+
+      if (!shared) {
+        throw new Error(
+          'Template 3 export canvas not found: #t3-shared-canvas .canvas-container'
+        );
+      }
+
       await waitForLayout(shared);
+
       const { pageCount, preparedHtml } = preparePagedResume(shared);
+
+      if (!preparedHtml || pageCount < 1) {
+        throw new Error('Template 3 pagination produced empty HTML.');
+      }
+
       const response = await fetch('/api/export', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           preparedHtml,
           pageCount,
@@ -187,11 +205,32 @@ export default function BuilderPage() {
           format: 'pdf',
         }),
       });
-      if (!response.ok) return null;
-      return await response.blob();
-    } catch (e) {
-      console.warn('preparePdf T3 failed', e);
-      return null;
+
+      if (!response.ok) {
+        const errorBody = await response.text();
+
+        throw new Error(
+          `PDF API failed (${response.status}): ${errorBody.slice(0, 500)}`
+        );
+      }
+
+      const blob = await response.blob();
+
+      if (!blob.size) {
+        throw new Error('PDF API returned an empty Blob.');
+      }
+
+      console.log('[Template 3] PDF generated successfully:', {
+        size: blob.size,
+        type: blob.type,
+        pages: pageCount,
+      });
+
+      return blob;
+
+    } catch (error) {
+      console.error('[Template 3] PDF preparation failed:', error);
+      throw error;
     }
   }, []);
 
@@ -274,7 +313,10 @@ export default function BuilderPage() {
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        // Revoke the URL after the browser has had time to process the download.
+        window.setTimeout(() => {
+          URL.revokeObjectURL(url);
+        }, 30000);
 
         if (!cancelled) showStatus('✓ Download complete!');
       } catch (err) {
@@ -433,11 +475,11 @@ export default function BuilderPage() {
       </div>
 
       <div className="flex flex-1 overflow-hidden relative min-h-0">
-        <DesignSidebar 
-          isOpen={showDesignSidebar} 
-          onClose={() => setShowDesignSidebar(false)} 
-          settings={designSettings} 
-          onChange={(patch) => setAppState(p => ({ ...p, designSettings: { ...p.designSettings, ...patch } }))} 
+        <DesignSidebar
+          isOpen={showDesignSidebar}
+          onClose={() => setShowDesignSidebar(false)}
+          settings={designSettings}
+          onChange={(patch) => setAppState(p => ({ ...p, designSettings: { ...p.designSettings, ...patch } }))}
         />
 
         {/* ── Left Custom Section Sidebar ── */}
@@ -451,7 +493,7 @@ export default function BuilderPage() {
         />
 
         {/* Scrollable canvas area — shifted right to use empty space */}
-        <main 
+        <main
           className="flex-1 overflow-y-auto py-8 px-6 sm:px-10 flex flex-col justify-start items-center"
           ref={containerRef as React.RefObject<HTMLDivElement>}
           {...panHandlers}
@@ -463,20 +505,20 @@ export default function BuilderPage() {
               style={{ width: A4_W, transform: `scale(${zoom})`, transformOrigin: 'top left', transition: isPanning ? 'none' : 'transform 0.2s' }}
               className={isExportingPdf ? 'pointer-events-none' : ''}
             >
-                <div className={`resume-canvas-wrapper w-full flex justify-center ${isExportingPdf ? 'exporting-pdf' : ''}`}>
-                  <ResumeCanvas
-                    data={resumeData}
-                    sectionOrder={sectionOrder}
-                    activeSection={activeSection}
-                    onSectionClick={handleSectionClick}
-                    onChange={handleChangeData}
-                    onSectionsChange={handleSectionsChange}
-                    isAtsMode={isAtsMode}
-                    designSettings={designSettings}
-                    isDragActive={isDragActive}
-                    onDropSection={handleDropSection}
-                  />
-                </div>
+              <div className={`resume-canvas-wrapper w-full flex justify-center ${isExportingPdf ? 'exporting-pdf' : ''}`}>
+                <ResumeCanvas
+                  data={resumeData}
+                  sectionOrder={sectionOrder}
+                  activeSection={activeSection}
+                  onSectionClick={handleSectionClick}
+                  onChange={handleChangeData}
+                  onSectionsChange={handleSectionsChange}
+                  isAtsMode={isAtsMode}
+                  designSettings={designSettings}
+                  isDragActive={isDragActive}
+                  onDropSection={handleDropSection}
+                />
+              </div>
             </div>
           </div>
           {/* Footer lives inside the scroll area — visible when scrolled to bottom */}
@@ -518,15 +560,15 @@ export default function BuilderPage() {
         isAtsMode={isAtsMode}
         designSettings={designSettings}
       />
-      
+
       <AuthModal
         isOpen={showAuth}
         onClose={() => setShowAuth(false)}
         onLogin={handleLogin}
       />
-      <PaymentModal 
-        isOpen={showPayment} 
-        onClose={() => setShowPayment(false)} 
+      <PaymentModal
+        isOpen={showPayment}
+        onClose={() => setShowPayment(false)}
         onSuccess={executeDownload}
         builderSlug="template-3"
         onPreparePdf={preparePdf}
@@ -535,9 +577,9 @@ export default function BuilderPage() {
       {showResetModal && (
         <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
       )}
-      
+
       {isExportingPdf && (
-        <div 
+        <div
           className="fixed inset-0 z-100 flex flex-col items-center justify-center overflow-y-auto"
           style={{ background: 'rgba(30,27,46,0.94)' }}
         >
@@ -567,9 +609,9 @@ export default function BuilderPage() {
           data={resumeData}
           sectionOrder={sectionOrder}
           activeSection={null}
-          onSectionClick={() => {}}
-          onChange={() => {}}
-          onSectionsChange={() => {}}
+          onSectionClick={() => { }}
+          onChange={() => { }}
+          onSectionsChange={() => { }}
           isAtsMode={isAtsMode}
           isPreviewMode={true}
           designSettings={designSettings}
