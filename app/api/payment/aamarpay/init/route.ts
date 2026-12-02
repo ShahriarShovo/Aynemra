@@ -46,7 +46,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json(data, { status: 201 });
+    return NextResponse.json(data, {
+      status: 201,
+      headers: { 'Cache-Control': 'no-store' },
+    });
   } catch (err: unknown) {
     console.error('[aamarPay init] Error:', err);
     return NextResponse.json(

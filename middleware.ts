@@ -9,6 +9,12 @@ const AUTH_ROUTES = ['/login', '/signup', '/forgot-password'];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Allow Playwright headless PDF export shell to render without auth cookies
+  if (pathname.startsWith('/builder/') && pathname.endsWith('/export')) {
+    return NextResponse.next();
+  }
+
   const sessionCookie = request.cookies.get('auth_session')?.value;
   const roleCookie = request.cookies.get('role_session')?.value;
   const isAuthenticated = !!sessionCookie;
