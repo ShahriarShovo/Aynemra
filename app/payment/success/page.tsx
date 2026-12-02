@@ -2,7 +2,12 @@
 import React, { useEffect, useState, useCallback, Suspense, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { uploadCvPdf } from '@/lib/paymentClient';
+import {
+  uploadCvPdf,
+  detectActiveBuilderSlug,
+  hasSavedDataForSlug,
+  formatBuilderSlugLabel,
+} from '@/lib/paymentClient';
 import { getPendingPdf, savePendingPdf } from '@/lib/pdfStorage';
 
 // Fallback renderers in case IndexedDB cache was unavailable
@@ -69,69 +74,6 @@ const LoadingSpinner = () => (
 type Stage = 'processing' | 'success' | 'ready_no_cached';
 type CloudStatus = 'idle' | 'uploading' | 'synced' | 'error';
 
-const VALID_SLUGS = new Set(['template-1', 'template-2', 'template-3']);
-
-function readCookie(name: string): string | null {
-  if (typeof document === 'undefined') return null;
-  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-  return match ? decodeURIComponent(match[1]) : null;
-}
-
-function detectTemplateSlug(
-  urlTemplate: string | null,
-  cachedSlug?: string | null
-): string | null {
-
-  const isValid = (slug: string | null | undefined) =>
-    Boolean(slug && VALID_SLUGS.has(slug));
-
-  // Priority 1: Explicit URL template
-  if (isValid(urlTemplate)) {
-    return urlTemplate;
-  }
-
-  if (typeof window !== 'undefined') {
-
-    // Priority 2: Current payment template in this tab
-    const sessionSlug = sessionStorage.getItem(
-      'pending_payment_template_slug'
-    );
-
-    if (isValid(sessionSlug)) {
-      return sessionSlug!;
-    }
-
-    // Priority 3: Active builder template
-    const lsSlug = localStorage.getItem('active_builder_slug');
-
-    if (isValid(lsSlug)) {
-      return lsSlug!;
-    }
-
-    // Priority 4: Cookie
-    const cookieSlug = readCookie('active_builder_slug');
-
-    if (isValid(cookieSlug)) {
-      return cookieSlug!;
-    }
-  }
-
-  // Priority 5: Cached PDF template
-  if (isValid(cachedSlug)) {
-    return cachedSlug!;
-  }
-
-  return null;
-}
-
-function hasSavedDataForSlug(slug: string): boolean {
-  if (typeof window === 'undefined') return false;
-  if (slug === 'template-1') return Boolean(localStorage.getItem('t1-resume-data'));
-  if (slug === 'template-2') return Boolean(localStorage.getItem('t2-resume-data'));
-  if (slug === 'template-3') return Boolean(localStorage.getItem('t3-resume-data'));
-  return false;
-}
-
 function triggerBrowserDownload(blobUrl: string, filename: string) {
   const a = document.createElement('a');
   a.href = blobUrl;
@@ -144,23 +86,18 @@ function triggerBrowserDownload(blobUrl: string, filename: string) {
   }, 1500);
 }
 
-function formatSlugLabel(slug: string | null): string {
-  if (slug === 'template-1') return 'Template 1';
-  if (slug === 'template-2') return 'Template 2';
-  if (slug === 'template-3') return 'Template 3';
-  return 'Resume Builder';
-}
-
 function PaymentSuccessContent() {
   const searchParams = useSearchParams();
 
   const cv_document_id = searchParams.get('cv_document_id') ?? '';
   const transaction_id = searchParams.get('transaction_id') ?? '';
   const urlTemplate = searchParams.get('template');
+  const statusParam = searchParams.get('status') ?? '';
+  const isFreeExport = statusParam === 'free';
 
-  const [stage, setStage] = useState<Stage>('success');
+  const [stage, setStage] = useState<Stage>('processing');
   const [cloudStatus, setCloudStatus] = useState<CloudStatus>('idle');
-  const [statusText, setStatusText] = useState('Verifying payment and preparing your PDF…');
+  const [statusText, setStatusText] = useState('Preparing your PDF download…');
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [templateSlug, setTemplateSlug] = useState<string | null>(null);
 
@@ -172,59 +109,96 @@ function PaymentSuccessContent() {
 
   const hasProcessed = useRef(false);
   const hasRunFallback = useRef(false);
+  const createdBlobUrlRef = useRef<string | null>(null);
+
+  // Clean up object URL on unmount
+  useEffect(() => {
+    return () => {
+      if (createdBlobUrlRef.current) {
+        URL.revokeObjectURL(createdBlobUrlRef.current);
+      }
+    };
+  }, []);
 
   const finalizeWithBlob = useCallback(async (blob: Blob, resolvedSlug: string) => {
     const filename = `Aynemra_Resume_${resolvedSlug.replace('-', '_').toUpperCase()}.pdf`;
+    if (createdBlobUrlRef.current) {
+      URL.revokeObjectURL(createdBlobUrlRef.current);
+    }
     const blobUrl = URL.createObjectURL(blob);
+    createdBlobUrlRef.current = blobUrl;
+
     setDownloadUrl(blobUrl);
     setTemplateSlug(resolvedSlug);
     setStage('success');
-    setStatusText('All done! Your resume download has started.');
+    setStatusText('Your resume PDF download has started automatically.');
 
-    // Automatically download the PDF as soon as it is ready.
-    // The existing hasProcessed ref prevents duplicate workflow execution.
-    triggerBrowserDownload(blobUrl, filename);
+    // Auto-download once per payment/free-export transaction (reloading won't spam downloads,
+    // while clicking the Download button works anytime)
+    const dlKey = transaction_id
+      ? `auto_dl_${transaction_id}`
+      : `auto_dl_${cv_document_id || resolvedSlug}`;
+    const alreadyAutoDownloaded =
+      typeof window !== 'undefined' && sessionStorage.getItem(dlKey) === '1';
 
-    // Upload to backend Cloudinary in parallel without blocking the user's download
-    if (cv_document_id) {
+    if (!alreadyAutoDownloaded) {
+      triggerBrowserDownload(blobUrl, filename);
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem(dlKey, '1');
+      }
+    }
+
+    // Upload to backend Cloudinary in parallel for paid CV documents
+    const docIdNum = Number(cv_document_id);
+    if (!isFreeExport && cv_document_id && Number.isFinite(docIdNum) && docIdNum > 0) {
+      const uploadKey = `uploaded_cv_${docIdNum}`;
+      if (typeof window !== 'undefined' && sessionStorage.getItem(uploadKey) === '1') {
+        setCloudStatus('synced');
+        return;
+      }
+
       setCloudStatus('uploading');
       try {
         const file = new File([blob], `${resolvedSlug}_Resume.pdf`, { type: 'application/pdf' });
-        await uploadCvPdf(Number(cv_document_id), file);
+        await uploadCvPdf(docIdNum, file);
         setCloudStatus('synced');
+        if (typeof window !== 'undefined') {
+          sessionStorage.setItem(uploadKey, '1');
+        }
       } catch (err) {
         console.warn('[AutoUpload] Backend upload warning:', err);
         setCloudStatus('error');
       }
     }
-  }, [cv_document_id, transaction_id]);
+  }, [cv_document_id, transaction_id, isFreeExport]);
 
-  // Primary workflow: retrieve cached PDF from IndexedDB, or mount fallback offscreen generator
+  // Primary workflow: use cached PDF from IndexedDB first, otherwise mount offscreen fallback generator
   useEffect(() => {
     if (hasProcessed.current) return;
     hasProcessed.current = true;
 
     const runAutoWorkflow = async () => {
       try {
-        setStatusText('Payment verified. Preparing your PDF...');
+        setStatusText('Retrieving your formatted resume…');
 
-        // Detect template immediately
-        const earlySlug = detectTemplateSlug(urlTemplate);
-
-        if (earlySlug) {
-          setTemplateSlug(earlySlug);
-        }
-
-        // Retrieve the prepared PDF from IndexedDB
         const cached = await getPendingPdf();
-
-        const detectedSlug = detectTemplateSlug(
-          urlTemplate,
-          cached?.templateSlug
-        );
+        const detectedSlug = detectActiveBuilderSlug(urlTemplate, cached?.templateSlug);
 
         if (detectedSlug) {
           setTemplateSlug(detectedSlug);
+        }
+
+        // Fast-path: use the exact PDF prepared right before checkout/free export
+        const matchesCachedTemplate =
+          Boolean(cached?.blob) &&
+          (!detectedSlug || !cached?.templateSlug || cached.templateSlug === detectedSlug);
+
+        if (cached?.blob && matchesCachedTemplate) {
+          await finalizeWithBlob(
+            cached.blob,
+            detectedSlug || cached.templateSlug || 'template-1'
+          );
+          return;
         }
 
         // Fallback: if IndexedDB cache is missing but saved localStorage data exists, render & generate here
@@ -261,14 +235,10 @@ function PaymentSuccessContent() {
           }
         }
 
-        setStatusText(
-          'Payment confirmed, but PDF could not be prepared. Please return to your template and try again.'
-        );
+        setStage('ready_no_cached');
       } catch (err) {
         console.error('[PaymentSuccess] Error in workflow:', err);
-        setStatusText(
-          'Payment confirmed, but PDF could not be prepared. Please return to your template and try again.'
-        );
+        setStage('ready_no_cached');
       }
     };
 
@@ -284,7 +254,7 @@ function PaymentSuccessContent() {
       try {
         await document.fonts.ready;
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        await new Promise((r) => setTimeout(r, 350));
+        await new Promise((r) => setTimeout(r, 300));
 
         let blob: Blob | null = null;
 
@@ -308,19 +278,15 @@ function PaymentSuccessContent() {
           }
         }
 
-        if (blob) {
+        if (blob && blob.size > 0) {
           await savePendingPdf(blob, fallbackSlug);
           await finalizeWithBlob(blob, fallbackSlug);
         } else {
-          setStatusText(
-            'Payment confirmed, but PDF could not be prepared. Please return to your template and try again.'
-          );
+          setStage('ready_no_cached');
         }
       } catch (err) {
         console.error('[PaymentSuccess] Fallback PDF generation failed:', err);
-        setStatusText(
-          'Payment confirmed, but PDF could not be prepared. Please return to your template and try again.'
-        );
+        setStage('ready_no_cached');
       }
     };
 
@@ -349,13 +315,13 @@ function PaymentSuccessContent() {
             </div>
             <div className="space-y-1.5">
               <h2 className="text-xl font-bold text-gray-900 font-heading">
-                Finalizing Your Purchase
+                {isFreeExport ? 'Preparing Your Free PDF' : 'Finalizing Your Purchase'}
               </h2>
               <p className="text-sm text-gray-500 max-w-[340px]">
                 {statusText}
               </p>
             </div>
-            {transaction_id && (
+            {transaction_id && !isFreeExport && (
               <span className="text-xs text-gray-400 font-mono bg-gray-50 border border-gray-100 px-3 py-1 rounded-full">
                 Txn: {transaction_id}
               </span>
@@ -371,12 +337,12 @@ function PaymentSuccessContent() {
                 <CheckCircleIcon />
               </div>
               <h1 className="text-2xl font-black text-gray-900 font-heading tracking-tight mt-1">
-                Payment Successful!
+                {isFreeExport ? 'Your Resume PDF is Ready!' : 'Payment Successful!'}
               </h1>
               <p className="text-sm text-gray-500 leading-relaxed max-w-[380px]">
-                {downloadUrl
-                  ? 'Your payment is verified. Your PDF download has started automatically.'
-                  : statusText}
+                {isFreeExport
+                  ? 'Your watermark-free resume PDF download has started automatically.'
+                  : 'Your payment is verified. Your PDF download has started automatically.'}
               </p>
             </div>
 
@@ -384,10 +350,18 @@ function PaymentSuccessContent() {
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-gray-500 uppercase tracking-wider">Status</span>
                 <span className="font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full">
-                  Verified & Paid
+                  {isFreeExport ? 'Free Export • Unlocked' : 'Verified & Paid'}
                 </span>
               </div>
-              {transaction_id && (
+              {templateSlug && (
+                <div className="flex items-center justify-between text-xs border-t border-emerald-100/60 pt-2">
+                  <span className="font-semibold text-gray-500 uppercase tracking-wider">Template</span>
+                  <span className="font-semibold text-gray-700">
+                    {formatBuilderSlugLabel(templateSlug)}
+                  </span>
+                </div>
+              )}
+              {transaction_id && !isFreeExport && (
                 <div className="flex items-center justify-between text-xs border-t border-emerald-100/60 pt-2">
                   <span className="font-semibold text-gray-500 uppercase tracking-wider">Transaction ID</span>
                   <span className="font-mono text-gray-700 truncate max-w-[200px]" title={transaction_id}>
@@ -413,20 +387,13 @@ function PaymentSuccessContent() {
               <button
                 onClick={handleManualDownload}
                 disabled={!downloadUrl}
-                className={`w-full flex items-center justify-center gap-2.5 bg-brand-green hover:bg-brand-green-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed`}
+                className="w-full flex items-center justify-center gap-2.5 bg-brand-green hover:bg-brand-green-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <DownloadIcon />
-
-                <span>
-                  {downloadUrl
-                    ? 'Download Resume (PDF)'
-                    : 'Preparing PDF...'}
-                </span>
+                <span>Download Resume (PDF)</span>
               </button>
               <p className="text-[11px] text-gray-400 text-center -mt-1">
-                {downloadUrl
-                  ? "If your download didn't start automatically, click the button above."
-                  : 'Your PDF will be ready shortly. Please keep this page open.'}
+                If your download didn&apos;t start automatically, click the button above.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-2.5">
@@ -436,7 +403,7 @@ function PaymentSuccessContent() {
                     className="flex-1 flex items-center justify-center gap-2 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl py-2.5 text-xs transition-colors"
                   >
                     <EditIcon />
-                    <span>Back to {formatSlugLabel(templateSlug)}</span>
+                    <span>Back to {formatBuilderSlugLabel(templateSlug)}</span>
                   </Link>
                 )}
                 <Link
@@ -459,14 +426,14 @@ function PaymentSuccessContent() {
                 <CheckCircleIcon />
               </div>
               <h1 className="text-2xl font-black text-gray-900 font-heading tracking-tight">
-                Payment Confirmed!
+                {isFreeExport ? 'Export Confirmed!' : 'Payment Confirmed!'}
               </h1>
               <p className="text-sm text-gray-500 leading-relaxed max-w-[360px]">
                 {templateSlug
                   ? 'Your transaction was verified. Open your modified resume below to automatically download your PDF.'
                   : 'Your transaction was verified. Visit the template gallery or return to your builder tab to download your resume.'}
               </p>
-              {transaction_id && (
+              {transaction_id && !isFreeExport && (
                 <p className="text-xs text-gray-400 font-mono bg-gray-50 border border-gray-100 px-3 py-1 rounded-full">
                   Txn: {transaction_id}
                 </p>
@@ -480,7 +447,7 @@ function PaymentSuccessContent() {
                   className="w-full flex items-center justify-center gap-2.5 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg"
                 >
                   <DownloadIcon />
-                  <span>Download from {formatSlugLabel(templateSlug)}</span>
+                  <span>Download from {formatBuilderSlugLabel(templateSlug)}</span>
                 </Link>
               ) : (
                 <Link

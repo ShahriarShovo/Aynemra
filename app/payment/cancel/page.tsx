@@ -1,6 +1,8 @@
 'use client';
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { detectActiveBuilderSlug, formatBuilderSlugLabel } from '@/lib/paymentClient';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const InfoCircleIcon = () => (
@@ -8,15 +10,14 @@ const InfoCircleIcon = () => (
     <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
   </svg>
 );
-const HomeIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" />
-  </svg>
-);
-
 const EditIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+  </svg>
+);
+const TemplatesIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
   </svg>
 );
 
@@ -25,13 +26,11 @@ function PaymentCancelContent() {
   const router = useRouter();
 
   const transaction_id = searchParams.get('transaction_id') ?? '';
+  const [templateSlug, setTemplateSlug] = useState<string | null>(null);
 
-  const handleBackToEditor = () => {
-    const activeSlug = typeof window !== 'undefined'
-      ? (localStorage.getItem('active_builder_slug') || 'template-1')
-      : 'template-1';
-    router.push(`/builder/${activeSlug}`);
-  };
+  useEffect(() => {
+    setTemplateSlug(detectActiveBuilderSlug(searchParams.get('template')));
+  }, [searchParams]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-gray-50 flex items-center justify-center p-4">
@@ -64,19 +63,29 @@ function PaymentCancelContent() {
 
         {/* Actions */}
         <div className="w-full flex flex-col sm:flex-row gap-2.5">
+          {templateSlug ? (
+            <Link
+              href={`/builder/${templateSlug}`}
+              className="flex-1 flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
+            >
+              <EditIcon />
+              Back to {formatBuilderSlugLabel(templateSlug)}
+            </Link>
+          ) : (
+            <button
+              onClick={() => router.push('/dashboard/templates')}
+              className="flex-1 flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
+            >
+              <TemplatesIcon />
+              Browse Templates
+            </button>
+          )}
           <button
-            onClick={handleBackToEditor}
-            className="flex-1 flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
-          >
-            <EditIcon />
-            Back to Editor
-          </button>
-          <button
-            onClick={() => router.push('/')}
+            onClick={() => router.push('/dashboard/templates')}
             className="flex-1 flex items-center justify-center gap-2 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl py-2.5 text-sm transition-colors"
           >
-            <HomeIcon />
-            Go to Home
+            <TemplatesIcon />
+            Template Gallery
           </button>
         </div>
 
@@ -95,4 +104,3 @@ export default function PaymentCancelPage() {
     </Suspense>
   );
 }
-

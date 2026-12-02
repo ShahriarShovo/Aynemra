@@ -1,6 +1,8 @@
 'use client';
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { detectActiveBuilderSlug, formatBuilderSlugLabel } from '@/lib/paymentClient';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const XCircleIcon = () => (
@@ -25,13 +27,11 @@ function PaymentFailContent() {
 
   const transaction_id = searchParams.get('transaction_id') ?? '';
   const error = searchParams.get('error') ?? 'Your payment could not be processed.';
+  const [templateSlug, setTemplateSlug] = useState<string | null>(null);
 
-  const handleTryAgain = () => {
-    const activeSlug = typeof window !== 'undefined'
-      ? (localStorage.getItem('active_builder_slug') || 'template-1')
-      : 'template-1';
-    router.push(`/builder/${activeSlug}`);
-  };
+  useEffect(() => {
+    setTemplateSlug(detectActiveBuilderSlug(searchParams.get('template')));
+  }, [searchParams]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-gray-50 flex items-center justify-center p-4">
@@ -58,19 +58,29 @@ function PaymentFailContent() {
         {/* Help text */}
         <div className="w-full bg-amber-50/60 border border-amber-100 rounded-xl p-4 text-center">
           <p className="text-xs text-amber-800 font-medium leading-relaxed">
-            Your account has not been charged. Please check your payment details and try again, or contact your bank if the issue persists.
+            Your account has not been charged. Your resume edits are still saved — return to your builder to try again.
           </p>
         </div>
 
         {/* Actions */}
         <div className="w-full flex flex-col sm:flex-row gap-2.5">
-          <button
-            onClick={handleTryAgain}
-            className="flex-1 flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
-          >
-            <RefreshIcon />
-            Try Again
-          </button>
+          {templateSlug ? (
+            <Link
+              href={`/builder/${templateSlug}`}
+              className="flex-1 flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
+            >
+              <RefreshIcon />
+              Back to {formatBuilderSlugLabel(templateSlug)}
+            </Link>
+          ) : (
+            <button
+              onClick={() => router.push('/dashboard/templates')}
+              className="flex-1 flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
+            >
+              <RefreshIcon />
+              Try Again
+            </button>
+          )}
           <button
             onClick={() => router.push('/dashboard/templates')}
             className="flex-1 flex items-center justify-center gap-2 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl py-2.5 text-sm transition-colors"
@@ -95,4 +105,3 @@ export default function PaymentFailPage() {
     </Suspense>
   );
 }
-

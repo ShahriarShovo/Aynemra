@@ -17,7 +17,6 @@ async function getBrowser() {
     const chromium = (await import('@sparticuz/chromium-min')).default;
     const { chromium: playwrightCore } = await import('playwright-core');
 
-    // Allow overriding the executable path via environment variable (optional)
     const executablePath =
       process.env.CHROMIUM_EXECUTABLE_PATH ||
       (await chromium.executablePath('https://github.com/Sparticuz/chromium/releases/download/v147.0.0/chromium-v147.0.0-pack.x64.tar'));
@@ -28,7 +27,6 @@ async function getBrowser() {
       headless: true,
     });
   } else {
-    // Local dev — use the full playwright package (has bundled Chromium)
     const { chromium } = await import('playwright');
     return chromium.launch({
       headless: true,
@@ -56,53 +54,54 @@ export async function POST(req: NextRequest) {
       deviceScaleFactor: 2,
     });
 
-    // Inject the ALREADY PAGINATED HTML — export page does not re-paginate.
-    await page.addInitScript((data: any) => {
-      (window as any).__EXPORT_DATA__ = data;
-    }, { preparedHtml, pageCount, showBranding });
-
-
-    page.on('console', (msg) => {
-      console.log('[Export Browser]', msg.type(), msg.text());
+    // Block third-party auth/tracking scripts that delay export rendering
+    await page.route('**/*', (route) => {
+      const url = route.request().url();
+      if (url.includes('accounts.google.com')) {
+        return route.abort();
+      }
+      return route.continue();
     });
+
+    // Inject the ALREADY PAGINATED HTML — export page does not re-paginate.
+    await page.addInitScript((data: { preparedHtml: string; pageCount: number; showBranding: boolean }) => {
+      (window as unknown as Record<string, unknown>).__EXPORT_DATA__ = data;
+    }, { preparedHtml, pageCount, showBranding });
 
     page.on('pageerror', (error) => {
       console.error('[Export Browser Error]', error);
     });
 
     const response = await page.goto(exportUrl, {
-      waitUntil: 'networkidle',
-      timeout: 30000,
+      waitUntil: 'domcontentloaded',
+      timeout: 20000,
     });
 
-    console.log('[Export Page] Status:', response?.status());
-    console.log('[Export Page] URL:', page.url());
+    const finalUrl = page.url();
+    if (!finalUrl.includes('/builder/template-3/export')) {
+      throw new Error(`Unexpected redirect during PDF export (${response?.status()} -> ${finalUrl})`);
+    }
 
     await page.waitForSelector('#export-ready', {
       state: 'attached',
-      timeout: 30000,
+      timeout: 15000,
     }).catch(async (error) => {
       const diagnostics = await page.evaluate(() => ({
-        exportData: (window as any).__EXPORT_DATA__
-          ? {
-            hasHtml: !!(window as any).__EXPORT_DATA__.preparedHtml,
-            htmlLength:
-              (window as any).__EXPORT_DATA__.preparedHtml?.length ?? 0,
-            pageCount: (window as any).__EXPORT_DATA__.pageCount,
-          }
-          : null,
+        url: window.location.href,
+        hasExportData: !!(window as unknown as Record<string, unknown>).__EXPORT_DATA__,
         pageTitle: document.title,
-        bodyText: document.body.innerText.slice(0, 1000),
-        readyElement: !!document.querySelector('#export-ready'),
+        bodyText: document.body.innerText.slice(0, 500),
       }));
-
       console.error('[Export Page Diagnostics]', diagnostics);
       throw error;
     });
 
-    // Extra settle frames so print layout is committed.
-    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-    await new Promise(r => setTimeout(r, 200));
+    // Wait for fonts & extra settle frames so print layout matches preview exactly
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+    });
+    await new Promise((r) => setTimeout(r, 120));
 
     if (format === 'png') {
       const buffer = await page.screenshot({ fullPage: true });
@@ -111,6 +110,7 @@ export async function POST(req: NextRequest) {
         headers: {
           'Content-Type': 'image/png',
           'Content-Disposition': 'attachment; filename="resume.png"',
+          'Cache-Control': 'no-store',
         },
       });
     }
@@ -128,11 +128,13 @@ export async function POST(req: NextRequest) {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': 'attachment; filename="resume.pdf"',
+        'Cache-Control': 'no-store',
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown export error';
     console.error('[Export API Error]', error);
-    return NextResponse.json({ error: 'Failed to generate export', details: error.message }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to generate export', details: message }, { status: 500 });
   } finally {
     if (browser) await browser.close();
   }

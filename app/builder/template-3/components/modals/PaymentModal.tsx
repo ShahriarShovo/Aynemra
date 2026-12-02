@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { formatApiError, fetchClient } from '@/lib/apiClient';
+import { useRouter } from 'next/navigation';
+import { formatApiError, fetchClient, refreshAccessToken } from '@/lib/apiClient';
 import { savePendingPdf } from '@/lib/pdfStorage';
+import { persistActiveBuilderSlug } from '@/lib/paymentClient';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const LockIcon = () => (
@@ -71,7 +73,7 @@ interface ApiTemplateHomeItem {
 interface PaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess?: () => void;
   /** The builder slug of the current template, e.g. "template-1", "template-2", "template-3" */
   builderSlug?: string;
   /** Optional function to generate and return the resume PDF Blob before redirecting to payment */
@@ -81,40 +83,16 @@ interface PaymentModalProps {
 const PROCESSING_STEPS = [
   'Preparing Your CV document',
   'Generating HD PDF',
-  'Connecting to Payment Gateway',
+  'Confirming Export',
 ] as const;
-
-function persistActiveBuilderSlug(slug: string) {
-  if (typeof window === 'undefined') return;
-
-  // Current tab's payment template (most important)
-  sessionStorage.setItem('pending_payment_template_slug', slug);
-
-  // Persistent fallback
-  localStorage.setItem('active_builder_slug', slug);
-  localStorage.setItem('active_builder_updated_at', String(Date.now()));
-
-  const maxAge = 60 * 60 * 24;
-
-  document.cookie =
-    `active_builder_slug=${encodeURIComponent(slug)}; path=/; max-age=${maxAge}; SameSite=Lax`;
-
-  if (
-    window.location.hostname === 'aynemra.site' ||
-    window.location.hostname.endsWith('.aynemra.site')
-  ) {
-    document.cookie =
-      `active_builder_slug=${encodeURIComponent(slug)}; domain=.aynemra.site; path=/; max-age=${maxAge}; SameSite=Lax`;
-  }
-}
 
 export default function PaymentModal({
   isOpen,
   onClose,
-  onSuccess,
   builderSlug,
   onPreparePdf,
 }: PaymentModalProps) {
+  const router = useRouter();
   const [isProcessing, setIsProcessing] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -128,6 +106,18 @@ export default function PaymentModal({
   const handleSafeClose = useCallback(() => {
     if (!isProcessing) onClose();
   }, [isProcessing, onClose]);
+
+  // Reset spinner if user presses browser Back from aamarPay (bfcache restore)
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        setIsProcessing(false);
+        setStatusMessage(null);
+      }
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
 
   // Close on Escape key when not actively redirecting
   useEffect(() => {
@@ -187,12 +177,13 @@ export default function PaymentModal({
 
   if (!isOpen) return null;
 
-  const handlePay = async () => {
-    if (isFreeTemplate) {
-      onSuccess();
-      return;
-    }
+  const navigateToFreeSuccess = (slug: string) => {
+    const freeTxn = `FREE-${Date.now()}`;
+    onClose();
+    router.push(`/payment/success?template=${encodeURIComponent(slug)}&status=free&transaction_id=${encodeURIComponent(freeTxn)}`);
+  };
 
+  const handlePay = async () => {
     setIsProcessing(true);
     setStepIndex(0);
     setStatusMessage('Preparing your CV document…');
@@ -201,7 +192,7 @@ export default function PaymentModal({
     const activeSlug = builderSlug || 'template-3';
     persistActiveBuilderSlug(activeSlug);
 
-    // Step 1: Generate and save PDF BEFORE payment
+    // Step 1: Generate and persist the exact template PDF BEFORE checkout or free redirect
     try {
       if (!onPreparePdf) {
         throw new Error('PDF generator is not available.');
@@ -216,37 +207,38 @@ export default function PaymentModal({
         throw new Error('PDF generation returned an empty file.');
       }
 
-      // Save the correct template PDF in IndexedDB
       await savePendingPdf(pdfBlob, activeSlug);
-
-      console.log('[PaymentModal] PDF successfully prepared:', {
-        template: activeSlug,
-        size: pdfBlob.size,
-      });
-
     } catch (err) {
       console.error('[PaymentModal] PDF preparation failed:', err);
-
+      const detail = err instanceof Error ? err.message : '';
       setErrorMessage(
-        'PDF making failed. Please try again!!!'
+        detail ? `PDF generation failed: ${detail}` : 'Failed to generate PDF. Please try again.'
       );
-
       setIsProcessing(false);
       setStatusMessage(null);
-
-      // Do NOT initiate payment without a prepared PDF
       return;
     }
 
+    // Step 2a: Free template — proceed directly to success page (auto-download + confirmation)
+    if (isFreeTemplate) {
+      setStepIndex(2);
+      setStatusMessage('Finalizing your free export…');
+      navigateToFreeSuccess(activeSlug);
+      return;
+    }
+
+    // Step 2b: Paid template — initiate aamarPay checkout
     setStepIndex(2);
     setStatusMessage('Connecting to Payment Gateway…');
 
     try {
-      const accessToken = typeof window !== 'undefined'
+      let accessToken = typeof window !== 'undefined'
         ? (localStorage.getItem('access_token') ?? '')
         : '';
 
       let targetId = resolvedTemplateId;
+      let isServerFree = false;
+
       if (!targetId) {
         const details = await fetchClient<ApiTemplateHomeItem[]>('product/home/cv-templates/', {}, false, false);
         const sorted = [...details].sort((a, b) => a.id - b.id);
@@ -255,28 +247,44 @@ export default function PaymentModal({
         else if (builderSlug === 'template-3') slotIndex = 2;
         const item = sorted[slotIndex] || sorted[0];
         targetId = item?.template;
+        isServerFree = Boolean(item?.is_free) || parseFloat(item?.final_price || item?.price || '0') <= 0;
+      }
+
+      if (isServerFree) {
+        navigateToFreeSuccess(activeSlug);
+        return;
       }
 
       if (!targetId) {
         throw new Error('Template pricing information not found in database.');
       }
 
-      const res = await fetch('/api/payment/aamarpay/init', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-        },
-        body: JSON.stringify({ template_id: targetId }),
-      });
+      const callInit = (token: string) =>
+        fetch('/api/payment/aamarpay/init', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ template_id: targetId }),
+        });
+
+      let res = await callInit(accessToken);
+
+      // Refresh expired JWT token once on 401 and retry
+      if (res.status === 401) {
+        const refreshed = await refreshAccessToken();
+        if (refreshed) {
+          accessToken = refreshed;
+          res = await callInit(accessToken);
+        }
+      }
 
       const data = await res.json();
 
       const errStr = Array.isArray(data?.error) ? data.error.join(' ') : String(data?.error || '');
       if (errStr.toLowerCase().includes('free template') || errStr.toLowerCase().includes('payment is not required')) {
-        setIsProcessing(false);
-        setStatusMessage(null);
-        onSuccess();
+        navigateToFreeSuccess(activeSlug);
         return;
       }
 
@@ -293,12 +301,10 @@ export default function PaymentModal({
 
       if (payment_url) {
         setStatusMessage('Redirecting to Payment Secure Checkout…');
-        await new Promise((r) => setTimeout(r, 600));
+        await new Promise((r) => setTimeout(r, 400));
         window.location.href = payment_url;
       } else {
-        setIsProcessing(false);
-        setStatusMessage(null);
-        onSuccess();
+        navigateToFreeSuccess(activeSlug);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? formatApiError(err.message) : 'An unexpected error occurred.';

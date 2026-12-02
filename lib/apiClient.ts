@@ -307,3 +307,10 @@ export function getUserFullName(): string | null {
   if (typeof window === 'undefined') return null;
   return localStorage.getItem('user_full_name');
 }
+
+/**
+ * Attempts to refresh the JWT access token using the stored refresh token.
+ */
+export async function refreshAccessToken(): Promise<string | null> {
+  return silentRefresh();
+}
