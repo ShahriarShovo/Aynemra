@@ -21,18 +21,41 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function savePendingPdf(blob: Blob, templateSlug: string): Promise<void> {
-  try {
-    const db = await openDb();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put({ blob, templateSlug, timestamp: Date.now() }, 'active_pdf');
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  } catch (e) {
-    console.warn('[pdfStorage] Failed to save pending PDF:', e);
-  }
+export async function savePendingPdf(
+  blob: Blob,
+  templateSlug: string
+): Promise<void> {
+  const db = await openDb();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+
+    tx.objectStore(STORE_NAME).put(
+      {
+        blob,
+        templateSlug,
+        timestamp: Date.now(),
+      },
+      'active_pdf'
+    );
+
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+
+    tx.onerror = () => {
+      const error = tx.error || new Error('PDF storage failed');
+      db.close();
+      reject(error);
+    };
+
+    tx.onabort = () => {
+      const error = tx.error || new Error('PDF storage transaction aborted');
+      db.close();
+      reject(error);
+    };
+  });
 }
 
 export async function getPendingPdf(): Promise<{ blob: Blob; templateSlug: string } | null> {

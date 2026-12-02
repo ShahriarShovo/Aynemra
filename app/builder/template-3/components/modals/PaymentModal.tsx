@@ -86,12 +86,25 @@ const PROCESSING_STEPS = [
 
 function persistActiveBuilderSlug(slug: string) {
   if (typeof window === 'undefined') return;
+
+  // Current tab's payment template (most important)
+  sessionStorage.setItem('pending_payment_template_slug', slug);
+
+  // Persistent fallback
   localStorage.setItem('active_builder_slug', slug);
   localStorage.setItem('active_builder_updated_at', String(Date.now()));
+
   const maxAge = 60 * 60 * 24;
-  document.cookie = `active_builder_slug=${encodeURIComponent(slug)}; path=/; max-age=${maxAge}; SameSite=Lax`;
-  if (window.location.hostname === 'aynemra.site' || window.location.hostname.endsWith('.aynemra.site')) {
-    document.cookie = `active_builder_slug=${encodeURIComponent(slug)}; domain=.aynemra.site; path=/; max-age=${maxAge}; SameSite=Lax`;
+
+  document.cookie =
+    `active_builder_slug=${encodeURIComponent(slug)}; path=/; max-age=${maxAge}; SameSite=Lax`;
+
+  if (
+    window.location.hostname === 'aynemra.site' ||
+    window.location.hostname.endsWith('.aynemra.site')
+  ) {
+    document.cookie =
+      `active_builder_slug=${encodeURIComponent(slug)}; domain=.aynemra.site; path=/; max-age=${maxAge}; SameSite=Lax`;
   }
 }
 
@@ -188,17 +201,41 @@ export default function PaymentModal({
     const activeSlug = builderSlug || 'template-3';
     persistActiveBuilderSlug(activeSlug);
 
-    if (onPreparePdf) {
-      try {
-        setStepIndex(1);
-        setStatusMessage('Generating high-resolution PDF…');
-        const pdfBlob = await onPreparePdf();
-        if (pdfBlob) {
-          await savePendingPdf(pdfBlob, activeSlug);
-        }
-      } catch (err) {
-        console.warn('[PaymentModal] Pre-generating PDF failed:', err);
+    // Step 1: Generate and save PDF BEFORE payment
+    try {
+      if (!onPreparePdf) {
+        throw new Error('PDF generator is not available.');
       }
+
+      setStepIndex(1);
+      setStatusMessage('Generating high-resolution PDF…');
+
+      const pdfBlob = await onPreparePdf();
+
+      if (!pdfBlob || pdfBlob.size === 0) {
+        throw new Error('PDF generation returned an empty file.');
+      }
+
+      // Save the correct template PDF in IndexedDB
+      await savePendingPdf(pdfBlob, activeSlug);
+
+      console.log('[PaymentModal] PDF successfully prepared:', {
+        template: activeSlug,
+        size: pdfBlob.size,
+      });
+
+    } catch (err) {
+      console.error('[PaymentModal] PDF preparation failed:', err);
+
+      setErrorMessage(
+        'PDF making failed. Please try again!!!'
+      );
+
+      setIsProcessing(false);
+      setStatusMessage(null);
+
+      // Do NOT initiate payment without a prepared PDF
+      return;
     }
 
     setStepIndex(2);
@@ -319,23 +356,21 @@ export default function PaymentModal({
                 return (
                   <div
                     key={label}
-                    className={`flex items-center justify-between rounded-xl px-3.5 py-2 text-xs transition-colors ${
-                      active
-                        ? 'bg-brand-purple/5 text-brand-purple font-semibold ring-1 ring-brand-purple/20'
-                        : done
-                          ? 'bg-emerald-50/70 text-emerald-700 font-medium'
-                          : 'bg-slate-50 text-slate-400'
-                    }`}
+                    className={`flex items-center justify-between rounded-xl px-3.5 py-2 text-xs transition-colors ${active
+                      ? 'bg-brand-purple/5 text-brand-purple font-semibold ring-1 ring-brand-purple/20'
+                      : done
+                        ? 'bg-emerald-50/70 text-emerald-700 font-medium'
+                        : 'bg-slate-50 text-slate-400'
+                      }`}
                   >
                     <span className="flex items-center gap-2.5">
                       <span
-                        className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                          done
-                            ? 'bg-emerald-500 text-white'
-                            : active
-                              ? 'bg-brand-purple text-white'
-                              : 'bg-slate-200 text-slate-500'
-                        }`}
+                        className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${done
+                          ? 'bg-emerald-500 text-white'
+                          : active
+                            ? 'bg-brand-purple text-white'
+                            : 'bg-slate-200 text-slate-500'
+                          }`}
                       >
                         {done ? <CheckIcon /> : idx + 1}
                       </span>
