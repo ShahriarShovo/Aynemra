@@ -6,10 +6,21 @@ import {
   DollarSign, TrendingUp, CreditCard, LayoutTemplate,
   RotateCcw, Edit3, ExternalLink, Sparkles, Search,
   Eye, FileText, Tags, Percent, RefreshCw, Trash2,
-  Plus, Check, ShieldCheck,
+  Plus, Check, ShieldCheck, Users, Calendar,
+  Clock, ChevronLeft, ChevronRight, BarChart3,
   AlertTriangle, ListFilter, PenLine, X
 } from "lucide-react";
 import { fetchClient } from "@/lib/apiClient";
+import {
+  ApiDashboardSummary,
+  ApiRevenueSummary,
+  ApiAdminUser,
+  PaginatedAdminUsers,
+  fetchAdminDashboardSummary,
+  fetchAdminRevenueSummary,
+  fetchAdminUsers,
+  formatAdminCurrency,
+} from "@/lib/adminApi";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
 import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 
@@ -126,6 +137,19 @@ export default function AdminUnifiedDashboardPage() {
 
   const [apiNames, setApiNames] = useState<ApiTemplateName[]>([]);
   const [apiDetails, setApiDetails] = useState<ApiTemplateDetail[]>([]);
+  const [dashboardSummary, setDashboardSummary] = useState<ApiDashboardSummary | null>(null);
+  const [revenueSummary, setRevenueSummary] = useState<ApiRevenueSummary | null>(null);
+  const [usersData, setUsersData] = useState<PaginatedAdminUsers>({
+    count: 0,
+    next: null,
+    previous: null,
+    results: [],
+  });
+  const [usersPage, setUsersPage] = useState(1);
+  const [usersPageSize, setUsersPageSize] = useState(10);
+  const [usersSearch, setUsersSearch] = useState("");
+  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
+  const [usersError, setUsersError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -181,27 +205,54 @@ export default function AdminUnifiedDashboardPage() {
   const [isAddingName, setIsAddingName] = useState(false);
   const [isUpdatingName, setIsUpdatingName] = useState(false);
 
+  // ── Load Paginated Users ──
+  const loadUsersPage = useCallback(async (page: number, pageSize: number) => {
+    setIsLoadingUsers(true);
+    setUsersError(null);
+    try {
+      const data = await fetchAdminUsers(page, pageSize);
+      setUsersData({
+        count: data?.count ?? 0,
+        next: data?.next ?? null,
+        previous: data?.previous ?? null,
+        results: Array.isArray(data?.results) ? data.results : [],
+      });
+      setUsersPage(page);
+      setUsersPageSize(pageSize);
+    } catch (err: any) {
+      setUsersError(err?.message || "Failed to load registered users.");
+    } finally {
+      setIsLoadingUsers(false);
+    }
+  }, []);
+
   // ── Load Real API Data ──
   const loadApiData = useCallback(async (silent = false) => {
     if (!silent) setIsRefreshing(true);
     try {
-      const [namesData, detailsData] = await Promise.all([
+      const [namesData, detailsData, summaryData, revData] = await Promise.all([
         fetchClient<ApiTemplateName[]>("product/template-names/", {}, false, false).catch(() => [] as ApiTemplateName[]),
-        fetchClient<ApiTemplateDetail[]>("product/cv-template-details/", {}, false, false).catch(() => [] as ApiTemplateDetail[])
+        fetchClient<ApiTemplateDetail[]>("product/cv-template-details/", {}, false, false).catch(() => [] as ApiTemplateDetail[]),
+        fetchAdminDashboardSummary().catch(() => null),
+        fetchAdminRevenueSummary().catch(() => null),
       ]);
       setApiNames(Array.isArray(namesData) ? namesData : []);
       setApiDetails(Array.isArray(detailsData) ? detailsData : []);
+      if (summaryData) setDashboardSummary(summaryData);
+      if (revData) setRevenueSummary(revData);
+      await loadUsersPage(usersPage, usersPageSize);
     } catch (err: any) {
       console.warn("API load error", err);
     } finally {
       setIsRefreshing(false);
       setIsLoading(false);
     }
-  }, []);
+  }, [loadUsersPage, usersPage, usersPageSize]);
 
   useEffect(() => {
     loadApiData(true);
-  }, [loadApiData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ── Sorted details by primary ID ascending ──
   const sortedDetails = useMemo(() => {
@@ -594,9 +645,22 @@ export default function AdminUnifiedDashboardPage() {
     }
   };
 
-  // ── Calculated KPIs ──
+  // ── Calculated KPIs (Live API with graceful fallback) ──
   const totalRevenueUsd = transactions.filter((t) => t.status === "succeeded").reduce((sum, t) => sum + t.amount, 0);
   const completedDownloadsCount = transactions.filter((t) => t.status === "succeeded").length;
+  const activeCurrency = dashboardSummary?.currency || revenueSummary?.currency || "BDT";
+  const totalUsersPages = Math.max(1, Math.ceil((usersData.count || 0) / usersPageSize));
+
+  const filteredUsers = useMemo(() => {
+    const q = usersSearch.trim().toLowerCase();
+    if (!q) return usersData.results;
+    return usersData.results.filter(
+      (u) =>
+        (u.full_name || "").toLowerCase().includes(q) ||
+        (u.email || "").toLowerCase().includes(q) ||
+        String(u.id).includes(q)
+    );
+  }, [usersData.results, usersSearch]);
 
   // ── Filtered Names for Management Modal (Excluding internal unassigned placeholder) ──
   const filteredRegistryNames = useMemo(() => {
@@ -661,68 +725,75 @@ export default function AdminUnifiedDashboardPage() {
         </div>
       </div>
 
-      {/* ── KPI Summary Cards ── */}
+      {/* ── KPI Summary Cards (Live Admin Dashboard Summary API) ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Revenue (USD)</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Total Revenue ({activeCurrency})
+            </span>
             <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center shrink-0">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <div className="my-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight block truncate">
-              ${totalRevenueUsd.toFixed(2)}
+              {dashboardSummary
+                ? formatAdminCurrency(dashboardSummary.total_revenue, dashboardSummary.currency)
+                : formatAdminCurrency(totalRevenueUsd, activeCurrency)}
             </span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center shrink-0">
-              <TrendingUp className="w-3 h-3 mr-0.5" /> +22.4%
+              <TrendingUp className="w-3 h-3 mr-0.5" /> Successful Payments
             </span>
-            <span className="text-xs text-slate-400">vs last month</span>
           </div>
         </div>
 
         <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Paid CV Downloads</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Payments Status</span>
             <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center shrink-0">
-              <FileText className="w-4 h-4" />
+              <CreditCard className="w-4 h-4" />
             </div>
           </div>
           <div className="my-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight block">
-              {completedDownloadsCount}
+              {dashboardSummary ? dashboardSummary.successful_payments : completedDownloadsCount}
             </span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full shrink-0">
-              All-Time Exports
+            <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
+              Completed
+            </span>
+            <span className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+              <Clock className="w-3 h-3" />
+              {dashboardSummary ? dashboardSummary.pending_payments : 0} Pending
             </span>
           </div>
         </div>
 
         <div
           onClick={() => {
-            const el = document.getElementById("store-templates-section");
+            const el = document.getElementById("registered-users-section");
             el?.scrollIntoView({ behavior: "smooth" });
           }}
           className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full cursor-pointer hover:border-brand-purple transition-all group"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Store Templates</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Registered Users</span>
             <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <LayoutTemplate className="w-4 h-4" />
+              <Users className="w-4 h-4" />
             </div>
           </div>
           <div className="my-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight block">
-              {apiDetails.length}
+              {dashboardSummary ? dashboardSummary.total_users : usersData.count}
             </span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
-              View Templates ↓
+            <span className="text-xs font-semibold text-brand-purple group-hover:underline">
+              View Users ↓
             </span>
           </div>
         </div>
@@ -732,20 +803,79 @@ export default function AdminUnifiedDashboardPage() {
           className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full cursor-pointer hover:border-brand-purple transition-all group"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Registered Names</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Templates & Names</span>
             <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <Tags className="w-4 h-4" />
             </div>
           </div>
-          <div className="my-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight block">
-              {apiNames.length}
+          <div className="my-2 flex items-baseline gap-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight">
+              {apiDetails.length}
+            </span>
+            <span className="text-xs font-semibold text-slate-400">
+              / {apiNames.length} names
             </span>
           </div>
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs text-brand-purple group-hover:underline font-bold">
-              View Names →
+              Manage Names →
             </span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Revenue Breakdown Strip (Live Revenue Summary API) ── */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-brand-purple" />
+            <h2 className="text-sm font-bold text-slate-900 font-heading">Revenue Breakdown</h2>
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Successful Payments
+            </span>
+          </div>
+          <span className="text-[11px] font-mono font-semibold text-slate-500">
+            Currency: {revenueSummary?.currency || activeCurrency}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+          <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-100">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-1">
+              <span>Today&apos;s Revenue</span>
+              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+            </div>
+            <p className="text-xl font-extrabold text-slate-900 font-heading">
+              {revenueSummary
+                ? formatAdminCurrency(revenueSummary.daily_revenue, revenueSummary.currency)
+                : "—"}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-100">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-1">
+              <span>Current Month Revenue</span>
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
+            </div>
+            <p className="text-xl font-extrabold text-slate-900 font-heading">
+              {revenueSummary
+                ? formatAdminCurrency(revenueSummary.monthly_revenue, revenueSummary.currency)
+                : "—"}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <div className="flex items-center justify-between text-xs text-brand-purple font-semibold mb-1">
+              <span>All-Time Total Revenue</span>
+              <DollarSign className="w-3.5 h-3.5 text-brand-purple" />
+            </div>
+            <p className="text-xl font-extrabold text-slate-900 font-heading">
+              {revenueSummary
+                ? formatAdminCurrency(revenueSummary.total_revenue, revenueSummary.currency)
+                : dashboardSummary
+                  ? formatAdminCurrency(dashboardSummary.total_revenue, dashboardSummary.currency)
+                  : "—"}
+            </p>
           </div>
         </div>
       </div>
@@ -1013,7 +1143,172 @@ export default function AdminUnifiedDashboardPage() {
         )}
       </div>
 
-      {/* ── SECTION 2: RECENT RESUME DOWNLOADS & SALES ── */}
+      {/* ── SECTION 2: REGISTERED USERS (Live Admin Users API) ── */}
+      <div id="registered-users-section" className="space-y-4 pt-6 border-t border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
+              <Users className="w-5 h-5 text-brand-purple" />
+              Registered Users
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-50 text-brand-purple border border-purple-200">
+                {usersData.count}
+              </span>
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Paginated directory of all registered user accounts.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={usersSearch}
+                onChange={(e) => setUsersSearch(e.target.value)}
+                placeholder="Filter current page..."
+                className="h-9 pl-8.5 pr-3 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-brand-purple w-44 sm:w-56"
+              />
+            </div>
+
+            <select
+              value={usersPageSize}
+              onChange={(e) => loadUsersPage(1, Number(e.target.value))}
+              className="h-9 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-brand-purple"
+              aria-label="Users per page"
+            >
+              {[5, 10, 20, 50].map((size) => (
+                <option key={size} value={size}>
+                  {size} / page
+                </option>
+              ))}
+            </select>
+
+            <button
+              onClick={() => loadUsersPage(usersPage, usersPageSize)}
+              disabled={isLoadingUsers}
+              className="h-9 px-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingUsers ? "animate-spin text-brand-purple" : ""}`} />
+              <span>Reload</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          {usersError ? (
+            <div className="p-8 text-center space-y-3">
+              <p className="text-xs text-rose-600 font-medium">{usersError}</p>
+              <button
+                onClick={() => loadUsersPage(usersPage, usersPageSize)}
+                className="px-4 py-2 bg-brand-purple text-white rounded-xl text-xs font-bold"
+              >
+                Retry Loading Users
+              </button>
+            </div>
+          ) : isLoadingUsers ? (
+            <div className="p-10 text-center text-xs text-slate-500">
+              Loading registered users...
+            </div>
+          ) : filteredUsers.length === 0 ? (
+            <div className="p-10 text-center text-xs text-slate-500">
+              No users found on this page.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-4 py-3.5 align-middle">User ID</th>
+                    <th className="px-4 py-3.5 align-middle">Full Name</th>
+                    <th className="px-4 py-3.5 align-middle">Email Address</th>
+                    <th className="px-4 py-3.5 align-middle">Role</th>
+                    <th className="px-4 py-3.5 align-middle">Account Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredUsers.map((u: ApiAdminUser) => {
+                    const displayName = u.full_name?.trim() || "Unnamed User";
+                    const initial = displayName.charAt(0).toUpperCase();
+                    return (
+                      <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="px-4 py-3.5 align-middle font-mono font-semibold text-slate-500">
+                          #{u.id}
+                        </td>
+                        <td className="px-4 py-3.5 align-middle">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-full bg-purple-50 text-brand-purple border border-purple-200 flex items-center justify-center font-bold text-xs shrink-0">
+                              {initial}
+                            </div>
+                            <span className="font-bold text-slate-900">{displayName}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 align-middle font-mono text-slate-600">
+                          {u.email}
+                        </td>
+                        <td className="px-4 py-3.5 align-middle">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                              u.is_staff
+                                ? "bg-purple-50 text-brand-purple border border-purple-200"
+                                : "bg-slate-100 text-slate-600 border border-slate-200"
+                            }`}
+                          >
+                            {u.is_staff ? "Staff / Admin" : "User"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 align-middle">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                              u.is_active
+                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
+                                : "bg-rose-50 text-rose-700 border border-rose-200/70"
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                u.is_active ? "bg-emerald-500" : "bg-rose-500"
+                              }`}
+                            />
+                            {u.is_active ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Pagination Footer */}
+          <div className="px-4 py-3 bg-slate-50/70 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+            <span>
+              Page <strong className="text-slate-800">{usersPage}</strong> of{" "}
+              <strong className="text-slate-800">{totalUsersPages}</strong> •{" "}
+              {usersData.count} total user{usersData.count === 1 ? "" : "s"}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => loadUsersPage(Math.max(1, usersPage - 1), usersPageSize)}
+                disabled={!usersData.previous || isLoadingUsers}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" /> Previous
+              </button>
+              <button
+                onClick={() => loadUsersPage(usersPage + 1, usersPageSize)}
+                disabled={!usersData.next || isLoadingUsers}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+              >
+                Next <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── SECTION 3: RECENT RESUME DOWNLOADS & SALES ── */}
       <div className="space-y-4 pt-6 border-t border-slate-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
