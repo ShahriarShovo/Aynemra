@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { fetchClient } from "@/lib/apiClient";
+import { fetchClient, setSessionCookies } from "@/lib/apiClient";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 export default function SignupPage() {
@@ -20,41 +20,41 @@ export default function SignupPage() {
     e.preventDefault();
     setErrorMsg(null);
 
-    // Quick frontend validation
     if (password !== confirmPassword) {
       return setErrorMsg("Passwords do not match");
     }
 
     setIsLoading(true);
     try {
-      const res = await fetchClient<any>('accounts/signup/', {
-        method: 'POST',
-        body: JSON.stringify({
-          full_name: name,
-          email: email,
-          password: password,
-          confirm_password: confirmPassword
-        })
-      });
+      const res = await fetchClient<any>(
+        "accounts/signup/",
+        {
+          method: "POST",
+          headers: {
+            Authorization: "none",
+          },
+          body: JSON.stringify({
+            full_name: name,
+            email: email,
+            password: password,
+            confirm_password: confirmPassword,
+          }),
+        },
+        true // skipRefresh
+      );
 
-      // Persist tokens and user info
-      localStorage.setItem('access_token', res.token.access);
-      localStorage.setItem('refresh_token', res.token.refresh);
-      localStorage.setItem('user_full_name', res.user?.full_name ?? name);
-      localStorage.setItem('user_email', res.user?.email ?? email);
-      localStorage.setItem('user_role', res.user?.role ?? 'user');
-      localStorage.setItem('isLoggedIn', 'true');
+      localStorage.setItem("access_token", res.token.access);
+      localStorage.setItem("refresh_token", res.token.refresh);
+      localStorage.setItem("user_full_name", res.user?.full_name ?? name);
+      localStorage.setItem("user_email", res.user?.email ?? email);
+      localStorage.setItem("user_role", res.user?.role ?? "user");
+      localStorage.setItem("isLoggedIn", "true");
 
-      // Set session cookie so middleware can protect routes
-      document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-      document.cookie = `role_session=${res.user?.role ?? 'user'}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-
+      setSessionCookies(res.user?.role ?? "user");
       window.dispatchEvent(new Event("auth-change"));
 
-      // Redirect to templates dashboard after successful signup
       router.push("/dashboard/templates");
     } catch (err: any) {
-      // Handle Django validation errors (like "Email already exists")
       setErrorMsg(err.message || "Failed to create account.");
     } finally {
       setIsLoading(false);
@@ -82,8 +82,7 @@ export default function SignupPage() {
       localStorage.setItem("user_email", res.user.email);
       localStorage.setItem("isLoggedIn", "true");
 
-      document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-      document.cookie = `role_session=${res.user.role}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+      setSessionCookies(res.user.role);
       window.dispatchEvent(new Event("auth-change"));
 
       setTimeout(() => {

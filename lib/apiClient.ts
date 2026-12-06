@@ -19,13 +19,49 @@ function setToken(key: string, value: string): void {
 const LOGOUT_ENDPOINT = 'accounts/logout/';
 const LOGOUT_TIMEOUT_MS = 2500;
 
+function isProductionAynemraHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  const h = window.location.hostname;
+  return h === 'aynemra.site' || h.endsWith('.aynemra.site');
+}
+
+/**
+ * Sets lightweight middleware session cookies on the current host and,
+ * in production, across `.aynemra.site` so apex and www share session state.
+ */
+export function setSessionCookies(role = 'user'): void {
+  if (typeof document === 'undefined') return;
+  const maxAge = 60 * 60 * 24 * 7;
+  const safeRole = encodeURIComponent(role || 'user');
+  document.cookie = `auth_session=1; path=/; max-age=${maxAge}; SameSite=Lax`;
+  document.cookie = `role_session=${safeRole}; path=/; max-age=${maxAge}; SameSite=Lax`;
+
+  if (isProductionAynemraHost()) {
+    document.cookie = `auth_session=1; domain=.aynemra.site; path=/; max-age=${maxAge}; SameSite=Lax; Secure`;
+    document.cookie = `role_session=${safeRole}; domain=.aynemra.site; path=/; max-age=${maxAge}; SameSite=Lax; Secure`;
+  }
+}
+
+/**
+ * Re-syncs session cookies if localStorage holds an active access_token
+ * while cookies were missing/evicted. Returns true if a token exists.
+ */
+export function syncSessionCookiesIfAuthed(): boolean {
+  if (typeof window === 'undefined') return false;
+  const hasAuth = Boolean(localStorage.getItem(ACCESS_TOKEN_KEY) || localStorage.getItem('isLoggedIn') === 'true');
+  if (!hasAuth) return false;
+  const role = localStorage.getItem('user_role') || 'user';
+  setSessionCookies(role);
+  return true;
+}
+
 function clearTokens(): void {
   if (typeof window !== 'undefined') {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem('user_role');
     localStorage.removeItem('user_full_name');
-    localStorage.removeItem('user_email');   
+    localStorage.removeItem('user_email');
     localStorage.removeItem('isAdmin');
     localStorage.removeItem('userRole');
     localStorage.removeItem('isLoggedIn');
@@ -33,6 +69,12 @@ function clearTokens(): void {
       'auth_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
     document.cookie =
       'role_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+    if (isProductionAynemraHost()) {
+      document.cookie =
+        'auth_session=; domain=.aynemra.site; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+      document.cookie =
+        'role_session=; domain=.aynemra.site; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+    }
     window.dispatchEvent(new Event('auth-change'));
   }
 }
@@ -169,24 +211,34 @@ export async function fetchClient<T>(
     if (response.status === 401 && !skipRefresh) {
       const newAccessToken = await silentRefresh();
       if (newAccessToken) {
-        // Retry the original request with the new token
         headers.set('Authorization', `Bearer ${newAccessToken}`);
         const retryResponse = await fetch(url, { ...options, headers });
         if (retryResponse.status === 204) return {} as T;
         if (retryResponse.ok) return retryResponse.json() as Promise<T>;
-      }
-      // Refresh failed
-      if (autoRedirectOn401) {
-        clearTokens();
-        if (typeof window !== 'undefined') {
-          // Dispatch event so UI can show a friendly message / modal before redirect
-          window.dispatchEvent(new CustomEvent('auth-session-expired', { detail: { redirectTo: '/login' } }));
-          // Small delay so the event can be caught before navigation
-          await new Promise(r => setTimeout(r, 100));
-          window.location.href = '/login';
+
+        // ★ নতুন অংশ — refresh সফল হয়েছে, কিন্তু retry অন্য কারণে fail করেছে
+        // (৪০৪/৪০৩/৫০০ ইত্যাদি)। এটা session সমস্যা না, তাই token clear কোরো না।
+        if (retryResponse.status !== 401) {
+          let errorMessage = `Request failed with status ${retryResponse.status}`;
+          try {
+            const errorData = await retryResponse.json();
+            errorMessage = formatApiError(errorData) || errorMessage;
+          } catch {
+            // ignore parse failure
+          }
+          throw new Error(errorMessage);
         }
+        // এখনো ৪০১ মানে নতুন token দিয়েও সত্যিকারের auth সমস্যা — নিচে পড়তে দাও
       }
-      throw new Error('Incorrect Email or Password');
+      // সত্যিকারের session expiry — refresh-ই fail করেছে, বা নতুন token দিয়েও ৪০১
+      clearTokens();
+      window.dispatchEvent(new Event('auth-change'));
+      if (autoRedirectOn401) {
+        window.dispatchEvent(new CustomEvent('auth-session-expired', { detail: { redirectTo: '/login' } }));
+        await new Promise(r => setTimeout(r, 100));
+        window.location.href = '/login';
+      }
+      throw new Error('Session expired. Please log in again.');
     }
 
     if (!response.ok) {

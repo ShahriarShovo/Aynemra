@@ -1,10 +1,19 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { formatApiError, fetchClient, refreshAccessToken } from '@/lib/apiClient';
+import {
+  formatApiError,
+  fetchClient,
+  refreshAccessToken,
+  syncSessionCookiesIfAuthed,
+} from '@/lib/apiClient';
 import { savePendingPdf } from '@/lib/pdfStorage';
-import { persistActiveBuilderSlug } from '@/lib/paymentClient';
+import {
+  beginExportTransaction,
+  updateExportTransaction,
+  triggerPdfDownload,
+} from '@/lib/paymentClient';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const LockIcon = () => (
@@ -102,15 +111,17 @@ export default function PaymentModal({
   const [templateLabel, setTemplateLabel] = useState<string | null>(null);
   const [resolvedTemplateId, setResolvedTemplateId] = useState<number | null>(null);
   const [isFreeTemplate, setIsFreeTemplate] = useState<boolean>(false);
+  const txLockRef = useRef(false);
 
   const handleSafeClose = useCallback(() => {
     if (!isProcessing) onClose();
   }, [isProcessing, onClose]);
 
-  // Reset spinner if user presses browser Back from aamarPay (bfcache restore)
+  // Reset lock & spinner if user presses browser Back from aamarPay (bfcache restore)
   useEffect(() => {
     const onPageShow = (e: PageTransitionEvent) => {
       if (e.persisted) {
+        txLockRef.current = false;
         setIsProcessing(false);
         setStatusMessage(null);
       }
@@ -133,11 +144,13 @@ export default function PaymentModal({
   useEffect(() => {
     if (!isOpen) return;
 
+    txLockRef.current = false;
     setIsProcessing(false);
     setStepIndex(0);
     setStatusMessage(null);
     setErrorMessage(null);
     setOriginalPriceDisplay(null);
+    syncSessionCookiesIfAuthed();
 
     const resolveBackendTemplate = async () => {
       try {
@@ -177,22 +190,40 @@ export default function PaymentModal({
 
   if (!isOpen) return null;
 
-  const navigateToFreeSuccess = (slug: string) => {
+  const completeFreeExportTransaction = (slug: string, blob: Blob) => {
     const freeTxn = `FREE-${Date.now()}`;
+    const filename = `Aynemra_Resume_${slug.replace('-', '_').toUpperCase()}.pdf`;
+
+    // Trigger download immediately inside user-initiated flow so mobile/Safari browsers allow it
+    triggerPdfDownload(blob, filename);
+
+    updateExportTransaction({
+      phase: 'COMMITTED',
+      isFree: true,
+      gatewayTxnId: freeTxn,
+    });
+
     onClose();
-    router.push(`/payment/success?template=${encodeURIComponent(slug)}&status=free&transaction_id=${encodeURIComponent(freeTxn)}`);
+    router.push(
+      `/payment/success?template=${encodeURIComponent(slug)}&status=free&transaction_id=${encodeURIComponent(freeTxn)}&dl_started=1`
+    );
   };
 
   const handlePay = async () => {
+    if (txLockRef.current) return;
+    txLockRef.current = true;
+
     setIsProcessing(true);
     setStepIndex(0);
     setStatusMessage('Preparing your CV document…');
     setErrorMessage(null);
 
     const activeSlug = builderSlug || 'template-3';
-    persistActiveBuilderSlug(activeSlug);
+    syncSessionCookiesIfAuthed();
+    const tx = beginExportTransaction(activeSlug);
 
-    // Step 1: Generate and persist the exact template PDF BEFORE checkout or free redirect
+    // ── Phase 1: Prepare & Atomically Persist PDF ───────────────────────────
+    let preparedBlob: Blob | null = null;
     try {
       if (!onPreparePdf) {
         throw new Error('PDF generator is not available.');
@@ -207,27 +238,35 @@ export default function PaymentModal({
         throw new Error('PDF generation returned an empty file.');
       }
 
-      await savePendingPdf(pdfBlob, activeSlug);
+      const persisted = await savePendingPdf(pdfBlob, activeSlug, tx.txId);
+      if (!persisted) {
+        console.warn('[PaymentModal] Local binary cache unavailable; state fallback remains active.');
+      }
+
+      preparedBlob = pdfBlob;
+      updateExportTransaction({ phase: 'PREPARED' });
     } catch (err) {
       console.error('[PaymentModal] PDF preparation failed:', err);
+      updateExportTransaction({ phase: 'FAILED' });
       const detail = err instanceof Error ? err.message : '';
       setErrorMessage(
         detail ? `PDF generation failed: ${detail}` : 'Failed to generate PDF. Please try again.'
       );
       setIsProcessing(false);
       setStatusMessage(null);
+      txLockRef.current = false;
       return;
     }
 
-    // Step 2a: Free template — proceed directly to success page (auto-download + confirmation)
-    if (isFreeTemplate) {
+    // ── Phase 2a: Free Template Flow ($0.00 / is_free) ──────────────────────
+    if (isFreeTemplate && preparedBlob) {
       setStepIndex(2);
-      setStatusMessage('Finalizing your free export…');
-      navigateToFreeSuccess(activeSlug);
+      setStatusMessage('Starting download & opening confirmation…');
+      completeFreeExportTransaction(activeSlug, preparedBlob);
       return;
     }
 
-    // Step 2b: Paid template — initiate aamarPay checkout
+    // ── Phase 2b: Paid Template Flow (aamarPay Gateway) ─────────────────────
     setStepIndex(2);
     setStatusMessage('Connecting to Payment Gateway…');
 
@@ -250,8 +289,8 @@ export default function PaymentModal({
         isServerFree = Boolean(item?.is_free) || parseFloat(item?.final_price || item?.price || '0') <= 0;
       }
 
-      if (isServerFree) {
-        navigateToFreeSuccess(activeSlug);
+      if (isServerFree && preparedBlob) {
+        completeFreeExportTransaction(activeSlug, preparedBlob);
         return;
       }
 
@@ -283,8 +322,12 @@ export default function PaymentModal({
       const data = await res.json();
 
       const errStr = Array.isArray(data?.error) ? data.error.join(' ') : String(data?.error || '');
-      if (errStr.toLowerCase().includes('free template') || errStr.toLowerCase().includes('payment is not required')) {
-        navigateToFreeSuccess(activeSlug);
+      if (
+        (errStr.toLowerCase().includes('free template') ||
+          errStr.toLowerCase().includes('payment is not required')) &&
+        preparedBlob
+      ) {
+        completeFreeExportTransaction(activeSlug, preparedBlob);
         return;
       }
 
@@ -292,7 +335,7 @@ export default function PaymentModal({
         throw new Error(errStr || data?.detail || 'Payment initiation failed.');
       }
 
-      const { payment_url, amount, currency } = data;
+      const { payment_url, amount, currency, payment_id, transaction_id } = data;
 
       if (amount && currency) {
         setPriceDisplay(`${currency} ${amount}`);
@@ -300,17 +343,24 @@ export default function PaymentModal({
       }
 
       if (payment_url) {
+        updateExportTransaction({
+          phase: 'AWAITING_PAYMENT',
+          gatewayTxnId: transaction_id,
+          paymentId: payment_id,
+        });
         setStatusMessage('Redirecting to Payment Secure Checkout…');
-        await new Promise((r) => setTimeout(r, 400));
+        await new Promise((r) => setTimeout(r, 350));
         window.location.href = payment_url;
-      } else {
-        navigateToFreeSuccess(activeSlug);
+      } else if (preparedBlob) {
+        completeFreeExportTransaction(activeSlug, preparedBlob);
       }
     } catch (err: unknown) {
+      updateExportTransaction({ phase: 'FAILED' });
       const msg = err instanceof Error ? formatApiError(err.message) : 'An unexpected error occurred.';
       setErrorMessage(msg);
       setIsProcessing(false);
       setStatusMessage(null);
+      txLockRef.current = false;
     }
   };
 
