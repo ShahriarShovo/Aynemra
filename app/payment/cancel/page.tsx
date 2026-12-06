@@ -2,7 +2,12 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { detectActiveBuilderSlug, formatBuilderSlugLabel } from '@/lib/paymentClient';
+import { syncSessionCookiesIfAuthed } from '@/lib/apiClient';
+import {
+  detectActiveBuilderSlug,
+  formatBuilderSlugLabel,
+  updateExportTransaction,
+} from '@/lib/paymentClient';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const InfoCircleIcon = () => (
@@ -29,8 +34,11 @@ function PaymentCancelContent() {
   const [templateSlug, setTemplateSlug] = useState<string | null>(null);
 
   useEffect(() => {
-    setTemplateSlug(detectActiveBuilderSlug(searchParams.get('template')));
-  }, [searchParams]);
+    syncSessionCookiesIfAuthed();
+    const slug = detectActiveBuilderSlug(searchParams.get('template'));
+    setTemplateSlug(slug);
+    updateExportTransaction({ phase: 'CANCELLED', gatewayTxnId: transaction_id || undefined });
+  }, [searchParams, transaction_id]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-gray-50 flex items-center justify-center p-4">

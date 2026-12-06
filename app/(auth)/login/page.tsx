@@ -2,7 +2,7 @@
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { fetchClient } from "@/lib/apiClient";
+import { fetchClient, setSessionCookies } from "@/lib/apiClient";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 function LoginContent() {
@@ -22,11 +22,24 @@ function LoginContent() {
     setIsLoading(true);
 
     try {
-      // 1. Call the backend login endpoint
-      const res = await fetchClient<any>('accounts/login/', {
-        method: 'POST',
-        body: JSON.stringify({ email: email.trim(), password: password.trim() }),
-      });
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem('isLoggedIn');
+      document.cookie = 'auth_session=; path=/; max-age=0; SameSite=Lax';
+      document.cookie = 'role_session=; path=/; max-age=0; SameSite=Lax';
+    } catch { }
+
+    try {
+      // skipRefresh = true because this is a login attempt
+      const res = await fetchClient<any>(
+        'accounts/login/',
+        {
+          method: 'POST',
+          body: JSON.stringify({ email: email.trim(), password: password.trim() }),
+          headers: { Authorization: 'none' },  // don't send any existing token during login
+        },
+        true  // ✅ skipRefresh = true
+      );
 
       // 2. Persist tokens and user info in localStorage
       localStorage.setItem('access_token', res.token.access);
@@ -36,10 +49,8 @@ function LoginContent() {
       localStorage.setItem('user_email', res.user.email ?? email.trim());
       localStorage.setItem('isLoggedIn', 'true');
 
-      // 3. Set a lightweight session cookie so Next.js middleware can protect routes.
-      //    This is NOT the token — it's just a presence flag (readable by middleware).
-      document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-      document.cookie = `role_session=${res.user.role}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+      // 3. Set lightweight session cookies (current host + .aynemra.site in production).
+      setSessionCookies(res.user.role);
 
       window.dispatchEvent(new Event("auth-change"));
       setLoginMessage("Login successful! Redirecting...");
@@ -75,6 +86,7 @@ function LoginContent() {
         {
           method: "POST",
           body: JSON.stringify({ credential }),
+          headers: { Authorization: 'none' },
         },
         true
       );
@@ -87,8 +99,7 @@ function LoginContent() {
       localStorage.setItem("user_email", res.user.email);
       localStorage.setItem("isLoggedIn", "true");
 
-      document.cookie = `auth_session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-      document.cookie = `role_session=${res.user.role}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+      setSessionCookies(res.user.role);
       window.dispatchEvent(new Event("auth-change"));
       setLoginMessage("Google login successful! Redirecting...");
 
