@@ -194,7 +194,7 @@ export default function PaymentModal({
     const freeTxn = `FREE-${Date.now()}`;
     const filename = `Aynemra_Resume_${slug.replace('-', '_').toUpperCase()}.pdf`;
 
-    // Trigger download immediately inside user-initiated flow so mobile/Safari browsers allow it
+    // Trigger download inside user-initiated flow and allow a brief tick before route transition
     triggerPdfDownload(blob, filename);
 
     updateExportTransaction({
@@ -203,10 +203,12 @@ export default function PaymentModal({
       gatewayTxnId: freeTxn,
     });
 
-    onClose();
-    router.push(
-      `/payment/success?template=${encodeURIComponent(slug)}&status=free&transaction_id=${encodeURIComponent(freeTxn)}&dl_started=1`
-    );
+    window.setTimeout(() => {
+      onClose();
+      router.push(
+        `/payment/success?template=${encodeURIComponent(slug)}&status=free&transaction_id=${encodeURIComponent(freeTxn)}&dl_started=1`
+      );
+    }, 250);
   };
 
   const handlePay = async () => {
