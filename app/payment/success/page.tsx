@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useCallback, Suspense, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { syncSessionCookiesIfAuthed, refreshAccessToken } from '@/lib/apiClient';
+import { fetchClient, syncSessionCookiesIfAuthed, refreshAccessToken } from '@/lib/apiClient';
 import {
   uploadCvPdf,
   fetchMyCvDocuments,
@@ -12,6 +12,7 @@ import {
   formatBuilderSlugLabel,
   updateExportTransaction,
   triggerPdfDownload,
+  downloadRemotePdf,
   type MyCvDocument,
 } from '@/lib/paymentClient';
 import { getPendingPdf, savePendingPdf } from '@/lib/pdfStorage';
@@ -77,11 +78,51 @@ const LoadingSpinner = () => (
   </svg>
 );
 
-const TEMPLATE_NAME_TO_SLUG: Record<string, string> = {
-  'Executive Pro': 'template-1',
-  'Classic Pro': 'template-2',
-  'Modern ATS': 'template-3',
+interface ApiTemplateHomeItem {
+  id: number;
+  template: number;
+  template_name: string;
+}
+
+const TEMPLATE_NAME_ALIASES: Record<string, string> = {
+  'enhanced': 'template-1',
+  'executive': 'template-1',
+  'executive pro': 'template-1',
+  'minimalist': 'template-2',
+  'classic': 'template-2',
+  'classic pro': 'template-2',
+  'ats ready': 'template-3',
+  'ats-ready': 'template-3',
+  'ats': 'template-3',
+  'ats pro': 'template-3',
 };
+
+async function resolveBuilderSlugForDocument(
+  docTemplateName: string | undefined,
+  fallbackCandidates: Array<string | null | undefined>
+): Promise<string | null> {
+  const normalized = (docTemplateName || '').trim().toLowerCase();
+  if (normalized && TEMPLATE_NAME_ALIASES[normalized]) {
+    return TEMPLATE_NAME_ALIASES[normalized];
+  }
+
+  if (normalized) {
+    try {
+      const items = await fetchClient<ApiTemplateHomeItem[]>('product/home/cv-templates/', {}, false, false);
+      if (Array.isArray(items) && items.length > 0) {
+        const sorted = [...items].sort((a, b) => a.id - b.id);
+        const idx = sorted.findIndex((t) => (t.template_name || '').trim().toLowerCase() === normalized);
+        if (idx === 0) return 'template-1';
+        if (idx === 1) return 'template-2';
+        if (idx >= 2) return 'template-3';
+      }
+    } catch {
+      // Ignore catalog fetch failures and fall back to client storage detection
+    }
+  }
+
+  return detectActiveBuilderSlug(fallbackCandidates[0], fallbackCandidates[1]);
+}
 
 type Stage = 'processing' | 'success' | 'ready_no_cached';
 type CloudStatus = 'idle' | 'uploading' | 'synced' | 'error';
@@ -104,6 +145,8 @@ function PaymentSuccessContent() {
   const [templateSlug, setTemplateSlug] = useState<string | null>(null);
   const [hasClientAuth, setHasClientAuth] = useState<boolean>(true);
   const [cachedBlob, setCachedBlob] = useState<Blob | null>(null);
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
 
   // Offscreen fallback state when IndexedDB cache is empty
   const [fallbackSlug, setFallbackSlug] = useState<'template-1' | 'template-2' | 'template-3' | null>(null);
@@ -188,17 +231,100 @@ function PaymentSuccessContent() {
     await syncCloudArchive(blob, resolvedSlug);
   }, [cv_document_id, transaction_id, dlStarted, syncCloudArchive]);
 
+  const finalizeWithServerUrl = useCallback(async (signedUrl: string, resolvedSlug: string, docIdNum: number) => {
+    const filename = `Aynemra_Resume_${resolvedSlug.replace('-', '_').toUpperCase()}.pdf`;
+    setServerDownloadUrl(signedUrl);
+    setTemplateSlug(resolvedSlug);
+    setCloudStatus('synced');
+    setStage('success');
+    setStatusText('Your resume PDF download has started automatically.');
+
+    updateExportTransaction({
+      templateSlug: resolvedSlug,
+      phase: 'COMMITTED',
+      cvDocumentId: docIdNum,
+    });
+
+    const dlKey = transaction_id ? `auto_dl_${transaction_id}` : `auto_dl_${docIdNum}`;
+    const alreadyDownloaded =
+      dlStarted || (typeof window !== 'undefined' && sessionStorage.getItem(dlKey) === '1');
+
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(dlKey, '1');
+    }
+
+    if (!alreadyDownloaded) {
+      const { blob, objectUrl } = await downloadRemotePdf(signedUrl, filename);
+      if (blob && objectUrl) {
+        if (createdBlobUrlRef.current) {
+          URL.revokeObjectURL(createdBlobUrlRef.current);
+        }
+        createdBlobUrlRef.current = objectUrl;
+        setCachedBlob(blob);
+        setDownloadUrl(objectUrl);
+      }
+    }
+  }, [transaction_id, dlStarted]);
+
+  const triggerOffscreenFallback = useCallback((slug: string): boolean => {
+    if (!hasSavedDataForSlug(slug)) return false;
+
+    if (slug === 'template-1') {
+      let d = defaultT1Data;
+      let ds = defaultT1DesignSettings;
+      try { d = JSON.parse(localStorage.getItem('t1-resume-data') || ''); } catch { }
+      try {
+        const raw = localStorage.getItem('t1-design-settings');
+        if (raw) ds = JSON.parse(raw);
+      } catch { }
+      setT1Payload({ data: d, design: ds });
+      setFallbackSlug('template-1');
+      return true;
+    }
+
+    if (slug === 'template-2') {
+      let d = defaultT2Data;
+      let ds = defaultT2DesignSettings;
+      try { d = JSON.parse(localStorage.getItem('t2-resume-data') || ''); } catch { }
+      try {
+        const raw = localStorage.getItem('t2-design-settings');
+        if (raw) ds = JSON.parse(raw);
+      } catch { }
+      setT2Payload({ data: d, design: ds });
+      setFallbackSlug('template-2');
+      return true;
+    }
+
+    if (slug === 'template-3') {
+      let d = defaultT3Data;
+      let sec = defaultT3Sections;
+      let ds = defaultT3DesignSettings;
+      try { d = JSON.parse(localStorage.getItem('t3-resume-data') || ''); } catch { }
+      try {
+        const rawS = localStorage.getItem('t3-sections');
+        if (rawS) sec = JSON.parse(rawS);
+      } catch { }
+      try {
+        const rawDs = localStorage.getItem('t3-design-settings');
+        if (rawDs) ds = JSON.parse(rawDs);
+      } catch { }
+      setT3Payload({ data: d, sections: sec, design: ds });
+      setFallbackSlug('template-3');
+      return true;
+    }
+
+    return false;
+  }, []);
+
   // ── Transactional Commit Workflow ──────────────────────
   useEffect(() => {
-    // ★ FIX: boolean এর বদলে এই key দিয়ে ডিডুপ করো — transaction_id/cv_document_id/mode
-    // বদলালেই আবার চলবে (back button / নতুন payment সব এখানে ধরা পড়বে)
-    const key = `${transaction_id}|${cv_document_id}|${isFreeExport}`;
+    const key = `${transaction_id}|${cv_document_id}|${isFreeExport}|${retryNonce}`;
     if (processedKeyRef.current === key) return;
     processedKeyRef.current = key;
 
-    // ★ নতুন transaction-এর জন্য আগের resolve করা state রিসেট করো
     setStage('processing');
     setStatusText('Retrieving your formatted resume…');
+    setErrorDetail(null);
     setTemplateSlug(null);
     setDownloadUrl(null);
     setServerDownloadUrl(null);
@@ -209,8 +335,6 @@ function PaymentSuccessContent() {
 
     const runCommitWorkflow = async () => {
       try {
-        // ★ FIX: cookie sync fail করলে refresh token দিয়েও একবার চেষ্টা করো —
-        // তাহলেই aamarPay round-trip-এ access token expire হলেও false-logout হবে না
         let authed = syncSessionCookiesIfAuthed();
         if (!authed) {
           const refreshed = await refreshAccessToken();
@@ -235,45 +359,28 @@ function PaymentSuccessContent() {
           if (!Number.isFinite(docIdNum) || docIdNum <= 0) {
             throw new Error('Invalid CV document ID.');
           }
-          setStatusText('Verifying your payment and preparing PDF…');
+          setStatusText('Verifying payment and preparing PDF…');
 
-          let myDoc: MyCvDocument | undefined = undefined;
-
-          // Retry document lookup (max 3 attempts)
+          let myDoc: MyCvDocument | undefined;
           for (let attempt = 1; attempt <= 3; attempt++) {
             const { results } = await fetchMyCvDocuments();
-
-            myDoc = results?.find(
-              (d: MyCvDocument) => Number(d.id) === docIdNum
-            );
-
+            myDoc = results?.find((d: MyCvDocument) => Number(d.id) === docIdNum);
             if (myDoc) break;
-
             if (attempt < 3) {
-              await new Promise((resolve) =>
-                setTimeout(resolve, 1500)
-              );
+              await new Promise((resolve) => setTimeout(resolve, 1500));
             }
           }
 
           if (!myDoc) {
-            throw new Error(
-              'Your CV document was not found. Please try again.'
-            );
+            throw new Error('Your CV document was not found. Please try again.');
           }
 
-          // Resolve template slug
+          const earlySlug = detectActiveBuilderSlug(urlTemplate);
           const resolvedSlug =
-            TEMPLATE_NAME_TO_SLUG[myDoc.template_name];
-
-          if (!resolvedSlug) {
-            throw new Error(
-              `Unknown template: ${myDoc.template_name}`
-            );
-          }
+            (await resolveBuilderSlugForDocument(myDoc.template_name, [urlTemplate, earlySlug])) ||
+            'template-1';
 
           setTemplateSlug(resolvedSlug);
-
           updateExportTransaction({
             templateSlug: resolvedSlug,
             phase: 'VERIFYING',
@@ -281,84 +388,67 @@ function PaymentSuccessContent() {
             cvDocumentId: docIdNum,
           });
 
-          // ★ FIX: status string guess (readyDoc.status === 'completed') বাদ —
-          // সরাসরি download endpoint-কেই সত্য ধরা হচ্ছে: 404 মানে এখনো ready না,
-          // সফল হলেই signed URL পাওয়া যাবে। backend-এর internal status value যাই হোক,
-          // এটা কখনো ভাঙবে না।
-          setStatusText('Your PDF is ready. Starting download…');
+          // Tier 1: Local prepared PDF from checkout -> auto-download + Cloud upload
+          setStatusText('Retrieving your prepared resume PDF…');
+          const cached = await getPendingPdf(resolvedSlug);
+          if (cached?.blob && cached.blob.size > 0) {
+            await finalizeWithBlob(cached.blob, resolvedSlug);
+            return;
+          }
 
+          // Tier 0: Server signed URL (e.g. reload or opening from another device after upload)
+          try {
+            const existingRes = await fetchMyCvDownloadUrl(docIdNum);
+            const existingUrl = existingRes?.download_url || existingRes?.url;
+            if (existingUrl) {
+              await finalizeWithServerUrl(existingUrl, resolvedSlug, docIdNum);
+              return;
+            }
+          } catch {
+            // 404 expected before first upload
+          }
+
+          // Tier 2: Offscreen DOM regeneration from saved builder edits -> auto-download + Cloud upload
+          if (triggerOffscreenFallback(resolvedSlug)) {
+            setStatusText('Generating your resume PDF from your saved edits…');
+            return;
+          }
+
+          // Tier 3: Cross-device poll in case upload is finishing from original browser session
+          setStatusText('Checking Cloud archive for your PDF…');
           let signedUrl: string | undefined;
-          for (let attempt = 1; attempt <= 6; attempt++) {
+          for (let attempt = 1; attempt <= 4; attempt++) {
             try {
               const res = await fetchMyCvDownloadUrl(docIdNum);
               signedUrl = res?.download_url || res?.url;
               if (signedUrl) break;
             } catch {
-              // এখনো ready হয়নি (404) — নিচে retry হবে
+              // Still awaiting upload
             }
-
-            if (attempt < 6) {
-              setStatusText('Your PDF is being prepared. Please wait…');
+            if (attempt < 4) {
               await new Promise((resolve) => setTimeout(resolve, 2000));
             }
           }
 
-          if (!signedUrl) {
-            throw new Error(
-              'Your PDF is still processing. Please try again shortly.'
-            );
+          if (signedUrl) {
+            await finalizeWithServerUrl(signedUrl, resolvedSlug, docIdNum);
+            return;
           }
 
-          setServerDownloadUrl(signedUrl);
-          setCloudStatus('synced');
-          setStage('success');
-
-          updateExportTransaction({
-            phase: 'COMMITTED',
-            cvDocumentId: docIdNum,
-          });
-
-          const dlKey = transaction_id
-            ? `auto_dl_${transaction_id}`
-            : `auto_dl_${docIdNum}`;
-
-          const alreadyDownloaded =
-            dlStarted ||
-            sessionStorage.getItem(dlKey) === '1';
-
-          if (!alreadyDownloaded) {
-            triggerPdfDownload(
-              signedUrl,
-              `Aynemra_Resume_${resolvedSlug
-                .replace('-', '_')
-                .toUpperCase()}.pdf`
-            );
-
-            sessionStorage.setItem(dlKey, '1');
-          }
-
-          return;
+          throw new Error(
+            'Your payment is verified, but this browser has no saved draft to render. Open the template below to download.'
+          );
         }
 
         // ==========================================
         // FREE EXPORT FLOW
-        // Keep existing local PDF recovery
         // ==========================================
-
         const earlySlug = detectActiveBuilderSlug(urlTemplate);
-
-        const cached = await getPendingPdf(
-          earlySlug || undefined
-        );
-
-        const detectedSlug = detectActiveBuilderSlug(
-          urlTemplate,
-          cached?.templateSlug
-        );
+        const cached = await getPendingPdf(earlySlug || undefined);
+        const detectedSlug = detectActiveBuilderSlug(urlTemplate, cached?.templateSlug);
 
         if (detectedSlug) {
           setTemplateSlug(detectedSlug);
-
           updateExportTransaction({
             templateSlug: detectedSlug,
             phase: 'VERIFYING',
@@ -374,104 +464,23 @@ function PaymentSuccessContent() {
           return;
         }
 
-        if (
-          detectedSlug &&
-          hasSavedDataForSlug(detectedSlug)
-        ) {
+        if (detectedSlug && triggerOffscreenFallback(detectedSlug)) {
           setStatusText('Generating your PDF from your saved edits…');
-
-          if (detectedSlug === 'template-1') {
-            let d = defaultT1Data;
-            let ds = defaultT1DesignSettings;
-
-            try {
-              d = JSON.parse(
-                localStorage.getItem('t1-resume-data') || ''
-              );
-            } catch { }
-
-            try {
-              const raw = localStorage.getItem('t1-design-settings');
-              if (raw) ds = JSON.parse(raw);
-            } catch { }
-
-            setT1Payload({ data: d, design: ds });
-            setFallbackSlug('template-1');
-            return;
-          }
-
-          if (detectedSlug === 'template-2') {
-            let d = defaultT2Data;
-            let ds = defaultT2DesignSettings;
-
-            try {
-              d = JSON.parse(
-                localStorage.getItem('t2-resume-data') || ''
-              );
-            } catch { }
-
-            try {
-              const raw = localStorage.getItem('t2-design-settings');
-              if (raw) ds = JSON.parse(raw);
-            } catch { }
-
-            setT2Payload({ data: d, design: ds });
-            setFallbackSlug('template-2');
-            return;
-          }
-
-          if (detectedSlug === 'template-3') {
-            let d = defaultT3Data;
-            let sec = defaultT3Sections;
-            let ds = defaultT3DesignSettings;
-
-            try {
-              d = JSON.parse(
-                localStorage.getItem('t3-resume-data') || ''
-              );
-            } catch { }
-
-            try {
-              const rawS = localStorage.getItem('t3-sections');
-              if (rawS) sec = JSON.parse(rawS);
-            } catch { }
-
-            try {
-              const rawDs = localStorage.getItem('t3-design-settings');
-              if (rawDs) ds = JSON.parse(rawDs);
-            } catch { }
-
-            setT3Payload({
-              data: d,
-              sections: sec,
-              design: ds,
-            });
-
-            setFallbackSlug('template-3');
-            return;
-          }
+          return;
         }
 
         setStage('ready_no_cached');
-
       } catch (err) {
-        console.error(
-          '[PaymentSuccess] Error in commit workflow:',
-          err
-        );
-
-        setStatusText(
-          err instanceof Error
-            ? err.message
-            : 'Unable to prepare your PDF.'
-        );
-
+        console.error('[PaymentSuccess] Error in commit workflow:', err);
+        const msg = err instanceof Error ? err.message : 'Unable to prepare your PDF.';
+        setStatusText(msg);
+        setErrorDetail(msg);
         setStage('ready_no_cached');
       }
     };
 
     runCommitWorkflow();
-  }, [urlTemplate, cv_document_id, transaction_id, isFreeExport, finalizeWithBlob]);
+  }, [urlTemplate, cv_document_id, transaction_id, isFreeExport, retryNonce, finalizeWithBlob, finalizeWithServerUrl, triggerOffscreenFallback]);
 
   // Tier 2 offscreen generation once canvas mounts
   useEffect(() => {
@@ -510,10 +519,12 @@ function PaymentSuccessContent() {
           await savePendingPdf(blob, fallbackSlug, transaction_id || undefined);
           await finalizeWithBlob(blob, fallbackSlug);
         } else {
+          setErrorDetail('Offscreen PDF generator returned an empty document.');
           setStage('ready_no_cached');
         }
       } catch (err) {
         console.error('[PaymentSuccess] Fallback PDF generation failed:', err);
+        setErrorDetail(err instanceof Error ? err.message : 'PDF generation failed.');
         setStage('ready_no_cached');
       }
     };
@@ -521,7 +532,7 @@ function PaymentSuccessContent() {
     generateFromFallback();
   }, [fallbackSlug, transaction_id, finalizeWithBlob]);
 
-  const handleManualDownload = useCallback(() => {
+  const handleManualDownload = useCallback(async () => {
     const slug = templateSlug || 'resume';
     const filename = `Aynemra_Resume_${slug.replace('-', '_').toUpperCase()}.pdf`;
 
@@ -534,9 +545,14 @@ function PaymentSuccessContent() {
       return;
     }
     if (serverDownloadUrl) {
-      triggerPdfDownload(serverDownloadUrl, filename);
+      await downloadRemotePdf(serverDownloadUrl, filename);
     }
   }, [cachedBlob, downloadUrl, serverDownloadUrl, templateSlug]);
+
+  const handleRetryCommit = useCallback(() => {
+    processedKeyRef.current = null;
+    setRetryNonce((n) => n + 1);
+  }, []);
 
   const handleRetryCloudUpload = useCallback(() => {
     if (cachedBlob && templateSlug) {
@@ -689,9 +705,11 @@ function PaymentSuccessContent() {
               <p className="text-sm text-gray-500 leading-relaxed max-w-[360px]">
                 {!hasClientAuth
                   ? 'Your payment was verified. Sign in on this domain to restore your session and download your resume.'
-                  : templateSlug
-                    ? 'Your transaction was verified. Open your modified resume below to automatically download your PDF.'
-                    : 'Your transaction was verified. Visit the template gallery or return to your builder tab to download your resume.'}
+                  : errorDetail
+                    ? errorDetail
+                    : templateSlug
+                      ? 'Your transaction was verified. Open your modified resume below to automatically download your PDF.'
+                      : 'Your transaction was verified. Visit the template gallery or return to your builder tab to download your resume.'}
               </p>
               {transaction_id && !isFreeExport && (
                 <p className="text-xs text-gray-400 font-mono bg-gray-50 border border-gray-100 px-3 py-1 rounded-full">
@@ -701,6 +719,16 @@ function PaymentSuccessContent() {
             </div>
 
             <div className="w-full flex flex-col gap-2.5 pt-2">
+              {hasClientAuth && (
+                <button
+                  type="button"
+                  onClick={handleRetryCommit}
+                  className="w-full flex items-center justify-center gap-2 border border-purple-200 bg-purple-50 hover:bg-purple-100 text-brand-purple font-bold rounded-2xl py-3 text-sm transition-colors cursor-pointer"
+                >
+                  <DownloadIcon />
+                  <span>Retry Automatic Download</span>
+                </button>
+              )}
               {!hasClientAuth ? (
                 <Link
                   href={`/login?next=${encodeURIComponent(templateSlug ? `/builder/${templateSlug}?auto_download=1` : '/dashboard/templates')}`}

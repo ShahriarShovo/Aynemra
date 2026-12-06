@@ -204,6 +204,32 @@ export function triggerPdfDownload(blobOrUrl: Blob | string, filename: string): 
 }
 
 /**
+ * Fetches a remote signed PDF URL into a same-origin Blob so `<a download>`
+ * preserves the filename instead of navigating away, falling back to a new tab
+ * if CORS restricts fetch access.
+ */
+export async function downloadRemotePdf(
+  url: string,
+  filename: string
+): Promise<{ blob: Blob | null; objectUrl: string | null }> {
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      const blob = await res.blob();
+      if (blob.size > 0) {
+        const objectUrl = triggerPdfDownload(blob, filename);
+        return { blob, objectUrl };
+      }
+    }
+  } catch {
+    // CORS or network error — fall back to opening in a new tab
+  }
+
+  window.open(url, '_blank', 'noopener,noreferrer');
+  return { blob: null, objectUrl: null };
+}
+
+/**
  * Upload a CV PDF to Cloudinary via the backend.
  * Only callable by the authenticated owner of the CV document after successful payment.
  *
