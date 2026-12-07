@@ -41,11 +41,19 @@ export async function POST(req: NextRequest) {
 
     const backendRes = await fetch(`${cleanBase(BACKEND_URL)}/payments/callback/aamarpay/success/`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ mer_txnid, tran_id }),
     });
 
-    const data = await backendRes.json();
+    const rawText = await backendRes.text();
+    let data: Record<string, unknown> = {};
+    try {
+      data = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : {};
+    } catch {
+      console.error('[aamarPay success] Non-JSON backend response:', backendRes.status, rawText.slice(0, 400));
+      const redirectUrl = `/payment/fail?error=${encodeURIComponent(`Payment verification returned an invalid response (${backendRes.status}).`)}`;
+      return NextResponse.redirect(new URL(redirectUrl, req.url), { status: 302 });
+    }
 
     if (!backendRes.ok) {
       return NextResponse.json(
@@ -56,8 +64,9 @@ export async function POST(req: NextRequest) {
 
     // Redirect the user to the Next.js payment success page with key params
     const cv_document_id = data.cv_document_id ?? '';
-    const transaction_id = data.transaction_id ?? mer_txnid;
-    const redirectUrl = `/payment/success?cv_document_id=${cv_document_id}&transaction_id=${encodeURIComponent(transaction_id)}&status=${encodeURIComponent(data.payment_status ?? 'paid')}`;
+    const transaction_id = String(data.transaction_id ?? mer_txnid);
+    const payment_status = String(data.payment_status ?? 'paid');
+    const redirectUrl = `/payment/success?cv_document_id=${cv_document_id}&transaction_id=${encodeURIComponent(transaction_id)}&status=${encodeURIComponent(payment_status)}`;
 
     return NextResponse.redirect(new URL(redirectUrl, req.url), { status: 302 });
   } catch (err: unknown) {
