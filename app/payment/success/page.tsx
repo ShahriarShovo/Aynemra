@@ -77,6 +77,13 @@ const LoadingSpinner = () => (
     <path d="M21 12a9 9 0 1 1-6.219-8.56" />
   </svg>
 );
+const AlertIcon = () => (
+  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-500">
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+    <line x1="12" y1="9" x2="12" y2="13" />
+    <line x1="12" y1="17" x2="12.01" y2="17" />
+  </svg>
+);
 
 interface ApiTemplateHomeItem {
   id: number;
@@ -124,7 +131,7 @@ async function resolveBuilderSlugForDocument(
   return detectActiveBuilderSlug(fallbackCandidates[0], fallbackCandidates[1]);
 }
 
-type Stage = 'processing' | 'success' | 'ready_no_cached';
+type Stage = 'processing' | 'success' | 'upload_error' | 'ready_no_cached';
 type CloudStatus = 'idle' | 'uploading' | 'synced' | 'error';
 
 function PaymentSuccessContent() {
@@ -168,18 +175,18 @@ function PaymentSuccessContent() {
     };
   }, []);
 
-  const syncCloudArchive = useCallback(async (blob: Blob, resolvedSlug: string) => {
+  const syncCloudArchive = useCallback(async (blob: Blob, resolvedSlug: string): Promise<boolean> => {
     const docIdNum = Number(cv_document_id);
     if (isFreeExport || !cv_document_id || !Number.isFinite(docIdNum) || docIdNum <= 0) {
       updateExportTransaction({ phase: 'COMMITTED' });
-      return;
+      return true;
     }
 
     const uploadKey = `uploaded_cv_${docIdNum}`;
     if (typeof window !== 'undefined' && sessionStorage.getItem(uploadKey) === '1') {
       setCloudStatus('synced');
       updateExportTransaction({ phase: 'COMMITTED', cvDocumentId: docIdNum });
-      return;
+      return true;
     }
 
     setCloudStatus('uploading');
@@ -192,9 +199,14 @@ function PaymentSuccessContent() {
         sessionStorage.setItem(uploadKey, '1');
       }
       updateExportTransaction({ phase: 'COMMITTED', cvDocumentId: docIdNum });
+      return true;
     } catch (err) {
-      console.warn('[AutoUpload] Backend upload warning:', err);
+      const msg = err instanceof Error ? err.message : 'Failed to upload PDF to Cloud archive.';
+      console.warn('[AutoUpload] Backend upload error:', err);
       setCloudStatus('error');
+      setErrorDetail(msg);
+      updateExportTransaction({ phase: 'FAILED', cvDocumentId: docIdNum });
+      return false;
     }
   }, [cv_document_id, isFreeExport]);
 
@@ -209,6 +221,28 @@ function PaymentSuccessContent() {
     setCachedBlob(blob);
     setDownloadUrl(blobUrl);
     setTemplateSlug(resolvedSlug);
+
+    const docIdNum = Number(cv_document_id);
+    const requiresCloudCommit = !isFreeExport && Number.isFinite(docIdNum) && docIdNum > 0;
+
+    if (requiresCloudCommit) {
+      setStatusText('Uploading & verifying your PDF in Cloudinary…');
+      const uploaded = await syncCloudArchive(blob, resolvedSlug);
+      if (!uploaded) {
+        setStage('upload_error');
+        return;
+      }
+
+      // Best-effort signed URL lookup so reload/re-download links stay backed by Cloud
+      fetchMyCvDownloadUrl(docIdNum)
+        .then((res) => {
+          const url = res?.download_url || res?.url;
+          if (url) setServerDownloadUrl(url);
+        })
+        .catch(() => { /* ignore optional signed url prefetch */ });
+    }
+
+    setErrorDetail(null);
     setStage('success');
     setStatusText('Your resume PDF download has started automatically.');
 
@@ -227,9 +261,7 @@ function PaymentSuccessContent() {
     if (!alreadyAutoDownloaded) {
       triggerPdfDownload(blobUrl, filename);
     }
-
-    await syncCloudArchive(blob, resolvedSlug);
-  }, [cv_document_id, transaction_id, dlStarted, syncCloudArchive]);
+  }, [cv_document_id, transaction_id, dlStarted, isFreeExport, syncCloudArchive]);
 
   const finalizeWithServerUrl = useCallback(async (signedUrl: string, resolvedSlug: string, docIdNum: number) => {
     const filename = `Aynemra_Resume_${resolvedSlug.replace('-', '_').toUpperCase()}.pdf`;
@@ -359,25 +391,22 @@ function PaymentSuccessContent() {
           if (!Number.isFinite(docIdNum) || docIdNum <= 0) {
             throw new Error('Invalid CV document ID.');
           }
-          setStatusText('Verifying payment and preparing PDF…');
+          setStatusText('Verifying payment and resolving template…');
 
+          // /payments/my-cvs/ returns uploaded CVs; pending docs may not appear until upload succeeds.
+          // Perform a non-blocking lookup so template resolution works both before and after upload.
           let myDoc: MyCvDocument | undefined;
-          for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
             const { results } = await fetchMyCvDocuments();
             myDoc = results?.find((d: MyCvDocument) => Number(d.id) === docIdNum);
-            if (myDoc) break;
-            if (attempt < 3) {
-              await new Promise((resolve) => setTimeout(resolve, 1500));
-            }
+          } catch {
+            // Non-fatal: continue with local/session template resolution and direct upload
           }
 
-          if (!myDoc) {
-            throw new Error('Your CV document was not found. Please try again.');
-          }
-
-          const earlySlug = detectActiveBuilderSlug(urlTemplate);
+          const anyCached = await getPendingPdf();
+          const earlySlug = detectActiveBuilderSlug(urlTemplate, anyCached?.templateSlug);
           const resolvedSlug =
-            (await resolveBuilderSlugForDocument(myDoc.template_name, [urlTemplate, earlySlug])) ||
+            (await resolveBuilderSlugForDocument(myDoc?.template_name, [urlTemplate, earlySlug])) ||
             'template-1';
 
           setTemplateSlug(resolvedSlug);
@@ -388,7 +417,7 @@ function PaymentSuccessContent() {
             cvDocumentId: docIdNum,
           });
 
-          // Tier 1: Local prepared PDF from checkout -> auto-download + Cloud upload
+          // Tier 1: Local prepared PDF from checkout -> upload to Cloudinary -> auto-download + show Success
           setStatusText('Retrieving your prepared resume PDF…');
           const cached = await getPendingPdf(resolvedSlug);
           if (cached?.blob && cached.blob.size > 0) {
@@ -396,7 +425,7 @@ function PaymentSuccessContent() {
             return;
           }
 
-          // Tier 0: Server signed URL (e.g. reload or opening from another device after upload)
+          // Tier 0: Server signed URL (e.g. reload or opening from another device after Cloudinary upload)
           try {
             const existingRes = await fetchMyCvDownloadUrl(docIdNum);
             const existingUrl = existingRes?.download_url || existingRes?.url;
@@ -408,7 +437,7 @@ function PaymentSuccessContent() {
             // 404 expected before first upload
           }
 
-          // Tier 2: Offscreen DOM regeneration from saved builder edits -> auto-download + Cloud upload
+          // Tier 2: Offscreen DOM regeneration from saved builder edits -> Cloudinary upload -> auto-download
           if (triggerOffscreenFallback(resolvedSlug)) {
             setStatusText('Generating your resume PDF from your saved edits…');
             return;
@@ -436,7 +465,7 @@ function PaymentSuccessContent() {
           }
 
           throw new Error(
-            'Your payment is verified, but this browser has no saved draft to render. Open the template below to download.'
+            'Your payment was verified, but no PDF draft was found in this browser to upload. Open the template below to generate and download.'
           );
         }
 
@@ -554,11 +583,13 @@ function PaymentSuccessContent() {
     setRetryNonce((n) => n + 1);
   }, []);
 
-  const handleRetryCloudUpload = useCallback(() => {
+  const handleRetryCloudUpload = useCallback(async () => {
     if (cachedBlob && templateSlug) {
-      syncCloudArchive(cachedBlob, templateSlug);
+      setStage('processing');
+      setStatusText('Retrying PDF upload to Cloudinary…');
+      await finalizeWithBlob(cachedBlob, templateSlug);
     }
-  }, [cachedBlob, templateSlug, syncCloudArchive]);
+  }, [cachedBlob, templateSlug, finalizeWithBlob]);
 
   const hasActiveDownload = Boolean(downloadUrl || serverDownloadUrl);
 
@@ -692,15 +723,69 @@ function PaymentSuccessContent() {
           </>
         )}
 
+        {/* ── Cloud Upload Failed State (Never show false Success before Cloudinary commit) ── */}
+        {stage === 'upload_error' && (
+          <>
+            <div className="flex flex-col items-center gap-3 text-center">
+              <div className="w-20 h-20 rounded-full bg-amber-50 flex items-center justify-center ring-8 ring-amber-50/60">
+                <AlertIcon />
+              </div>
+              <h1 className="text-2xl font-black text-gray-900 font-heading tracking-tight">
+                Cloud Upload Failed
+              </h1>
+              <p className="text-sm text-gray-600 leading-relaxed max-w-[380px]">
+                {errorDetail || 'We generated your PDF, but could not upload it to Cloudinary Cloud yet.'}
+              </p>
+              {transaction_id && !isFreeExport && (
+                <p className="text-xs text-gray-400 font-mono bg-gray-50 border border-gray-100 px-3 py-1 rounded-full">
+                  Txn: {transaction_id}
+                </p>
+              )}
+            </div>
+
+            <div className="w-full flex flex-col gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={handleRetryCloudUpload}
+                className="w-full flex items-center justify-center gap-2.5 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg cursor-pointer"
+              >
+                <DownloadIcon />
+                <span>Retry Cloud Upload &amp; Auto-Download</span>
+              </button>
+
+              {hasActiveDownload && (
+                <button
+                  type="button"
+                  onClick={handleManualDownload}
+                  className="w-full flex items-center justify-center gap-2 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl py-2.5 text-xs transition-colors cursor-pointer"
+                >
+                  <DownloadIcon />
+                  <span>Download Local PDF Copy</span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
+
         {/* ── Fallback State: Missing local cache & no server file yet ──────── */}
         {stage === 'ready_no_cached' && (
           <>
             <div className="flex flex-col items-center gap-3 text-center">
-              <div className="w-20 h-20 rounded-full bg-emerald-50 flex items-center justify-center ring-8 ring-emerald-50/60">
-                <CheckCircleIcon />
+              <div
+                className={`w-20 h-20 rounded-full flex items-center justify-center ring-8 ${
+                  errorDetail
+                    ? 'bg-amber-50 ring-amber-50/60'
+                    : 'bg-emerald-50 ring-emerald-50/60'
+                }`}
+              >
+                {errorDetail ? <AlertIcon /> : <CheckCircleIcon />}
               </div>
               <h1 className="text-2xl font-black text-gray-900 font-heading tracking-tight">
-                {isFreeExport ? 'Export Confirmed!' : 'Payment Confirmed!'}
+                {errorDetail
+                  ? 'Action Required'
+                  : isFreeExport
+                    ? 'Export Confirmed!'
+                    : 'Payment Confirmed!'}
               </h1>
               <p className="text-sm text-gray-500 leading-relaxed max-w-[360px]">
                 {!hasClientAuth

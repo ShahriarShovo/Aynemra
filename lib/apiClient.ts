@@ -172,6 +172,25 @@ export function formatApiError(data: any): string {
   return String(data);
 }
 
+async function parseSuccessBody<T>(res: Response): Promise<T> {
+  if (res.status === 204) return {} as T;
+  const contentType = res.headers.get('content-type') || '';
+  const text = await res.text();
+  if (!text || !text.trim()) return {} as T;
+  if (
+    contentType.includes('application/json') ||
+    text.trim().startsWith('{') ||
+    text.trim().startsWith('[')
+  ) {
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      return {} as T;
+    }
+  }
+  return {} as T;
+}
+
 export async function fetchClient<T>(
   endpoint: string,
   options: RequestInit = {},
@@ -213,8 +232,7 @@ export async function fetchClient<T>(
       if (newAccessToken) {
         headers.set('Authorization', `Bearer ${newAccessToken}`);
         const retryResponse = await fetch(url, { ...options, headers });
-        if (retryResponse.status === 204) return {} as T;
-        if (retryResponse.ok) return retryResponse.json() as Promise<T>;
+        if (retryResponse.ok) return parseSuccessBody<T>(retryResponse);
 
         // ★ নতুন অংশ — refresh সফল হয়েছে, কিন্তু retry অন্য কারণে fail করেছে
         // (৪০৪/৪০৩/৫০০ ইত্যাদি)। এটা session সমস্যা না, তাই token clear কোরো না।
@@ -255,7 +273,7 @@ export async function fetchClient<T>(
       throw new Error(errorMessage);
     }
 
-    return response.json() as Promise<T>;
+    return parseSuccessBody<T>(response);
   } catch (error: unknown) {
     // Network-level failures (no connection, CORS, etc.)
     if (error instanceof TypeError && error.message === 'Failed to fetch') {
