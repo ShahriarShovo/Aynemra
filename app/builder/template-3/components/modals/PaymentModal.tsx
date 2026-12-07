@@ -321,7 +321,13 @@ export default function PaymentModal({
         }
       }
 
-      const data = await res.json();
+      const rawResText = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = rawResText ? (JSON.parse(rawResText) as Record<string, unknown>) : {};
+      } catch {
+        throw new Error(`Payment gateway proxy error (${res.status}). Please try again.`);
+      }
 
       const errStr = Array.isArray(data?.error) ? data.error.join(' ') : String(data?.error || '');
       if (
@@ -334,10 +340,16 @@ export default function PaymentModal({
       }
 
       if (!res.ok) {
-        throw new Error(errStr || data?.detail || 'Payment initiation failed.');
+        throw new Error(errStr || String(data?.detail || '') || 'Payment initiation failed.');
       }
 
-      const { payment_url, amount, currency, payment_id, transaction_id } = data;
+      const { payment_url, amount, currency, payment_id, transaction_id } = data as {
+        payment_url?: string;
+        amount?: string;
+        currency?: string;
+        payment_id?: number;
+        transaction_id?: string;
+      };
 
       if (amount && currency) {
         setPriceDisplay(`${currency} ${amount}`);

@@ -106,12 +106,17 @@ export default function TemplatesPage() {
           }
         }
 
-        // 2. Fetch template names (if user has permissions, e.g. admin, or fallback gracefully)
+        // 2. Fetch template names only for admin users; home/cv-templates already provides template_name
         let namesData: ApiTemplateName[] = [];
-        try {
-          namesData = await fetchClient<ApiTemplateName[]>("product/template-names/", {}, false, false);
-        } catch {
-          namesData = [];
+        const isAdminRole =
+          typeof window !== "undefined" &&
+          (localStorage.getItem("user_role") === "admin" || localStorage.getItem("isAdmin") === "true");
+        if (isAdminRole) {
+          try {
+            namesData = await fetchClient<ApiTemplateName[]>("product/template-names/", {}, false, false);
+          } catch {
+            namesData = [];
+          }
         }
 
         setTemplates(Array.isArray(detailsData) ? detailsData : []);

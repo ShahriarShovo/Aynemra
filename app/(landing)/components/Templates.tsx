@@ -39,8 +39,13 @@ export default function Templates() {
           detailsData = await fetchClient<any[]>("product/cv-template-details/", {}, false, false).catch(() => []);
         }
 
-        // Template names endpoint (also with autoRedirectOn401 = false)
-        const namesData = await fetchClient<any[]>("product/template-names/", {}, false, false).catch(() => []);
+        // Template names endpoint is admin-only; public visitors already receive template_name via product/home/cv-templates/
+        const isAdminRole =
+          typeof window !== "undefined" &&
+          (localStorage.getItem("user_role") === "admin" || localStorage.getItem("isAdmin") === "true");
+        const namesData = isAdminRole
+          ? await fetchClient<any[]>("product/template-names/", {}, false, false).catch(() => [])
+          : [];
 
         if (Array.isArray(detailsData) && detailsData.length > 0) {
           const sortedDetails = [...detailsData].sort((a, b) => Number(a.id) - Number(b.id));
