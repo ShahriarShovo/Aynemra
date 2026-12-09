@@ -6,6 +6,7 @@ import {
   formatApiError,
   fetchClient,
   refreshAccessToken,
+  ensureValidAccessTokenWithStatus,
   syncSessionCookiesIfAuthed,
 } from '@/lib/apiClient';
 import { savePendingPdf } from '@/lib/pdfStorage';
@@ -117,7 +118,7 @@ export default function PaymentModal({
     if (!isProcessing) onClose();
   }, [isProcessing, onClose]);
 
-  // Reset lock & spinner if user presses browser Back from aamarPay (bfcache restore)
+  // Reset lock & spinner if user presses browser Back from UddoktaPay (bfcache restore)
   useEffect(() => {
     const onPageShow = (e: PageTransitionEvent) => {
       if (e.persisted) {
@@ -268,14 +269,19 @@ export default function PaymentModal({
       return;
     }
 
-    // ── Phase 2b: Paid Template Flow (aamarPay Gateway) ─────────────────────
+    // ── Phase 2b: Paid Template Flow (UddoktaPay Gateway) ─────────────────────
     setStepIndex(2);
     setStatusMessage('Connecting to Payment Gateway…');
 
     try {
-      let accessToken = typeof window !== 'undefined'
-        ? (localStorage.getItem('access_token') ?? '')
-        : '';
+      const authState = await ensureValidAccessTokenWithStatus();
+      if (authState.status === 'invalid') {
+        throw new Error('Your session has expired. Please sign in again before payment.');
+      }
+      if (authState.status === 'transient_error') {
+        throw new Error('Temporary network issue verifying your session. Please try again.');
+      }
+      let accessToken = authState.access;
 
       let targetId = resolvedTemplateId;
       let isServerFree = false;
@@ -301,13 +307,16 @@ export default function PaymentModal({
       }
 
       const callInit = (token: string) =>
-        fetch('/api/payment/aamarpay/init', {
+        fetch('/api/payment/uddoktapay/init', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
-          body: JSON.stringify({ template_id: targetId }),
+          body: JSON.stringify({
+            template_id: targetId,
+            gateway: 'uddoktapay',
+          }),
         });
 
       let res = await callInit(accessToken);
@@ -576,7 +585,7 @@ export default function PaymentModal({
             {/* Footer Security Note */}
             <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
               <LockIcon />
-              <span>256-bit SSL encrypted · Secured by aamarPay</span>
+              <span>256-bit SSL encrypted · Secured by UddoktaPay</span>
             </div>
           </div>
         )}
