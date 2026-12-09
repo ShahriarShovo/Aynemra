@@ -79,38 +79,106 @@ function clearTokens(): void {
   }
 }
 
-// Guards against double-click / two-tab races.
+export type TokenRefreshResult =
+  | { status: 'ok'; access: string }
+  | { status: 'invalid' }
+  | { status: 'transient_error' };
+
+// Guards against double-click / two-tab races and concurrent JWT refresh races.
 let _logoutInFlight: Promise<void> | null = null;
+let _refreshInFlight: Promise<TokenRefreshResult> | null = null;
+
+function isJwtExpired(token: string, skewMs = 15_000): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded)) as { exp?: number };
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp * 1000 <= Date.now() + skewMs;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Attempts a silent token refresh using the stored refresh token.
- * Returns the new access token on success, or null on failure.
+ * Deduplicates concurrent calls, persists rotated refresh tokens, and distinguishes
+ * confirmed session expiry (400/401) from transient network/5xx glitches so users
+ * are never falsely logged out on temporary failures.
  */
-async function silentRefresh(): Promise<string | null> {
-  const refreshToken = getToken(REFRESH_TOKEN_KEY);
-  if (!refreshToken) return null;
+async function silentRefreshWithStatus(): Promise<TokenRefreshResult> {
+  if (_refreshInFlight) return _refreshInFlight;
 
-  try {
-    const cleanBase = BASE_URL.endsWith('/') ? BASE_URL : `${BASE_URL}/`;
-    const response = await fetch(`${cleanBase}accounts/token/refresh/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ refresh: refreshToken }),
-    });
+  _refreshInFlight = (async (): Promise<TokenRefreshResult> => {
+    const refreshToken = getToken(REFRESH_TOKEN_KEY);
+    if (!refreshToken) return { status: 'invalid' };
 
-    if (!response.ok) return null;
+    try {
+      const cleanBase = BASE_URL.endsWith('/') ? BASE_URL : `${BASE_URL}/`;
+      const response = await fetch(`${cleanBase}accounts/token/refresh/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ refresh: refreshToken }),
+      });
 
-    const data = await response.json();
-    if (data.access) {
-      setToken(ACCESS_TOKEN_KEY, data.access);
-      return data.access;
+      if (!response.ok) {
+        // Only treat 400/401 on refresh endpoint itself as confirmed dead/blacklisted session
+        if (response.status === 401 || response.status === 400) {
+          clearTokens();
+          return { status: 'invalid' };
+        }
+        return { status: 'transient_error' };
+      }
+
+      const data = await response.json();
+      if (data.refresh) {
+        setToken(REFRESH_TOKEN_KEY, data.refresh);
+      }
+      if (data.access) {
+        setToken(ACCESS_TOKEN_KEY, data.access);
+        setSessionCookies(getToken('user_role') || 'user');
+        return { status: 'ok', access: data.access as string };
+      }
+      return { status: 'invalid' };
+    } catch {
+      return { status: 'transient_error' };
     }
-    return null;
-  } catch {
-    return null;
+  })().finally(() => {
+    _refreshInFlight = null;
+  });
+
+  return _refreshInFlight;
+}
+
+async function silentRefresh(): Promise<string | null> {
+  const res = await silentRefreshWithStatus();
+  return res.status === 'ok' ? res.access : null;
+}
+
+/**
+ * Returns a valid (non-expired) access token with explicit refresh failure status.
+ * Only clears local tokens when the backend confirms the refresh token is invalid/blacklisted.
+ */
+export async function ensureValidAccessTokenWithStatus(): Promise<TokenRefreshResult> {
+  if (typeof window === 'undefined') return { status: 'invalid' };
+  const token = getToken(ACCESS_TOKEN_KEY);
+  if (token && !isJwtExpired(token)) {
+    syncSessionCookiesIfAuthed();
+    return { status: 'ok', access: token };
   }
+  return silentRefreshWithStatus();
+}
+
+/**
+ * Returns a valid (non-expired) access token, refreshing if needed.
+ */
+export async function ensureValidAccessToken(): Promise<string | null> {
+  const res = await ensureValidAccessTokenWithStatus();
+  return res.status === 'ok' ? res.access : null;
 }
 
 /**
@@ -213,10 +281,28 @@ export async function fetchClient<T>(
   // headers.set('ngrok-skip-browser-warning', 'true');
 
   // Attach JWT access token if available (unless caller passed Authorization: 'none' or custom)
-  const token = getToken(ACCESS_TOKEN_KEY);
+  let token = getToken(ACCESS_TOKEN_KEY);
+  const explicitNoAuth = headers.get('Authorization') === 'none' || headers.get('Authorization') === '';
+  if (!skipRefresh && !explicitNoAuth && !headers.has('Authorization')) {
+    if (token && isJwtExpired(token)) {
+      const refreshResult = await silentRefreshWithStatus();
+      if (refreshResult.status === 'ok') {
+        token = refreshResult.access;
+      } else if (refreshResult.status === 'transient_error') {
+        throw new Error('Temporary network error while refreshing your session. Please try again.');
+      } else {
+        if (autoRedirectOn401 && typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('auth-session-expired', { detail: { redirectTo: '/login' } }));
+          await new Promise((r) => setTimeout(r, 100));
+          window.location.href = '/login';
+        }
+        throw new Error('Session expired. Please log in again.');
+      }
+    }
+  }
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
-  } else if (headers.get('Authorization') === 'none' || headers.get('Authorization') === '') {
+  } else if (explicitNoAuth) {
     headers.delete('Authorization');
   }
 
@@ -228,14 +314,13 @@ export async function fetchClient<T>(
 
     // On 401 Unauthorized, attempt a silent token refresh once
     if (response.status === 401 && !skipRefresh) {
-      const newAccessToken = await silentRefresh();
-      if (newAccessToken) {
-        headers.set('Authorization', `Bearer ${newAccessToken}`);
+      const refreshResult = await silentRefreshWithStatus();
+      if (refreshResult.status === 'ok') {
+        headers.set('Authorization', `Bearer ${refreshResult.access}`);
         const retryResponse = await fetch(url, { ...options, headers });
         if (retryResponse.ok) return parseSuccessBody<T>(retryResponse);
 
-        // ★ নতুন অংশ — refresh সফল হয়েছে, কিন্তু retry অন্য কারণে fail করেছে
-        // (৪০৪/৪০৩/৫০০ ইত্যাদি)। এটা session সমস্যা না, তাই token clear কোরো না।
+        // Non-401 error on retry is NOT an auth failure — preserve session tokens
         if (retryResponse.status !== 401) {
           let errorMessage = `Request failed with status ${retryResponse.status}`;
           try {
@@ -246,9 +331,12 @@ export async function fetchClient<T>(
           }
           throw new Error(errorMessage);
         }
-        // এখনো ৪০১ মানে নতুন token দিয়েও সত্যিকারের auth সমস্যা — নিচে পড়তে দাও
+      } else if (refreshResult.status === 'transient_error') {
+        // Temporary backend/network outage during token refresh — do NOT wipe local auth state
+        throw new Error('Temporary connection issue while verifying your session. Please try again.');
       }
-      // সত্যিকারের session expiry — refresh-ই fail করেছে, বা নতুন token দিয়েও ৪০১
+
+      // Confirmed session expiry — refresh token rejected or fresh token still got 401
       clearTokens();
       window.dispatchEvent(new Event('auth-change'));
       if (autoRedirectOn401) {

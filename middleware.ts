@@ -45,7 +45,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/dashboard/templates', request.url));
   }
 
-  if (isAuthRoute && isAuthenticated) {
+  if (isAuthRoute && isAuthenticated && !request.nextUrl.searchParams.has('next')) {
     return NextResponse.redirect(new URL(isAdmin ? '/admin' : '/dashboard/templates', request.url));
   }
 

@@ -275,8 +275,8 @@ export function fetchMyCvDocuments(): Promise<MyCvDocumentListResponse> {
 
 export function fetchMyCvDownloadUrl(
   cvDocumentId: number
-): Promise<{ download_url?: string; url?: string }> {
-  return fetchClient<{ download_url?: string; url?: string }>(
+): Promise<{ download_url?: string; url?: string; secure_url?: string; pdf_url?: string }> {
+  return fetchClient<{ download_url?: string; url?: string; secure_url?: string; pdf_url?: string }>(
     `payments/my-cvs/${cvDocumentId}/download/`,
     {},
     false,

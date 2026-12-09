@@ -30,19 +30,31 @@ const nextConfig: NextConfig = {
         source: '/accounts/email/change/verify/',
         destination: '/accounts/email_change/verify',
       },
-      // ─── aamarPay callback rewrites ────────────────────────────────────────
-      // aamarPay posts to these URLs after payment; they proxy to our API routes.
+      // ─── UddoktaPay callback rewrites ────────────────────────────────────────
+      // UddoktaPay or gateway callbacks hitting frontend paths proxy to our API routes.
       {
-        source: '/payments/callback/aamarpay/success/',
-        destination: '/api/payment/aamarpay/success',
+        source: '/payments/callback/uddoktapay/success',
+        destination: '/api/payment/uddoktapay/success',
       },
       {
-        source: '/payments/callback/aamarpay/fail/',
-        destination: '/api/payment/aamarpay/fail',
+        source: '/payments/callback/uddoktapay/success/',
+        destination: '/api/payment/uddoktapay/success',
       },
       {
-        source: '/payments/callback/aamarpay/cancel/',
-        destination: '/api/payment/aamarpay/cancel',
+        source: '/payments/callback/uddoktapay/fail',
+        destination: '/api/payment/uddoktapay/fail',
+      },
+      {
+        source: '/payments/callback/uddoktapay/fail/',
+        destination: '/api/payment/uddoktapay/fail',
+      },
+      {
+        source: '/payments/callback/uddoktapay/cancel',
+        destination: '/api/payment/uddoktapay/cancel',
+      },
+      {
+        source: '/payments/callback/uddoktapay/cancel/',
+        destination: '/api/payment/uddoktapay/cancel',
       },
     ];
   },
