@@ -2,7 +2,7 @@
 import React from 'react';
 import { nanoid } from 'nanoid';
 import {
-  T2ResumeData, T2ExperienceEntry, T2EducationEntry,
+  T2ExperienceEntry, T2EducationEntry,
   T2SkillColumn, T2LeadershipEntry, T2ExpBulletSection,
 } from '../types';
 import {
@@ -54,7 +54,7 @@ function T2Slider({ pct, onChange, disabled }: { pct: number; onChange: (v: numb
   const handleDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disabled) return;
     e.preventDefault(); e.stopPropagation();
-    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch {}
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { }
     setDragging(true); updateFromClientX(e.clientX);
   };
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -62,7 +62,7 @@ function T2Slider({ pct, onChange, disabled }: { pct: number; onChange: (v: numb
   };
   const handleUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragging) return; e.stopPropagation(); setDragging(false);
-    try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch {}
+    try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch { }
   };
 
   return (
@@ -163,81 +163,81 @@ export function T2ExperienceSection({ entries, onChange, label, onLabelChange, i
                 <div className={`absolute -inset-1.5 rounded pointer-events-none transition-all z-0 ${isEntryActive ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent group-hover:border-gray-100'}`} />
               )}
               <div className={`relative ${isEntryActive ? 'z-50' : 'z-10'}`}>
-              {isEntryActive && !isPreview && (
-                <T2EntryToolbar
-                  onAddEntry={() => onChange([...entries.slice(0, ei + 1), newExp(), ...entries.slice(ei + 1)])}
-                  onMoveUp={() => reorder(ei, ei - 1)} onMoveDown={() => reorder(ei, ei + 1)}
-                  onDelete={() => { onChange(entries.filter((_, j) => j !== ei)); onActivateEntry(null); }}
-                  isFirst={ei === 0} isLast={ei === entries.length - 1}
-                />
-              )}
+                {isEntryActive && !isPreview && (
+                  <T2EntryToolbar
+                    onAddEntry={() => onChange([...entries.slice(0, ei + 1), newExp(), ...entries.slice(ei + 1)])}
+                    onMoveUp={() => reorder(ei, ei - 1)} onMoveDown={() => reorder(ei, ei + 1)}
+                    onDelete={() => { onChange(entries.filter((_, j) => j !== ei)); onActivateEntry(null); }}
+                    isFirst={ei === 0} isLast={ei === entries.length - 1}
+                  />
+                )}
 
-              <div data-page-breakable>
-                {/* Title row */}
-                <div className="flex justify-between items-start gap-2">
-                  <Ed7 value={exp.title} onChange={v => upEntry(ei, { title: v })} placeholder="Your Designation"
-                    className="text-[11px] font-bold text-black" />
-                  <T2DateField value={exp.datePeriod} onChange={v => upEntry(ei, { datePeriod: v })} isPreview={isPreview} />
-                </div>
-
-                {/* Company + Location row */}
-                <div className="flex justify-between items-center gap-2 mb-1">
-                  <div className="flex items-center gap-1.5">
-                    {/* Company icon badge */}
-                    <div className="w-4 h-4 rounded-sm flex items-center justify-center bg-gray-800 shrink-0">
-                      <Ed7 value={exp.companyIcon ?? ''} onChange={v => upEntry(ei, { companyIcon: v })} placeholder="C"
-                        className="text-[7px] font-bold text-white" />
-                    </div>
-                    <Ed7 value={exp.company} onChange={v => upEntry(ei, { company: v })} placeholder="Company Name"
-                      className="text-[11px] font-bold text-gray-900" />
+                <div data-page-breakable>
+                  {/* Title row */}
+                  <div className="flex justify-between items-start gap-2">
+                    <Ed7 value={exp.title} onChange={v => upEntry(ei, { title: v })} placeholder="Your Designation"
+                      className="text-[11px] font-bold text-black" />
+                    <T2DateField value={exp.datePeriod} onChange={v => upEntry(ei, { datePeriod: v })} isPreview={isPreview} />
                   </div>
-                  <Ed7 value={exp.location} onChange={v => upEntry(ei, { location: v })} placeholder="Location"
-                    className="text-[10px] text-gray-600 shrink-0" />
-                </div>
-              </div>
 
-              {/* Bullet sections (Achievements / Responsibilities) */}
-              {exp.bulletSections.map((bs, si) => (
-                <div key={si} className="mb-1">
-                  <div className="flex items-center gap-1 justify-between">
-                    <Ed7 value={bs.label} onChange={v => upBulletSection(ei, si, { label: v })} placeholder="Sub-section label"
-                      className="text-[10px] font-bold text-black" />
-                    {isEntryActive && !isPreview && (
-                      <div className="flex gap-1">
-                        <button type="button" onClick={e => { e.stopPropagation(); const newSections = [...exp.bulletSections, { label: 'New Sub-section:', bullets: [''] }]; upEntry(ei, { bulletSections: newSections }); }}
-                          className="text-[9px] text-gray-400 hover:text-[var(--accent-color)] px-1 py-0.5 rounded transition-colors">
-                          + sub
-                        </button>
-                        {exp.bulletSections.length > 1 && (
-                          <button type="button" onClick={e => { e.stopPropagation(); const newSections = exp.bulletSections.filter((_, j) => j !== si); upEntry(ei, { bulletSections: newSections }); }}
-                            className="text-[9px] text-gray-400 hover:text-red-500 px-1 py-0.5 rounded hover:bg-red-50 transition-colors">
-                            ✕
+                  {/* Company + Location row */}
+                  <div className="flex justify-between items-center gap-2 mb-1">
+                    <div className="flex items-center gap-1.5">
+                      {/* Company icon badge */}
+                      <div className="w-4 h-4 rounded-sm flex items-center justify-center bg-gray-800 shrink-0">
+                        <Ed7 value={exp.companyIcon ?? ''} onChange={v => upEntry(ei, { companyIcon: v })} placeholder="C"
+                          className="text-[7px] font-bold text-white" />
+                      </div>
+                      <Ed7 value={exp.company} onChange={v => upEntry(ei, { company: v })} placeholder="Company Name"
+                        className="text-[11px] font-bold text-gray-900" />
+                    </div>
+                    <Ed7 value={exp.location} onChange={v => upEntry(ei, { location: v })} placeholder="Location"
+                      className="text-[10px] text-gray-600 shrink-0" />
+                  </div>
+                </div>
+
+                {/* Bullet sections (Achievements / Responsibilities) */}
+                {exp.bulletSections.map((bs, si) => (
+                  <div key={si} className="mb-1">
+                    <div className="flex items-center gap-1 justify-between">
+                      <Ed7 value={bs.label} onChange={v => upBulletSection(ei, si, { label: v })} placeholder="Sub-section label"
+                        className="text-[10px] font-bold text-black" />
+                      {isEntryActive && !isPreview && (
+                        <div className="flex gap-1">
+                          <button type="button" onClick={e => { e.stopPropagation(); const newSections = [...exp.bulletSections, { label: 'New Sub-section:', bullets: [''] }]; upEntry(ei, { bulletSections: newSections }); }}
+                            className="text-[9px] text-gray-400 hover:text-[var(--accent-color)] px-1 py-0.5 rounded transition-colors">
+                            + sub
                           </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  {bs.bullets.map((b, bi) => (
-                    <div key={bi} data-page-breakable className="flex gap-1.5 items-start">
-                      <span className="text-[10px] mt-px shrink-0">•</span>
-                      <div className="flex-1 flex items-start gap-1">
-                        <Ed7 value={b} onChange={v => upBullet(ei, si, bi, v)} placeholder="Bullet point" multiline
-                          className="text-[10px] text-gray-700 flex-1 leading-relaxed" />
-                        {isEntryActive && !isPreview && (
-                          <div className="flex shrink-0 gap-0.5 mt-0.5">
-                            <button type="button" onClick={e => { e.stopPropagation(); const bullets = [...bs.bullets, '']; upBulletSection(ei, si, { bullets }); }}
-                              className="text-gray-300 hover:text-[var(--accent-color)] transition-colors p-0.5"><PlusIcon /></button>
-                            {bs.bullets.length > 1 && (
-                              <button type="button" onClick={e => { e.stopPropagation(); const bullets = bs.bullets.filter((_, j) => j !== bi); upBulletSection(ei, si, { bullets }); }}
-                                className="text-gray-300 hover:text-red-400 transition-colors p-0.5"><TrashIcon /></button>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                          {exp.bulletSections.length > 1 && (
+                            <button type="button" onClick={e => { e.stopPropagation(); const newSections = exp.bulletSections.filter((_, j) => j !== si); upEntry(ei, { bulletSections: newSections }); }}
+                              className="text-[9px] text-gray-400 hover:text-red-500 px-1 py-0.5 rounded hover:bg-red-50 transition-colors">
+                              ✕
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-              ))}
+                    {bs.bullets.map((b, bi) => (
+                      <div key={bi} data-page-breakable className="flex gap-1.5 items-start">
+                        <span className="text-[10px] mt-px shrink-0">•</span>
+                        <div className="flex-1 flex items-start gap-1">
+                          <Ed7 value={b} onChange={v => upBullet(ei, si, bi, v)} placeholder="Bullet point" multiline
+                            className="text-[10px] text-gray-700 flex-1 leading-relaxed" />
+                          {isEntryActive && !isPreview && (
+                            <div className="flex shrink-0 gap-0.5 mt-0.5">
+                              <button type="button" onClick={e => { e.stopPropagation(); const bullets = [...bs.bullets, '']; upBulletSection(ei, si, { bullets }); }}
+                                className="text-gray-300 hover:text-[var(--accent-color)] transition-colors p-0.5"><PlusIcon /></button>
+                              {bs.bullets.length > 1 && (
+                                <button type="button" onClick={e => { e.stopPropagation(); const bullets = bs.bullets.filter((_, j) => j !== bi); upBulletSection(ei, si, { bullets }); }}
+                                  className="text-gray-300 hover:text-red-400 transition-colors p-0.5"><TrashIcon /></button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
               </div>
             </div>
             {ei < entries.length - 1 && <div className="border-b border-gray-100 my-1 relative z-10" />}
@@ -288,8 +288,8 @@ export function T2EducationSection({ entries, onChange, label, onLabelChange, is
               <div className="relative w-full z-20">
                 <T2EntryToolbar
                   onAddEntry={() => onChange([...entries.slice(0, i + 1), newEdu(), ...entries.slice(i + 1)])}
-                  onMoveUp={() => { const a = [...entries]; [a[i], a[i-1]] = [a[i-1], a[i]]; onChange(a); }}
-                  onMoveDown={() => { const a = [...entries]; [a[i], a[i+1]] = [a[i+1], a[i]]; onChange(a); }}
+                  onMoveUp={() => { const a = [...entries];[a[i], a[i - 1]] = [a[i - 1], a[i]]; onChange(a); }}
+                  onMoveDown={() => { const a = [...entries];[a[i], a[i + 1]] = [a[i + 1], a[i]]; onChange(a); }}
                   onDelete={() => { onChange(entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
                   isFirst={i === 0} isLast={i === entries.length - 1}
                 />
@@ -393,7 +393,7 @@ export function T2TechnicalSkillsSection({ content, onChange, label, onLabelChan
         />
       )}
       <T2SectionHead label={label} onChange={onLabelChange} isPreview={isPreview} />
-      
+
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 w-full text-[10px] text-gray-700 leading-relaxed">
         {skills.map((sk, i) => (
           <React.Fragment key={i}>
@@ -458,8 +458,8 @@ export function T2LeadershipSection({ entries, onChange, label, onLabelChange, i
               {isEntryActive && !isPreview && (
                 <T2EntryToolbar
                   onAddEntry={() => onChange([...entries.slice(0, i + 1), newLeadership(), ...entries.slice(i + 1)])}
-                  onMoveUp={() => { const a = [...entries]; [a[i], a[i-1]] = [a[i-1], a[i]]; onChange(a); }}
-                  onMoveDown={() => { const a = [...entries]; [a[i], a[i+1]] = [a[i+1], a[i]]; onChange(a); }}
+                  onMoveUp={() => { const a = [...entries];[a[i], a[i - 1]] = [a[i - 1], a[i]]; onChange(a); }}
+                  onMoveDown={() => { const a = [...entries];[a[i], a[i + 1]] = [a[i + 1], a[i]]; onChange(a); }}
                   onDelete={() => { onChange(entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
                   isFirst={i === 0} isLast={i === entries.length - 1}
                 />
@@ -525,7 +525,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
   const moveArr = <T,>(arr: T[], from: number, dir: number): T[] => {
     const to = from + dir;
     if (to < 0 || to >= arr.length) return arr;
-    const n = [...arr]; [n[from], n[to]] = [n[to], n[from]]; return n;
+    const n = [...arr];[n[from], n[to]] = [n[to], n[from]]; return n;
   };
   const reorder = <T,>(arr: T[], f: number, t: number): T[] => {
     const n = [...arr]; const [m] = n.splice(f, 1); n.splice(t, 0, m); return n;
@@ -590,83 +590,83 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
         <>
           <div className="flex items-center mt-2">
             {(() => {
-               const count = Math.max(1, entries.length);
-               const R = 35;
-               const C = 2 * Math.PI * R;
-               const len = C / count;
-               const gap = 3;
-               const cx = 80, cy = 80;
-               const mid = Math.ceil(entries.length / 2);
-               const leftItems = entries.slice(0, mid);
-               const rightItems = entries.slice(mid);
-               
-               return (
-                 <>
-                   <svg width={160} height={160} viewBox="0 0 160 160" className="shrink-0 overflow-visible">
-                     {entries.map((it, i) => {
-                       const angleRad = (i + 0.5) * ((2 * Math.PI) / count) - Math.PI / 2;
-                       const labelRadius = 65;
-                       const lx = cx + labelRadius * Math.cos(angleRad);
-                       const ly = cy + labelRadius * Math.sin(angleRad);
-                       const lineX1 = cx + 45 * Math.cos(angleRad);
-                       const lineY1 = cy + 45 * Math.sin(angleRad);
-                       return (
-                         <g key={it.id}>
-                           <circle cx={cx} cy={cy} r={R} fill="none" stroke="#6b7280" strokeWidth={20} strokeDasharray={`${Math.max(0, len - gap)} ${C}`} strokeDashoffset={-(i * len)} transform={`rotate(-90 ${cx} ${cy})`} />
-                           <line x1={lineX1} y1={lineY1} x2={lx} y2={ly} stroke="#000" strokeWidth={1.5} />
-                           <circle cx={lx} cy={ly} r={9} fill="#000" />
-                           <text x={lx} y={ly} fill="#fff" fontSize="10" fontWeight="bold" textAnchor="middle" dy="3.5">{String.fromCharCode(65 + i)}</text>
-                         </g>
-                       );
-                     })}
-                     <circle cx={cx} cy={cy} r={22} fill="#fff" />
-                   </svg>
-                   <div className="flex-1 min-w-0 grid gap-x-6 gap-y-1 ml-6" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}>
-                     <div className="flex flex-col gap-1 min-w-0">
-                       {leftItems.map((en, idx) => {
-                          const i = idx;
-                          return (
-                            <T2DraggableEntry key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
-                              <div className={`relative ${!isPreview ? 'group cursor-move' : ''}`} onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(en.id); }}>
-                                {!isPreview && <div className={`absolute -inset-1.5 rounded pointer-events-none transition-all z-0 ${activeEntry === en.id ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent group-hover:border-gray-100'}`} />}
-                                <div className={`relative ${activeEntry === en.id ? 'z-50' : 'z-10'}`}>
-                                  {activeEntry === en.id && !isPreview && (
-                                    <T2EntryToolbar onAddEntry={() => upEntries([...entries.slice(0, i + 1), newCustomEntry(), ...entries.slice(i + 1)])} onMoveUp={() => upEntries(moveArr(entries, i, -1))} onMoveDown={() => upEntries(moveArr(entries, i, 1))} onDelete={() => { upEntries(entries.filter((_, j) => j !== i)); onActivateEntry(null); }} isFirst={i === 0} isLast={i === entries.length - 1} />
-                                  )}
-                                  <div className="flex items-start gap-2 py-0.5 min-w-0 w-full">
-                                    <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-[1px]">{String.fromCharCode(65 + i)}</div>
-                                    <Ed7 value={en.title} onChange={v => upEntries(entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Activity / Initiative" className="text-[11px] font-bold text-gray-900 leading-tight flex-1 min-w-0 block" />
-                                  </div>
+              const count = Math.max(1, entries.length);
+              const R = 35;
+              const C = 2 * Math.PI * R;
+              const len = C / count;
+              const gap = 3;
+              const cx = 80, cy = 80;
+              const mid = Math.ceil(entries.length / 2);
+              const leftItems = entries.slice(0, mid);
+              const rightItems = entries.slice(mid);
+
+              return (
+                <>
+                  <svg width={160} height={160} viewBox="0 0 160 160" className="shrink-0 overflow-visible">
+                    {entries.map((it, i) => {
+                      const angleRad = (i + 0.5) * ((2 * Math.PI) / count) - Math.PI / 2;
+                      const labelRadius = 65;
+                      const lx = cx + labelRadius * Math.cos(angleRad);
+                      const ly = cy + labelRadius * Math.sin(angleRad);
+                      const lineX1 = cx + 45 * Math.cos(angleRad);
+                      const lineY1 = cy + 45 * Math.sin(angleRad);
+                      return (
+                        <g key={it.id}>
+                          <circle cx={cx} cy={cy} r={R} fill="none" stroke="#6b7280" strokeWidth={20} strokeDasharray={`${Math.max(0, len - gap)} ${C}`} strokeDashoffset={-(i * len)} transform={`rotate(-90 ${cx} ${cy})`} />
+                          <line x1={lineX1} y1={lineY1} x2={lx} y2={ly} stroke="#000" strokeWidth={1.5} />
+                          <circle cx={lx} cy={ly} r={9} fill="#000" />
+                          <text x={lx} y={ly} fill="#fff" fontSize="10" fontWeight="bold" textAnchor="middle" dy="3.5">{String.fromCharCode(65 + i)}</text>
+                        </g>
+                      );
+                    })}
+                    <circle cx={cx} cy={cy} r={22} fill="#fff" />
+                  </svg>
+                  <div className="flex-1 min-w-0 grid gap-x-6 gap-y-1 ml-6" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}>
+                    <div className="flex flex-col gap-1 min-w-0">
+                      {leftItems.map((en, idx) => {
+                        const i = idx;
+                        return (
+                          <T2DraggableEntry key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
+                            <div className={`relative ${!isPreview ? 'group cursor-move' : ''}`} onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(en.id); }}>
+                              {!isPreview && <div className={`absolute -inset-1.5 rounded pointer-events-none transition-all z-0 ${activeEntry === en.id ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent group-hover:border-gray-100'}`} />}
+                              <div className={`relative ${activeEntry === en.id ? 'z-50' : 'z-10'}`}>
+                                {activeEntry === en.id && !isPreview && (
+                                  <T2EntryToolbar onAddEntry={() => upEntries([...entries.slice(0, i + 1), newCustomEntry(), ...entries.slice(i + 1)])} onMoveUp={() => upEntries(moveArr(entries, i, -1))} onMoveDown={() => upEntries(moveArr(entries, i, 1))} onDelete={() => { upEntries(entries.filter((_, j) => j !== i)); onActivateEntry(null); }} isFirst={i === 0} isLast={i === entries.length - 1} />
+                                )}
+                                <div className="flex items-start gap-2 py-0.5 min-w-0 w-full">
+                                  <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-[1px]">{String.fromCharCode(65 + i)}</div>
+                                  <Ed7 value={en.title} onChange={v => upEntries(entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Activity / Initiative" className="text-[11px] font-bold text-gray-900 leading-tight flex-1 min-w-0 block" />
                                 </div>
                               </div>
-                            </T2DraggableEntry>
-                          );
-                       })}
-                     </div>
-                     <div className="flex flex-col gap-1 min-w-0">
-                       {rightItems.map((en, idx) => {
-                          const i = mid + idx;
-                          return (
-                            <T2DraggableEntry key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
-                              <div className={`relative ${!isPreview ? 'group cursor-move' : ''}`} onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(en.id); }}>
-                                {!isPreview && <div className={`absolute -inset-1.5 rounded pointer-events-none transition-all z-0 ${activeEntry === en.id ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent group-hover:border-gray-100'}`} />}
-                                <div className={`relative ${activeEntry === en.id ? 'z-50' : 'z-10'}`}>
-                                  {activeEntry === en.id && !isPreview && (
-                                    <T2EntryToolbar onAddEntry={() => upEntries([...entries.slice(0, i + 1), newCustomEntry(), ...entries.slice(i + 1)])} onMoveUp={() => upEntries(moveArr(entries, i, -1))} onMoveDown={() => upEntries(moveArr(entries, i, 1))} onDelete={() => { upEntries(entries.filter((_, j) => j !== i)); onActivateEntry(null); }} isFirst={i === 0} isLast={i === entries.length - 1} />
-                                  )}
-                                  <div className="flex items-start gap-2 py-0.5 min-w-0 w-full">
-                                    <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-[1px]">{String.fromCharCode(65 + i)}</div>
-                                    <Ed7 value={en.title} onChange={v => upEntries(entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Activity / Initiative" className="text-[11px] font-bold text-gray-900 leading-tight flex-1 min-w-0 block" />
-                                  </div>
+                            </div>
+                          </T2DraggableEntry>
+                        );
+                      })}
+                    </div>
+                    <div className="flex flex-col gap-1 min-w-0">
+                      {rightItems.map((en, idx) => {
+                        const i = mid + idx;
+                        return (
+                          <T2DraggableEntry key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
+                            <div className={`relative ${!isPreview ? 'group cursor-move' : ''}`} onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(en.id); }}>
+                              {!isPreview && <div className={`absolute -inset-1.5 rounded pointer-events-none transition-all z-0 ${activeEntry === en.id ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent group-hover:border-gray-100'}`} />}
+                              <div className={`relative ${activeEntry === en.id ? 'z-50' : 'z-10'}`}>
+                                {activeEntry === en.id && !isPreview && (
+                                  <T2EntryToolbar onAddEntry={() => upEntries([...entries.slice(0, i + 1), newCustomEntry(), ...entries.slice(i + 1)])} onMoveUp={() => upEntries(moveArr(entries, i, -1))} onMoveDown={() => upEntries(moveArr(entries, i, 1))} onDelete={() => { upEntries(entries.filter((_, j) => j !== i)); onActivateEntry(null); }} isFirst={i === 0} isLast={i === entries.length - 1} />
+                                )}
+                                <div className="flex items-start gap-2 py-0.5 min-w-0 w-full">
+                                  <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-[1px]">{String.fromCharCode(65 + i)}</div>
+                                  <Ed7 value={en.title} onChange={v => upEntries(entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Activity / Initiative" className="text-[11px] font-bold text-gray-900 leading-tight flex-1 min-w-0 block" />
                                 </div>
                               </div>
-                            </T2DraggableEntry>
-                          );
-                       })}
-                     </div>
-                   </div>
-                 </>
-               );
+                            </div>
+                          </T2DraggableEntry>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              );
             })()}
           </div>
         </>
@@ -763,7 +763,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
                       {en.bullets[0] ? (
                         <img src={en.bullets[0]} alt="cover" className="w-full h-full object-cover" />
                       ) : (
-                        <svg className="w-5 h-5 text-gray-300 group-hover/bk:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        <svg className="w-5 h-5 text-gray-300 group-hover/bk:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
                       )}
                       {!isPreview && (
                         <input type="file" accept="image/*" className="sr-only" onChange={e => {

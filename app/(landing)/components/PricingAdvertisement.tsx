@@ -11,33 +11,28 @@ const CheckIcon = () => (
 
 export default function PricingAdvertisement() {
   const [isVisible, setIsVisible] = useState(false);
-  const [pricing, setPricing] = useState({ oldPrice: "$9.99", newPrice: "$1.99" });
+  const pricing = {
+  oldPrice: "$9.99",
+  newPrice: "$1.99",
+};
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    // Determine user region by timezone for dynamic pricing
-    try {
-      // Standardize to USD matching admin panel currency
-      setPricing({ oldPrice: "$9.99", newPrice: "$1.99" });
-    } catch (e) {
-      console.warn("Could not determine pricing, falling back to USD.");
-    }
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) {
+        setIsVisible(true);
+      }
+    },
+    { threshold: 0.2 }
+  );
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.2 }
-    );
-    
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-    
-    return () => observer.disconnect();
-  }, []);
+  if (sectionRef.current) {
+    observer.observe(sectionRef.current);
+  }
+
+  return () => observer.disconnect();
+}, []);
 
   return (
     <section 

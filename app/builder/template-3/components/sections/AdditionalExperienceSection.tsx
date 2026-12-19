@@ -23,18 +23,32 @@ export const AdditionalExperienceSection = ({
   removeSection, moveEntryByIndex, deleteEntryByIndex, reorderEntryByIndex,
   datePickerId, openDatePicker, closeDatePicker,
 }: SectionProps) => {
-  const up = (patch: any) => onChange({ ...data, ...patch } as any);
+  // const up = (patch: any) => onChange({ ...data, ...patch } as any);
+  // const setLabel = (key: string, v: string) => onLabelChange(key, v);
+  const entries = data.additionalExperience || [];
+
+  type SectionData = Parameters<SectionProps['onChange']>[0];
+  type ExperienceEntry = (typeof entries)[number];
+
+  const up = (patch: Partial<SectionData>) => {
+    onChange({ ...data, ...patch });
+  };
+
   const setLabel = (key: string, v: string) => onLabelChange(key, v);
 
-  const secCls = (id: string) => `sec-wrapper relative transition-all ${
-    isPreviewMode
+  const entryUp = (i: number, p: Partial<ExperienceEntry>) => {
+    const arr = [...entries];
+    arr[i] = { ...arr[i], ...p };
+    up({ additionalExperience: arr });
+  };
+
+  const secCls = (id: string) => `sec-wrapper relative transition-all ${isPreviewMode
       ? 'p-0'
-      : `rounded-xl border-2 min-h-[50px] p-3 ${
-          activeSection === id
-            ? 'border-brand-green bg-green-50/10 shadow-sm'
-            : 'border-dashed border-gray-200 hover:border-brand-green/30 hover:bg-gray-50/50'
-        }`
-  }`;
+      : `rounded-xl border-2 min-h-[50px] p-3 ${activeSection === id
+        ? 'border-brand-green bg-green-50/10 shadow-sm'
+        : 'border-dashed border-gray-200 hover:border-brand-green/30 hover:bg-gray-50/50'
+      }`
+    }`;
 
   const moveSection = (id: string, dir: number) => {
     const idx = sectionOrder.indexOf(id);
@@ -47,13 +61,13 @@ export const AdditionalExperienceSection = ({
     onSectionsChange(newOrder);
   };
 
-  const entries = data.additionalExperience || [];
+  // const entries = data.additionalExperience || [];
 
-  const entryUp = (i: number, p: any) => {
-    const arr = [...entries];
-    arr[i] = { ...arr[i], ...p };
-    up({ additionalExperience: arr });
-  };
+  // const entryUp = (i: number, p: any) => {
+  //   const arr = [...entries];
+  //   arr[i] = { ...arr[i], ...p };
+  //   up({ additionalExperience: arr });
+  // };
 
   const addEntry = () => up({
     additionalExperience: [
@@ -78,7 +92,7 @@ export const AdditionalExperienceSection = ({
       {activeSection === 'additionalExperience' && (
         <Toolbar
           onAdd={addEntry}
-          onSettings={() => {}}
+          onSettings={() => { }}
           showCal={true}
           onCalendar={() => {
             if (activeEntry) openDatePicker(activeEntry);

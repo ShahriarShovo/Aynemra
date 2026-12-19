@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { SectionProps } from './types';
 import { Editable } from '../ui/BuilderUI';
@@ -24,18 +25,22 @@ export const AdditionalSkillsSection = ({
 }: SectionProps) => {
   const [draftSkill, setDraftSkill] = useState<Record<string, string>>({});
 
-  const up = (patch: any) => onChange({ ...data, ...patch } as any);
+  type SectionData = Parameters<SectionProps['onChange']>[0];
+  type SkillGroup = NonNullable<SectionData['additionalSkills']>[number];
+
+  const up = (patch: Partial<SectionData>) => {
+    onChange({ ...data, ...patch });
+  };
+
   const setLabel = (key: string, v: string) => onLabelChange(key, v);
 
-  const secCls = (id: string) => `sec-wrapper relative transition-all ${
-    isPreviewMode
+  const secCls = (id: string) => `sec-wrapper relative transition-all ${isPreviewMode
       ? 'p-0'
-      : `rounded-xl border-2 min-h-[50px] p-3 ${
-          activeSection === id
-            ? 'border-brand-green bg-green-50/10 shadow-sm'
-            : 'border-dashed border-gray-200 hover:border-brand-green/30 hover:bg-gray-50/50'
-        }`
-  }`;
+      : `rounded-xl border-2 min-h-[50px] p-3 ${activeSection === id
+        ? 'border-brand-green bg-green-50/10 shadow-sm'
+        : 'border-dashed border-gray-200 hover:border-brand-green/30 hover:bg-gray-50/50'
+      }`
+    }`;
 
   const moveSection = (id: string, dir: number) => {
     const idx = sectionOrder.indexOf(id);
@@ -50,7 +55,7 @@ export const AdditionalSkillsSection = ({
 
   const groups = data.additionalSkills || [];
 
-  const groupUp = (i: number, p: any) => {
+  const groupUp = (i: number, p: Partial<SkillGroup>) => {
     const arr = [...groups];
     arr[i] = { ...arr[i], ...p };
     up({ additionalSkills: arr });
@@ -82,7 +87,7 @@ export const AdditionalSkillsSection = ({
       {activeSection === 'additionalSkills' && (
         <Toolbar
           onAdd={addGroup}
-          onSettings={() => {}}
+          onSettings={() => { }}
           showCal={false}
           onMoveUp={() => moveSection('additionalSkills', -1)}
           onMoveDown={() => moveSection('additionalSkills', 1)}

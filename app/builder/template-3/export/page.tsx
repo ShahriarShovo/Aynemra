@@ -1,4 +1,5 @@
 'use client';
+
 import React, { useEffect, useState } from 'react';
 import { A4_W, A4_H, BRANDING_HEIGHT } from '../a4';
 
@@ -8,21 +9,26 @@ interface ExportData {
   showBranding: boolean;
 }
 
+declare global {
+  interface Window {
+    __EXPORT_DATA__?: ExportData;
+  }
+}
+
 export default function ExportPage() {
   const [data, setData] = useState<ExportData | null>(null);
   const [isReady, setIsReady] = useState(false);
 
-
   useEffect(() => {
     let cancelled = false;
     let attempts = 0;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let animationFrameIds: number[] = [];
 
     const loadExportData = () => {
       if (cancelled) return;
 
-      const injected = (window as any).__EXPORT_DATA__ as
-        | ExportData
-        | undefined;
+      const injected = window.__EXPORT_DATA__;
 
       if (injected?.preparedHtml && injected.pageCount > 0) {
         console.log('[export] Data received:', {
@@ -33,15 +39,21 @@ export default function ExportPage() {
 
         setData(injected);
 
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              if (!cancelled) {
-                setIsReady(true);
-              }
-            })
-          )
-        );
+        animationFrameIds = [
+          requestAnimationFrame(() => {
+            animationFrameIds = [
+              requestAnimationFrame(() => {
+                animationFrameIds = [
+                  requestAnimationFrame(() => {
+                    if (!cancelled) {
+                      setIsReady(true);
+                    }
+                  }),
+                ];
+              }),
+            ];
+          }),
+        ];
 
         return;
       }
@@ -49,11 +61,11 @@ export default function ExportPage() {
       attempts++;
 
       if (attempts < 100) {
-        setTimeout(loadExportData, 100);
+        timeoutId = setTimeout(loadExportData, 100);
       } else {
         console.error(
           '[export] Failed to receive __EXPORT_DATA__ after 10 seconds',
-          (window as any).__EXPORT_DATA__
+          window.__EXPORT_DATA__
         );
       }
     };
@@ -62,9 +74,14 @@ export default function ExportPage() {
 
     return () => {
       cancelled = true;
+
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId);
+      }
+
+      animationFrameIds.forEach(cancelAnimationFrame);
     };
   }, []);
-
 
   if (!data) return null;
 
@@ -72,8 +89,9 @@ export default function ExportPage() {
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{
-        __html: `
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         /* Make the PDF paper EXACTLY match the preview container.
            A4 is 793.7x1122.5 CSS px, which is 0.3x0.5 px smaller than
            our 794x1123 canvas. That sub-pixel difference is enough to
@@ -138,7 +156,9 @@ export default function ExportPage() {
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
-      `}} />
+      `,
+        }}
+      />
 
       {Array.from({ length: pageCount }).map((_, i) => (
         <div
@@ -155,6 +175,7 @@ export default function ExportPage() {
             }}
             dangerouslySetInnerHTML={{ __html: preparedHtml }}
           />
+
           {showBranding && (
             <div
               style={{
@@ -174,10 +195,24 @@ export default function ExportPage() {
                 boxSizing: 'border-box',
               }}
             >
-              <span style={{ fontSize: 9, color: '#a0a0a0', fontWeight: 500 }}>
+              <span
+                style={{
+                  fontSize: 9,
+                  color: '#a0a0a0',
+                  fontWeight: 500,
+                }}
+              >
                 www.aynemra.site
               </span>
-              <span style={{ fontSize: 9, color: '#a0a0a0', fontWeight: 500, letterSpacing: '0.05em' }}>
+
+              <span
+                style={{
+                  fontSize: 9,
+                  color: '#a0a0a0',
+                  fontWeight: 500,
+                  letterSpacing: '0.05em',
+                }}
+              >
                 POWERED BY AYNEMRA
               </span>
             </div>
@@ -185,7 +220,9 @@ export default function ExportPage() {
         </div>
       ))}
 
-      {isReady && <div id="export-ready" style={{ display: 'none' }} />}
+      {isReady && (
+        <div id="export-ready" style={{ display: 'none' }} />
+      )}
     </>
   );
 }

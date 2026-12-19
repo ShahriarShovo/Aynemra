@@ -1,7 +1,13 @@
+
 'use client';
+
 import React, {
-  useEffect, useLayoutEffect, useRef, useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
 } from 'react';
+
 import ResumeCanvasT2 from './ResumeCanvasT2';
 import { T2ResumeData, T2DesignSettings } from '../types';
 import { A4_W, A4_H, PAGE_CUT_MARGIN } from '../a4';
@@ -15,9 +21,13 @@ interface Props {
 }
 
 export default function PreviewModalT2({
-  isOpen, onClose, data, designSettings,
+  isOpen,
+  onClose,
+  data,
+  designSettings,
 }: Props) {
   const measureRef = useRef<HTMLDivElement>(null);
+
   const [pageStarts, setPageStarts] = useState<number[]>([0]);
   const [scale, setScale] = useState(1);
   const [isReady, setIsReady] = useState(false);
@@ -28,34 +38,51 @@ export default function PreviewModalT2({
       const available = window.innerWidth - 64;
       setScale(Math.min(1, available / A4_W));
     };
+
     compute();
+
     window.addEventListener('resize', compute);
-    return () => window.removeEventListener('resize', compute);
+
+    return () => {
+      window.removeEventListener('resize', compute);
+    };
   }, []);
 
   // Lock body scroll while open
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : '';
-    if (!isOpen) {
-      setIsReady(false);
-    }
-    return () => { document.body.style.overflow = ''; };
+    if (!isOpen) return;
+
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [isOpen]);
 
   // Measure once per open, then compute page breaks
   useLayoutEffect(() => {
-    if (!isOpen) {
-      setIsReady(false);
-      return;
-    }
-    setIsReady(false);
+    if (!isOpen) return;
+
+    let cancelled = false;
+
     // Wait one frame for fonts/images to settle
     const t = setTimeout(() => {
-      if (!measureRef.current) return;
-      setPageStarts(computePageBreaks(measureRef.current));
+      if (cancelled || !measureRef.current) return;
+
+      const calculatedPageStarts = computePageBreaks(
+        measureRef.current
+      );
+
+      if (cancelled) return;
+
+      setPageStarts(calculatedPageStarts);
       setIsReady(true);
     }, 150);
-    return () => clearTimeout(t);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [isOpen, data, designSettings]);
 
   if (!isOpen) return null;
@@ -72,7 +99,9 @@ export default function PreviewModalT2({
         onClick={onClose}
         className="fixed right-6 top-6 z-[210] w-10 h-10 rounded-full flex items-center justify-center text-xl font-light shadow-lg hover:scale-105 transition-all"
         style={{ background: '#6B5EE1', color: '#fff' }}
-      >✕</button>
+      >
+        ✕
+      </button>
 
       {/* ── Hidden measurement pass (rendered ONCE) ─────────────────── */}
       <div
@@ -98,6 +127,7 @@ export default function PreviewModalT2({
       {!isReady && (
         <div className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none z-50">
           <span className="loader scale-150"></span>
+
           <p className="mt-8 text-sm font-medium text-[#9B92C9] tracking-widest uppercase animate-pulse">
             Rendering preview...
           </p>
@@ -108,7 +138,7 @@ export default function PreviewModalT2({
       {isReady && (
         <div
           className="flex justify-center py-16 px-8"
-          onClick={e => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
         >
           <div style={{ width: A4_W * scale }}>
             <div
@@ -131,7 +161,7 @@ export default function PreviewModalT2({
                     <div
                       style={{
                         width: A4_W,
-                        height: A4_H,          // always a true A4 page
+                        height: A4_H, // always a true A4 page
                         overflow: 'hidden',
                         background: '#fff',
                         boxShadow: '0 8px 28px rgba(0,0,0,0.35)',

@@ -15,13 +15,18 @@
   --color-brand-border: #E8ECF0;
   --color-brand-dark-navy: #0B0F19;
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-heading: 'Rubik', 'Inter', system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-rubik), var(--font-inter), system-ui, sans-serif;
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
-  section[id] { scroll-margin-top: 80px; }
+  html {
+    scroll-behavior: smooth;
+  }
+
+  section[id] {
+    scroll-margin-top: 80px;
+  }
 
   body {
     background-color: var(--color-brand-bg);
@@ -30,7 +35,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-heading);
   }
 }
@@ -50,28 +60,51 @@
 
 /* ── Animations ── */
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 @keyframes float-slow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-14px) rotate(1deg); }
+
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-14px) rotate(1deg);
+  }
 }
 
-.animate-float { animation: float 5s ease-in-out infinite; }
-.animate-float-slow { animation: float-slow 7s ease-in-out infinite; }
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
 
 /* ── Gradient text utility ── */
 .text-gradient-purple {
   background: linear-gradient(270deg, #604CC7, #44327B);
+  background-clip: text;
   -webkit-background-clip: text;
+  color: transparent;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-green {
   background: linear-gradient(135deg, #2DC08D, #00D4AA);
+  background-clip: text;
   -webkit-background-clip: text;
+  color: transparent;
   -webkit-text-fill-color: transparent;
 }
 
@@ -85,6 +118,7 @@
 .preview-mode .group:hover .action-bar {
   display: none !important;
 }
+
 .loader {
   --color-1: rgba(45, 192, 141, 0.2);
   --color-2: #2DC08D;
@@ -104,6 +138,7 @@
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
@@ -120,6 +155,7 @@ body.pdf-exporting [data-page-break-line] {
 :has([data-picker-open="true"]) {
   z-index: 60 !important;
 }
+
 [data-picker-open="true"] {
   z-index: 100 !important;
 }

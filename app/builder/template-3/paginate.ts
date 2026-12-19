@@ -14,7 +14,7 @@ export function computePageBreaks(container: HTMLElement): number[] {
     el.style.marginTop = '';
   }
 
-  let totalH = container.scrollHeight;
+  const totalH = container.scrollHeight;
   if (totalH <= A4_H) return [0];
 
   // We must calculate pushes sequentially since pushing one element down pushes EVERYTHING below it down!
@@ -38,14 +38,14 @@ export function computePageBreaks(container: HTMLElement): number[] {
     const pageIndex = Math.floor(naturalTop / A4_H);
     const pageTop = pageIndex * A4_H;
     const pageBottom = pageTop + A4_H;
-    
+
     // The usable area on the current page
     // We break aggressively to absorb html-to-image font metric expansion
     const usableEnd = pageBottom - PAGE_BOTTOM_PAD - HTML_TO_IMAGE_EXPANSION_BUFFER;
     const nextPageUsableStart = (pageIndex + 1) * A4_H + PAGE_TOP_PAD;
 
     let newPush = 0;
-    
+
     // Only push if the element itself is smaller than a full usable page.
     if (elHeight <= (A4_H - PAGE_TOP_PAD - PAGE_BOTTOM_PAD)) {
       if (naturalTop + elHeight > usableEnd) {
@@ -64,13 +64,13 @@ export function computePageBreaks(container: HTMLElement): number[] {
 
   const finalH = container.scrollHeight;
   const numPages = Math.max(1, Math.ceil(finalH / A4_H));
-  
+
   const starts = [];
   for (let i = 0; i < numPages; i++) {
     starts.push(i * A4_H);
   }
 
-  
+
 
   return starts;
 }

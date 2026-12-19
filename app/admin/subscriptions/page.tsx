@@ -1,19 +1,10 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import {
-  CreditCard,
-  DollarSign,
   TrendingUp,
-  Receipt,
   RotateCcw,
-  CheckCircle,
-  XCircle,
   Edit,
-  Sparkles,
-  Download,
-  ShieldCheck,
   Check,
-  ArrowUpRight
 } from "lucide-react";
 import { adminStore, PricingPlan, Transaction } from "@/lib/admin-store";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
@@ -22,19 +13,26 @@ import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 export default function AdminSubscriptionsPage() {
   const { toast } = useAdminToast();
   const { confirm } = useAdminConfirm();
-  const [plans, setPlans] = useState<PricingPlan[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [plans, setPlans] = useState<PricingPlan[]>(() =>
+    adminStore.getPlans()
+  );
+
+  const [transactions, setTransactions] = useState<Transaction[]>(() =>
+    adminStore.getTransactions()
+  );
   const [editingPlan, setEditingPlan] = useState<PricingPlan | null>(null);
 
-  const loadData = () => {
-    setPlans(adminStore.getPlans());
-    setTransactions(adminStore.getTransactions());
-  };
-
   useEffect(() => {
-    loadData();
+    const loadData = () => {
+      setPlans(adminStore.getPlans());
+      setTransactions(adminStore.getTransactions());
+    };
+
     window.addEventListener("admin_store_updated", loadData);
-    return () => window.removeEventListener("admin_store_updated", loadData);
+
+    return () => {
+      window.removeEventListener("admin_store_updated", loadData);
+    };
   }, []);
 
   const totalSucceeded = transactions
@@ -123,16 +121,15 @@ export default function AdminSubscriptionsPage() {
           <h3 className="text-lg font-bold text-slate-900 font-heading">
             Active Pricing & Quota Tiers
           </h3>
-          <span className="text-xs text-slate-500">Click "Edit Tier" to adjust monthly/annual fees and limits</span>
+          <span className="text-xs text-slate-500">Click &ldquo;Edit Tier&rdquo; to adjust monthly/annual fees and limits</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {plans.map((p) => (
             <div
               key={p.id}
-              className={`p-6 rounded-2xl bg-white border flex flex-col justify-between transition-shadow hover:shadow-lg ${
-                p.isPopular ? "border-brand-purple shadow-purple-100 shadow-md ring-1 ring-brand-purple/20" : "border-slate-200"
-              }`}
+              className={`p-6 rounded-2xl bg-white border flex flex-col justify-between transition-shadow hover:shadow-lg ${p.isPopular ? "border-brand-purple shadow-purple-100 shadow-md ring-1 ring-brand-purple/20" : "border-slate-200"
+                }`}
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -240,13 +237,12 @@ export default function AdminSubscriptionsPage() {
                     </td>
                     <td className="p-4">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          txn.status === "succeeded"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : txn.status === "refunded"
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${txn.status === "succeeded"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : txn.status === "refunded"
                             ? "bg-amber-50 text-amber-700"
                             : "bg-rose-50 text-rose-700"
-                        }`}
+                          }`}
                       >
                         {txn.status}
                       </span>

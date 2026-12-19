@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { nanoid } from 'nanoid';
 import { ResumeData, CustomSection, CustomSectionFields, DesignSettings } from '../types';
 import { A4_W, A4_H } from '../a4';

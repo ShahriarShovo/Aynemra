@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const BASE_YEAR = 2018;
 const PER_PAGE = 12;
 type Tab = 'from' | 'to';
@@ -20,13 +20,13 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
     }
     return null;
   };
-  
+
   const initParts = initialValue ? initialValue.split(/\s*[-–]\s*/) : [];
   const initFrom = parseSel(initParts[0]);
   const initTo = parseSel(initParts[1]);
 
-  const [tab, setTab]         = useState<Tab>('from');
-  const [page, setPage]       = useState(() => {
+  const [tab, setTab] = useState<Tab>('from');
+  const [page, setPage] = useState(() => {
     if (initFrom && initFrom.year >= BASE_YEAR) {
       return Math.floor((initFrom.year - BASE_YEAR) / PER_PAGE);
     }
@@ -34,20 +34,20 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
   });
   const currentYear = new Date().getFullYear();
   const [fromYear, setFromYear] = useState<number>(initFrom?.year || currentYear);
-  const [toYear,   setToYear]   = useState<number>(initTo?.year || currentYear);
-  const [from, setFrom]       = useState<Sel | null>(initFrom);
-  const [to,   setTo]         = useState<Sel | null>(initTo);
-  const [error, setError]     = useState<string | null>(null);
+  const [toYear, setToYear] = useState<number>(initTo?.year || currentYear);
+  const [from, setFrom] = useState<Sel | null>(initFrom);
+  const [to, setTo] = useState<Sel | null>(initTo);
+  const [error, setError] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
-  const instanceId = useRef(Math.random().toString());
+  const instanceId = React.useId();
 
   useEffect(() => {
     // Notify any existing date pickers to close immediately
-    window.dispatchEvent(new CustomEvent('close-date-pickers', { detail: instanceId.current }));
+    window.dispatchEvent(new CustomEvent('close-date-pickers', { detail: instanceId }));
 
     const handleOtherPicker = (e: Event) => {
       const ce = e as CustomEvent;
-      if (ce.detail !== instanceId.current) {
+      if (ce.detail !== instanceId) {
         onClose();
       }
     };
@@ -73,10 +73,10 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
   }, [onClose]);
 
   const years = Array.from({ length: PER_PAGE }, (_, i) => BASE_YEAR + page * PER_PAGE + i);
-  const fmt   = (s: Sel) => `${MONTHS[s.month]} ${s.year}`;
+  const fmt = (s: Sel) => `${MONTHS[s.month]} ${s.year}`;
   const activeYear = tab === 'from' ? fromYear : toYear;
 
-  const pickYear  = (y: number) => tab === 'from' ? setFromYear(y) : setToYear(y);
+  const pickYear = (y: number) => tab === 'from' ? setFromYear(y) : setToYear(y);
   const pickMonth = (mi: number) => {
     if (tab === 'from') {
       if (!fromYear) return;
@@ -94,8 +94,7 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
       setTimeout(() => setError(null), 3000);
       return;
     }
-    
-    let result = `${fmt(from)} – ${to ? fmt(to) : 'Present'}`;
+    const result = `${fmt(from)} – ${to ? fmt(to) : 'Present'}`;
     onConfirm(result);
     onClose();
   };
@@ -108,10 +107,10 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
     >
       {/* Tabs */}
       <div className="flex border-b border-gray-100 mb-3">
-        {(['from','to'] as Tab[]).map(t => (
+        {(['from', 'to'] as Tab[]).map(t => (
           <button key={t} onClick={() => setTab(t)}
             className={`flex-1 py-1.5 text-[13px] font-semibold capitalize transition-colors
-              ${tab===t ? 'text-brand-green border-b-2 border-brand-green' : 'text-gray-400 hover:text-gray-600'}`}>
+              ${tab === t ? 'text-brand-green border-b-2 border-brand-green' : 'text-gray-400 hover:text-gray-600'}`}>
             {t === 'from' ? 'From' : 'To'}
           </button>
         ))}
@@ -119,9 +118,9 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
 
       {/* Year nav */}
       <div className="flex items-center justify-between mb-2 px-1">
-        <button onClick={() => setPage(p=>p-1)} className="text-gray-400 hover:text-gray-700 text-lg leading-none">‹</button>
-        <span className="text-[10px] text-gray-400">{years[0]} – {years[PER_PAGE-1]}</span>
-        <button onClick={() => setPage(p=>p+1)} className="text-gray-400 hover:text-gray-700 text-lg leading-none">›</button>
+        <button onClick={() => setPage(p => p - 1)} className="text-gray-400 hover:text-gray-700 text-lg leading-none">‹</button>
+        <span className="text-[10px] text-gray-400">{years[0]} – {years[PER_PAGE - 1]}</span>
+        <button onClick={() => setPage(p => p + 1)} className="text-gray-400 hover:text-gray-700 text-lg leading-none">›</button>
       </div>
 
       {/* Year grid */}
@@ -129,7 +128,7 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
         {years.map(y => (
           <button key={y} onClick={() => pickYear(y)}
             className={`py-1.5 rounded-lg text-[12px] font-semibold transition-colors
-              ${activeYear===y ? 'bg-brand-green text-white' : 'text-brand-green hover:bg-green-50'}`}>
+              ${activeYear === y ? 'bg-brand-green text-white' : 'text-brand-green hover:bg-green-50'}`}>
             {y}
           </button>
         ))}
@@ -140,9 +139,9 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
       {/* Month grid */}
       <div className="grid grid-cols-4 gap-1 mb-4">
         {MONTHS.map((m, i) => {
-          const active = tab==='from'
-            ? from?.month===i && from?.year===fromYear
-            : to?.month===i && to?.year===toYear;
+          const active = tab === 'from'
+            ? from?.month === i && from?.year === fromYear
+            : to?.month === i && to?.year === toYear;
           return (
             <button key={m} onClick={() => pickMonth(i)}
               className={`py-1.5 rounded-lg text-[11px] font-medium transition-colors
@@ -155,8 +154,8 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
 
       {tab === 'to' && (
         <div className="mb-3">
-          <button 
-            onClick={() => setTo(null)} 
+          <button
+            onClick={() => setTo(null)}
             className={`w-full py-1.5 rounded-lg text-[11px] font-semibold transition-colors border ${to === null ? 'border-brand-green text-brand-green bg-green-50' : 'border-gray-200 text-gray-500 hover:bg-gray-50'}`}
           >
             Present
@@ -177,7 +176,7 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
         <button onClick={onClose} className="flex-1 py-1.5 border border-gray-200 text-gray-500 rounded-lg text-[12px] hover:bg-gray-50 transition-colors">
           Cancel
         </button>
-        <button onClick={confirm} 
+        <button onClick={confirm}
           className="flex-1 py-1.5 bg-brand-green text-white rounded-lg text-[12px] font-bold hover:bg-[#25A87A] transition-colors">
           Apply
         </button>

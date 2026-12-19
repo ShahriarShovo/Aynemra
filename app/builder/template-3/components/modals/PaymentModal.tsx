@@ -145,12 +145,12 @@ export default function PaymentModal({
   useEffect(() => {
     if (!isOpen) return;
 
-    txLockRef.current = false;
-    setIsProcessing(false);
-    setStepIndex(0);
-    setStatusMessage(null);
-    setErrorMessage(null);
-    setOriginalPriceDisplay(null);
+    // txLockRef.current = false;
+    // setIsProcessing(false);
+    // setStepIndex(0);
+    // setStatusMessage(null);
+    // setErrorMessage(null);
+    // setOriginalPriceDisplay(null);
     syncSessionCookiesIfAuthed();
 
     const resolveBackendTemplate = async () => {

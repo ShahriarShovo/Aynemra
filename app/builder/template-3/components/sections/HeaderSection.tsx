@@ -32,13 +32,11 @@ export const HeaderSection = ({
     if (event.target) event.target.value = '';
   };
 
-  const secCls = (id: string) => `sec-wrapper transition-all duration-200 ${
-    !isPreviewMode
-      ? `rounded-lg border border-transparent ${
-          activeSection === id ? 'active-section-style border-brand-green/30 bg-green-50/10' : 'hover:border-gray-200'
-        } ${isAtsMode ? 'px-1' : ''}`
+  const secCls = (id: string) => `sec-wrapper transition-all duration-200 ${!isPreviewMode
+      ? `rounded-lg border border-transparent ${activeSection === id ? 'active-section-style border-brand-green/30 bg-green-50/10' : 'hover:border-gray-200'
+      } ${isAtsMode ? 'px-1' : ''}`
       : ''
-  }`;
+    }`;
 
   const metadata = [
     { key: 'phone', value: data.header.phone, visible: !!data.headerSettings.phone },
@@ -118,9 +116,8 @@ export const HeaderSection = ({
               value={data.header.name}
               onChange={v => upH({ name: v })}
               placeholder="YOUR NAME"
-              className={`block text-[22px] font-bold text-gray-800 ${
-                data.headerSettings.uppercaseName ? 'uppercase tracking-widest' : ''
-              }`}
+              className={`block text-[22px] font-bold text-gray-800 ${data.headerSettings.uppercaseName ? 'uppercase tracking-widest' : ''
+                }`}
             />
             {data.headerSettings.title && (
               <Editable

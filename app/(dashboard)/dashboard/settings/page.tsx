@@ -10,6 +10,11 @@ const SaveIcon = () => (
   </svg>
 );
 
+interface UserProfile {
+  full_name?: string;
+  email?: string;
+}
+
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("general");
 
@@ -64,10 +69,13 @@ export default function SettingsPage() {
         type: "success",
         text: `A password reset link has been dispatched to ${targetEmail}. Please check your inbox and follow the link to set a new password.`,
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       setForgotResetMsg({
         type: "error",
-        text: error?.message || "Failed to send reset link. Please try again later.",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Failed to send reset link. Please try again later.",
       });
     } finally {
       setIsSendingReset(false);
@@ -78,7 +86,7 @@ export default function SettingsPage() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const data = await fetchClient<any>("accounts/profile/");
+        const data = await fetchClient<UserProfile>("accounts/profile/");
         setFullName(data.full_name || "");
         setEmail(data.email || "");
       } catch (error) {
@@ -116,14 +124,20 @@ export default function SettingsPage() {
       // Dispatch event so headers/sidebars can update immediately if they listen
       window.dispatchEvent(new Event("auth-change"));
 
-    } catch (error: any) {
-      setStatusMsg({ type: "error", text: error.message || "Failed to update profile." });
+    } catch (error: unknown) {
+      setStatusMsg({
+        type: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Failed to update profile.",
+      });
     } finally {
       setIsSaving(false);
     }
   };
 
-    // Handle Email Change Request
+  // Handle Email Change Request
   const handleEmailChangeRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsRequestingEmail(true);
@@ -141,8 +155,14 @@ export default function SettingsPage() {
         text: `Verification link sent to ${newEmail}. Please check your inbox.`
       });
       setNewEmail(""); // clear input on success
-    } catch (error: any) {
-      setEmailStatusMsg({ type: "error", text: error.message || "Failed to request email change." });
+    } catch (error: unknown) {
+      setEmailStatusMsg({
+        type: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Failed to request email change.",
+      });
     } finally {
       setIsRequestingEmail(false);
     }
@@ -172,8 +192,14 @@ export default function SettingsPage() {
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
-    } catch (error: any) {
-      setPasswordStatusMsg({ type: "error", text: error.message || "Failed to update password. Check your current password." });
+    } catch (error: unknown) {
+      setPasswordStatusMsg({
+        type: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Failed to update password. Check your current password.",
+      });
     } finally {
       setIsUpdatingPassword(false);
     }

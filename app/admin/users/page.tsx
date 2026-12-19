@@ -46,8 +46,12 @@ export default function AdminUsersPage() {
       });
       setPage(targetPage);
       setPageSize(targetSize);
-    } catch (err: any) {
-      const msg = err?.message || "Failed to fetch registered users.";
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Failed to fetch registered users.";
+
       setErrorMsg(msg);
       toast(msg, "error");
     } finally {
@@ -56,9 +60,43 @@ export default function AdminUsersPage() {
   }, [page, pageSize, toast]);
 
   useEffect(() => {
-    loadUsers(1, 10);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    let cancelled = false;
+
+    const fetchInitialUsers = async () => {
+      try {
+        const res = await fetchAdminUsers(1, 10);
+
+        if (cancelled) return;
+
+        setUsersData({
+          count: res?.count ?? 0,
+          next: res?.next ?? null,
+          previous: res?.previous ?? null,
+          results: Array.isArray(res?.results) ? res.results : [],
+        });
+      } catch (err: unknown) {
+        if (cancelled) return;
+
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Failed to fetch registered users.";
+
+        setErrorMsg(msg);
+        toast(msg, "error");
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void fetchInitialUsers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [toast]);
 
   const filteredUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -234,11 +272,10 @@ export default function AdminUsersPage() {
                       <td className="p-4 font-mono text-slate-600">{u.email}</td>
                       <td className="p-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            u.is_staff
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.is_staff
                               ? "bg-purple-100 text-brand-purple border border-purple-200"
                               : "bg-slate-100 text-slate-600 border border-slate-200"
-                          }`}
+                            }`}
                         >
                           {u.is_staff && <ShieldCheck className="w-3 h-3" />}
                           {u.is_staff ? "Staff / Admin" : "User"}
@@ -246,16 +283,14 @@ export default function AdminUsersPage() {
                       </td>
                       <td className="p-4">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            u.is_active
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.is_active
                               ? "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
                               : "bg-rose-50 text-rose-700 border border-rose-200/70"
-                          }`}
+                            }`}
                         >
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              u.is_active ? "bg-emerald-500" : "bg-rose-500"
-                            }`}
+                            className={`w-1.5 h-1.5 rounded-full ${u.is_active ? "bg-emerald-500" : "bg-rose-500"
+                              }`}
                           />
                           {u.is_active ? "Active" : "Inactive"}
                         </span>

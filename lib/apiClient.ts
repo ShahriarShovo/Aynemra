@@ -192,8 +192,17 @@ export async function ensureValidAccessToken(): Promise<string | null> {
  * Recursively parses and formats Django Rest Framework error responses
  * into clean, user-friendly sentences without "[object Object]" artifacts.
  */
-export function formatApiError(data: any): string {
+/**
+ * Recursively parses and formats Django Rest Framework error responses
+ * into clean, user-friendly sentences without "[object Object]" artifacts.
+ */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function formatApiError(data: unknown): string {
   if (!data) return "An unexpected error occurred.";
+
   if (typeof data === "string") return data;
 
   if (Array.isArray(data)) {
@@ -203,7 +212,7 @@ export function formatApiError(data: any): string {
       .join(" ");
   }
 
-  if (typeof data === "object") {
+  if (isRecord(data)) {
     // If it has 'detail' or 'message' string
     if (typeof data.detail === "string") return data.detail;
     if (typeof data.message === "string") return data.message;
@@ -219,15 +228,20 @@ export function formatApiError(data: any): string {
     }
 
     const messages: string[] = [];
+
     for (const [key, value] of Object.entries(data)) {
       const formatted = formatApiError(value);
       if (!formatted) continue;
 
-      if (["non_field_errors", "detail", "message", "error", "errors"].includes(key)) {
+      if (
+        ["non_field_errors", "detail", "message", "error", "errors"].includes(key)
+      ) {
         messages.push(formatted);
       } else {
         const fieldName = key.replace(/_/g, " ");
-        const capitalizedField = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
+        const capitalizedField =
+          fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
+
         messages.push(`${capitalizedField}: ${formatted}`);
       }
     }

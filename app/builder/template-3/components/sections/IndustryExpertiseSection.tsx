@@ -38,7 +38,7 @@ function Slider({
     if (disabled) return;
     e.preventDefault();           // ← suppresses native HTML5 drag
     e.stopPropagation();
-    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch {}
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { }
     setDragging(true);
     updateFromClientX(e.clientX);
   };
@@ -54,7 +54,7 @@ function Slider({
     if (!dragging) return;
     e.stopPropagation();
     setDragging(false);
-    try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch {}
+    try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch { }
   };
 
   const pct = (value ?? 0.5) * 100;
@@ -105,9 +105,9 @@ export const IndustryExpertiseSection = ({
   const setLabel = (key: string, v: string) => onLabelChange(key, v);
 
   const secCls = (id: string) => `sec-wrapper transition-all duration-200 ${!isPreviewMode
-      ? `rounded-lg border border-transparent ${activeSection === id ? 'active-section-style border-brand-green/30 bg-green-50/10' : 'hover:border-gray-200'
-      } ${isAtsMode ? 'px-1' : ''}`
-      : ''
+    ? `rounded-lg border border-transparent ${activeSection === id ? 'active-section-style border-brand-green/30 bg-green-50/10' : 'hover:border-gray-200'
+    } ${isAtsMode ? 'px-1' : ''}`
+    : ''
     }`;
 
   const moveSection = (id: string, dir: number) => {
@@ -123,9 +123,14 @@ export const IndustryExpertiseSection = ({
 
   const inds = data.industryExpertise || [];
 
-  const indUp = (i: number, p: any) => {
+  type IndustryExpertiseItem = (typeof inds)[number];
+
+  const indUp = (
+    i: number,
+    patch: Partial<IndustryExpertiseItem>
+  ) => {
     const arr = [...inds];
-    arr[i] = { ...arr[i], ...p };
+    arr[i] = { ...arr[i], ...patch };
     up({ industryExpertise: arr });
   };
 

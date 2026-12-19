@@ -35,17 +35,28 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen) { setPageCount(1); return; }
+    if (!isOpen) return;
+
     const el = measureRef.current;
     if (!el) return;
+
     const update = () => {
-      const canvas = el.querySelector('.t1-canvas-container') as HTMLElement | null;
+      const canvas = el.querySelector(
+        '.t1-canvas-container'
+      ) as HTMLElement | null;
+
       const h = canvas ? canvas.scrollHeight : el.scrollHeight;
-      if (h > 200) setPageCount(Math.max(1, Math.ceil(h / A4_PX)));
+
+      if (h > 200) {
+        setPageCount(Math.max(1, Math.ceil(h / A4_PX)));
+      }
     };
+
     const ro = new ResizeObserver(update);
+
     ro.observe(el);
     update();
+
     return () => ro.disconnect();
   }, [isOpen, data, designSettings]);
 
@@ -93,7 +104,7 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
           {/* Render the canvas exactly once */}
           <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', zIndex: 1 }}>
             <PagedEditorShell canvasSelector=".t1-canvas-container" showGaps={false}>
-              <ResumeCanvasT1 data={data} onChange={() => {}} designSettings={designSettings} isPreviewMode={true} />
+              <ResumeCanvasT1 data={data} onChange={() => { }} designSettings={designSettings} isPreviewMode={true} />
             </PagedEditorShell>
           </div>
 

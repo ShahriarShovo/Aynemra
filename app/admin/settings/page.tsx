@@ -1,19 +1,11 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import {
-  Settings,
-  Shield,
   Save,
   RotateCcw,
   Download,
   Upload,
-  AlertTriangle,
-  CheckCircle2,
-  Lock,
   Globe,
-  Bell,
-  Cpu,
-  Database,
   History
 } from "lucide-react";
 import { adminStore, SystemSettings, AuditLog } from "@/lib/admin-store";
@@ -23,20 +15,27 @@ import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 export default function AdminSettingsPage() {
   const { toast } = useAdminToast();
   const { confirm } = useAdminConfirm();
-  const [settings, setSettings] = useState<SystemSettings>(adminStore.getSettings());
-  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [settings, setSettings] = useState<SystemSettings>(() =>
+    adminStore.getSettings()
+  );
+
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>(() =>
+    adminStore.getAuditLogs()
+  );
   const [importJson, setImportJson] = useState("");
   const [showImportModal, setShowImportModal] = useState(false);
 
-  const loadData = () => {
-    setSettings(adminStore.getSettings());
-    setAuditLogs(adminStore.getAuditLogs());
-  };
-
   useEffect(() => {
-    loadData();
+    const loadData = () => {
+      setSettings(adminStore.getSettings());
+      setAuditLogs(adminStore.getAuditLogs());
+    };
+
     window.addEventListener("admin_store_updated", loadData);
-    return () => window.removeEventListener("admin_store_updated", loadData);
+
+    return () => {
+      window.removeEventListener("admin_store_updated", loadData);
+    };
   }, []);
 
   const handleSaveSettings = (e: React.FormEvent) => {

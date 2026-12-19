@@ -56,8 +56,12 @@ export default function ConfirmPasswordResetPage() {
         router.push("/login");
       }, 3000);
 
-    } catch (error: any) {
-      setErrorMsg(error.message || "Failed to reset password. The link may be expired or invalid.");
+    } catch (error: unknown) {
+      setErrorMsg(
+        error instanceof Error
+          ? error.message
+          : "Failed to reset password. The link may be expired or invalid."
+      );
     } finally {
       setIsLoading(false);
     }

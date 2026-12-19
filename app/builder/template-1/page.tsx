@@ -1,7 +1,6 @@
 'use client';
 import React, { useState, useCallback, useEffect } from 'react';
 import { useHistory } from '../template-3/hooks/useHistory';
-import { useRouter } from 'next/navigation';
 import BuilderNavbar from '../template-3/components/ui/BuilderNavbar';
 import RightSidebar from '../template-3/components/ui/RightSidebar';
 import DesignSidebar from '../template-3/components/ui/DesignSidebar';
@@ -193,13 +192,26 @@ export default function Template1BuilderPage() {
     let savedDesign = defaultT1DesignSettings;
 
     const sd = localStorage.getItem('t1-resume-data');
-    if (sd) { try { savedData = JSON.parse(sd); } catch (e) { } }
+    if (sd) {
+      try {
+        savedData = JSON.parse(sd);
+      } catch (e) { }
+    }
 
     const sds = localStorage.getItem('t1-design-settings');
-    if (sds) { try { savedDesign = JSON.parse(sds); } catch (e) { } }
+    if (sds) {
+      try {
+        savedDesign = JSON.parse(sds);
+      } catch (e) { }
+    }
 
     history.reset({ data: savedData, design: savedDesign });
-    setIsLoaded(true);
+
+    const timer = setTimeout(() => {
+      setIsLoaded(true);
+    }, 0);
+
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -222,7 +234,7 @@ export default function Template1BuilderPage() {
       window.dispatchEvent(new Event('resize'));
     });
   }, [isLoaded]);
-
+  const [status, setStatus] = useState<string | null>(null);
   const handleReset = useCallback(() => {
     localStorage.removeItem('t1-resume-data');
     localStorage.removeItem('t1-design-settings');
@@ -242,10 +254,10 @@ export default function Template1BuilderPage() {
   const [addSectionTarget, setAddSectionTarget] = useState<'main' | 'sidebar'>('main');
   const [newAddedSectionId, setNewAddedSectionId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
+
   const [showResetModal, setShowResetModal] = useState(false);
   const [showSignatureModal, setShowSignatureModal] = useState(false);
-  const [pendingSignatureType, setPendingSignatureType] = useState<string | null>(null);
+  // const [pendingSignatureType, setPendingSignatureType] = useState<string | null>(null);
   const [signaturePageCount, setSignaturePageCount] = useState(1);
   const [isDragActive, setIsDragActive] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -276,7 +288,8 @@ export default function Template1BuilderPage() {
     return () => clearTimeout(t);
   }, [status]);
 
-  const showMsg = useCallback((msg: string) => setStatus(msg), []);
+  // const showMsg = useCallback((msg: string) => setStatus(msg), []);
+  const showMsg = useCallback((msg: string) => setStatus(msg), [setStatus]);
 
   const handleAddFromModal = useCallback((
     type: string,
@@ -289,7 +302,7 @@ export default function Template1BuilderPage() {
 
     if (type === 'signature') {
       setShowAddSection(false);
-      setPendingSignatureType(type);
+      // setPendingSignatureType(type);
 
       // Calculate real page count based on canvas height
       const canvas = document.querySelector('.t1-canvas-container') as HTMLElement | null;
@@ -339,7 +352,7 @@ export default function Template1BuilderPage() {
 
     setShowAddSection(false);
     setInsertAfterIdx(null);
-  }, [insertAfterIdx, addSectionTarget]);
+  }, [insertAfterIdx, addSectionTarget, setAppState]);
 
   const handleDropSection = useCallback((
     payload: { type: string; label: string },
@@ -403,12 +416,25 @@ export default function Template1BuilderPage() {
 
   useEffect(() => {
     if (!isLoaded || typeof window === 'undefined') return;
+
     const params = new URLSearchParams(window.location.search);
+
     if (params.get('auto_download') === '1') {
       params.delete('auto_download');
+
       const clean = params.toString();
-      window.history.replaceState({}, '', `${window.location.pathname}${clean ? `?${clean}` : ''}`);
-      handleDownload();
+
+      window.history.replaceState(
+        {},
+        '',
+        `${window.location.pathname}${clean ? `?${clean}` : ''}`
+      );
+
+      const timer = setTimeout(() => {
+        void handleDownload();
+      }, 0);
+
+      return () => clearTimeout(timer);
     }
   }, [isLoaded, handleDownload]);
 
@@ -565,7 +591,7 @@ export default function Template1BuilderPage() {
           }
           onClose={() => {
             setShowSignatureModal(false);
-            setPendingSignatureType(null);
+            // setPendingSignatureType(null);
           }}
           onSave={(sigData) => {
             // Save signature data

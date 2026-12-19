@@ -1,15 +1,110 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import {
+  Inter,
+  Rubik,
+  Roboto,
+  Volkhov,
+  Merriweather,
+  Open_Sans,
+  Lora,
+  Dancing_Script,
+  Pacifico,
+  Caveat,
+  Satisfy,
+} from "next/font/google";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const rubik = Rubik({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-rubik",
+  display: "swap",
+});
+
+const roboto = Roboto({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "700", "900"],
+  variable: "--font-roboto",
+  display: "swap",
+});
+
+const volkhov = Volkhov({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-volkhov",
+  display: "swap",
+});
+
+const merriweather = Merriweather({
+  subsets: ["latin"],
+  weight: ["300", "400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-merriweather",
+  display: "swap",
+});
+
+const openSans = Open_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-open-sans",
+  display: "swap",
+});
+
+const lora = Lora({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-lora",
+  display: "swap",
+});
+
+const dancingScript = Dancing_Script({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-dancing-script",
+  display: "swap",
+});
+
+const pacifico = Pacifico({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-pacifico",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-caveat",
+  display: "swap",
+});
+
+const satisfy = Satisfy({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-satisfy",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Aynemra — AI-Powered Resume Builder | Land More Interviews",
   description:
     "Build professional, ATS-friendly resumes with AI assistance. Choose from premium templates, get real-time feedback, and tailor your resume to every job in minutes.",
-  keywords: "resume builder, AI resume, ATS-friendly, resume templates, cover letter",
+  keywords:
+    "resume builder, AI resume, ATS-friendly, resume templates, cover letter",
   openGraph: {
     title: "Aynemra — AI-Powered Resume Builder",
-    description: "Build professional, ATS-friendly resumes with AI assistance.",
+    description:
+      "Build professional, ATS-friendly resumes with AI assistance.",
     type: "website",
   },
   icons: {
@@ -17,19 +112,30 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Rubik:wght@400;500;600;700;800&family=Roboto:wght@300;400;500;700;900&family=Volkhov:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Open+Sans:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Dancing+Script:wght@400;700&family=Pacifico&family=Caveat:wght@400;700&family=Satisfy&display=swap"
-          rel="stylesheet"
-          crossOrigin="anonymous"
-        />
-      </head>
-      <body className="antialiased" suppressHydrationWarning>
+      <body
+        className={`
+          antialiased
+          ${inter.variable}
+          ${rubik.variable}
+          ${roboto.variable}
+          ${volkhov.variable}
+          ${merriweather.variable}
+          ${openSans.variable}
+          ${lora.variable}
+          ${dancingScript.variable}
+          ${pacifico.variable}
+          ${caveat.variable}
+          ${satisfy.variable}
+        `}
+        suppressHydrationWarning
+      >
         <Script
           src="https://accounts.google.com/gsi/client"
           strategy="afterInteractive"

@@ -43,7 +43,7 @@ interface ApiTemplateName {
 export default function TemplatesPage() {
   const [filterType, setFilterType] = useState<"All" | "Free" | "Pro">("All");
   const [previewTemplate, setPreviewTemplate] = useState<{ visualId: number; name: string; image: string } | null>(null);
-  
+
   const [templates, setTemplates] = useState<ApiTemplate[]>([]);
   const [templateNames, setTemplateNames] = useState<ApiTemplateName[]>([]);
   const [userName, setUserName] = useState<string>("User");
@@ -51,32 +51,39 @@ export default function TemplatesPage() {
 
   // Fetch real profile name from API / cache
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    const handleAuthChange = () => {
       const cached = localStorage.getItem("user_full_name");
-      if (cached && cached.trim()) setUserName(cached.trim());
-    }
+
+      if (cached?.trim()) {
+        setUserName(cached.trim());
+      }
+    };
+
+    window.addEventListener("auth-change", handleAuthChange);
 
     const loadProfile = async () => {
       try {
-        const profile = await fetchClient<{ full_name?: string }>("accounts/profile/");
-        if (profile?.full_name && profile.full_name.trim()) {
-          setUserName(profile.full_name.trim());
-          if (typeof window !== "undefined") {
-            localStorage.setItem("user_full_name", profile.full_name.trim());
-          }
+        const profile = await fetchClient<{ full_name?: string }>(
+          "accounts/profile/"
+        );
+
+        if (profile?.full_name?.trim()) {
+          const name = profile.full_name.trim();
+          setUserName(name);
+          localStorage.setItem("user_full_name", name);
+        } else {
+          handleAuthChange();
         }
       } catch {
-        // Quiet fallback to cached name or "User"
+        handleAuthChange();
       }
     };
+
     loadProfile();
 
-    const handleAuthChange = () => {
-      const updated = localStorage.getItem("user_full_name");
-      if (updated && updated.trim()) setUserName(updated.trim());
+    return () => {
+      window.removeEventListener("auth-change", handleAuthChange);
     };
-    window.addEventListener("auth-change", handleAuthChange);
-    return () => window.removeEventListener("auth-change", handleAuthChange);
   }, []);
 
   useEffect(() => {
@@ -140,8 +147,8 @@ export default function TemplatesPage() {
     const dynamicName = (foundNameObj?.name && foundNameObj.name.trim().toLowerCase() !== "unassigned")
       ? foundNameObj.name.trim()
       : (apiData?.template_name && apiData.template_name.trim().toLowerCase() !== "unassigned")
-      ? apiData.template_name.trim()
-      : visual.defaultName;
+        ? apiData.template_name.trim()
+        : visual.defaultName;
 
     const isFree = apiData ? Boolean(apiData.is_free) : idx === 0;
     const price = apiData ? apiData.price : (idx === 0 ? "0.00" : idx === 1 ? "19.99" : "14.99");
@@ -189,11 +196,10 @@ export default function TemplatesPage() {
             <button
               key={filter}
               onClick={() => setFilterType(filter)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                filterType === filter
-                  ? "bg-white text-brand-charcoal shadow-xs"
-                  : "text-gray-500 hover:text-gray-800"
-              }`}
+              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterType === filter
+                ? "bg-white text-brand-charcoal shadow-xs"
+                : "text-gray-500 hover:text-gray-800"
+                }`}
             >
               {filter === "All" ? "All Templates" : filter === "Free" ? "Free Tier" : "Pro Tier"}
             </button>
@@ -209,7 +215,7 @@ export default function TemplatesPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredTemplates.map((template) => (
-            <div 
+            <div
               key={template.visualId}
               className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col group"
             >
@@ -226,11 +232,10 @@ export default function TemplatesPage() {
 
                 {/* Badges Overlay */}
                 <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase shadow-xs ${
-                    template.is_free 
-                      ? "bg-emerald-600 text-white" 
-                      : "bg-brand-purple text-white"
-                  }`}>
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase shadow-xs ${template.is_free
+                    ? "bg-emerald-600 text-white"
+                    : "bg-brand-purple text-white"
+                    }`}>
                     {template.is_free ? "Free" : "Pro"}
                   </span>
 
@@ -246,16 +251,16 @@ export default function TemplatesPage() {
                     {template.atsScore}% ATS
                   </span>
                 </div>
-                
+
                 {/* Hover Overlay */}
                 <div className="absolute inset-0 bg-brand-charcoal/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-6 backdrop-blur-xs gap-3">
-                  <Link 
+                  <Link
                     href={`/builder/${template.builderSlug}`}
                     className="w-full text-center bg-brand-purple hover:bg-brand-purple-dark text-white font-bold py-2.5 px-4 rounded-xl transition-transform transform hover:scale-105 shadow-md text-sm"
                   >
                     Use this template
                   </Link>
-                  <button 
+                  <button
                     onClick={() => setPreviewTemplate({ visualId: template.visualId, name: template.name, image: template.image })}
                     className="w-full bg-white text-brand-charcoal hover:bg-gray-100 font-bold py-2.5 px-4 rounded-xl transition-colors shadow-md text-sm"
                   >
@@ -269,7 +274,7 @@ export default function TemplatesPage() {
                 <div>
                   <div className="flex justify-between items-start mb-1 gap-2">
                     <h3 className="font-extrabold text-gray-900 text-base leading-snug">{template.name}</h3>
-                    
+
                     {/* Pricing Display */}
                     <div className="text-right shrink-0">
                       {template.is_free ? (
@@ -286,7 +291,7 @@ export default function TemplatesPage() {
                   </div>
                   <p className="text-xs font-semibold text-gray-400">{template.type}</p>
                 </div>
-                
+
                 {/* Features snippet */}
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-gray-500 font-medium">
                   <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
@@ -314,8 +319,8 @@ export default function TemplatesPage() {
         <PreviewModalT2
           isOpen={true}
           onClose={() => setPreviewTemplate(null)}
-          data={defaultT2Data as any}
-          designSettings={defaultT2DesignSettings as any}
+          data={defaultT2Data}
+          designSettings={defaultT2DesignSettings}
         />
       )}
       {previewTemplate?.visualId === 3 && (
@@ -337,9 +342,9 @@ export default function TemplatesPage() {
               data={defaultT3Data}
               sectionOrder={defaultT3Sections.map(s => s.id)}
               activeSection={null}
-              onSectionClick={() => {}}
-              onChange={() => {}}
-              onSectionsChange={() => {}}
+              onSectionClick={() => { }}
+              onChange={() => { }}
+              onSectionsChange={() => { }}
               isAtsMode={true}
               isPreviewMode={true}
               designSettings={defaultT3DesignSettings}

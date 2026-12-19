@@ -1,6 +1,6 @@
 import { toPng } from 'html-to-image';
 import jsPDF from 'jspdf';
-import { A4_W, A4_H, A4_MM_W, A4_MM_H, PAGE_CUT_MARGIN } from '../a4';
+import { A4_W, A4_H, A4_MM_W, PAGE_CUT_MARGIN } from '../a4';
 import { computePageBreaks } from '../paginate';
 
 async function renderT2PdfDocument(

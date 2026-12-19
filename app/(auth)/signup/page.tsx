@@ -4,6 +4,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { fetchClient, setSessionCookies } from "@/lib/apiClient";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
+interface AuthResponse {
+  token: {
+    access: string;
+    refresh: string;
+  };
+  user: {
+    full_name: string;
+    email: string;
+    role: string;
+  };
+  redirect_url?: string;
+}
 
 export default function SignupPage() {
   const [name, setName] = useState("");
@@ -26,7 +38,7 @@ export default function SignupPage() {
 
     setIsLoading(true);
     try {
-      const res = await fetchClient<any>(
+      const res = await fetchClient<AuthResponse>(
         "accounts/signup/",
         {
           method: "POST",
@@ -54,8 +66,12 @@ export default function SignupPage() {
       window.dispatchEvent(new Event("auth-change"));
 
       router.push("/dashboard/templates");
-    } catch (err: any) {
-      setErrorMsg(err.message || "Failed to create account.");
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Failed to create account."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -66,7 +82,7 @@ export default function SignupPage() {
     setIsLoading(true);
 
     try {
-      const res = await fetchClient<any>(
+      const res = await fetchClient<AuthResponse>(
         "accounts/google/login/",
         {
           method: "POST",
@@ -94,8 +110,12 @@ export default function SignupPage() {
           router.push("/dashboard/templates");
         }
       }, 500);
-    } catch (err: any) {
-      setErrorMsg(err.message || "Google sign-up failed. Please try again.");
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Google sign-up failed. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }

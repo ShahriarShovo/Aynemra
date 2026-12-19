@@ -1,10 +1,14 @@
-import React, { useRef } from 'react';
+
+import React from 'react';
 import { SectionProps } from './types';
 import { Editable } from '../ui/BuilderUI';
 import { SecHead } from '../canvas/SecHead';
 import { Toolbar } from '../canvas/Toolbar';
 import { DraggableEntry as Entry } from '../canvas/DraggableEntry';
 import { nanoid } from 'nanoid';
+
+type SectionData = Parameters<SectionProps['onChange']>[0];
+type BookEntry = NonNullable<SectionData['books']>[number];
 
 /* ── Cover placeholder SVG ───────────────────────────────────────────────── */
 const CoverPlaceholder = () => (
@@ -36,7 +40,9 @@ export const BooksSection = ({
   removeSection, moveEntryByIndex, deleteEntryByIndex, reorderEntryByIndex,
   datePickerId, openDatePicker, closeDatePicker,
 }: SectionProps) => {
-  const up = (patch: any) => onChange({ ...data, ...patch } as any);
+  const up = (patch: Partial<SectionData>) =>
+    onChange({ ...data, ...patch });
+
   const setLabel = (key: string, v: string) => onLabelChange(key, v);
 
   const secCls = (id: string) => `sec-wrapper relative transition-all ${
@@ -55,23 +61,35 @@ export const BooksSection = ({
     const newIdx = idx + dir;
     if (newIdx < 0 || newIdx >= sectionOrder.length) return;
     const newOrder = [...sectionOrder];
-    newOrder[idx] = newOrder[newIdx]; newOrder[newIdx] = id;
+    newOrder[idx] = newOrder[newIdx];
+    newOrder[newIdx] = id;
     onSectionsChange(newOrder);
   };
 
   const entries = data.books || [];
-  const entryUp = (i: number, p: any) => {
-    const arr = [...entries]; arr[i] = { ...arr[i], ...p }; up({ books: arr });
+
+  const entryUp = (i: number, p: Partial<BookEntry>) => {
+    const arr = [...entries];
+    arr[i] = { ...arr[i], ...p };
+    up({ books: arr });
   };
+
   const addEntry = () => up({
-    books: [...entries, { id: nanoid(), title: '', author: '', coverUrl: undefined }]
+    books: [
+      ...entries,
+      { id: nanoid(), title: '', author: '', coverUrl: undefined },
+    ],
   });
 
   /* File upload handler — converts to base64 data URL */
   const handleCoverUpload = (i: number, file: File) => {
     const reader = new FileReader();
     reader.onload = e => {
-      entryUp(i, { coverUrl: e.target?.result as string });
+      const result = e.target?.result;
+
+      if (typeof result === 'string') {
+        entryUp(i, { coverUrl: result });
+      }
     };
     reader.readAsDataURL(file);
   };
@@ -79,6 +97,7 @@ export const BooksSection = ({
   return (
     <div className={secCls('books')} onClick={() => onSectionClick('books')}>
       <SecHead label={labels.books || 'Books'} onChange={v => setLabel('books', v)} />
+
       {activeSection === 'books' && (
         <Toolbar
           onAdd={addEntry}
@@ -91,11 +110,15 @@ export const BooksSection = ({
           isLast={sectionOrder.indexOf('books') === sectionOrder.length - 1}
         />
       )}
+
       <div className="grid grid-cols-3 gap-2">
         {entries.map((bk, i) => (
           <Entry
-            key={bk.id} id={bk.id} index={i}
-            active={activeEntry} onActivate={setActiveEntry}
+            key={bk.id}
+            id={bk.id}
+            index={i}
+            active={activeEntry}
+            onActivate={setActiveEntry}
             onMoveUp={() => moveEntryByIndex('books', i, -1)}
             onMoveDown={() => moveEntryByIndex('books', i, 1)}
             onDelete={() => deleteEntryByIndex('books', i)}
@@ -103,7 +126,8 @@ export const BooksSection = ({
             arrKey="books"
             onReorder={(f, t) => reorderEntryByIndex('books', f, t)}
             isPreviewMode={isPreviewMode}
-            isFirst={i === 0} isLast={i === entries.length - 1}
+            isFirst={i === 0}
+            isLast={i === entries.length - 1}
             onAddEntry={addEntry}
           >
             {/* Book card: cover 50% left + text 50% right, taller */}
@@ -129,6 +153,7 @@ export const BooksSection = ({
                   />
                 )}
               </label>
+
               {/* Text block — 50% width */}
               <div className="w-1/2 flex flex-col justify-center gap-1 px-2 py-2 min-w-0">
                 <Editable

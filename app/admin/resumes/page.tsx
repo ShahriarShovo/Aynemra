@@ -3,17 +3,11 @@ import React, { useState, useEffect } from "react";
 import {
   FileText,
   Search,
-  Filter,
   ShieldAlert,
-  ShieldCheck,
   Eye,
   Trash2,
   Download,
   AlertTriangle,
-  CheckCircle,
-  ExternalLink,
-  Sparkles,
-  BarChart2
 } from "lucide-react";
 import { adminStore, ResumeDoc } from "@/lib/admin-store";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
@@ -22,19 +16,23 @@ import { useAdminConfirm } from "@/components/admin/AdminConfirmContext";
 export default function AdminResumesPage() {
   const { toast } = useAdminToast();
   const { confirm } = useAdminConfirm();
-  const [resumes, setResumes] = useState<ResumeDoc[]>([]);
+  const [resumes, setResumes] = useState<ResumeDoc[]>(() =>
+    adminStore.getResumes()
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedResume, setSelectedResume] = useState<ResumeDoc | null>(null);
 
-  const loadResumes = () => {
-    setResumes(adminStore.getResumes());
-  };
-
   useEffect(() => {
-    loadResumes();
+    const loadResumes = () => {
+      setResumes(adminStore.getResumes());
+    };
+
     window.addEventListener("admin_store_updated", loadResumes);
-    return () => window.removeEventListener("admin_store_updated", loadResumes);
+
+    return () => {
+      window.removeEventListener("admin_store_updated", loadResumes);
+    };
   }, []);
 
   const filtered = resumes.filter((r) => {
@@ -183,26 +181,24 @@ export default function AdminResumesPage() {
                   </td>
                   <td className="px-4 py-3.5 align-middle">
                     <span
-                      className={`inline-flex items-center gap-1 font-mono font-bold px-2 py-0.5 rounded-full text-[11px] ${
-                        res.atsScore >= 90
+                      className={`inline-flex items-center gap-1 font-mono font-bold px-2 py-0.5 rounded-full text-[11px] ${res.atsScore >= 90
                           ? "bg-emerald-50 text-emerald-700"
                           : res.atsScore >= 70
-                          ? "bg-amber-50 text-amber-700"
-                          : "bg-rose-50 text-rose-700"
-                      }`}
+                            ? "bg-amber-50 text-amber-700"
+                            : "bg-rose-50 text-rose-700"
+                        }`}
                     >
                       {res.atsScore}%
                     </span>
                   </td>
                   <td className="px-4 py-3.5 align-middle">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        res.status === "published"
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${res.status === "published"
                           ? "bg-emerald-50 text-emerald-700"
                           : res.status === "flagged"
-                          ? "bg-rose-100 text-rose-800 border border-rose-200"
-                          : "bg-slate-100 text-slate-500"
-                      }`}
+                            ? "bg-rose-100 text-rose-800 border border-rose-200"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
                     >
                       {res.status === "flagged" && <AlertTriangle className="w-3 h-3 text-rose-600" />}
                       {res.status}
@@ -222,11 +218,10 @@ export default function AdminResumesPage() {
                       </button>
                       <button
                         onClick={() => handleToggleFlag(res.id, res.title)}
-                        className={`p-1.5 rounded-lg transition-colors ${
-                          res.status === "flagged"
+                        className={`p-1.5 rounded-lg transition-colors ${res.status === "flagged"
                             ? "text-rose-600 hover:bg-rose-100"
                             : "text-slate-400 hover:text-rose-600 hover:bg-rose-50"
-                        }`}
+                          }`}
                         title={res.status === "flagged" ? "Unflag & Approve" : "Flag Inappropriate"}
                       >
                         <ShieldAlert className="w-4 h-4" />
@@ -315,11 +310,10 @@ export default function AdminResumesPage() {
                     handleToggleFlag(selectedResume.id, selectedResume.title);
                     setSelectedResume(null);
                   }}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                    selectedResume.status === "flagged"
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${selectedResume.status === "flagged"
                       ? "bg-emerald-600 hover:bg-emerald-700 text-white"
                       : "bg-rose-600 hover:bg-rose-700 text-white"
-                  }`}
+                    }`}
                 >
                   {selectedResume.status === "flagged" ? "Approve Document" : "Flag for Review"}
                 </button>

@@ -1,3 +1,4 @@
+import { Link } from "lucide-react";
 import { AccoladeIcon } from "./LogoIcon";
 
 const RedditIcon = () => (
@@ -44,14 +45,14 @@ export default function Footer() {
         {/* Top Row */}
         <div className="flex flex-col md:flex-row justify-between items-center md:items-start gap-6 font-semibold text-[14px] text-[#4B5563]">
           <div className="flex gap-6">
-            <a href="/" className="hover:text-gray-900 transition">Company</a>
-            <a href="/" className="hover:text-gray-900 transition">Careers</a>
-            <a href="/" className="hover:text-gray-900 transition">Reviews</a>
+            <Link href="/" className="hover:text-gray-900 transition">Company</Link>
+            <Link href="/" className="hover:text-gray-900 transition">Careers</Link>
+            <Link href="/" className="hover:text-gray-900 transition">Reviews</Link>
           </div>
           <div className="flex gap-6 text-[#6B7280] font-medium">
-            <a href="/cookies" className="hover:text-gray-900 transition">Cookie Preferences</a>
-            <a href="/privacy" className="hover:text-gray-900 transition">Privacy Policy</a>
-            <a href="/terms" className="hover:text-gray-900 transition">Terms of Service</a>
+            <Link href="/cookies" className="hover:text-gray-900 transition">Cookie Preferences</Link>
+            <Link href="/privacy" className="hover:text-gray-900 transition">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-gray-900 transition">Terms of Service</Link>
           </div>
         </div>
 

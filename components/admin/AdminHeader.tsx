@@ -1,27 +1,20 @@
+
 "use client";
-import React, { useState, useEffect } from "react";
+
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { logout } from '@/lib/apiClient';
+import { logout } from "@/lib/apiClient";
 import {
   ExternalLink,
   LogOut,
   Globe,
-  Sparkles,
   ChevronDown,
-  Layers,
-  LayoutDashboard,
-  LayoutTemplate,
-  Tags,
-  FolderPlus,
-  DollarSign
 } from "lucide-react";
 import { AccoladeIcon } from "@/app/(landing)/components/LogoIcon";
 import {
   adminStore,
   REGIONAL_CURRENCIES,
   CurrencyCode,
-  detectUserCurrency
 } from "@/lib/admin-store";
 import { useAdminToast } from "./AdminToastContext";
 
@@ -30,53 +23,76 @@ interface AdminHeaderProps {
   setMobileOpen?: (v: boolean) => void;
 }
 
+// Subscribe to admin store updates
+const subscribeAdminStore = (callback: () => void) => {
+  window.addEventListener("admin_store_updated", callback);
+
+  return () => {
+    window.removeEventListener("admin_store_updated", callback);
+  };
+};
+
+// Get current currency from external store
+const getActiveCurrencySnapshot = (): CurrencyCode => {
+  return adminStore.getActiveCurrency();
+};
+
+// Server-side fallback
+const getServerCurrencySnapshot = (): CurrencyCode => "USD";
+
 export default function AdminHeader({}: AdminHeaderProps = {}) {
-  const pathname = usePathname();
   const { toast } = useAdminToast();
-  const [activeCurrency, setActiveCurrency] = useState<CurrencyCode>("USD");
+
+  const activeCurrency = useSyncExternalStore(
+    subscribeAdminStore,
+    getActiveCurrencySnapshot,
+    getServerCurrencySnapshot
+  );
+
   const [currencyDropdownOpen, setCurrencyDropdownOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
-  useEffect(() => {
-    setActiveCurrency(adminStore.getActiveCurrency());
-    const onStoreUpdate = () => {
-      setActiveCurrency(adminStore.getActiveCurrency());
-    };
-    window.addEventListener("admin_store_updated", onStoreUpdate);
-    return () => window.removeEventListener("admin_store_updated", onStoreUpdate);
-  }, []);
-
   const handleSelectCurrency = (code: CurrencyCode) => {
     adminStore.setActiveCurrency(code);
-    setActiveCurrency(code);
     setCurrencyDropdownOpen(false);
-    toast(`Regional currency updated to ${REGIONAL_CURRENCIES[code].label}`, "info");
+
+    toast(
+      `Regional currency updated to ${REGIONAL_CURRENCIES[code].label}`,
+      "info"
+    );
   };
 
   const handleSignOut = async () => {
     if (isSigningOut) return;
+
     setIsSigningOut(true);
+
     try {
       toast("Signing out…", "info");
     } catch {
       /* non-fatal */
     }
+
     await logout(); // This revokes the token, clears storage, and redirects
   };
 
-  const currentConf = REGIONAL_CURRENCIES[activeCurrency] || REGIONAL_CURRENCIES.USD;
+  const currentConf =
+    REGIONAL_CURRENCIES[activeCurrency] || REGIONAL_CURRENCIES.USD;
 
   return (
     <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200">
       <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+
         {/* Left: Brand Identity with Official Project Logo & Admin Badge */}
         <div className="flex items-center gap-6">
           <Link href="/admin" className="flex items-center gap-2.5 group">
             <AccoladeIcon className="w-8 h-8 shrink-0 group-hover:scale-105 transition-transform" />
+
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-slate-900 text-xl tracking-tight font-heading">
                 Aynem<span className="text-brand-purple">ra</span>
               </span>
+
               <span className="text-[10px] px-2 py-0.5 rounded-md bg-purple-50 text-brand-purple font-mono font-bold border border-purple-200">
                 ADMIN
               </span>
@@ -86,6 +102,7 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
 
         {/* Right: Regional Currency Switcher, Back to App & User Profile */}
         <div className="flex items-center gap-3">
+
           {/* Regional Currency Dropdown */}
           <div className="relative">
             <button
@@ -94,7 +111,9 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
               title="Change regional display currency"
             >
               <Globe className="w-3.5 h-3.5 text-slate-500" />
-              <span>{currentConf.code} ({currentConf.symbol})</span>
+              <span>
+                {currentConf.code} ({currentConf.symbol})
+              </span>
               <ChevronDown className="w-3 h-3 text-slate-400" />
             </button>
 
@@ -103,6 +122,7 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
                 <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
                   Select Regional Currency
                 </div>
+
                 {Object.values(REGIONAL_CURRENCIES).map((c) => (
                   <button
                     key={c.code}
@@ -114,7 +134,9 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
                     }`}
                   >
                     <span>{c.label}</span>
-                    <span className="font-mono font-bold text-slate-500">{c.symbol}</span>
+                    <span className="font-mono font-bold text-slate-500">
+                      {c.symbol}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -135,9 +157,14 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
             <div className="w-8 h-8 rounded-full bg-brand-purple/10 text-brand-purple flex items-center justify-center font-bold text-xs ring-1 ring-brand-purple/30">
               AD
             </div>
+
             <div className="hidden md:flex flex-col text-left leading-tight">
-              <span className="text-xs font-bold text-slate-900">Admin</span>
-              <span className="text-[10px] text-slate-400 font-mono">admin@aynemra.com</span>
+              <span className="text-xs font-bold text-slate-900">
+                Admin
+              </span>
+              <span className="text-[10px] text-slate-400 font-mono">
+                admin@aynemra.com
+              </span>
             </div>
 
             <button

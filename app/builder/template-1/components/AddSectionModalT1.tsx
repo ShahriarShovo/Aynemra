@@ -1,5 +1,6 @@
+
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   SectionPreview, CustomPreview, StrengthsPreview, VolunteeringPreview,
@@ -54,30 +55,34 @@ export default function AddSectionModalT1({
   usedSectionLabels = [],
   accentColor = '#000000',
 }: Props) {
-  const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showUsed, setShowUsed] = useState(false);
   const [isCustomConfigMode, setIsCustomConfigMode] = useState(false);
   const [customTitleInput, setCustomTitleInput] = useState('Custom Section');
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Handle modal close and reset temporary states
+  const handleClose = useCallback(() => {
+    setIsCustomConfigMode(false);
+    setSearchQuery('');
+    onClose();
+  }, [onClose]);
 
+  // Handle Escape key
   useEffect(() => {
-    if (!isOpen) {
-      setIsCustomConfigMode(false);
-      setSearchQuery('');
-      return;
-    }
+    if (!isOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
-  if (!mounted || typeof document === 'undefined') return null;
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, handleClose]);
+
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const handleCardClick = (section: SectionDef) => {
     if (section.id === 'custom') {
@@ -85,13 +90,12 @@ export default function AddSectionModalT1({
       return;
     }
     onAdd(section.type, section.label);
-    onClose();
+    handleClose();
   };
 
   const handleCustomConfirm = () => {
     onAdd('custom', customTitleInput.trim() || 'Custom Section');
-    setIsCustomConfigMode(false);
-    onClose();
+    handleClose();
   };
 
   const filteredSections = SECTIONS.filter(s =>
@@ -119,7 +123,7 @@ export default function AddSectionModalT1({
         className={`fixed inset-0 z-[9998] bg-black/25 backdrop-blur-[1px] transition-opacity duration-300 ${
           isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
-        onClick={onClose}
+        onClick={handleClose}
         aria-hidden="true"
       />
 
@@ -154,7 +158,7 @@ export default function AddSectionModalT1({
           </div>
 
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-lg"
             aria-label="Close drawer"
           >

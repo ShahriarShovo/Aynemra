@@ -1,3 +1,4 @@
+
 'use client';
 import React, { useEffect, useState, useRef } from 'react';
 import ResumeCanvasT1 from './ResumeCanvasT1';
@@ -30,28 +31,41 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
-    if (!isOpen) {
-      setIsReady(false);
-    }
-    return () => { document.body.style.overflow = ''; };
+
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [isOpen]);
 
   // Detect page count after render by reading the canvas height
   useEffect(() => {
-    if (!isOpen) {
+    if (!isOpen) return;
+
+    let measurementTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const initialTimer = setTimeout(() => {
       setIsReady(false);
-      return;
-    }
-    setIsReady(false);
-    const t = setTimeout(() => {
-      if (!modalRef.current) return;
-      const canvas = modalRef.current.querySelector('.t1-canvas-container') as HTMLElement | null;
-      if (!canvas) return;
-      const h = canvas.scrollHeight || canvas.offsetHeight;
-      setPageCount(Math.max(1, Math.ceil((h - 40) / A4_PX)));
-      setIsReady(true);
-    }, 350);
-    return () => clearTimeout(t);
+
+      measurementTimer = setTimeout(() => {
+        if (!modalRef.current) return;
+
+        const canvas = modalRef.current.querySelector('.t1-canvas-container') as HTMLElement | null;
+        if (!canvas) return;
+
+        const h = canvas.scrollHeight || canvas.offsetHeight;
+
+        setPageCount(Math.max(1, Math.ceil((h - 40) / A4_PX)));
+        setIsReady(true);
+      }, 350);
+    }, 0);
+
+    return () => {
+      clearTimeout(initialTimer);
+
+      if (measurementTimer) {
+        clearTimeout(measurementTimer);
+      }
+    };
   }, [isOpen, data, designSettings]);
 
   if (!isOpen) return null;
