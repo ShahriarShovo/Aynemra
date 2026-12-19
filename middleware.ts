@@ -32,6 +32,15 @@ export function middleware(request: NextRequest) {
   const isAuthenticated = !!sessionCookie;
   const isAdmin = roleCookie === 'admin';
 
+  if (pathname === '/' && isAuthenticated) {
+    return NextResponse.redirect(
+      new URL(
+        isAdmin ? '/admin' : '/dashboard/templates',
+        request.url
+      )
+    );
+  }
+
   const isProtectedRoute = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname === route);
 

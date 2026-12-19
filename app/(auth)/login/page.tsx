@@ -5,6 +5,19 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { fetchClient, setSessionCookies } from "@/lib/apiClient";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
+interface LoginResponse {
+  token: {
+    access: string;
+    refresh: string;
+  };
+  user: {
+    role: string;
+    full_name: string;
+    email: string;
+  };
+  redirect_url?: string;
+}
+
 function LoginContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,17 +34,17 @@ function LoginContent() {
     setLoginMessage(null);
     setIsLoading(true);
 
-    try {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
-      localStorage.removeItem('isLoggedIn');
-      document.cookie = 'auth_session=; path=/; max-age=0; SameSite=Lax';
-      document.cookie = 'role_session=; path=/; max-age=0; SameSite=Lax';
-    } catch { }
+    // try {
+    //   localStorage.removeItem('access_token');
+    //   localStorage.removeItem('refresh_token');
+    //   localStorage.removeItem('isLoggedIn');
+    //   document.cookie = 'auth_session=; path=/; max-age=0; SameSite=Lax';
+    //   document.cookie = 'role_session=; path=/; max-age=0; SameSite=Lax';
+    // } catch { }
 
     try {
       // skipRefresh = true because this is a login attempt
-      const res = await fetchClient<any>(
+      const res = await fetchClient<LoginResponse>(
         'accounts/login/',
         {
           method: 'POST',
@@ -67,8 +80,12 @@ function LoginContent() {
         }
       }, 500);
 
-    } catch (err: any) {
-      setErrorMsg(err.message || "Invalid email or password.");
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Invalid email or password."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -81,7 +98,7 @@ function LoginContent() {
 
     try {
       // skipRefresh = true because this is a login attempt
-      const res = await fetchClient<any>(
+      const res = await fetchClient<LoginResponse>(
         "accounts/google/login/",
         {
           method: "POST",
@@ -117,8 +134,12 @@ function LoginContent() {
         }
       }, 500);
 
-    } catch (err: any) {
-      setErrorMsg(err.message || "Google sign-in failed. Please try again.");
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Google sign-in failed. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
