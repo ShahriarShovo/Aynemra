@@ -34,6 +34,12 @@ interface ToolbarProps {
   isFirst?: boolean;
   isLast?: boolean;
 }
+type ResumeArrayEntry =
+  | ExperienceEntry
+  | EducationEntry
+  | AchievementEntry
+  | CertificationEntry
+  | ProjectEntry;
 
 const Toolbar = ({ onAdd, onDeleteSection, onSettings, onCalendar, onAddBullet, showCal = true, hasActiveEntry = false, extraActions, onMoveUp, onMoveDown, isFirst, isLast }: ToolbarProps) => (
   <div className="absolute left-1/2 -translate-x-1/2 -top-10 z-40 select-none" onClick={e => e.stopPropagation()}>
@@ -501,7 +507,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
 
   // Move an entry within its array by index (does not cross sections)
   const moveEntryByIndex = (arrKey: keyof ResumeData, fromIndex: number, direction: -1 | 1) => {
-    const arr = data[arrKey] as any[];
+    const arr = data[arrKey] as ResumeArrayEntry[];
     if (!arr || fromIndex < 0 || fromIndex >= arr.length) return;
     const toIndex = fromIndex + direction;
     if (toIndex < 0 || toIndex >= arr.length) return;
@@ -512,7 +518,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   };
 
   const reorderEntryByIndex = (arrKey: keyof ResumeData, fromIndex: number, toIndex: number) => {
-    const arr = data[arrKey] as any[];
+    const arr = data[arrKey] as ResumeArrayEntry[];
     if (!arr || fromIndex < 0 || fromIndex >= arr.length || toIndex < 0 || toIndex >= arr.length) return;
     if (fromIndex === toIndex) return;
     const next = [...arr];
@@ -522,23 +528,23 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   };
 
   const deleteEntryByIndex = (arrKey: keyof ResumeData, index: number) => {
-    const arr = data[arrKey] as any[];
+    const arr = data[arrKey] as ResumeArrayEntry[];
     if (!arr || index < 0 || index >= arr.length) return;
     const next = arr.filter((_, i) => i !== index);
     up({ [arrKey]: next } as Partial<ResumeData>);
   };
 
   // Focus the editable inside an entry and apply a command (like bold)
-  const applyTextCommandToEntry = (entryId: string, cmd: string) => {
-    const node = document.querySelector(`[data-entry-id="${entryId}"] [contenteditable]`) as HTMLElement | null;
-    if (!node) return;
-    node.focus();
-    try {
-      document.execCommand(cmd);
-    } catch (e) {
-      // no-op if unsupported
-    }
-  };
+  // const applyTextCommandToEntry = (entryId: string, cmd: string) => {
+  //   const node = document.querySelector(`[data-entry-id="${entryId}"] [contenteditable]`) as HTMLElement | null;
+  //   if (!node) return;
+  //   node.focus();
+  //   try {
+  //     document.execCommand(cmd);
+  //   } catch (e) {
+  //     // no-op if unsupported
+  //   }
+  // };
 
   const renderHeader = () => {
     const metadata: { key: string; value: string; visible: boolean }[] = [

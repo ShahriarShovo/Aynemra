@@ -47,21 +47,29 @@ export default function PreviewModal({ isOpen, onClose, data, sectionOrder }: Pr
   }, [isOpen]);
 
   // Measure canvas height whenever the modal opens or data changes
+  // Measure canvas height whenever the modal opens or data changes
   useEffect(() => {
-    if (!isOpen) { setPageCount(1); return; }
+    if (!isOpen) return;
 
     const el = measureRef.current;
     if (!el) return;
 
     const update = () => {
-      const canvas = el.querySelector('.canvas-container') as HTMLElement | null;
+      const canvas = el.querySelector(
+        '.canvas-container'
+      ) as HTMLElement | null;
+
       const h = canvas ? canvas.scrollHeight : el.scrollHeight;
-      if (h > 200) setPageCount(Math.max(1, Math.ceil(h / A4_PX)));
+
+      if (h > 200) {
+        setPageCount(Math.max(1, Math.ceil(h / A4_PX)));
+      }
     };
 
     const ro = new ResizeObserver(update);
+
     ro.observe(el);
-    update();
+
     return () => ro.disconnect();
   }, [isOpen, data, sectionOrder]);
 
@@ -117,9 +125,9 @@ export default function PreviewModal({ isOpen, onClose, data, sectionOrder }: Pr
                 data={data}
                 sectionOrder={sectionOrder}
                 activeSection={null}
-                onSectionClick={() => {}}
-                onChange={() => {}}
-                onSectionsChange={() => {}}
+                onSectionClick={() => { }}
+                onChange={() => { }}
+                onSectionsChange={() => { }}
                 isAtsMode={true}
                 isPreviewMode={true}
               />

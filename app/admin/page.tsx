@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   DollarSign, TrendingUp, CreditCard, LayoutTemplate,
   RotateCcw, Edit3, ExternalLink, Sparkles, Search,
-  Eye, FileText, Tags, Percent, RefreshCw, Trash2,
+  Eye, Tags, Percent, RefreshCw, Trash2,
   Plus, Check, ShieldCheck, Users, Calendar,
   Clock, ChevronLeft, ChevronRight, BarChart3,
   AlertTriangle, ListFilter, PenLine, X
@@ -80,6 +80,13 @@ export interface SystemSlot {
   atsScore: number;
   defaultPrice: string;
   defaultIsFree: boolean;
+}
+
+function getErrorMessage(
+  error: unknown,
+  fallback: string
+): string {
+  return error instanceof Error ? error.message : fallback;
 }
 
 export const SYSTEM_SLOTS: SystemSlot[] = [
@@ -219,8 +226,12 @@ export default function AdminUnifiedDashboardPage() {
       });
       setUsersPage(page);
       setUsersPageSize(pageSize);
-    } catch (err: any) {
-      setUsersError(err?.message || "Failed to load registered users.");
+    } catch (err: unknown) {
+      const msg = getErrorMessage(
+        err,
+        "Failed to load registered users."
+      );
+      setUsersError(msg);
     } finally {
       setIsLoadingUsers(false);
     }
@@ -241,7 +252,7 @@ export default function AdminUnifiedDashboardPage() {
       if (summaryData) setDashboardSummary(summaryData);
       if (revData) setRevenueSummary(revData);
       await loadUsersPage(usersPage, usersPageSize);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn("API load error", err);
     } finally {
       setIsRefreshing(false);
@@ -250,8 +261,74 @@ export default function AdminUnifiedDashboardPage() {
   }, [loadUsersPage, usersPage, usersPageSize]);
 
   useEffect(() => {
-    loadApiData(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+
+    const loadInitialData = async () => {
+      try {
+        const [namesData, detailsData, summaryData, revData] =
+          await Promise.all([
+            fetchClient<ApiTemplateName[]>(
+              "product/template-names/",
+              {},
+              false,
+              false
+            ).catch(() => [] as ApiTemplateName[]),
+
+            fetchClient<ApiTemplateDetail[]>(
+              "product/cv-template-details/",
+              {},
+              false,
+              false
+            ).catch(() => [] as ApiTemplateDetail[]),
+
+            fetchAdminDashboardSummary().catch(() => null),
+
+            fetchAdminRevenueSummary().catch(() => null),
+          ]);
+
+        if (cancelled) return;
+
+        setApiNames(Array.isArray(namesData) ? namesData : []);
+        setApiDetails(Array.isArray(detailsData) ? detailsData : []);
+
+        if (summaryData) setDashboardSummary(summaryData);
+        if (revData) setRevenueSummary(revData);
+
+        try {
+          const data = await fetchAdminUsers(1, 10);
+
+          if (cancelled) return;
+
+          setUsersData({
+            count: data?.count ?? 0,
+            next: data?.next ?? null,
+            previous: data?.previous ?? null,
+            results: Array.isArray(data?.results) ? data.results : [],
+          });
+        } catch (err: unknown) {
+          if (cancelled) return;
+
+          setUsersError(
+            getErrorMessage(err, "Failed to load registered users.")
+          );
+        }
+      } catch (err: unknown) {
+        if (!cancelled) {
+          console.warn("API load error", err);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+          setIsLoadingUsers(false);
+        }
+      }
+    };
+
+    void loadInitialData();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // ── Sorted details by primary ID ascending ──
@@ -383,9 +460,11 @@ export default function AdminUnifiedDashboardPage() {
               finalTemplateId = createdName.id;
               setApiNames(prev => [...prev.filter(n => n.id !== createdName.id), createdName]);
             }
-          } catch (postErr: any) {
-            // Only if backend rejects duplicate name with unique constraint, fallback to linking to existing
-            const existing = apiNames.find(n => n.name.toLowerCase() === trimmed.toLowerCase());
+          } catch (postErr: unknown) {
+            const existing = apiNames.find(
+              n => n.name.toLowerCase() === trimmed.toLowerCase()
+            );
+
             if (existing) {
               finalTemplateId = existing.id;
             } else {
@@ -456,8 +535,11 @@ export default function AdminUnifiedDashboardPage() {
 
       setDetailModal(prev => ({ ...prev, open: false }));
       await loadApiData(true);
-    } catch (err: any) {
-      toast(err.message || "Failed to save template configuration", "error");
+    } catch (err: unknown) {
+      toast(
+        getErrorMessage(err, "Failed to save template configuration"),
+        "error"
+      );
     } finally {
       setIsSavingDetail(false);
     }
@@ -481,8 +563,11 @@ export default function AdminUnifiedDashboardPage() {
       toast("Template pricing deleted successfully", "success");
       setApiDetails(prev => prev.filter(d => d.id !== detailId));
       await loadApiData(true);
-    } catch (err: any) {
-      toast(err.message || "Failed to delete pricing detail", "error");
+    } catch (err: unknown) {
+      toast(
+        (err instanceof Error ? err.message : "Failed to delete pricing detail"),
+        "error"
+      );
     }
   };
 
@@ -523,8 +608,11 @@ export default function AdminUnifiedDashboardPage() {
       }
       setNamesManagerModal(prev => ({ ...prev, newManualName: "", selectedNameId: res?.id || null }));
       await loadApiData(true);
-    } catch (err: any) {
-      toast(err.message || "Failed to register template name", "error");
+    } catch (err: unknown) {
+      toast(
+        (err instanceof Error ? err.message : "Failed to register template name"),
+        "error"
+      );
     } finally {
       setIsAddingName(false);
     }
@@ -557,8 +645,11 @@ export default function AdminUnifiedDashboardPage() {
 
       setNamesManagerModal(prev => ({ ...prev, editingId: null, editingText: "" }));
       await loadApiData(true);
-    } catch (err: any) {
-      toast(err.message || "Failed to update template name", "error");
+    } catch (err: unknown) {
+      toast(
+        (err instanceof Error ? err.message : "Failed to update template name"),
+        "error"
+      );
     } finally {
       setIsUpdatingName(false);
     }
@@ -640,8 +731,11 @@ export default function AdminUnifiedDashboardPage() {
         selectedNameId: prev.selectedNameId === nameId ? null : prev.selectedNameId,
       }));
       await loadApiData(true);
-    } catch (err: any) {
-      toast(err.message || "Failed to delete template name", "error");
+    } catch (err: unknown) {
+      toast(
+        (err instanceof Error ? err.message : "Failed to delete template name"),
+        "error"
+      );
     }
   };
 
@@ -944,10 +1038,10 @@ export default function AdminUnifiedDashboardPage() {
                 <div
                   key={slot.slot}
                   className={`bg-white rounded-2xl border ${!isConfigured
-                      ? "border-slate-200 border-dashed"
-                      : isUnassigned
-                        ? "border-amber-300 ring-2 ring-amber-100"
-                        : "border-slate-200"
+                    ? "border-slate-200 border-dashed"
+                    : isUnassigned
+                      ? "border-amber-300 ring-2 ring-amber-100"
+                      : "border-slate-200"
                     } flex flex-col overflow-hidden shadow-xs hover:shadow-md transition-all group`}
                 >
                   {/* Visual Thumbnail */}
@@ -1081,8 +1175,8 @@ export default function AdminUnifiedDashboardPage() {
                           <button
                             onClick={() => handleOpenDetailModal(detail, slot.slot)}
                             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs ${isUnassigned
-                                ? "bg-amber-500 hover:bg-amber-600 text-white"
-                                : "bg-purple-50 hover:bg-purple-100/70 border border-purple-200 text-brand-purple"
+                              ? "bg-amber-500 hover:bg-amber-600 text-white"
+                              : "bg-purple-50 hover:bg-purple-100/70 border border-purple-200 text-brand-purple"
                               }`}
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -1248,27 +1342,24 @@ export default function AdminUnifiedDashboardPage() {
                         </td>
                         <td className="px-4 py-3.5 align-middle">
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                              u.is_staff
-                                ? "bg-purple-50 text-brand-purple border border-purple-200"
-                                : "bg-slate-100 text-slate-600 border border-slate-200"
-                            }`}
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.is_staff
+                              ? "bg-purple-50 text-brand-purple border border-purple-200"
+                              : "bg-slate-100 text-slate-600 border border-slate-200"
+                              }`}
                           >
                             {u.is_staff ? "Staff / Admin" : "User"}
                           </span>
                         </td>
                         <td className="px-4 py-3.5 align-middle">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                              u.is_active
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
-                                : "bg-rose-50 text-rose-700 border border-rose-200/70"
-                            }`}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.is_active
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
+                              : "bg-rose-50 text-rose-700 border border-rose-200/70"
+                              }`}
                           >
                             <span
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                u.is_active ? "bg-emerald-500" : "bg-rose-500"
-                              }`}
+                              className={`w-1.5 h-1.5 rounded-full ${u.is_active ? "bg-emerald-500" : "bg-rose-500"
+                                }`}
                             />
                             {u.is_active ? "Active" : "Inactive"}
                           </span>
@@ -1448,8 +1539,8 @@ export default function AdminUnifiedDashboardPage() {
                           type="button"
                           onClick={() => setDetailModal(prev => ({ ...prev, data: { ...prev.data, nameMode: "dropdown" } }))}
                           className={`py-1.5 font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${detailModal.data.nameMode === "dropdown"
-                              ? "bg-brand-purple text-white shadow-xs"
-                              : "text-slate-600 hover:text-slate-900"
+                            ? "bg-brand-purple text-white shadow-xs"
+                            : "text-slate-600 hover:text-slate-900"
                             }`}
                         >
                           <ListFilter className="w-3.5 h-3.5" />
@@ -1459,8 +1550,8 @@ export default function AdminUnifiedDashboardPage() {
                           type="button"
                           onClick={() => setDetailModal(prev => ({ ...prev, data: { ...prev.data, nameMode: "manual" } }))}
                           className={`py-1.5 font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${detailModal.data.nameMode === "manual"
-                              ? "bg-brand-purple text-white shadow-xs"
-                              : "text-slate-600 hover:text-slate-900"
+                            ? "bg-brand-purple text-white shadow-xs"
+                            : "text-slate-600 hover:text-slate-900"
                             }`}
                         >
                           <PenLine className="w-3.5 h-3.5" />
@@ -1998,8 +2089,8 @@ export default function AdminUnifiedDashboardPage() {
         <PreviewModalT2
           isOpen={true}
           onClose={() => setPreviewTemplateId(null)}
-          data={defaultT2Data as any}
-          designSettings={defaultT2DesignSettings as any}
+          data={defaultT2Data}
+          designSettings={defaultT2DesignSettings}
         />
       )}
       {previewTemplateId === 3 && (

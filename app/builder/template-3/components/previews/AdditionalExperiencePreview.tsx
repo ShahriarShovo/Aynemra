@@ -24,7 +24,7 @@ export function AdditionalExperiencePreview() {
       </div>
       {/* Bullet list */}
       <ul className="list-disc pl-3 mt-[4px] space-y-[1px]">
-        <li className="text-[8px] text-gray-600 leading-tight">Oversaw financial analysis of 70 buildings under the mayor's economic plan.</li>
+        <li className="text-[8px] text-gray-600 leading-tight">Oversaw financial analysis of 70 buildings under the mayor&apos;s economic plan.</li>
         <li className="text-[8px] text-gray-600 leading-tight">Anchored 6-person team with origination of $3 billion in municipal bonds.</li>
       </ul>
     </div>

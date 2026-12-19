@@ -2,7 +2,7 @@
 import React from 'react';
 import { nanoid } from 'nanoid';
 import {
-  T2ResumeData, T2ExperienceEntry, T2EducationEntry,
+  T2ExperienceEntry, T2EducationEntry,
   T2SkillColumn, T2LeadershipEntry, T2ExpBulletSection,
 } from '../types';
 import {

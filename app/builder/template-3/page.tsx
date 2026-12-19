@@ -263,12 +263,23 @@ export default function BuilderPage() {
 
   useEffect(() => {
     if (!isLoaded || typeof window === 'undefined') return;
+
     const params = new URLSearchParams(window.location.search);
+
     if (params.get('auto_download') === '1') {
       params.delete('auto_download');
+
       const clean = params.toString();
-      window.history.replaceState({}, '', `${window.location.pathname}${clean ? `?${clean}` : ''}`);
-      executeDownload();
+
+      window.history.replaceState(
+        {},
+        '',
+        `${window.location.pathname}${clean ? `?${clean}` : ''}`
+      );
+
+      window.setTimeout(() => {
+        executeDownload();
+      }, 0);
     }
   }, [isLoaded, executeDownload]);
 

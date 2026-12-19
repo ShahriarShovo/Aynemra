@@ -37,14 +37,10 @@ export default function PreviewModalT3({
     document.body.style.overflow = isOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
-
+  
   useLayoutEffect(() => {
-    if (!isOpen) {
-      setPageCount(1);
-      setMutatedHtml('');
-      setRendering(false);
-      return;
-    }
+    if (!isOpen) return;
+
     let cancelled = false;
 
     (async () => {
@@ -138,7 +134,7 @@ export default function PreviewModalT3({
                       }}
                       dangerouslySetInnerHTML={{ __html: mutatedHtml }}
                     />
-                    
+
                     {designSettings?.showBranding && (
                       <div
                         aria-hidden

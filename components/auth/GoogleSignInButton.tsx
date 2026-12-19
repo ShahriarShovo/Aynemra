@@ -26,23 +26,33 @@ export default function GoogleSignInButton({
     const [ready, setReady] = useState(false);
 
     // Keep latest callbacks without re-initializing Google
-    callbackRef.current = onCredential;
-    errorRef.current = onError;
+    useEffect(() => {
+        callbackRef.current = onCredential;
+        errorRef.current = onError;
+    }, [onCredential, onError]);
 
     useEffect(() => {
         const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
         if (!clientId) {
-            errorRef.current?.("Google login is not configured (missing Client ID).");
+            errorRef.current?.(
+                "Google login is not configured (missing Client ID)."
+            );
             return;
         }
 
         let interval: ReturnType<typeof setInterval> | null = null;
+        let cancelled = false;
 
         const setup = (): boolean => {
-            const gis = (window as any).google;
+            const gis = window.google;
+
             if (!gis?.accounts?.id) return false;
 
-            if (interval) { clearInterval(interval); interval = null; }
+            if (interval) {
+                clearInterval(interval);
+                interval = null;
+            }
 
             if (!initializedRef.current) {
                 gis.accounts.id.initialize({
@@ -52,39 +62,63 @@ export default function GoogleSignInButton({
                     ux_mode: "popup",
                     callback: (response: { credential?: string }) => {
                         if (!response?.credential) {
-                            errorRef.current?.("Google sign-in was cancelled.");
+                            errorRef.current?.(
+                                "Google sign-in was cancelled."
+                            );
                             return;
                         }
-                        Promise.resolve(callbackRef.current(response.credential)).catch(
-                            (err) => errorRef.current?.(err.message || "Google login failed.")
-                        );
+
+                        Promise.resolve(
+                            callbackRef.current(response.credential)
+                        ).catch((err: unknown) => {
+                            const message =
+                                err instanceof Error
+                                    ? err.message
+                                    : "Google login failed.";
+
+                            errorRef.current?.(message);
+                        });
                     },
                 });
+
                 initializedRef.current = true;
             }
 
-            if (overlayRef.current && !renderedRef.current) {
+            if (
+                overlayRef.current &&
+                !renderedRef.current &&
+                !cancelled
+            ) {
                 gis.accounts.id.renderButton(overlayRef.current, {
                     type: "standard",
                     theme: "outline",
                     size: "large",
-                    text: text,
+                    text,
                     width: 400,
                 });
+
                 renderedRef.current = true;
                 setReady(true);
             }
+
             return true;
         };
 
         if (!setup()) {
             interval = setInterval(() => {
-                if (setup() && interval) { clearInterval(interval); interval = null; }
+                if (setup() && interval) {
+                    clearInterval(interval);
+                    interval = null;
+                }
             }, 200);
         }
 
         return () => {
-            if (interval) clearInterval(interval);
+            cancelled = true;
+
+            if (interval) {
+                clearInterval(interval);
+            }
         };
     }, [text]);
 

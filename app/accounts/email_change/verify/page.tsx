@@ -4,6 +4,10 @@ import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { fetchClient } from "@/lib/apiClient";
+interface VerificationResult {
+  message?: string;
+  email?: string;
+}
 
 function VerifyEmailChangeContent() {
   const searchParams = useSearchParams();
@@ -17,17 +21,21 @@ function VerifyEmailChangeContent() {
   useEffect(() => {
     const token = searchParams?.get("token");
 
-    if (!token) {
-      setStatus("error");
-      setMessage("Verification token is missing from the link. Please open the link sent to your email.");
-      return;
-    }
-
     let isMounted = true;
 
     const verifyToken = async () => {
+      if (!token) {
+        if (!isMounted) return;
+
+        setStatus("error");
+        setMessage(
+          "Verification token is missing from the link. Please open the link sent to your email."
+        );
+        return;
+      }
+
       try {
-        const res = await fetchClient<{ message?: string; email?: string }>(
+        const res = await fetchClient<VerificationResult>(
           "accounts/email/change/verify/",
           {
             method: "POST",
@@ -40,24 +48,32 @@ function VerifyEmailChangeContent() {
         if (!isMounted) return;
 
         setStatus("success");
+
         const newEmail = res?.email || null;
+
         if (newEmail) {
           setUpdatedEmail(newEmail);
+
           try {
             localStorage.setItem("user_email", newEmail);
             window.dispatchEvent(new Event("auth-change"));
           } catch {
-            // Ignore storage errors in private browsing
+            // Ignore storage errors
           }
         }
 
-        setMessage(res?.message || "Your email has been successfully updated!");
-      } catch (error: any) {
-        if (!isMounted) return;
-        setStatus("error");
         setMessage(
-          error?.message ||
-            "Verification failed. The link may have expired (links expire in 15 minutes) or has already been used."
+          res?.message || "Your email has been successfully updated!"
+        );
+      } catch (error: unknown) {
+        if (!isMounted) return;
+
+        setStatus("error");
+
+        setMessage(
+          error instanceof Error
+            ? error.message
+            : "Verification failed. The link may have expired (links expire in 15 minutes) or has already been used."
         );
       }
     };

@@ -4,14 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation"; 
 import { logout } from '@/lib/apiClient';
 import {
-  ShoppingBag,
   LayoutTemplate,
   ExternalLink,
   LogOut,
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
-  Tags
 } from "lucide-react";
 import { useAdminToast } from "./AdminToastContext";
 

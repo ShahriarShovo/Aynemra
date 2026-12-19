@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { SectionProps } from './types';
 import { Editable } from '../ui/BuilderUI';
@@ -5,43 +6,60 @@ import { SecHead } from '../canvas/SecHead';
 import { Toolbar } from '../canvas/Toolbar';
 import { DraggableEntry as Entry } from '../canvas/DraggableEntry';
 import { nanoid } from 'nanoid';
+import { ResumeData } from '../../types';
 
 export const MyLifePhilosophySection = ({
   data, onChange, activeSection, activeEntry, setActiveEntry,
   labels, onLabelChange, onSectionClick, sectionOrder, onSectionsChange,
   isPreviewMode = false, isAtsMode = true,
   removeSection, moveEntryByIndex, deleteEntryByIndex, reorderEntryByIndex,
-  datePickerId, openDatePicker, closeDatePicker,
 }: SectionProps) => {
-  const up = (patch: any) => onChange({ ...data, ...patch } as any);
+  const up = (patch: Partial<ResumeData>) => {
+    onChange({ ...data, ...patch });
+  };
+
   const setLabel = (key: string, v: string) => onLabelChange(key, v);
 
-  const secCls = (id: string) => `sec-wrapper relative transition-all ${
-    isPreviewMode
+  const secCls = (id: string) => `sec-wrapper relative transition-all ${isPreviewMode
       ? 'p-0'
-      : `rounded-xl border-2 min-h-[50px] p-3 ${
-          activeSection === id
-            ? 'border-brand-green bg-green-50/10 shadow-sm'
-            : 'border-dashed border-gray-200 hover:border-brand-green/30 hover:bg-gray-50/50'
-        }`
-  }`;
+      : `rounded-xl border-2 min-h-[50px] p-3 ${activeSection === id
+        ? 'border-brand-green bg-green-50/10 shadow-sm'
+        : 'border-dashed border-gray-200 hover:border-brand-green/30 hover:bg-gray-50/50'
+      }`
+    }`;
 
   const moveSection = (id: string, dir: number) => {
     const idx = sectionOrder.indexOf(id);
     if (idx === -1) return;
+
     const newIdx = idx + dir;
     if (newIdx < 0 || newIdx >= sectionOrder.length) return;
+
     const newOrder = [...sectionOrder];
-    newOrder[idx] = newOrder[newIdx]; newOrder[newIdx] = id;
+    newOrder[idx] = newOrder[newIdx];
+    newOrder[newIdx] = id;
+
     onSectionsChange(newOrder);
   };
 
   const entries = data.myLifePhilosophy || [];
-  const entryUp = (i: number, p: any) => {
-    const arr = [...entries]; arr[i] = { ...arr[i], ...p }; up({ myLifePhilosophy: arr });
+
+  type PhilosophyItem = (typeof entries)[number];
+
+  const entryUp = (
+    i: number,
+    patch: Partial<PhilosophyItem>
+  ) => {
+    const arr = [...entries];
+    arr[i] = { ...arr[i], ...patch };
+    up({ myLifePhilosophy: arr });
   };
+
   const addEntry = () => up({
-    myLifePhilosophy: [...entries, { id: nanoid(), quote: '', author: '' }]
+    myLifePhilosophy: [
+      ...entries,
+      { id: nanoid(), quote: '', author: '' }
+    ]
   });
 
   /* Auto-prefix author with "- " when saving */
@@ -53,12 +71,19 @@ export const MyLifePhilosophySection = ({
   };
 
   return (
-    <div className={secCls('myLifePhilosophy')} onClick={() => onSectionClick('myLifePhilosophy')}>
-      <SecHead label={labels.myLifePhilosophy || 'My Life Philosophy'} onChange={v => setLabel('myLifePhilosophy', v)} />
+    <div
+      className={secCls('myLifePhilosophy')}
+      onClick={() => onSectionClick('myLifePhilosophy')}
+    >
+      <SecHead
+        label={labels.myLifePhilosophy || 'My Life Philosophy'}
+        onChange={v => setLabel('myLifePhilosophy', v)}
+      />
+
       {activeSection === 'myLifePhilosophy' && (
         <Toolbar
           onAdd={addEntry}
-          onSettings={() => {}}
+          onSettings={() => { }}
           showCal={false}
           onMoveUp={() => moveSection('myLifePhilosophy', -1)}
           onMoveDown={() => moveSection('myLifePhilosophy', 1)}
@@ -67,11 +92,15 @@ export const MyLifePhilosophySection = ({
           isLast={sectionOrder.indexOf('myLifePhilosophy') === sectionOrder.length - 1}
         />
       )}
+
       <div className="space-y-2">
         {entries.map((ph, i) => (
           <Entry
-            key={ph.id} id={ph.id} index={i}
-            active={activeEntry} onActivate={setActiveEntry}
+            key={ph.id}
+            id={ph.id}
+            index={i}
+            active={activeEntry}
+            onActivate={setActiveEntry}
             onMoveUp={() => moveEntryByIndex('myLifePhilosophy', i, -1)}
             onMoveDown={() => moveEntryByIndex('myLifePhilosophy', i, 1)}
             onDelete={() => deleteEntryByIndex('myLifePhilosophy', i)}
@@ -79,7 +108,8 @@ export const MyLifePhilosophySection = ({
             arrKey="myLifePhilosophy"
             onReorder={(f, t) => reorderEntryByIndex('myLifePhilosophy', f, t)}
             isPreviewMode={isPreviewMode}
-            isFirst={i === 0} isLast={i === entries.length - 1}
+            isFirst={i === 0}
+            isLast={i === entries.length - 1}
             onAddEntry={addEntry}
           >
             {/* Full-width philosophy entry: quote row + author row */}
@@ -94,6 +124,7 @@ export const MyLifePhilosophySection = ({
                   className="text-[12px] italic text-gray-700 leading-snug block w-full"
                 />
               </div>
+
               {/* Row 2: Author — smaller, auto-prefixed with "- " */}
               <div className="pl-2">
                 <Editable

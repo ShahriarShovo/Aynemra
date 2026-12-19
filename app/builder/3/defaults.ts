@@ -1,5 +1,4 @@
 import { ResumeData, Section } from './types';
-import { nanoid } from 'nanoid';
 
 // ─── Default Resume Data ────────────────────────────────────────────────────
 export const defaultResumeData: ResumeData = {

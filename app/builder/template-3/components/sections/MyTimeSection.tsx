@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { SectionProps } from './types';
 import { SecHead } from '../canvas/SecHead';
@@ -72,7 +73,10 @@ export const MyTimeSection = ({
   isAtsMode = true,
   removeSection,
 }: SectionProps) => {
-  const up = (patch: Partial<ResumeData>) => onChange({ ...data, ...patch });
+  const up = (patch: Partial<ResumeData>) => {
+    onChange({ ...data, ...patch });
+  };
+
   const clickSection = (id: string) => onSectionClick(id);
   const setLabel = (key: string, v: string) => onLabelChange(key, v);
 
@@ -85,19 +89,27 @@ export const MyTimeSection = ({
   const moveSection = (id: string, dir: number) => {
     const idx = sectionOrder.indexOf(id);
     if (idx === -1) return;
+
     const newIdx = idx + dir;
     if (newIdx < 0 || newIdx >= sectionOrder.length) return;
+
     const newOrder = [...sectionOrder];
     newOrder[idx] = newOrder[newIdx];
     newOrder[newIdx] = id;
+
     onSectionsChange(newOrder);
   };
 
   const items = data.myTime || [];
 
-  const myTimeUp = (i: number, p: any) => {
+  type MyTimeItem = (typeof items)[number];
+
+  const myTimeUp = (
+    i: number,
+    patch: Partial<MyTimeItem>
+  ) => {
     const arr = [...items];
-    arr[i] = { ...arr[i], ...p };
+    arr[i] = { ...arr[i], ...patch };
     up({ myTime: arr });
   };
 
@@ -111,9 +123,12 @@ export const MyTimeSection = ({
 
   const moveMyTimeEntry = (i: number, dir: number) => {
     const arr = [...items];
+
     if (i + dir < 0 || i + dir >= arr.length) return;
+
     const [moved] = arr.splice(i, 1);
     arr.splice(i + dir, 0, moved);
+
     up({ myTime: arr });
   };
 
@@ -125,16 +140,24 @@ export const MyTimeSection = ({
 
   const reorderMyTimeEntry = (from: number, to: number) => {
     if (from === to) return;
+
     const arr = [...items];
+
     if (from < 0 || from >= arr.length || to < 0 || to >= arr.length) return;
+
     const [moved] = arr.splice(from, 1);
     arr.splice(to, 0, moved);
+
     up({ myTime: arr });
   };
 
   const addMyTimeEntry = () => {
     const newId = nanoid();
-    up({ myTime: [...items, { id: newId, label: '' }] });
+
+    up({
+      myTime: [...items, { id: newId, label: '' }]
+    });
+
     setActiveEntry(newId);
   };
 
@@ -142,7 +165,7 @@ export const MyTimeSection = ({
   const leftItems = items.slice(0, mid);
   const rightItems = items.slice(mid);
 
-  const renderItemEntry = (it: (typeof items)[0], i: number) => (
+  const renderItemEntry = (it: MyTimeItem, i: number) => (
     <Entry
       key={it.id}
       id={it.id}
@@ -164,6 +187,7 @@ export const MyTimeSection = ({
         <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-[1px]">
           {String.fromCharCode(65 + i)}
         </div>
+
         {isPreviewMode ? (
           <span className="text-[11px] text-gray-700 leading-tight block flex-1 min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
             {it.label || 'Activity / Initiative'}
@@ -182,7 +206,11 @@ export const MyTimeSection = ({
 
   return (
     <div className={secCls('myTime')} onClick={() => clickSection('myTime')}>
-      <SecHead label={labels.myTime || 'My Time'} onChange={v => setLabel('myTime', v)} />
+      <SecHead
+        label={labels.myTime || 'My Time'}
+        onChange={v => setLabel('myTime', v)}
+      />
+
       {activeSection === 'myTime' && (
         <Toolbar
           onAdd={addMyTimeEntry}
@@ -195,6 +223,7 @@ export const MyTimeSection = ({
           isLast={sectionOrder.indexOf('myTime') === sectionOrder.length - 1}
         />
       )}
+
       <div className="flex items-center mt-2">
         <svg
           width={160}
@@ -223,8 +252,18 @@ export const MyTimeSection = ({
                   strokeDashoffset={-(i * len)}
                   transform={`rotate(-90 ${cx} ${cy})`}
                 />
-                <line x1={lineX1} y1={lineY1} x2={lx} y2={ly} stroke="#000" strokeWidth={1.5} />
+
+                <line
+                  x1={lineX1}
+                  y1={lineY1}
+                  x2={lx}
+                  y2={ly}
+                  stroke="#000"
+                  strokeWidth={1.5}
+                />
+
                 <circle cx={lx} cy={ly} r={9} fill="#000" />
+
                 <text
                   x={lx}
                   y={ly}
@@ -239,6 +278,7 @@ export const MyTimeSection = ({
               </g>
             );
           })}
+
           <circle cx={cx} cy={cy} r={22} fill="#fff" />
         </svg>
 
@@ -247,10 +287,15 @@ export const MyTimeSection = ({
           style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}
         >
           <div className="flex flex-col gap-1 min-w-0">
-            {leftItems.map((it, idx) => renderItemEntry(it, idx))}
+            {leftItems.map((it, idx) =>
+              renderItemEntry(it, idx)
+            )}
           </div>
+
           <div className="flex flex-col gap-1 min-w-0">
-            {rightItems.map((it, idx) => renderItemEntry(it, mid + idx))}
+            {rightItems.map((it, idx) =>
+              renderItemEntry(it, mid + idx)
+            )}
           </div>
         </div>
       </div>

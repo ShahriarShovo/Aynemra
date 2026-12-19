@@ -17,7 +17,6 @@ export const CustomSectionRenderer = ({
   activeSection,
   activeEntry,
   setActiveEntry,
-  labels,
   onLabelChange,
   onSectionClick,
   sectionOrder,
@@ -33,7 +32,7 @@ export const CustomSectionRenderer = ({
   void isAtsMode;
   const up = (patch: Partial<ResumeData>) => onChange({ ...data, ...patch });
   const clickSection = (id: string) => onSectionClick(id);
-  const setLabel = (key: string, v: string) => onLabelChange(key, v);
+  // const setLabel = (key: string, v: string) => onLabelChange(key, v);
 
   const secCls = (id: string) => `sec-wrapper relative transition-all duration-200 ${!isPreviewMode
     ? `rounded-xl border-2 min-h-[50px] p-3 ${activeSection === id

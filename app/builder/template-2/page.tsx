@@ -21,7 +21,6 @@ import { T2ResumeData, T2DesignSettings } from './types';
 import { defaultT2Data, defaultT2DesignSettings } from './defaults';
 import { DesignSettings, CustomSectionFields } from '../template-3/types';
 import { exportResumePDF, generateT2PdfBlob } from './components/pdfExport';
-import PagedEditorShell from '../template-3/components/ui/PagedView';
 import { A4_W } from './a4';
 
 // ─── Type bridge between T2 and shared DesignSidebar ──────────────────────────
@@ -80,7 +79,7 @@ const PRESETS: Record<string, EntryTemplate[]> = {
   }],
 
   strengths: [
-    { title: 'Go-getter',        bullets: ['Always looking for new challenges.'] },
+    { title: 'Go-getter', bullets: ['Always looking for new challenges.'] },
   ],
 
   volunteering: [{
@@ -101,15 +100,15 @@ const PRESETS: Record<string, EntryTemplate[]> = {
   }],
 
   industryExpertise: [
-    { title: 'Leadership',  bullets: ['85'] },
+    { title: 'Leadership', bullets: ['85'] },
   ],
 
   myTime: [
     { title: 'Designing', bullets: ['40'] },
-    { title: 'Drawing',   bullets: ['25'] },
-    { title: 'Coding',    bullets: ['35'] },
-    { title: 'Reading',   bullets: ['20'] },
-    { title: 'Painting',  bullets: ['25'] },
+    { title: 'Drawing', bullets: ['25'] },
+    { title: 'Coding', bullets: ['35'] },
+    { title: 'Reading', bullets: ['20'] },
+    { title: 'Painting', bullets: ['25'] },
     { title: 'Listening', bullets: ['50'] },
   ],
 
@@ -186,13 +185,13 @@ export default function Template7BuilderPage() {
   useEffect(() => {
     let savedData = defaultT2Data;
     let savedDesign = defaultT2DesignSettings;
-    
+
     const sd = localStorage.getItem('t2-resume-data');
-    if (sd) { try { savedData = JSON.parse(sd); } catch (e) {} }
-    
+    if (sd) { try { savedData = JSON.parse(sd); } catch (e) { } }
+
     const sds = localStorage.getItem('t2-design-settings');
-    if (sds) { try { savedDesign = JSON.parse(sds); } catch (e) {} }
-    
+    if (sds) { try { savedDesign = JSON.parse(sds); } catch (e) { } }
+
     history.reset({ data: savedData, design: savedDesign });
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsLoaded(true);
@@ -217,7 +216,7 @@ export default function Template7BuilderPage() {
   const [showAuth, setShowAuth] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
   const [showShare, setShowShare] = useState(false);
-  
+
   const { zoom, setZoom, mode, setMode, isPanning, containerRef, panHandlers } = useZoomPan();
   const [showRearrange, setShowRearrange] = useState(false);
   const [showAddSection, setShowAddSection] = useState(false);
@@ -295,15 +294,33 @@ export default function Template7BuilderPage() {
     }
   }, []);
 
+
   useEffect(() => {
     if (!isLoaded || typeof window === 'undefined') return;
+
     const params = new URLSearchParams(window.location.search);
-    if (params.get('auto_download') === '1') {
-      params.delete('auto_download');
-      const clean = params.toString();
-      window.history.replaceState({}, '', `${window.location.pathname}${clean ? `?${clean}` : ''}`);
-      handleDownload();
-    }
+
+    if (params.get('auto_download') !== '1') return;
+
+    // Remove auto_download parameter to prevent repeated downloads
+    params.delete('auto_download');
+
+    const clean = params.toString();
+
+    window.history.replaceState(
+      {},
+      '',
+      `${window.location.pathname}${clean ? `?${clean}` : ''}`
+    );
+
+    // Trigger download asynchronously after the effect completes
+    const timer = window.setTimeout(() => {
+      void handleDownload();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, [isLoaded, handleDownload]);
 
   const handleOpenAddSection = useCallback((afterIdx: number) => {
@@ -347,7 +364,7 @@ export default function Template7BuilderPage() {
 
   const handleAddCustom = useCallback((fields: CustomSectionFields) => {
     const id = `custom-${nanoid(5)}`;
-    
+
     const newEntry = {
       id: nanoid(),
       title: fields.title ? 'Custom Title' : '',
@@ -356,7 +373,7 @@ export default function Template7BuilderPage() {
       icon: fields.icon ? 'star' : undefined,
       bullets: fields.description ? ['Description of this entry.'] : [],
     };
-    
+
     setAppState(prevAppState => {
       const prev = prevAppState.data;
       const nextOrder = [...prev.sectionOrder];
@@ -422,7 +439,7 @@ export default function Template7BuilderPage() {
         />
 
         {/* Canvas area — scrolls independently, shifted right to use empty space */}
-        <main 
+        <main
           className="flex-1 overflow-y-auto py-8 px-6 sm:px-10 flex justify-center"
           ref={containerRef as React.RefObject<HTMLDivElement>}
           {...panHandlers}
@@ -434,19 +451,19 @@ export default function Template7BuilderPage() {
               style={{ width: A4_W, transform: `scale(${zoom})`, transformOrigin: 'top left', transition: isPanning ? 'none' : 'transform 0.2s' }}
               className={isExporting ? 'pointer-events-none' : ''}
             >
-                <ResumeCanvasT2
-                  data={data}
-                  onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
-                  designSettings={design}
-                  isPreviewMode={isExporting}
-                  onOpenAddSection={handleOpenAddSection}
-                  isDragActive={isDragActive}
-                  onDropSection={handleDropSection}
-                />
+              <ResumeCanvasT2
+                data={data}
+                onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
+                designSettings={design}
+                isPreviewMode={isExporting}
+                onOpenAddSection={handleOpenAddSection}
+                isDragActive={isDragActive}
+                onDropSection={handleDropSection}
+              />
             </div>
           </div>
         </main>
-        
+
         <CanvasToolbar zoom={zoom} setZoom={setZoom} mode={mode} setMode={setMode} />
 
         <RightSidebar
@@ -475,7 +492,7 @@ export default function Template7BuilderPage() {
 
       <div style={{ position: 'fixed', top: -99999, left: -99999, width: 794, pointerEvents: 'none', zIndex: -1 }}>
         <div id="t2-export-source">
-          <ResumeCanvasT2 data={data} onChange={() => {}} designSettings={design} isPreviewMode={true} />
+          <ResumeCanvasT2 data={data} onChange={() => { }} designSettings={design} isPreviewMode={true} />
         </div>
       </div>
 
@@ -495,7 +512,7 @@ export default function Template7BuilderPage() {
       {showResetModal && (
         <ResetConfirmModal onConfirm={handleReset} onCancel={() => setShowResetModal(false)} />
       )}
-      
+
       <AddSectionModalT2
         isOpen={showAddSection}
         onClose={() => setShowAddSection(false)}

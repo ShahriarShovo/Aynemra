@@ -15,9 +15,9 @@ export default function CookiePolicy() {
         <section className="space-y-4 mt-8">
           <h2 className="text-2xl font-bold text-brand-charcoal">1. What are cookies?</h2>
           <p>
-            Cookies are simple text files that are stored on your computer or mobile device by a website's server. 
+            Cookies are simple text files that are stored on your computer or mobile device by a website&apos;s server. 
             Each cookie is unique to your web browser. It will contain some anonymous information such as a unique 
-            identifier, website's domain name, and some digits and numbers.
+            identifier, website&apos;s domain name, and some digits and numbers.
           </p>
         </section>
 

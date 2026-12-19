@@ -37,7 +37,7 @@ export default function TermsOfService() {
         <section className="space-y-4">
           <h2 className="text-2xl font-bold text-brand-charcoal">4. Intellectual Property</h2>
           <p>
-            You acknowledge and agree that Aynemra (or Aynemra's licensors) own all legal right, title and interest in and to the Services, including any intellectual property rights which subsist in the Services (whether those rights happen to be registered or not, and wherever in the world those rights may exist).
+            You acknowledge and agree that Aynemra (or Aynemra&apos;s licensors) own all legal right, title and interest in and to the Services, including any intellectual property rights which subsist in the Services (whether those rights happen to be registered or not, and wherever in the world those rights may exist).
           </p>
         </section>
         

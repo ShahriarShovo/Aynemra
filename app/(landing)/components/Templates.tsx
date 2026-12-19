@@ -15,6 +15,21 @@ import PreviewModalT3 from "@/app/builder/template-3/components/modals/PreviewMo
 import ResumeCanvasT3 from "@/app/builder/template-3/components/ResumeCanvas";
 import { defaultResumeData as defaultT3Data, defaultDesignSettings as defaultT3DesignSettings, defaultSections as defaultT3Sections } from "@/app/builder/template-3/defaults";
 
+interface ApiTemplateDetail {
+  id: number;
+  template: number | string;
+  template_name?: string | null;
+  is_free?: boolean;
+  final_price?: number | string | null;
+  price?: number | string | null;
+  has_discount?: boolean;
+}
+
+interface ApiTemplateName {
+  id: number | string;
+  name: string;
+}
+
 export default function Templates() {
   const [previewId, setPreviewId] = useState<number | null>(null);
   const [liveTemplates, setLiveTemplates] = useState(originalTemplates);
@@ -24,27 +39,45 @@ export default function Templates() {
       try {
         // First try the public home endpoint: GET product/home/cv-templates/ (No auth required)
         // Fall back to product/cv-template-details/ with autoRedirectOn401 = false so landing page NEVER redirects unauthenticated visitors to /login
-        let detailsData: any[] = [];
+        let detailsData: ApiTemplateDetail[] = [];
+
         try {
-          detailsData = await fetchClient<any[]>("product/home/cv-templates/", {}, false, false);
+          detailsData = await fetchClient<ApiTemplateDetail[]>(
+            "product/home/cv-templates/",
+            {},
+            false,
+            false
+          );
         } catch {
-          detailsData = await fetchClient<any[]>(
+          detailsData = await fetchClient<ApiTemplateDetail[]>(
             "product/home/cv-templates/",
             { headers: { Authorization: "none" } },
             false,
             false
           ).catch(() => []);
         }
+
         if (!Array.isArray(detailsData) || detailsData.length === 0) {
-          detailsData = await fetchClient<any[]>("product/cv-template-details/", {}, false, false).catch(() => []);
+          detailsData = await fetchClient<ApiTemplateDetail[]>(
+            "product/cv-template-details/",
+            {},
+            false,
+            false
+          ).catch(() => []);
         }
 
-        // Template names endpoint is admin-only; public visitors already receive template_name via product/home/cv-templates/
         const isAdminRole =
           typeof window !== "undefined" &&
-          (localStorage.getItem("user_role") === "admin" || localStorage.getItem("isAdmin") === "true");
-        const namesData = isAdminRole
-          ? await fetchClient<any[]>("product/template-names/", {}, false, false).catch(() => [])
+          (localStorage.getItem("user_role") === "admin" ||
+            localStorage.getItem("isAdmin") === "true");
+
+        const namesData: ApiTemplateName[] = isAdminRole
+          ? await fetchClient<ApiTemplateName[]>(
+            "product/template-names/",
+            {},
+            false,
+            false
+          ).catch(() => [])
           : [];
 
         if (Array.isArray(detailsData) && detailsData.length > 0) {
@@ -54,16 +87,30 @@ export default function Templates() {
             const apiData = sortedDetails[idx];
             if (apiData) {
               // Get dynamic name from namesData or apiData
-              const nameObj = namesData.find((n) => n.id === apiData.template && n.name.trim().toLowerCase() !== "unassigned");
+              const nameObj = namesData.find(
+                (n) =>
+                  String(n.id) === String(apiData.template) &&
+                  n.name.trim().toLowerCase() !== "unassigned"
+              );
+
               const rawName = nameObj?.name || apiData.template_name;
-              const displayName = (rawName && rawName.trim().toLowerCase() !== "unassigned")
-                ? rawName.trim()
-                : localTpl.name;
+
+              const displayName =
+                rawName && rawName.trim().toLowerCase() !== "unassigned"
+                  ? rawName.trim()
+                  : localTpl.name;
 
               const isFree = Boolean(apiData.is_free);
-              const basePrice = parseFloat(apiData.final_price ?? apiData.price) || 0;
-              const originalPrice = parseFloat(apiData.price) || basePrice;
-              const hasDiscount = !isFree && (Boolean(apiData.has_discount) || originalPrice > basePrice);
+
+              const basePrice =
+                parseFloat(String(apiData.final_price ?? apiData.price ?? 0)) || 0;
+
+              const originalPrice =
+                parseFloat(String(apiData.price ?? 0)) || basePrice;
+
+              const hasDiscount =
+                !isFree &&
+                (Boolean(apiData.has_discount) || originalPrice > basePrice);
 
               let discountText = "";
               if (isFree) {
@@ -147,30 +194,30 @@ export default function Templates() {
 
       {/* Preview Modals (Actual Builder Renderers) */}
       {previewId === 1 && (
-        <PreviewModalT1 
-          isOpen={true} 
-          onClose={() => setPreviewId(null)} 
-          data={defaultT1Data} 
-          designSettings={defaultT1DesignSettings} 
+        <PreviewModalT1
+          isOpen={true}
+          onClose={() => setPreviewId(null)}
+          data={defaultT1Data}
+          designSettings={defaultT1DesignSettings}
         />
       )}
-      
+
       {previewId === 2 && (
-        <PreviewModalT2 
-          isOpen={true} 
-          onClose={() => setPreviewId(null)} 
-          data={defaultT2Data as any} 
-          designSettings={defaultT2DesignSettings as any} 
+        <PreviewModalT2
+          isOpen={true}
+          onClose={() => setPreviewId(null)}
+          data={defaultT2Data}
+          designSettings={defaultT2DesignSettings}
         />
       )}
-      
+
       {previewId === 3 && (
         <>
-          <PreviewModalT3 
-            isOpen={true} 
-            onClose={() => setPreviewId(null)} 
-            data={defaultT3Data} 
-            designSettings={defaultT3DesignSettings} 
+          <PreviewModalT3
+            isOpen={true}
+            onClose={() => setPreviewId(null)}
+            data={defaultT3Data}
+            designSettings={defaultT3DesignSettings}
             sectionOrder={defaultT3Sections.map(s => s.id)}
             isAtsMode={true}
           />
@@ -183,9 +230,9 @@ export default function Templates() {
               data={defaultT3Data}
               sectionOrder={defaultT3Sections.map(s => s.id)}
               activeSection={null}
-              onSectionClick={() => {}}
-              onChange={() => {}}
-              onSectionsChange={() => {}}
+              onSectionClick={() => { }}
+              onChange={() => { }}
+              onSectionsChange={() => { }}
               isAtsMode={true}
               isPreviewMode={true}
               designSettings={defaultT3DesignSettings}

@@ -1,7 +1,6 @@
 'use client';
 import React, { useRef, useState, useCallback } from 'react';
-import { nanoid } from 'nanoid';
-import { T1ResumeData, T1DesignSettings, CustomSection } from '../types';
+import { T1ResumeData, T1DesignSettings } from '../types';
 import { EdDark } from './Primitives';
 import { ContactSection, SkillsSection, LanguagesSection, HobbiesSection, SidebarCustomSection } from './SidebarSections';
 import { SummarySection, ExperienceSection, EducationSection, CustomSectionBlock, KeyAchievementsSection, CertificationSection, SignatureTraceBlock } from './MainSections';
@@ -25,18 +24,20 @@ export default function ResumeCanvasT1({
   data, onChange, designSettings, isPreviewMode = false, onOpenAddSection, newAddedSectionId,
   isDragActive = false, onDropSection,
 }: Props) {
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [manuallyActiveSection, setManuallyActiveSection] = useState<string | null>(null);
+
+  const activeSection = newAddedSectionId ?? manuallyActiveSection;
   const sidebarColRef = useRef<HTMLDivElement>(null);
   const mainColRef = useRef<HTMLDivElement>(null);
   const [isSidebarDropOver, setIsSidebarDropOver] = useState(false);
   const [isMainDropOver, setIsMainDropOver] = useState(false);
   const [activeEntry, setActiveEntry] = useState<string | null>(null);
 
-  React.useEffect(() => {
-    if (newAddedSectionId) {
-      setActiveSection(newAddedSectionId);
-    }
-  }, [newAddedSectionId]);
+  // React.useEffect(() => {
+  //   if (newAddedSectionId) {
+  //     setManuallyActiveSection(newAddedSectionId);
+  //   }
+  // }, [newAddedSectionId]);
   const [showHdrSettings, setShowHdrSettings] = useState(false);
   const photoRef = useRef<HTMLInputElement>(null);
   const { sidebarColor, accentColor, fontFamily, fontSize } = designSettings;
@@ -74,7 +75,7 @@ export default function ResumeCanvasT1({
       mainSections: data.mainSections.filter(s => s !== id),
       customSections: data.customSections.filter(s => s.id !== id),
     });
-    if (activeSection === id) setActiveSection(null);
+    if (activeSection === id) setManuallyActiveSection(null);
   };
 
   const openAddSection = (afterIdx: number) => {
@@ -98,7 +99,7 @@ export default function ResumeCanvasT1({
         value={data.summary} onChange={v => up({ summary: v })}
         label={getSectionLabel('summary')} onLabelChange={v => setLabel('summary', v)}
         activeSection={activeSection === id}
-        onActivateSection={() => { setActiveSection(id); setActiveEntry(null); }}
+        onActivateSection={() => { setManuallyActiveSection(id); setActiveEntry(null); }}
         onMoveSection={d => moveMainSection(id, d)} onDelete={() => removeMainSection(id)}
         {...shared} />
     );
@@ -106,7 +107,7 @@ export default function ResumeCanvasT1({
       <ExperienceSection key={id}
         entries={data.experience} onChange={e => up({ experience: e })}
         label={getSectionLabel('experience')} onLabelChange={v => setLabel('experience', v)}
-        activeSection={activeSection === id} onActivateSection={() => setActiveSection(id)}
+        activeSection={activeSection === id} onActivateSection={() => setManuallyActiveSection(id)}
         activeEntry={activeEntry} onActivateEntry={setActiveEntry}
         onDelete={() => removeMainSection(id)} onMoveSection={d => moveMainSection(id, d)}
         {...shared} />
@@ -115,7 +116,7 @@ export default function ResumeCanvasT1({
       <EducationSection key={id}
         entries={data.education} onChange={e => up({ education: e })}
         label={getSectionLabel('education')} onLabelChange={v => setLabel('education', v)}
-        activeSection={activeSection === id} onActivateSection={() => setActiveSection(id)}
+        activeSection={activeSection === id} onActivateSection={() => setManuallyActiveSection(id)}
         activeEntry={activeEntry} onActivateEntry={setActiveEntry}
         onDelete={() => removeMainSection(id)} onMoveSection={d => moveMainSection(id, d)}
         {...shared} />
@@ -124,7 +125,7 @@ export default function ResumeCanvasT1({
       <KeyAchievementsSection key={id}
         entries={data.keyAchievements} onChange={e => up({ keyAchievements: e })}
         label={getSectionLabel('keyAchievements')} onLabelChange={v => setLabel('keyAchievements', v)}
-        activeSection={activeSection === id} onActivateSection={() => setActiveSection(id)}
+        activeSection={activeSection === id} onActivateSection={() => setManuallyActiveSection(id)}
         activeEntry={activeEntry} onActivateEntry={setActiveEntry}
         onDelete={() => removeMainSection(id)} onMoveSection={d => moveMainSection(id, d)}
         {...shared} />
@@ -133,7 +134,7 @@ export default function ResumeCanvasT1({
       <CertificationSection key={id}
         entries={data.certification} onChange={e => up({ certification: e })}
         label={getSectionLabel('certification')} onLabelChange={v => setLabel('certification', v)}
-        activeSection={activeSection === id} onActivateSection={() => setActiveSection(id)}
+        activeSection={activeSection === id} onActivateSection={() => setManuallyActiveSection(id)}
         activeEntry={activeEntry} onActivateEntry={setActiveEntry}
         onDelete={() => removeMainSection(id)} onMoveSection={d => moveMainSection(id, d)}
         {...shared} />
@@ -145,14 +146,14 @@ export default function ResumeCanvasT1({
       return (
         <SignatureTraceBlock key={id}
           section={cs} onDelete={() => removeMainSection(id)} onMoveSection={d => moveMainSection(id, d)}
-          activeSection={activeSection === id} onActivateSection={() => setActiveSection(id)}
+          activeSection={activeSection === id} onActivateSection={() => setManuallyActiveSection(id)}
           {...shared} />
       );
     }
     return (
       <CustomSectionBlock key={id}
         section={cs} onChange={s => up({ customSections: data.customSections.map(x => x.id === id ? s : x) })}
-        activeSection={activeSection === id} onActivateSection={() => setActiveSection(id)}
+        activeSection={activeSection === id} onActivateSection={() => setManuallyActiveSection(id)}
         activeEntry={activeEntry} onActivateEntry={setActiveEntry}
         onDelete={() => removeMainSection(id)} onMoveSection={d => moveMainSection(id, d)}
         {...shared} />
@@ -220,7 +221,7 @@ export default function ResumeCanvasT1({
           minHeight: A4_H,
           fontFamily: `"${fontFamily}", sans-serif`,
         }}
-        onClick={() => { setActiveSection(null); setActiveEntry(null); }}
+        onClick={() => { setManuallyActiveSection(null); setActiveEntry(null); }}
       >
         <div
           className="flex flex-1 relative items-stretch"
@@ -260,17 +261,16 @@ export default function ResumeCanvasT1({
               try {
                 const payload = JSON.parse(raw);
                 onDropSection?.(payload, 'sidebar', null);
-              } catch {}
+              } catch { }
             }}
           >
             {/* Sidebar Column Drop Overlay */}
             {isDragActive && !isPreviewMode && (
               <div
-                className={`absolute inset-0 pointer-events-none transition-all duration-150 z-30 ${
-                  isSidebarDropOver
+                className={`absolute inset-0 pointer-events-none transition-all duration-150 z-30 ${isSidebarDropOver
                     ? 'border-2 border-dashed border-sky-400 bg-sky-500/15'
                     : 'border border-dashed border-white/20'
-                }`}
+                  }`}
               >
                 {isSidebarDropOver && (
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -379,7 +379,7 @@ export default function ResumeCanvasT1({
                         section={customSec}
                         isSidebar
                         activeSection={activeSection === customSec.id}
-                        onActivateSection={() => setActiveSection(customSec.id)}
+                        onActivateSection={() => setManuallyActiveSection(customSec.id)}
                         onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== customSec.id) })}
                         onMoveSection={d => {
                           const arr = [...(data.sidebarSections || [])];
@@ -423,7 +423,7 @@ export default function ResumeCanvasT1({
                         buttonLabel="Add Left Section"
                         nextSectionLabel="Sidebar Section"
                         onAddSection={() => onOpenAddSection?.(idx - 1, 'sidebar')}
-                        onAddNextSection={() => {}}
+                        onAddNextSection={() => { }}
                         pageMarginLeft={20 * scale}
                         accentColor={designSettings.accentColor}
                         sidebarColor={sidebarColor}
@@ -466,17 +466,16 @@ export default function ResumeCanvasT1({
               try {
                 const payload = JSON.parse(raw);
                 onDropSection?.(payload, 'main', null);
-              } catch {}
+              } catch { }
             }}
           >
             {/* Main Column Drop Overlay */}
             {isDragActive && !isPreviewMode && (
               <div
-                className={`absolute inset-0 pointer-events-none transition-all duration-150 z-30 ${
-                  isMainDropOver
+                className={`absolute inset-0 pointer-events-none transition-all duration-150 z-30 ${isMainDropOver
                     ? 'border-2 border-dashed bg-emerald-500/10'
                     : 'border border-dashed border-gray-300'
-                }`}
+                  }`}
                 style={isMainDropOver ? { borderColor: accentColor, backgroundColor: `${accentColor}15` } : {}}
               >
                 {isMainDropOver && (
@@ -505,7 +504,7 @@ export default function ResumeCanvasT1({
                       buttonLabel="Add Main Section"
                       nextSectionLabel={nextLabel}
                       onAddSection={() => openAddSection(idx)}
-                      onAddNextSection={() => setActiveSection(nextId)}
+                      onAddNextSection={() => setManuallyActiveSection(nextId)}
                       pageMarginRight={28 * scale}
                       accentColor={designSettings.accentColor}
                       isDragActive={isDragActive}
@@ -582,7 +581,7 @@ export default function ResumeCanvasT1({
           if (!entry) return null;
           let meta;
           try { meta = JSON.parse(entry.datePeriod || '{}'); } catch (e) { meta = {}; }
-          
+
           const isImage = !!entry.bullets?.[0];
           const content = isImage ? entry.bullets[0] : entry.title;
           const font = entry.subtitle || 'font-dancing';
@@ -592,9 +591,9 @@ export default function ResumeCanvasT1({
             w: meta.pos?.w ?? 200,
             h: meta.pos?.h ?? 100
           };
-          
+
           const isOverSidebar = (pos.x + pos.w / 2) < 220;
-          
+
           return (
             <div key={sig.id} className="absolute z-[100] transition-all" style={{ left: pos.x, top: pos.y, width: pos.w, height: pos.h }}>
               <div className="w-full h-full relative group/sig">
@@ -610,7 +609,7 @@ export default function ResumeCanvasT1({
                   </div>
                 ) : null}
                 {!isPreviewMode && (
-                  <button 
+                  <button
                     onClick={() => {
                       const newCs = data.customSections.filter(s => s.id !== sig.id);
                       const newMain = data.mainSections.filter(id => id !== sig.id);

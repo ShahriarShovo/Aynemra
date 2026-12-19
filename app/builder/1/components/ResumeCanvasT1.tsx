@@ -1,7 +1,6 @@
 'use client';
 import React, { useRef, useState, useCallback } from 'react';
-import { nanoid } from 'nanoid';
-import { T1ResumeData, T1DesignSettings, CustomSection } from '../types';
+import { T1ResumeData, T1DesignSettings } from '../types';
 import { EdDark } from './Primitives';
 import { ContactSection, SkillsSection, LanguagesSection, HobbiesSection } from './SidebarSections';
 import { SummarySection, ExperienceSection, EducationSection, CustomSectionBlock, KeyAchievementsSection, CertificationSection } from './MainSections';

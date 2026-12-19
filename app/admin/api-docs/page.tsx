@@ -1,31 +1,26 @@
 "use client";
 import React, { useState } from "react";
 import {
-  Code2,
   Terminal,
   Download,
   Copy,
   Check,
   Play,
   Database,
-  ExternalLink,
-  Layers,
-  Sparkles,
   Server,
-  Cpu,
-  FileCode2,
-  ChevronRight
 } from "lucide-react";
 import { adminStore } from "@/lib/admin-store";
 import { useAdminToast } from "@/components/admin/AdminToastContext";
+
+type JsonValue = unknown;
 
 interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
   description: string;
   category: "Users" | "Templates" | "Resumes" | "Billing" | "Support" | "Settings";
-  requestExample?: any;
-  responseExample: () => any;
+  requestExample?: JsonValue;
+  responseExample: () => JsonValue;
 }
 
 export default function AdminApiDocsPage() {
@@ -261,10 +256,18 @@ export default function AdminApiDocsPage() {
         { url: "https://api.aynemra.com/v1", description: "Production Server" },
         { url: "http://localhost:8000/api/v1", description: "Local Development Server" }
       ],
-      paths: endpoints.reduce((acc: any, ep) => {
+      paths: endpoints.reduce<Record<string, unknown>>((acc, ep) => {
         const method = ep.method.toLowerCase();
+
+        const existingPath = acc[ep.path];
+
+        const pathOperations =
+          existingPath && typeof existingPath === "object" && !Array.isArray(existingPath)
+            ? existingPath
+            : {};
+
         acc[ep.path] = {
-          ...acc[ep.path],
+          ...pathOperations,
           [method]: {
             summary: ep.description,
             tags: [ep.category],
@@ -273,15 +276,16 @@ export default function AdminApiDocsPage() {
                 description: "Successful response",
                 content: {
                   "application/json": {
-                    example: ep.responseExample()
-                  }
-                }
-              }
-            }
-          }
+                    example: ep.responseExample(),
+                  },
+                },
+              },
+            },
+          },
         };
+
         return acc;
-      }, {})
+      }, {}),
     };
 
     const jsonStr = JSON.stringify(openApiSpec, null, 2);
@@ -352,11 +356,10 @@ export default function AdminApiDocsPage() {
               setSelectedEndpointIndex(0);
               setTestResponse(null);
             }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              activeCategory === cat
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200"
-            }`}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${activeCategory === cat
+              ? "bg-indigo-600 text-white shadow-sm"
+              : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200"
+              }`}
           >
             {cat}
           </button>
@@ -389,21 +392,19 @@ export default function AdminApiDocsPage() {
                     setSelectedEndpointIndex(idx);
                     setTestResponse(null);
                   }}
-                  className={`p-3.5 cursor-pointer transition-all ${
-                    isSelected ? "bg-indigo-50/70 border-l-4 border-indigo-600" : "hover:bg-slate-50"
-                  }`}
+                  className={`p-3.5 cursor-pointer transition-all ${isSelected ? "bg-indigo-50/70 border-l-4 border-indigo-600" : "hover:bg-slate-50"
+                    }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <span
-                      className={`text-[10px] font-black font-mono px-2 py-0.5 rounded ${
-                        isGet
-                          ? "bg-emerald-100 text-emerald-800"
-                          : isPost
+                      className={`text-[10px] font-black font-mono px-2 py-0.5 rounded ${isGet
+                        ? "bg-emerald-100 text-emerald-800"
+                        : isPost
                           ? "bg-blue-100 text-blue-800"
                           : isPatch
-                          ? "bg-amber-100 text-amber-800"
-                          : "bg-rose-100 text-rose-800"
-                      }`}
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-rose-100 text-rose-800"
+                        }`}
                     >
                       {ep.method}
                     </span>
@@ -427,15 +428,14 @@ export default function AdminApiDocsPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-xs font-mono font-black px-2 py-0.5 rounded ${
-                      selectedEndpoint.method === "GET"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : selectedEndpoint.method === "POST"
+                    className={`text-xs font-mono font-black px-2 py-0.5 rounded ${selectedEndpoint.method === "GET"
+                      ? "bg-emerald-100 text-emerald-800"
+                      : selectedEndpoint.method === "POST"
                         ? "bg-blue-100 text-blue-800"
                         : selectedEndpoint.method === "DELETE"
-                        ? "bg-rose-100 text-rose-800"
-                        : "bg-amber-100 text-amber-800"
-                    }`}
+                          ? "bg-rose-100 text-rose-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
                   >
                     {selectedEndpoint.method}
                   </span>
@@ -459,7 +459,7 @@ export default function AdminApiDocsPage() {
             </div>
 
             {/* Request Body Example (if applicable) */}
-            {selectedEndpoint.requestExample && (
+            {selectedEndpoint.requestExample !== undefined && (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -474,10 +474,15 @@ export default function AdminApiDocsPage() {
                     }
                     className="text-[11px] text-slate-400 hover:text-slate-700 flex items-center gap-1"
                   >
-                    {copiedKey === "req" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                    {copiedKey === "req" ? (
+                      <Check className="w-3 h-3 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
                     Copy
                   </button>
                 </div>
+
                 <pre className="p-3.5 rounded-xl bg-slate-900 text-slate-200 text-xs font-mono overflow-x-auto">
                   {JSON.stringify(selectedEndpoint.requestExample, null, 2)}
                 </pre>

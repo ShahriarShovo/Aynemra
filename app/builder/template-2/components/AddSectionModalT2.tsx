@@ -28,25 +28,25 @@ export interface SectionDef {
 }
 
 const SECTIONS: SectionDef[] = [
-  { id: 'custom',                 type: 'custom',                 label: 'Custom Title',            preview: <CustomPreview /> },
-  { id: 'projects',               type: 'projects',               label: 'Projects',                preview: <ProjectsPreview /> },
-  { id: 'certifications',         type: 'certifications',         label: 'Certifications',          preview: <CertificationsPreview /> },
-  { id: 'languages',              type: 'languages',              label: 'Languages',               preview: <LanguagesPreview /> },
-  { id: 'strengths',              type: 'strengths',              label: 'Strengths',               preview: <StrengthsPreview /> },
-  { id: 'volunteering',           type: 'volunteering',           label: 'Volunteering',            preview: <VolunteeringPreview /> },
-  { id: 'industryExpertise',      type: 'industryExpertise',      label: 'Industry Expertise',      preview: <IndustryExpertisePreview /> },
-  { id: 'interests',              type: 'interests',              label: 'Interests',               preview: <InterestsPreview /> },
-  { id: 'myTime',                 type: 'myTime',                 label: 'My time',                 preview: <MyTimePreview /> },
-  { id: 'findMeOnline',           type: 'findMeOnline',           label: 'Find me online',          preview: <FindMeOnlinePreview /> },
-  { id: 'awards',                 type: 'awards',                 label: 'Awards',                  preview: <AwardsPreview /> },
-  { id: 'references',             type: 'references',             label: 'References',              preview: <ReferencesPreview /> },
-  { id: 'myLifePhilosophy',       type: 'myLifePhilosophy',       label: 'My Life Philosophy',      preview: <MyLifePhilosophyPreview /> },
-  { id: 'publications',           type: 'publications',           label: 'Publications',            preview: <PublicationsPreview /> },
-  { id: 'books',                  type: 'books',                  label: 'Books',                   preview: <BooksPreview /> },
-  { id: 'additionalExperience',    type: 'additionalExperience',   label: 'Additional Experience',   preview: <AdditionalExperiencePreview /> },
-  { id: 'additionalSkills',       type: 'additionalSkills',       label: 'Additional Skills',       preview: <AdditionalSkillsPreview /> },
+  { id: 'custom', type: 'custom', label: 'Custom Title', preview: <CustomPreview /> },
+  { id: 'projects', type: 'projects', label: 'Projects', preview: <ProjectsPreview /> },
+  { id: 'certifications', type: 'certifications', label: 'Certifications', preview: <CertificationsPreview /> },
+  { id: 'languages', type: 'languages', label: 'Languages', preview: <LanguagesPreview /> },
+  { id: 'strengths', type: 'strengths', label: 'Strengths', preview: <StrengthsPreview /> },
+  { id: 'volunteering', type: 'volunteering', label: 'Volunteering', preview: <VolunteeringPreview /> },
+  { id: 'industryExpertise', type: 'industryExpertise', label: 'Industry Expertise', preview: <IndustryExpertisePreview /> },
+  { id: 'interests', type: 'interests', label: 'Interests', preview: <InterestsPreview /> },
+  { id: 'myTime', type: 'myTime', label: 'My time', preview: <MyTimePreview /> },
+  { id: 'findMeOnline', type: 'findMeOnline', label: 'Find me online', preview: <FindMeOnlinePreview /> },
+  { id: 'awards', type: 'awards', label: 'Awards', preview: <AwardsPreview /> },
+  { id: 'references', type: 'references', label: 'References', preview: <ReferencesPreview /> },
+  { id: 'myLifePhilosophy', type: 'myLifePhilosophy', label: 'My Life Philosophy', preview: <MyLifePhilosophyPreview /> },
+  { id: 'publications', type: 'publications', label: 'Publications', preview: <PublicationsPreview /> },
+  { id: 'books', type: 'books', label: 'Books', preview: <BooksPreview /> },
+  { id: 'additionalExperience', type: 'additionalExperience', label: 'Additional Experience', preview: <AdditionalExperiencePreview /> },
+  { id: 'additionalSkills', type: 'additionalSkills', label: 'Additional Skills', preview: <AdditionalSkillsPreview /> },
   { id: 'additionalPublications', type: 'additionalPublications', label: 'Additional Publications', preview: <AdditionalPublicationsPreview /> },
-  { id: 'signature',              type: 'signature',              label: 'Signature',               preview: <SignaturePreview /> },
+  { id: 'signature', type: 'signature', label: 'Signature', preview: <SignaturePreview /> },
 ];
 
 export default function AddSectionModalT2({
@@ -57,7 +57,7 @@ export default function AddSectionModalT2({
   accentColor = '#32B383',
   onAddCustom,
 }: Props) {
-  const [mounted, setMounted] = useState(false);
+  // const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showUsed, setShowUsed] = useState(false);
   const [isCustomConfigMode, setIsCustomConfigMode] = useState(false);
@@ -69,39 +69,43 @@ export default function AddSectionModalT2({
   });
   const [customTitleInput, setCustomTitleInput] = useState('Custom Section');
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // useEffect(() => {
+  //   setMounted(true);
+  // }, []);
+
+  const handleClose = React.useCallback(() => {
+    setIsCustomConfigMode(false);
+    setSearchQuery('');
+    onClose();
+  }, [onClose]);
 
   useEffect(() => {
-    if (!isOpen) {
-      setIsCustomConfigMode(false);
-      setSearchQuery('');
-      return;
-    }
+    if (!isOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
     };
+
     window.addEventListener('keydown', handleKeyDown);
+
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, handleClose]);
 
-  if (!mounted || typeof document === 'undefined') return null;
-
+  // if (!mounted || typeof document === 'undefined') return null;
+  if (typeof document === 'undefined') return null;
   const handleCardClick = (section: SectionDef) => {
     if (section.id === 'custom') {
       setIsCustomConfigMode(true);
       return;
     }
     onAdd(section.type, section.label);
-    onClose();
+    handleClose();
   };
 
   const handleCustomConfirm = () => {
     onAddCustom?.(customFields);
     onAdd('custom', customTitleInput.trim() || 'Custom Section');
-    setIsCustomConfigMode(false);
-    onClose();
+    handleClose();
   };
 
   const filteredSections = SECTIONS.filter(s =>
@@ -126,18 +130,16 @@ export default function AddSectionModalT2({
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 z-[9998] bg-black/25 backdrop-blur-[1px] transition-opacity duration-300 ${
-          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={onClose}
+        className={`fixed inset-0 z-[9998] bg-black/25 backdrop-blur-[1px] transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
+        onClick={handleClose}
         aria-hidden="true"
       />
 
       {/* Left-side Single-Column Drawer */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-[9999] w-[350px] sm:w-[370px] max-w-[90vw] bg-white shadow-2xl flex flex-col border-r border-gray-200 transition-transform duration-300 ease-out select-none ${
-          isOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'
-        }`}
+        className={`fixed top-0 bottom-0 left-0 z-[9999] w-[350px] sm:w-[370px] max-w-[90vw] bg-white shadow-2xl flex flex-col border-r border-gray-200 transition-transform duration-300 ease-out select-none ${isOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'
+          }`}
         onClick={(e) => e.stopPropagation()}
         aria-label="Add Section Drawer"
       >
@@ -164,7 +166,7 @@ export default function AddSectionModalT2({
           </div>
 
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-lg"
             aria-label="Close drawer"
           >
@@ -316,9 +318,9 @@ export default function AddSectionModalT2({
                   key={sec.id}
                   onClick={() => handleCardClick(sec)}
                   className="group relative bg-white rounded-xl border border-gray-200 hover:shadow-md transition-all duration-200 p-3 cursor-pointer text-left"
-                  style={{
-                    ['--hover-color' as any]: accentColor,
-                  }}
+                  // style={{
+                  //   ['--hover-color' as any]: accentColor,
+                  // }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.borderColor = accentColor;
                   }}
