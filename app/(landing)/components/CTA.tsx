@@ -22,7 +22,7 @@ export default function CTA() {
             </svg>
           </a>
         </div>
-        <p className="text-xs text-gray-400">No credit card required • Free instant preview</p>
+        <p className="text-xs text-gray-400">Free instant preview • No credit card required</p>
       </div>
     </section>
   );

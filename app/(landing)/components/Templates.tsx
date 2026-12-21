@@ -145,9 +145,9 @@ export default function Templates() {
   }, []);
 
   return (
-    <section className="py-24 bg-[#F9FAFB] border-b border-[#E8ECF0] overflow-hidden" id="templates">
-      <div className="max-w-6xl mx-auto text-center mb-16 px-4 sm:px-8">
-        <h2 className="text-[clamp(2rem,3.8vw,2.75rem)] font-bold text-brand-charcoal mb-4 tracking-tight font-heading">
+    <section className="py-12 sm:py-16 bg-[#F9FAFB] border-b border-[#E8ECF0] overflow-hidden" id="templates">
+      <div className="max-w-6xl mx-auto text-center mb-10 sm:mb-12 px-4 sm:px-8">
+        <h2 className="text-[clamp(2rem,3.8vw,2.75rem)] font-bold text-brand-charcoal mb-3 tracking-tight font-heading">
           Pick a template and build your resume in minutes!
         </h2>
         <p className="text-base sm:text-lg text-brand-muted max-w-2xl mx-auto">
@@ -169,7 +169,7 @@ export default function Templates() {
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto text-center space-y-6 pt-10 px-4">
+      <div className="max-w-3xl mx-auto text-center space-y-4 pt-7 px-4">
         <div className="flex justify-center items-center gap-6 sm:gap-10 text-xs sm:text-sm font-semibold text-brand-slate flex-wrap">
           <span className="flex items-center gap-1.5 text-brand-green">
             <span className="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">

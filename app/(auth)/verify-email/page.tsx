@@ -69,7 +69,7 @@ function VerifyEmailContent() {
             </div>
             <h2 className="text-2xl font-extrabold text-brand-charcoal mb-2">Success!</h2>
             <p className="text-gray-600 text-sm mb-6">{message}</p>
-            <Link href="/dashboard" className="w-full bg-brand-green hover:bg-brand-green-hover text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md">
+            <Link href="/dashboard/templates" className="w-full bg-brand-green hover:bg-brand-green-hover text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md">
               Go to Dashboard
             </Link>
           </div>
