@@ -15,8 +15,8 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
   const router = useRouter();
   const [isNavigating, setIsNavigating] = React.useState(false);
   const [pricing, setPricing] = React.useState({ 
-    price: `$${t.basePrice.toFixed(2)}`, 
-    originalPrice: `$${t.baseOriginalPrice.toFixed(2)}` 
+    price: t.basePrice === 0 ? "FREE" : `BDT ${t.basePrice.toFixed(2)}`, 
+    originalPrice: t.baseOriginalPrice === 0 ? "" : `BDT ${t.baseOriginalPrice.toFixed(2)}` 
   });
 
   const handleClick = () => {
@@ -26,10 +26,10 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
 
   React.useEffect(() => {
     try {
-      // Standardize pricing display in USD ($) matching admin configuration
+      // Standardize pricing display in BDT matching admin configuration
       const formatValue = (base: number) => {
         if (base === 0) return "FREE";
-        return `$${base.toFixed(2)}`;
+        return `BDT ${base.toFixed(2)}`;
       };
 
       const isFree = t.basePrice === 0 || t.discount === "FREE";

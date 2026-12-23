@@ -46,7 +46,7 @@ export default function AdminSubscriptionsPage() {
   const handleRefund = async (id: string, invoice: string, amount: number) => {
     const ok = await confirm({
       title: "Process Refund",
-      message: `Issue full refund of $${amount.toFixed(2)} for ${invoice}? This action cannot be reversed.`,
+      message: `Issue full refund of BDT ${amount.toFixed(2)} for ${invoice}? This action cannot be reversed.`,
       confirmText: "Issue Refund",
       isDestructive: true
     });
@@ -83,7 +83,7 @@ export default function AdminSubscriptionsPage() {
         <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Revenue Collected</span>
           <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading">
-            ${totalSucceeded.toFixed(2)}
+            BDT {totalSucceeded.toFixed(2)}
           </p>
           <p className="mt-1 text-xs text-emerald-600 font-semibold flex items-center gap-1">
             <TrendingUp className="w-3.5 h-3.5" /> +28.4% vs last cycle
@@ -93,7 +93,7 @@ export default function AdminSubscriptionsPage() {
         <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Annual Run Rate (ARR)</span>
           <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading">
-            ${(totalSucceeded * 12).toFixed(2)}
+            BDT {(totalSucceeded * 12).toFixed(2)}
           </p>
           <p className="mt-1 text-xs text-slate-500">Projected based on active Pro & Enterprise</p>
         </div>
@@ -103,13 +103,13 @@ export default function AdminSubscriptionsPage() {
           <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading">
             {transactions.length}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Stripe & Apple Pay Gateways</p>
+          <p className="mt-1 text-xs text-slate-500">UddoktaPay & Card Gateways</p>
         </div>
 
         <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Refunds Issued</span>
           <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading">
-            ${totalRefunded.toFixed(2)}
+            BDT {totalRefunded.toFixed(2)}
           </p>
           <p className="mt-1 text-xs text-slate-500">&lt; 2.5% refund rate</p>
         </div>
@@ -143,12 +143,12 @@ export default function AdminSubscriptionsPage() {
 
                 <div className="mt-4 flex items-baseline gap-1">
                   <span className="text-3xl font-extrabold text-slate-900 font-heading">
-                    ${p.priceMonthly}
+                    BDT {p.priceMonthly}
                   </span>
                   <span className="text-xs text-slate-500 font-medium">/ month</span>
                   {p.priceYearly > 0 && (
                     <span className="text-[11px] text-emerald-600 font-bold ml-2">
-                      (${p.priceYearly}/yr)
+                      (BDT {p.priceYearly}/yr)
                     </span>
                   )}
                 </div>
@@ -230,7 +230,7 @@ export default function AdminSubscriptionsPage() {
                       {txn.plan}
                     </td>
                     <td className="p-4 font-bold text-slate-900 font-mono">
-                      ${txn.amount.toFixed(2)}
+                      {txn.currency || "BDT"} {txn.amount.toFixed(2)}
                     </td>
                     <td className="p-4 text-slate-600">
                       {txn.paymentMethod}
@@ -289,7 +289,7 @@ export default function AdminSubscriptionsPage() {
             <form onSubmit={handleSavePlan} className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Monthly Price ($)</label>
+                  <label className="block font-bold text-slate-700 mb-1">Monthly Price (BDT)</label>
                   <input
                     type="number"
                     min="0"
@@ -302,7 +302,7 @@ export default function AdminSubscriptionsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Yearly Price ($)</label>
+                  <label className="block font-bold text-slate-700 mb-1">Yearly Price (BDT)</label>
                   <input
                     type="number"
                     min="0"

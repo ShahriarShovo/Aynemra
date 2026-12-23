@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   DollarSign, TrendingUp, CreditCard, LayoutTemplate,
-  RotateCcw, Edit3, ExternalLink, Sparkles, Search,
+  Edit3, ExternalLink, Sparkles, Search,
   Eye, Tags, Percent, RefreshCw, Trash2,
-  Plus, Check, ShieldCheck, Users, Calendar,
-  Clock, ChevronLeft, ChevronRight, BarChart3,
+  Plus, Check, ShieldCheck, Users, 
+  Clock, ChevronLeft, ChevronRight, 
   AlertTriangle, ListFilter, PenLine, X
 } from "lucide-react";
 import { fetchClient } from "@/lib/apiClient";
@@ -740,7 +740,7 @@ export default function AdminUnifiedDashboardPage() {
   };
 
   // ── Calculated KPIs (Live API with graceful fallback) ──
-  const totalRevenueUsd = transactions.filter((t) => t.status === "succeeded").reduce((sum, t) => sum + t.amount, 0);
+  const totalRevenueFallback = transactions.filter((t) => t.status === "succeeded").reduce((sum, t) => sum + t.amount, 0);
   const completedDownloadsCount = transactions.filter((t) => t.status === "succeeded").length;
   const activeCurrency = dashboardSummary?.currency || revenueSummary?.currency || "BDT";
   const totalUsersPages = Math.max(1, Math.ceil((usersData.count || 0) / usersPageSize));
@@ -834,7 +834,7 @@ export default function AdminUnifiedDashboardPage() {
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight block truncate">
               {dashboardSummary
                 ? formatAdminCurrency(dashboardSummary.total_revenue, dashboardSummary.currency)
-                : formatAdminCurrency(totalRevenueUsd, activeCurrency)}
+                : formatAdminCurrency(totalRevenueFallback, activeCurrency)}
             </span>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -1148,11 +1148,11 @@ export default function AdminUnifiedDashboardPage() {
                             <div className="flex items-center gap-1.5">
                               {hasDiscount && (
                                 <span className="text-slate-400 line-through font-semibold text-xs">
-                                  ${parseFloat(basePrice).toFixed(2)}
+                                  {activeCurrency} {parseFloat(basePrice).toFixed(2)}
                                 </span>
                               )}
                               <span className="font-black text-slate-900 text-sm">
-                                ${parseFloat(finalPrice).toFixed(2)}
+                                {activeCurrency} {parseFloat(finalPrice).toFixed(2)}
                               </span>
                             </div>
                           )}
@@ -1221,7 +1221,7 @@ export default function AdminUnifiedDashboardPage() {
                     <h5 className="font-bold text-slate-900 text-base">{name || "(No Name Assigned)"}</h5>
                     <div className="flex items-center justify-between text-xs p-2.5 bg-slate-50 rounded-xl">
                       <span>Price:</span>
-                      <span className="font-bold">${finalPrice.toFixed(2)}</span>
+                      <span className="font-bold">{activeCurrency} {finalPrice.toFixed(2)}</span>
                     </div>
                     <button
                       onClick={() => handleOpenDetailModal(extra, visualSlot.slot)}
@@ -1407,7 +1407,7 @@ export default function AdminUnifiedDashboardPage() {
               <CreditCard className="w-5 h-5 text-brand-purple" />
               Recent Resume Downloads & Sales
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">Users who paid and downloaded their resumes (USD)</p>
+            <p className="text-xs text-slate-500 mt-0.5">Users who paid and downloaded their resumes ({activeCurrency})</p>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -1446,7 +1446,7 @@ export default function AdminUnifiedDashboardPage() {
                       <p className="text-[11px] text-slate-400 font-mono">{txn.customerEmail}</p>
                     </td>
                     <td className="px-4 py-3.5 align-middle font-semibold text-slate-700">{txn.plan}</td>
-                    <td className="px-4 py-3.5 align-middle font-bold text-slate-900 font-mono">${txn.amount.toFixed(2)}</td>
+                    <td className="px-4 py-3.5 align-middle font-bold text-slate-900 font-mono">{txn.currency || activeCurrency} {txn.amount.toFixed(2)}</td>
                     <td className="px-4 py-3.5 align-middle">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${txn.status === "succeeded" ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60" : "bg-slate-100 text-slate-600 border border-slate-200"}`}>
                         {txn.status === "succeeded" ? "Completed" : "Refunded"}
@@ -1660,43 +1660,43 @@ export default function AdminUnifiedDashboardPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                           <div>
                             <label className="block text-xs font-bold text-slate-700 mb-1">
-                              Regular Price ($ USD) <span className="text-red-500">*</span>
+                              Regular Price (BDT) <span className="text-red-500">*</span>
                             </label>
                             <div className="relative">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">$</span>
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-[11px]">BDT</span>
                               <input
                                 type="number"
                                 step="0.01"
                                 min="0"
                                 required={!detailModal.data.is_free}
-                                placeholder="19.99"
+                                placeholder="100.00"
                                 value={detailModal.data.price || ""}
                                 onChange={(e) => setDetailModal(prev => ({
                                   ...prev,
                                   data: { ...prev.data, price: e.target.value }
                                 }))}
-                                className="w-full pl-7 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                                className="w-full pl-11 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-brand-purple"
                               />
                             </div>
                           </div>
 
                           <div>
                             <label className="block text-xs font-bold text-slate-700 mb-1">
-                              Discount Price ($ USD) <span className="text-slate-400 font-normal">(Optional)</span>
+                              Discount Price (BDT) <span className="text-slate-400 font-normal">(Optional)</span>
                             </label>
                             <div className="relative">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">$</span>
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-[11px]">BDT</span>
                               <input
                                 type="number"
                                 step="0.01"
                                 min="0"
-                                placeholder="9.99"
+                                placeholder="50.00"
                                 value={detailModal.data.discount_price || ""}
                                 onChange={(e) => setDetailModal(prev => ({
                                   ...prev,
                                   data: { ...prev.data, discount_price: e.target.value }
                                 }))}
-                                className="w-full pl-7 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                                className="w-full pl-11 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-brand-purple"
                               />
                             </div>
                             {parseFloat(detailModal.data.discount_price || "0") > 0 && parseFloat(detailModal.data.price || "0") > parseFloat(detailModal.data.discount_price || "0") && (
@@ -2015,7 +2015,7 @@ export default function AdminUnifiedDashboardPage() {
                                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                       <span>
-                                        {linkedDetail.is_free ? "Free Tier" : `$${parseFloat(linkedDetail.final_price || linkedDetail.price).toFixed(2)}`}
+                                        {linkedDetail.is_free ? "Free Tier" : `${activeCurrency} ${parseFloat(linkedDetail.final_price || linkedDetail.price).toFixed(2)}`}
                                       </span>
                                     </span>
                                   ) : (

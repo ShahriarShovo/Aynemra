@@ -10,7 +10,7 @@ export interface Template {
 }
 
 export const originalTemplates: Template[] = [
-  { id: 1, src: "/landing_page/templates/template-1.png", name: "Executive Pro", format: "Creative", isAvailable: true, basePrice: 2.99, baseOriginalPrice: 9.99, discount: "70% OFF" },
-  { id: 2, src: "/landing_page/templates/template-2.png", name: "Classic Finance", format: "ATS", isAvailable: true, basePrice: 1.99, baseOriginalPrice: 7.99, discount: "75% OFF" },
-  { id: 3, src: "/landing_page/templates/template-3.png", name: "Classic Pro", format: "ATS", isAvailable: true, basePrice: 3.99, baseOriginalPrice: 12.99, discount: "69% OFF" },
+  { id: 1, src: "/landing_page/templates/template-1.png", name: "Executive Pro", format: "Creative", isAvailable: true, basePrice: 100.00, baseOriginalPrice: 250.00, discount: "60% OFF" },
+  { id: 2, src: "/landing_page/templates/template-2.png", name: "Classic Finance", format: "ATS", isAvailable: true, basePrice: 50.00, baseOriginalPrice: 150.00, discount: "67% OFF" },
+  { id: 3, src: "/landing_page/templates/template-3.png", name: "Classic Pro", format: "ATS", isAvailable: true, basePrice: 200.00, baseOriginalPrice: 400.00, discount: "50% OFF" },
 ];

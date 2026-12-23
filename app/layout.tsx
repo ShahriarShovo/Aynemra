@@ -17,21 +17,18 @@ import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-inter",
   display: "swap",
 });
 
 const rubik = Rubik({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-rubik",
   display: "swap",
 });
 
 const roboto = Roboto({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700", "900"],
   variable: "--font-roboto",
   display: "swap",
 });
@@ -46,7 +43,6 @@ const volkhov = Volkhov({
 
 const merriweather = Merriweather({
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
   style: ["normal", "italic"],
   variable: "--font-merriweather",
   display: "swap",
@@ -54,14 +50,12 @@ const merriweather = Merriweather({
 
 const openSans = Open_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-open-sans",
   display: "swap",
 });
 
 const lora = Lora({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-lora",
   display: "swap",
@@ -69,7 +63,6 @@ const lora = Lora({
 
 const dancingScript = Dancing_Script({
   subsets: ["latin"],
-  weight: ["400", "700"],
   variable: "--font-dancing-script",
   display: "swap",
 });
@@ -83,7 +76,6 @@ const pacifico = Pacifico({
 
 const caveat = Caveat({
   subsets: ["latin"],
-  weight: ["400", "700"],
   variable: "--font-caveat",
   display: "swap",
 });
