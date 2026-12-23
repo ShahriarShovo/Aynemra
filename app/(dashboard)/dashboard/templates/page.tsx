@@ -297,7 +297,6 @@ export default function TemplatesPage() {
                   <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
                     <CheckIcon /> ATS Optimized
                   </span>
-                  <span>Instant Export</span>
                 </div>
               </div>
 

@@ -29,7 +29,7 @@ const LockIcon = () => (
 );
 
 const LoadingSpinner = () => (
-  <svg className="animate-spin w-6 h-6 text-brand-purple" fill="none" viewBox="0 0 24 24">
+  <svg className="animate-spin w-6 h-6 text-brand-green" fill="none" viewBox="0 0 24 24">
     <circle className="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3.5" />
     <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
   </svg>
@@ -89,12 +89,6 @@ interface PaymentModalProps {
   /** Optional function to generate and return the resume PDF Blob before redirecting to payment */
   onPreparePdf?: () => Promise<Blob | null>;
 }
-
-const PROCESSING_STEPS = [
-  'Preparing Your CV document',
-  'Generating HD PDF',
-  'Confirming Export',
-] as const;
 
 export default function PaymentModal({
   isOpen,
@@ -233,7 +227,7 @@ export default function PaymentModal({
       }
 
       setStepIndex(1);
-      setStatusMessage('Generating high-resolution PDF…');
+      setStatusMessage('Generating PDF…');
 
       const pdfBlob = await onPreparePdf();
 
@@ -392,200 +386,141 @@ export default function PaymentModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-modal-title"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-md print:hidden p-4 transition-opacity duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 print:hidden"
       onClick={handleSafeClose}
     >
       <div
-        className="relative w-full max-w-[440px] rounded-3xl bg-white border border-slate-200/80 shadow-[0_24px_64px_-12px_rgba(15,23,42,0.28)] overflow-hidden transition-all duration-200"
+        className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.30)]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Brand Accent Bar */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-brand-purple via-indigo-500 to-emerald-500" />
-
-        {/* Close Button */}
         <button
           type="button"
           onClick={handleSafeClose}
           disabled={isProcessing}
           aria-label="Close modal"
-          className="absolute right-4 top-5 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:pointer-events-none disabled:opacity-40"
         >
           <CloseIcon />
         </button>
 
         {isProcessing ? (
-          /* ── Processing View ──────────────────────────────────────────────── */
-          <div className="px-7 py-10 flex flex-col items-center text-center">
-            <div className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-purple/10 ring-1 ring-brand-purple/20">
+          <div className="flex flex-col items-center px-6 py-12 text-center sm:px-8">
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50">
               <LoadingSpinner />
             </div>
 
-            <h3 className="text-base font-bold text-slate-900">
-              {statusMessage || 'Processing request…'}
+            <h3 className="text-lg font-semibold tracking-tight text-slate-900">
+              {statusMessage || 'Processing your request…'}
             </h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Please keep this window open while we prepare your export.
-            </p>
 
-            {/* Stepper */}
-            <div className="mt-7 w-full space-y-2.5 text-left">
-              {PROCESSING_STEPS.map((label, idx) => {
-                const done = idx < stepIndex;
-                const active = idx === stepIndex;
-                return (
-                  <div
-                    key={label}
-                    className={`flex items-center justify-between rounded-xl px-3.5 py-2 text-xs transition-colors ${active
-                      ? 'bg-brand-purple/5 text-brand-purple font-semibold ring-1 ring-brand-purple/20'
-                      : done
-                        ? 'bg-emerald-50/70 text-emerald-700 font-medium'
-                        : 'bg-slate-50 text-slate-400'
-                      }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <span
-                        className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${done
-                          ? 'bg-emerald-500 text-white'
-                          : active
-                            ? 'bg-brand-purple text-white'
-                            : 'bg-slate-200 text-slate-500'
-                          }`}
-                      >
-                        {done ? <CheckIcon /> : idx + 1}
-                      </span>
-                      {label}
-                    </span>
-                    {done && <span className="text-[11px] font-semibold text-emerald-600">Done</span>}
-                    {active && <span className="h-2 w-2 rounded-full bg-brand-purple animate-ping" />}
-                  </div>
-                );
-              })}
-            </div>
+            <p className="mt-2 max-w-[280px] text-sm leading-5 text-slate-500">
+              Please keep this window open while your PDF is being prepared.
+            </p>
           </div>
         ) : (
-          /* ── Checkout / Download View ─────────────────────────────────────── */
-          <div className="p-6 sm:p-7">
-            {/* Header */}
+          <div className="px-6 pb-6 pt-7 sm:px-8 sm:pb-7">
             <div className="pr-8">
-              <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                {isFreeTemplate ? 'Instant Free Export' : 'Payment Checkout'}
-                {templateLabel && (
-                  <>
-                    <span className="text-slate-300">•</span>
-                    <span className="text-slate-500 truncate max-w-[130px]">{templateLabel}</span>
-                  </>
-                )}
-              </div>
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-700">
+                {isFreeTemplate ? 'Free export' : 'Secure checkout'}
+              </p>
 
               <h2
                 id="payment-modal-title"
-                className="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-slate-900"
+                className="mt-2 text-2xl font-bold tracking-tight text-slate-900"
               >
-                {isFreeTemplate ? 'Download Your Resume' : 'Export High-Res PDF'}
+                {isFreeTemplate ? 'Download your resume' : 'Export your resume'}
               </h2>
-              <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-slate-500">
+
+              <p className="mt-1.5 text-sm leading-5 text-slate-500">
                 {isFreeTemplate
-                  ? 'This template is included free. Export your clean, ATS-ready PDF right away.'
-                  : 'One-time pass to export your watermark-free, ATS-ready resume PDF.'}
+                  ? 'Your resume is ready to export as a PDF.'
+                  : 'Get a clean, watermark-free PDF of your resume.'}
               </p>
             </div>
 
-            {/* Price Summary Card */}
             {priceDisplay && (
-              <div className="mt-5 rounded-2xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-purple-50/40 p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      {isFreeTemplate ? 'Template Access' : 'One-Time Payment'}
-                    </span>
-                    <div className="mt-0.5 flex items-baseline gap-2">
-                      <span className="text-2xl font-extrabold tracking-tight text-slate-900">
-                        {priceDisplay}
-                      </span>
-                      {originalPriceDisplay && (
-                        <span className="text-xs font-medium text-slate-400 line-through">
-                          {originalPriceDisplay}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+              <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                  <span className="text-sm font-medium text-slate-600">
+                    {isFreeTemplate ? 'Export type' : 'Selected plan'}
+                  </span>
 
-                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-600/20">
-                    No subscription
+                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                    {isFreeTemplate ? 'Free' : 'Paid'}
                   </span>
                 </div>
 
-                {/* Supported Payment Channels */}
-                {!isFreeTemplate && (
-                  <div className="mt-3.5 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-slate-400">Pay via</span>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {['bKash', 'Nagad', 'Visa / Mastercard'].map((method) => (
-                        <span
-                          key={method}
-                          className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200/90 shadow-2xs"
-                        >
-                          {method}
-                        </span>
-                      ))}
-                    </div>
+                <div className="flex items-center justify-between gap-4 bg-slate-50/70 px-4 py-4">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-800">
+                      Payment total
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {isFreeTemplate ? 'PDF export' : 'One-time payment'}
+                    </p>
                   </div>
-                )}
+
+                  <div className="shrink-0 text-right">
+                    <p className="text-xl font-bold tracking-tight text-slate-900 tabular-nums">
+                      {priceDisplay}
+                    </p>
+
+                    {originalPriceDisplay && (
+                      <p className="mt-1 text-xs font-medium text-slate-400 line-through">
+                        {originalPriceDisplay}
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
 
-            {/* Feature Checklist */}
-            <ul className="mt-5 space-y-2.5">
-              {[
-                'Crisp, watermark-free PDF export',
-                'ATS-friendly layout and typography',
-                'Instant download after confirmation',
-              ].map((benefit) => (
-                <li key={benefit} className="flex items-center gap-2.5 text-xs sm:text-[13px] text-slate-600">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                    <CheckIcon />
-                  </span>
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
+            {!isFreeTemplate && (
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <span className="text-xs text-slate-500">Accepted methods</span>
+                <span className="text-xs font-medium">
+                  <span className="text-pink-700">bKash </span>
+                  <span className="text-red-500">· Nagad </span>
+                  <span className="text-blue-950">· Visa </span>
+                  <span className="text-amber-950">· Mastercard</span>
+                </span>
+              </div>
+            )}
 
-            {/* Error Alert */}
             {errorMessage && (
               <div
                 role="alert"
-                className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs text-red-700"
+                className="mt-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
               >
                 <AlertIcon />
-                <span className="leading-relaxed">{errorMessage}</span>
+                <span className="leading-5">{errorMessage}</span>
               </div>
             )}
 
-            {/* Primary CTA */}
             <button
               type="button"
               onClick={handlePay}
               disabled={isProcessing}
-              className="mt-6 group relative w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-purple hover:bg-brand-purple-hover active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-purple/25 transition-all duration-150 cursor-pointer"
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-green px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:brightness-95 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50"
             >
               {isFreeTemplate ? (
                 <>
                   <SparklesIcon />
-                  <span>Download Free PDF</span>
+                  <span>Download PDF</span>
                 </>
               ) : (
                 <>
                   <CardIcon />
-                  <span>{priceDisplay ? `Continue · ${priceDisplay}` : 'Proceed to Payment'}</span>
+                  <span>
+                    {priceDisplay ? `Continue · ${priceDisplay}` : 'Proceed to payment'}
+                  </span>
                 </>
               )}
             </button>
 
-            {/* Footer Security Note */}
-            <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+            <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-slate-400">
               <LockIcon />
-              <span>256-bit SSL encrypted · Secured by UddoktaPay</span>
+              <span>Secure payment · Powered by UddoktaPay</span>
             </div>
           </div>
         )}
