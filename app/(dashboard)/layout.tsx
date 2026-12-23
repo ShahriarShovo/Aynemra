@@ -140,11 +140,11 @@ export default function DashboardLayout({
                       <Link
                         key={link.name}
                         href={link.href}
-                        className={`flex h-16 w-full items-center justify-center whitespace-nowrap text-sm font-semibold transition-colors duration-200 ${
-                          isActive
-                            ? "text-brand-green drop-shadow-[0_1px_1px_rgba(22,163,74,0.25)]"
-                            : "text-gray-500 hover:text-gray-900"
-                        }`}
+                        className={`relative flex h-16 w-full items-center justify-center whitespace-nowrap border-b-2 text-sm font-semibold transition-colors duration-200 ${
+  isActive
+    ? "border-brand-green text-brand-green"
+    : "border-transparent text-gray-500 hover:border-gray-200 hover:text-gray-900"
+}`}
                       >
                         {link.name}
                       </Link>

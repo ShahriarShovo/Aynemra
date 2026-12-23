@@ -809,13 +809,13 @@ export default function AdminUnifiedDashboardPage() {
             Manage Template Names
           </button>
 
-          <button
+          {/* <button
             onClick={() => handleOpenDetailModal()}
             className="px-4 py-2.5 bg-brand-purple hover:bg-brand-purple-dark text-white text-xs font-bold rounded-xl transition-all flex items-center gap-2 shadow-sm whitespace-nowrap"
           >
             <DollarSign className="w-4 h-4 shrink-0" />
             Assign New Pricing
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -919,7 +919,7 @@ export default function AdminUnifiedDashboardPage() {
       </div>
 
       {/* ── Revenue Breakdown Strip (Live Revenue Summary API) ── */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+      {/* <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-brand-purple" />
@@ -972,7 +972,7 @@ export default function AdminUnifiedDashboardPage() {
             </p>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* ── SECTION 1: STORE TEMPLATES & PRICING (Unified Single Page) ── */}
       <div id="store-templates-section" className="space-y-6 pt-2">
@@ -1400,7 +1400,7 @@ export default function AdminUnifiedDashboardPage() {
       </div>
 
       {/* ── SECTION 3: RECENT RESUME DOWNLOADS & SALES ── */}
-      <div className="space-y-4 pt-6 border-t border-slate-200">
+      {/* <div className="space-y-4 pt-6 border-t border-slate-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
@@ -1468,7 +1468,7 @@ export default function AdminUnifiedDashboardPage() {
             </table>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* ════════════════════════════════════════════════════════════
           MODAL 1: TEMPLATE PRICING & NAME ASSIGNMENT
