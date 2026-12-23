@@ -159,6 +159,7 @@ export default function AdminSettingsPage() {
                 }
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none"
               >
+                <option value="BDT">BDT (৳)</option>
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (€)</option>
                 <option value="GBP">GBP (£)</option>

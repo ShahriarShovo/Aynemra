@@ -2,6 +2,42 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
+import { fetchClient } from "@/lib/apiClient";
+import { originalTemplates } from "./templates/template-data";
+
+interface ApiTemplateHomePrice {
+  id: number;
+  price?: number | string | null;
+  discount_price?: number | string | null;
+  final_price?: number | string | null;
+  has_discount?: boolean;
+  is_free?: boolean;
+}
+
+interface AdPricingState {
+  oldPrice: string | null;
+  newPrice: string;
+  saveBadge: string;
+}
+
+function formatBdtAmount(value: number): string {
+  return Number.isInteger(value) ? `BDT ${value}` : `BDT ${value.toFixed(2)}`;
+}
+
+function buildFallbackPricing(): AdPricingState {
+  const paid = originalTemplates.filter((t) => t.basePrice > 0);
+  const best = [...paid].sort((a, b) => a.basePrice - b.basePrice)[0] || originalTemplates[0];
+  const pct =
+    best.baseOriginalPrice > best.basePrice && best.baseOriginalPrice > 0
+      ? Math.round(((best.baseOriginalPrice - best.basePrice) / best.baseOriginalPrice) * 100)
+      : 0;
+  return {
+    oldPrice: best.baseOriginalPrice > best.basePrice ? formatBdtAmount(best.baseOriginalPrice) : null,
+    newPrice: best.basePrice <= 0 ? "FREE" : formatBdtAmount(best.basePrice),
+    saveBadge: pct > 0 ? `SAVE ${pct}% TODAY` : "LIMITED TIME OFFER",
+  };
+}
+
 const CheckIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="flex-shrink-0">
     <circle cx="12" cy="12" r="12" fill="#2DC08D"/>
@@ -11,11 +47,63 @@ const CheckIcon = () => (
 
 export default function PricingAdvertisement() {
   const [isVisible, setIsVisible] = useState(false);
-  const pricing = {
-  oldPrice: "$9.99",
-  newPrice: "$1.99",
-};
+  const [pricing, setPricing] = useState<AdPricingState>(buildFallbackPricing);
   const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadLivePricing = async () => {
+      try {
+        const items = await fetchClient<ApiTemplateHomePrice[]>(
+          "product/home/cv-templates/",
+          { headers: { Authorization: "none" } },
+          false,
+          false
+        );
+        if (!active || !Array.isArray(items) || items.length === 0) return;
+
+        const paidItems = items.filter((item) => {
+          const finalVal = parseFloat(String(item.final_price ?? item.price ?? 0)) || 0;
+          return !item.is_free && finalVal > 0;
+        });
+
+        if (paidItems.length === 0) {
+          setPricing({ oldPrice: null, newPrice: "FREE", saveBadge: "100% FREE TODAY" });
+          return;
+        }
+
+        // Prefer discounted template with highest savings, otherwise lowest paid template
+        const bestOffer = [...paidItems].sort((a, b) => {
+          const aOrig = parseFloat(String(a.price ?? 0)) || 0;
+          const aFinal = parseFloat(String(a.final_price ?? a.price ?? 0)) || 0;
+          const bOrig = parseFloat(String(b.price ?? 0)) || 0;
+          const bFinal = parseFloat(String(b.final_price ?? b.price ?? 0)) || 0;
+          const aDisc = aOrig > aFinal ? (aOrig - aFinal) / aOrig : 0;
+          const bDisc = bOrig > bFinal ? (bOrig - bFinal) / bOrig : 0;
+          if (bDisc !== aDisc) return bDisc - aDisc;
+          return aFinal - bFinal;
+        })[0];
+
+        const finalVal = parseFloat(String(bestOffer.final_price ?? bestOffer.price ?? 0)) || 0;
+        const origVal = parseFloat(String(bestOffer.price ?? 0)) || finalVal;
+        const hasDiscount = (Boolean(bestOffer.has_discount) || origVal > finalVal) && origVal > finalVal;
+        const pct = hasDiscount && origVal > 0 ? Math.round(((origVal - finalVal) / origVal) * 100) : 0;
+
+        setPricing({
+          oldPrice: hasDiscount ? formatBdtAmount(origVal) : null,
+          newPrice: formatBdtAmount(finalVal),
+          saveBadge: pct > 0 ? `SAVE ${pct}% TODAY` : "SPECIAL OFFER",
+        });
+      } catch {
+        // Keep fallback pricing silently when API is unreachable
+      }
+    };
+
+    loadLivePricing();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
   const observer = new IntersectionObserver(
@@ -58,9 +146,11 @@ export default function PricingAdvertisement() {
 
         {/* Pricing */}
         <div className="flex items-center justify-center gap-4 mt-6 mb-8">
-          <span className="text-[#475569] text-3xl md:text-4xl font-bold line-through font-heading relative top-1 transition-opacity duration-300">
-            {pricing.oldPrice}
-          </span>
+          {pricing.oldPrice && (
+            <span className="text-[#475569] text-3xl md:text-4xl font-bold line-through font-heading relative top-1 transition-opacity duration-300">
+              {pricing.oldPrice}
+            </span>
+          )}
           <span className="text-[#2DC08D] text-6xl md:text-7xl font-extrabold font-heading leading-none transition-opacity duration-300">
             {pricing.newPrice}
           </span>
@@ -68,7 +158,7 @@ export default function PricingAdvertisement() {
 
         {/* Save Badge */}
         <div className="bg-[#2DC08D] text-white font-bold text-sm px-6 py-2 rounded-full mb-12 shadow-[0_0_15px_rgba(45,192,141,0.4)]">
-          SAVE 80% TODAY
+          {pricing.saveBadge}
         </div>
       </div>
 

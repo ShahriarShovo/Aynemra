@@ -32,7 +32,7 @@ export default function BillingPage() {
               <div>
                 <p className="text-sm font-semibold text-brand-purple uppercase tracking-widest mb-1">Free Tier</p>
                 <div className="flex items-end gap-1">
-                  <span className="text-4xl font-extrabold text-brand-charcoal">$0</span>
+                  <span className="text-4xl font-extrabold text-brand-charcoal">BDT 0</span>
                   <span className="text-gray-500 mb-1">/month</span>
                 </div>
               </div>

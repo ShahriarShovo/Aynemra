@@ -282,9 +282,9 @@ export default function TemplatesPage() {
                       ) : (
                         <div className="flex items-center gap-1.5">
                           {template.has_discount && (
-                            <span className="text-xs text-gray-400 line-through">${parseFloat(template.price).toFixed(2)}</span>
+                            <span className="text-xs text-gray-400 line-through">BDT {parseFloat(template.price).toFixed(2)}</span>
                           )}
-                          <span className="text-brand-purple font-black text-sm">${parseFloat(template.final_price || template.price).toFixed(2)}</span>
+                          <span className="text-brand-purple font-black text-sm">BDT {parseFloat(template.final_price || template.price).toFixed(2)}</span>
                         </div>
                       )}
                     </div>

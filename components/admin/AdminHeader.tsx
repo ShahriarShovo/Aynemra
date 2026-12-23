@@ -38,7 +38,7 @@ const getActiveCurrencySnapshot = (): CurrencyCode => {
 };
 
 // Server-side fallback
-const getServerCurrencySnapshot = (): CurrencyCode => "USD";
+const getServerCurrencySnapshot = (): CurrencyCode => "BDT";
 
 export default function AdminHeader({}: AdminHeaderProps = {}) {
   const { toast } = useAdminToast();
@@ -77,7 +77,7 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
   };
 
   const currentConf =
-    REGIONAL_CURRENCIES[activeCurrency] || REGIONAL_CURRENCIES.USD;
+    REGIONAL_CURRENCIES[activeCurrency] || REGIONAL_CURRENCIES.BDT;
 
   return (
     <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200">

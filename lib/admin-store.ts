@@ -61,7 +61,7 @@ export interface Transaction {
   amount: number;
   currency: string;
   status: "succeeded" | "pending" | "refunded" | "failed";
-  paymentMethod: "Stripe" | "PayPal" | "Apple Pay" | "Card";
+  paymentMethod: "UddoktaPay" | "bKash" | "Nagad" | "Rocket" | "Card" | "Stripe" | "PayPal" | "Apple Pay";
   date: string;
 }
 
@@ -382,11 +382,11 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     customerId: "usr_002",
     customerName: "Alex Morgan",
     customerEmail: "alex.morgan@techcorp.io",
-    plan: "Pro Yearly ($99.00/yr)",
-    amount: 99.00,
-    currency: "USD",
+    plan: "Pro Yearly (BDT 12,000/yr)",
+    amount: 12000.00,
+    currency: "BDT",
     status: "succeeded",
-    paymentMethod: "Stripe",
+    paymentMethod: "UddoktaPay",
     date: "2026-04-01 14:22"
   },
   {
@@ -395,11 +395,11 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     customerId: "usr_003",
     customerName: "Sophia Ramirez",
     customerEmail: "sophia.r@designhub.co",
-    plan: "Pro Monthly ($12.00/mo)",
-    amount: 12.00,
-    currency: "USD",
+    plan: "Pro Monthly (BDT 1,450/mo)",
+    amount: 1450.00,
+    currency: "BDT",
     status: "succeeded",
-    paymentMethod: "Apple Pay",
+    paymentMethod: "bKash",
     date: "2026-04-03 09:15"
   },
   {
@@ -408,11 +408,11 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     customerId: "usr_007",
     customerName: "Chloe Zhang",
     customerEmail: "chloe.zhang@datascience.ai",
-    plan: "Pro Monthly ($12.00/mo)",
-    amount: 12.00,
-    currency: "USD",
+    plan: "Pro Monthly (BDT 1,450/mo)",
+    amount: 1450.00,
+    currency: "BDT",
     status: "succeeded",
-    paymentMethod: "Stripe",
+    paymentMethod: "Nagad",
     date: "2026-04-05 18:40"
   },
   {
@@ -422,8 +422,8 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     customerName: "Elena Rostova",
     customerEmail: "elena.r@innovate.org",
     plan: "Enterprise Team Annual",
-    amount: 399.00,
-    currency: "USD",
+    amount: 42000.00,
+    currency: "BDT",
     status: "succeeded",
     paymentMethod: "Card",
     date: "2026-04-07 11:05"
@@ -434,11 +434,11 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     customerId: "usr_008",
     customerName: "Liam O'Connor",
     customerEmail: "liam.oconnor@dublin.ie",
-    plan: "Pro Monthly ($12.00/mo)",
-    amount: 12.00,
-    currency: "USD",
+    plan: "Pro Monthly (BDT 1,450/mo)",
+    amount: 1450.00,
+    currency: "BDT",
     status: "refunded",
-    paymentMethod: "PayPal",
+    paymentMethod: "UddoktaPay",
     date: "2026-04-08 16:30"
   }
 ];
@@ -465,8 +465,8 @@ export const INITIAL_PLANS: PricingPlan[] = [
     id: "plan_pro",
     name: "Pro Professional",
     slug: "pro_monthly",
-    priceMonthly: 12,
-    priceYearly: 99,
+    priceMonthly: 1450,
+    priceYearly: 12000,
     features: [
       "Unlimited Resumes & Cover Letters",
       "All Premium & Executive Templates",
@@ -485,8 +485,8 @@ export const INITIAL_PLANS: PricingPlan[] = [
     id: "plan_enterprise",
     name: "Career Accelerator / Team",
     slug: "enterprise",
-    priceMonthly: 39,
-    priceYearly: 349,
+    priceMonthly: 4750,
+    priceYearly: 42000,
     features: [
       "Everything in Pro",
       "Unlimited AI Generations & Critiques",
@@ -619,7 +619,7 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
     adminName: "Elena Rostova",
     adminEmail: "elena.r@innovate.org",
     action: "ISSUE_REFUND",
-    target: "Invoice INV-2026-0405 ($12.00)",
+    target: "Invoice INV-2026-0405 (BDT 1,450.00)",
     timestamp: "3 days ago",
     ipAddress: "194.88.10.4",
     details: "Customer requested cancellation within 24h grace window"
@@ -629,7 +629,7 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
 export const INITIAL_SETTINGS: SystemSettings = {
   platformName: "Aynemra CV Platform",
   supportEmail: "support@aynemra.com",
-  currency: "USD",
+  currency: "BDT",
   maintenanceMode: false,
   allowSignups: true,
   freeExportQuota: 1,
@@ -640,7 +640,7 @@ export const INITIAL_SETTINGS: SystemSettings = {
   autoApproveTemplates: true
 };
 
-export type CurrencyCode = "USD" | "BDT" | "INR" | "EUR" | "GBP" | "CAD" | "AUD";
+export type CurrencyCode = "BDT" | "USD" | "INR" | "EUR" | "GBP" | "CAD" | "AUD";
 
 export interface CurrencyConfig {
   code: CurrencyCode;
@@ -650,8 +650,8 @@ export interface CurrencyConfig {
 }
 
 export const REGIONAL_CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
-  USD: { code: "USD", symbol: "$", label: "US Dollar ($)", exchangeRate: 1.0 },
   BDT: { code: "BDT", symbol: "৳", label: "Bangladeshi Taka (৳)", exchangeRate: 122.0 },
+  USD: { code: "USD", symbol: "$", label: "US Dollar ($)", exchangeRate: 1.0 },
   INR: { code: "INR", symbol: "₹", label: "Indian Rupee (₹)", exchangeRate: 86.5 },
   EUR: { code: "EUR", symbol: "€", label: "Euro (€)", exchangeRate: 0.92 },
   GBP: { code: "GBP", symbol: "£", label: "British Pound (£)", exchangeRate: 0.79 },
@@ -660,23 +660,11 @@ export const REGIONAL_CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
 };
 
 export function detectUserCurrency(): CurrencyCode {
-  if (typeof window === "undefined") return "USD";
-  try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    if (tz.includes("Dhaka")) return "BDT";
-    if (tz.includes("Kolkata") || tz.includes("Calcutta")) return "INR";
-    if (tz.includes("London")) return "GBP";
-    if (tz.includes("Europe")) return "EUR";
-    if (tz.includes("Canada") || tz.includes("Toronto") || tz.includes("Vancouver")) return "CAD";
-    if (tz.includes("Australia")) return "AUD";
-    return "USD";
-  } catch {
-    return "USD";
-  }
+  return "BDT";
 }
 
 export function formatRegionalPrice(amountInUSD: number, currencyCode: CurrencyCode): string {
-  const conf = REGIONAL_CURRENCIES[currencyCode] || REGIONAL_CURRENCIES.USD;
+  const conf = REGIONAL_CURRENCIES[currencyCode] || REGIONAL_CURRENCIES.BDT;
   const converted = amountInUSD * conf.exchangeRate;
   if (currencyCode === "BDT" || currencyCode === "INR") {
     return `${conf.symbol}${Math.round(converted).toLocaleString()}`;
@@ -983,7 +971,7 @@ class AdminStoreService {
 
   // ──────── Regional Currency & Download Pricing ────────
   getActiveCurrency(): CurrencyCode {
-    return this.getItem<CurrencyCode>(STORAGE_KEYS.CURRENCY, detectUserCurrency());
+    return this.getItem<CurrencyCode>(STORAGE_KEYS.CURRENCY, "BDT");
   }
 
   setActiveCurrency(currency: CurrencyCode): void {
