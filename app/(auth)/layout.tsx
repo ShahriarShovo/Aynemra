@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {AccoladeIcon} from "@/app/(landing)/components/LogoIcon";
 
 type AuthLayoutProps = {
   children: React.ReactNode;
@@ -27,28 +28,13 @@ function BrandLogo({ mobile = false }: { mobile?: boolean }) {
   return (
     <Link
       href="/"
-      className={`relative z-10 flex w-fit items-center gap-2.5 font-extrabold tracking-tight no-underline transition-opacity hover:opacity-80 ${
-        mobile
+      className={`relative z-10 flex w-fit items-center gap-2.5 font-extrabold tracking-tight no-underline transition-opacity hover:opacity-80 ${mobile
           ? "text-xl text-brand-charcoal lg:hidden"
           : "text-2xl text-white"
-      }`}
+        }`}
     >
-      <svg
-        width={mobile ? "25" : "32"}
-        height={mobile ? "25" : "32"}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="text-brand-green"
-        aria-hidden="true"
-      >
-        <path d="M12 2L2 7l10 5 10-5-10-5z" />
-        <path d="M2 17l10 5 10-5" />
-        <path d="M2 12l10 5 10-5" />
-      </svg>
+      <AccoladeIcon className="h-6 w-6" />
+
       <span>
         Aynem<span className="text-brand-purple">ra</span>
       </span>
@@ -262,22 +248,22 @@ function ResumePreview() {
       <div className="auth-float-mini absolute -left-3 top-7 z-20 flex items-center gap-2 rounded-xl border border-white/70 bg-white/95 px-3 py-2 shadow-xl sm:-left-6">
         <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-violet-100 text-violet-600">
           <svg
-  width="14"
-  height="14"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  strokeWidth="2"
-  strokeLinecap="round"
-  strokeLinejoin="round"
-  aria-hidden="true"
->
-  <path d="m15 4 5 5" />
-  <path d="M13.5 5.5 18.5 10.5" />
-  <path d="m4 20 12-12" />
-  <path d="m5 5 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z" />
-  <path d="m19 14 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z" />
-</svg>
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m15 4 5 5" />
+            <path d="M13.5 5.5 18.5 10.5" />
+            <path d="m4 20 12-12" />
+            <path d="m5 5 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z" />
+            <path d="m19 14 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z" />
+          </svg>
         </span>
         <span className="text-[9px] font-bold text-gray-700">Instant polish</span>
       </div>
@@ -296,13 +282,12 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
     <div className="min-h-screen w-full overflow-hidden bg-white font-sans lg:flex">
       {/* LEFT SIDE */}
       <section
-        className={`relative hidden min-h-screen overflow-hidden px-12 py-10 text-white lg:flex lg:w-1/2 lg:flex-col lg:justify-between xl:px-16 ${
-          isSignup
+        className={`relative hidden min-h-screen overflow-hidden px-12 py-10 text-white lg:flex lg:w-1/2 lg:flex-col lg:justify-between xl:px-16 ${isSignup
             ? "bg-[#0F172A]"
             : isForgot
               ? "bg-[#134E4A]"
               : "bg-[#171923]"
-        }`}
+          }`}
         onCopy={(event) => event.preventDefault()}
         onCut={(event) => event.preventDefault()}
         onContextMenu={(event) => event.preventDefault()}
