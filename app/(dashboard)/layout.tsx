@@ -5,6 +5,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/lib/apiClient";
+import {AccoladeIcon} from "@/app/(landing)/components/LogoIcon";
 
 function getInitials(name: string): string {
   return (
@@ -105,21 +106,7 @@ export default function DashboardLayout({
                 href="/dashboard/templates"
                 className="flex shrink-0 items-center gap-2 text-xl font-extrabold font-heading text-brand-charcoal no-underline"
               >
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="text-brand-green"
-                >
-                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                  <path d="M2 17l10 5 10-5" />
-                  <path d="M2 12l10 5 10-5" />
-                </svg>
+                <AccoladeIcon className="h-6 w-6" />
 
                 <span>
                   Aynem<span className="text-brand-purple">ra</span>

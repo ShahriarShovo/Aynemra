@@ -14,34 +14,26 @@ interface TemplateCardProps {
 export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
   const router = useRouter();
   const [isNavigating, setIsNavigating] = React.useState(false);
-  const [pricing, setPricing] = React.useState({ 
-    price: t.basePrice === 0 ? "FREE" : `BDT ${t.basePrice.toFixed(2)}`, 
-    originalPrice: t.baseOriginalPrice === 0 ? "" : `BDT ${t.baseOriginalPrice.toFixed(2)}` 
-  });
-
+  
   const handleClick = () => {
     setIsNavigating(true);
     router.push(`/builder/template-${t.id}`);
   };
+  // Calculate pricing directly from template data
+  const formatValue = (base: number) => {
+    if (base === 0) return "FREE";
+    return `BDT ${base.toFixed(2)}`;
+  };
 
-  React.useEffect(() => {
-    try {
-      // Standardize pricing display in BDT matching admin configuration
-      const formatValue = (base: number) => {
-        if (base === 0) return "FREE";
-        return `BDT ${base.toFixed(2)}`;
-      };
+  const isFree = t.basePrice === 0 || t.discount === "FREE";
 
-      const isFree = t.basePrice === 0 || t.discount === "FREE";
-
-      setPricing({
-        price: isFree ? "FREE" : formatValue(t.basePrice),
-        originalPrice: isFree && t.baseOriginalPrice === 0 ? "" : formatValue(t.baseOriginalPrice),
-      });
-    } catch (e) {
-      console.warn("Pricing format error", e);
-    }
-  }, [t.basePrice, t.baseOriginalPrice]);
+  const pricing = {
+    price: isFree ? "FREE" : formatValue(t.basePrice),
+    originalPrice:
+      isFree && t.baseOriginalPrice === 0
+        ? ""
+        : formatValue(t.baseOriginalPrice),
+  };
 
   return (
     <>
@@ -51,8 +43,8 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
           <p className="mt-8 text-lg font-medium text-gray-700 animate-pulse">Loading template...</p>
         </div>
       )}
-      <div className="group/card relative w-full max-w-[370px] mx-auto rounded-[28px] border border-gray-100 bg-white p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgb(45,192,141,0.12)] hover:border-emerald-100">
-        
+      <div className="group/card relative w-full max-w-[370px] mx-auto rounded-[15px] border border-gray-100 bg-white p-2.5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_20px_40px_rgb(45,192,141,0.12)] hover:border-emerald-100">
+
         {/* Discount Badge */}
         {t.discount && (
           <div className="absolute top-7 left-7 z-20 bg-gradient-to-r from-[#2DC08D] to-[#25A175] text-white text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-md backdrop-blur-sm pointer-events-none">
@@ -60,9 +52,9 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
           </div>
         )}
 
-        <div 
+        <div
           onClick={onPreview}
-          className="overflow-hidden rounded-[20px] border border-gray-100 bg-gray-50 mb-5 relative group-hover/card:border-emerald-50 transition-colors duration-500 cursor-pointer"
+          className="overflow-hidden rounded-[10px] border border-gray-100 bg-gray-50 mb-3 relative group-hover/card:border-emerald-50 transition-colors duration-300 cursor-pointer"
         >
           <div className="relative aspect-[1/1.42] w-full overflow-hidden">
             <Image
@@ -77,7 +69,7 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
             />
             {/* Overlay on hover */}
             <div className="absolute inset-0 bg-gray-900/35 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100 flex flex-col items-center justify-center backdrop-blur-[2px] gap-2">
-              <button 
+              <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onPreview?.(); }}
                 className="bg-white text-gray-900 font-bold py-2.5 px-6 rounded-full shadow-lg transform translate-y-3 transition-all duration-300 group-hover/card:translate-y-0 hover:bg-gray-100 hover:scale-105 flex items-center gap-2 text-sm"
@@ -94,7 +86,7 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
         </div>
 
         {/* Product Details */}
-        <div className="px-2 pb-2">
+        <div className="px-1 pb-1">
           <div className="flex justify-between items-end mb-2">
             <div>
               <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-1">{t.format} Format</p>

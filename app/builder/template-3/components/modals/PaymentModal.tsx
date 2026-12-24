@@ -461,7 +461,7 @@ export default function PaymentModal({
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <p className="text-xl font-bold tracking-tight text-slate-900 tabular-nums">
+                    <p className="text-xl font-semibold tracking-tight text-brand-green tabular-nums">
                       {priceDisplay}
                     </p>
 

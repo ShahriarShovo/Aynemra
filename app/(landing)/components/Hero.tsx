@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 
 // Inline Professional SVG Icons (NO Keyboard Emojis)
 
@@ -574,18 +575,18 @@ export default function Hero() {
           </p>
 
           <div className="flex items-center gap-4 flex-wrap pt-2">
-            <a
-              href="#templates"
+            <Link
+              href="/login"
               className="bg-brand-green hover:bg-brand-green-hover text-white px-7 py-3.5 rounded-md text-base font-bold no-underline transition-all shadow-md hover:shadow-lg inline-flex items-center gap-2"
             >
               Build Your Resume
-            </a>
-            <a
+            </Link>
+            <Link
               href="#templates"
               className="border-2 border-brand-slate text-brand-slate hover:bg-brand-slate hover:text-white px-6 py-3 rounded-md text-base font-bold no-underline transition-all"
             >
               View Templates
-            </a>
+            </Link>
           </div>
 
           {/* <div className="flex items-center gap-6 pt-4 text-xs sm:text-sm text-brand-muted flex-wrap border-t border-gray-200/60">
