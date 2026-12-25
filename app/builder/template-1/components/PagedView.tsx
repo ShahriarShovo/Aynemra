@@ -23,7 +23,7 @@
  */
 
 import React, { useRef, useState, useEffect, ReactNode } from 'react';
-
+import { applyPageLayout } from '../paginateLayout';
 export const A4_PX = Math.round(794 * (297 / 210)); // ≈ 1123 px
 const GAP_PX = 0; // we no longer use a fat gap strip, just a thin dashed line
 
@@ -66,83 +66,84 @@ export default function PagedEditorShell({
       // by CSS transform:scale or viewport scroll. This avoids the stale canvasTop
       // problem that getBoundingClientRect() suffers from when we mutate marginTop.
 
-      const breakables = Array.from(
-        canvas.querySelectorAll('[data-page-breakable]')
-      ) as HTMLElement[];
+      // const breakables = Array.from(
+      //   canvas.querySelectorAll('[data-page-breakable]')
+      // ) as HTMLElement[];
 
-      const PAGE_TOP_MARGIN = 80;
-      const PAGE_BOTTOM_MARGIN = 80;
+      // const PAGE_TOP_MARGIN = 80;
+      // const PAGE_BOTTOM_MARGIN = 80;
 
-      // Helper: walk offsetParent chain to get top relative to canvas (px)
-      const getOffsetTop = (el: HTMLElement): number => {
-        let top = 0;
-        let cur: HTMLElement | null = el;
-        while (cur && cur !== canvas) {
-          top += cur.offsetTop;
-          cur = cur.offsetParent as HTMLElement | null;
-        }
-        return top;
-      };
+      // // Helper: walk offsetParent chain to get top relative to canvas (px)
+      // const getOffsetTop = (el: HTMLElement): number => {
+      //   let top = 0;
+      //   let cur: HTMLElement | null = el;
+      //   while (cur && cur !== canvas) {
+      //     top += cur.offsetTop;
+      //     cur = cur.offsetParent as HTMLElement | null;
+      //   }
+      //   return top;
+      // };
 
-      breakables.forEach((el) => {
-        const intendedPushPx = parseFloat(el.dataset.pushAmount || '0');
+      // breakables.forEach((el) => {
+      //   const intendedPushPx = parseFloat(el.dataset.pushAmount || '0');
 
-        // offsetHeight is never affected by CSS transform — correct layout height
-        const elHeight = el.offsetHeight;
+      //   // offsetHeight is never affected by CSS transform — correct layout height
+      //   const elHeight = el.offsetHeight;
 
-        // Temporarily clear our own marginTop to get the natural position
-        const prevMargin = el.style.marginTop;
-        el.style.marginTop = '';
-        const naturalTop = getOffsetTop(el);
-        el.style.marginTop = prevMargin;
+      //   // Temporarily clear our own marginTop to get the natural position
+      //   const prevMargin = el.style.marginTop;
+      //   el.style.marginTop = '';
+      //   const naturalTop = getOffsetTop(el);
+      //   el.style.marginTop = prevMargin;
 
-        const pageIndex = Math.floor(naturalTop / A4_PX);
-        const pageTop = pageIndex * A4_PX;
-        const usableEnd = pageTop + A4_PX - PAGE_BOTTOM_MARGIN;
-        const nextPageUsableStart = (pageIndex + 1) * A4_PX + PAGE_TOP_MARGIN;
+      //   const pageIndex = Math.floor(naturalTop / A4_PX);
+      //   const pageTop = pageIndex * A4_PX;
+      //   const usableEnd = pageTop + A4_PX - PAGE_BOTTOM_MARGIN;
+      //   const nextPageUsableStart = (pageIndex + 1) * A4_PX + PAGE_TOP_MARGIN;
 
-        let newPush = 0;
-        if (elHeight <= (A4_PX - PAGE_TOP_MARGIN - PAGE_BOTTOM_MARGIN)) {
-          if (naturalTop + elHeight > usableEnd) {
-            // Would be cut at bottom — push to next page
-            newPush = nextPageUsableStart - naturalTop;
-          } else if (pageIndex > 0 && naturalTop < pageTop + PAGE_TOP_MARGIN) {
-            // Starts too close to top of a non-first page — push down
-            newPush = (pageTop + PAGE_TOP_MARGIN) - naturalTop;
-          }
-        }
+      //   let newPush = 0;
+      //   if (elHeight <= (A4_PX - PAGE_TOP_MARGIN - PAGE_BOTTOM_MARGIN)) {
+      //     if (naturalTop + elHeight > usableEnd) {
+      //       // Would be cut at bottom — push to next page
+      //       newPush = nextPageUsableStart - naturalTop;
+      //     } else if (pageIndex > 0 && naturalTop < pageTop + PAGE_TOP_MARGIN) {
+      //       // Starts too close to top of a non-first page — push down
+      //       newPush = (pageTop + PAGE_TOP_MARGIN) - naturalTop;
+      //     }
+      //   }
 
-        newPush = Math.max(0, newPush);
+      //   newPush = Math.max(0, newPush);
 
-        if (Math.abs(newPush - intendedPushPx) > 1) {
-          el.dataset.pushAmount = newPush.toString();
-          el.style.marginTop = newPush > 0 ? `${newPush}px` : '';
-        }
-      });
+      //   if (Math.abs(newPush - intendedPushPx) > 1) {
+      //     el.dataset.pushAmount = newPush.toString();
+      //     el.style.marginTop = newPush > 0 ? `${newPush}px` : '';
+      //   }
+      // });
 
-      // Temporarily reset canvas height to measure true natural content height
-      const originalMinHeight = canvas.style.minHeight;
-      canvas.style.minHeight = '0px';
+      // // Temporarily reset canvas height to measure true natural content height
+      // const originalMinHeight = canvas.style.minHeight;
+      // canvas.style.minHeight = '0px';
 
-      // offsetHeight is NOT affected by CSS transform:scale — always gives true layout height
-      const h = canvas.offsetHeight || canvas.scrollHeight;
+      // // offsetHeight is NOT affected by CSS transform:scale — always gives true layout height
+      // const h = canvas.offsetHeight || canvas.scrollHeight;
 
-      if (h < 100) {
-        canvas.style.minHeight = originalMinHeight;
-        return; // not rendered yet
-      }
+      // if (h < 100) {
+      //   canvas.style.minHeight = originalMinHeight;
+      //   return; // not rendered yet
+      // }
 
-      // Calculate page count. We use a small 40px tolerance to absorb
-      // the height of editor-only UI (SectionDivider buttons, etc.)
-      // so they don't cause a spurious extra blank page.
-      const newPageCount = Math.max(1, Math.ceil((h - 40) / A4_PX));
-      setCanvasH(h);
+      // // Calculate page count. We use a small 40px tolerance to absorb
+      // // the height of editor-only UI (SectionDivider buttons, etc.)
+      // // so they don't cause a spurious extra blank page.
+      // const newPageCount = Math.max(1, Math.ceil((h - 40) / A4_PX));
+      // setCanvasH(h);
+      // setPageCount(newPageCount);
+
+      // // Lock the canvas to an exact multiple of A4 height.
+      // // This stretches the sidebar color to fill the bottom of the page.
+      // canvas.style.minHeight = `${newPageCount * A4_PX}px`;
+      const newPageCount = applyPageLayout(canvas);
       setPageCount(newPageCount);
-
-      // Lock the canvas to an exact multiple of A4 height.
-      // This stretches the sidebar color to fill the bottom of the page.
-      canvas.style.minHeight = `${newPageCount * A4_PX}px`;
-
       // Detect the visual CSS transform scale on the canvas so the wrapper
       // height matches the VISUAL height (not the CSS box height).
       // When transform: scale(0.9) is applied, the canvas visually takes 90%

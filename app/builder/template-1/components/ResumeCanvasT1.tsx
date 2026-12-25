@@ -144,10 +144,14 @@ export default function ResumeCanvasT1({
     if (cs.id.includes('signature')) {
       if (isPreviewMode) return null;
       return (
-        <SignatureTraceBlock key={id}
-          section={cs} onDelete={() => removeMainSection(id)} onMoveSection={d => moveMainSection(id, d)}
-          activeSection={activeSection === id} onActivateSection={() => setManuallyActiveSection(id)}
-          {...shared} />
+        <div key={id} className="relative h-0 z-20">
+          <div className="absolute right-0 -top-3">
+            <SignatureTraceBlock
+              section={cs} onDelete={() => removeMainSection(id)} onMoveSection={d => moveMainSection(id, d)}
+              activeSection={activeSection === id} onActivateSection={() => setManuallyActiveSection(id)}
+              {...shared} />
+          </div>
+        </div>
       );
     }
     return (
@@ -234,6 +238,7 @@ export default function ResumeCanvasT1({
         >
           <div
             ref={sidebarColRef}
+            data-col="sidebar"
             className="w-[220px] shrink-0 flex flex-col relative transition-all"
             style={{
               backgroundColor: sidebarColor,
@@ -268,8 +273,8 @@ export default function ResumeCanvasT1({
             {isDragActive && !isPreviewMode && (
               <div
                 className={`absolute inset-0 pointer-events-none transition-all duration-150 z-30 ${isSidebarDropOver
-                    ? 'border-2 border-dashed border-sky-400 bg-sky-500/15'
-                    : 'border border-dashed border-white/20'
+                  ? 'border-2 border-dashed border-sky-400 bg-sky-500/15'
+                  : 'border border-dashed border-white/20'
                   }`}
               >
                 {isSidebarDropOver && (
@@ -374,28 +379,32 @@ export default function ResumeCanvasT1({
                 if (customSec) {
                   if (customSec.id.includes('signature')) {
                     content = (
-                      <SignatureTraceBlock
-                        key={customSec.id}
-                        section={customSec}
-                        isSidebar
-                        activeSection={activeSection === customSec.id}
-                        onActivateSection={() => setManuallyActiveSection(customSec.id)}
-                        onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== customSec.id) })}
-                        onMoveSection={d => {
-                          const arr = [...(data.sidebarSections || [])];
-                          const idx = arr.indexOf(customSec.id);
-                          if (idx === -1) return;
-                          const newIdx = idx + d;
-                          if (newIdx < 0 || newIdx >= arr.length) return;
-                          const temp = arr[idx];
-                          arr[idx] = arr[newIdx];
-                          arr[newIdx] = temp;
-                          up({ sidebarSections: arr });
-                        }}
-                        isFirst={idx === 0}
-                        isLast={idx === (data.sidebarSections?.length || 0) - 1}
-                        accentColor={designSettings.accentColor}
-                      />
+                      <div className="relative h-0 z-20">
+                        <div className="absolute right-0 -top-3">
+                          <SignatureTraceBlock
+                            key={customSec.id}
+                            section={customSec}
+                            isSidebar
+                            activeSection={activeSection === customSec.id}
+                            onActivateSection={() => setManuallyActiveSection(customSec.id)}
+                            onDelete={() => up({ sidebarSections: (data.sidebarSections || []).filter(x => x !== customSec.id) })}
+                            onMoveSection={d => {
+                              const arr = [...(data.sidebarSections || [])];
+                              const idx = arr.indexOf(customSec.id);
+                              if (idx === -1) return;
+                              const newIdx = idx + d;
+                              if (newIdx < 0 || newIdx >= arr.length) return;
+                              const temp = arr[idx];
+                              arr[idx] = arr[newIdx];
+                              arr[newIdx] = temp;
+                              up({ sidebarSections: arr });
+                            }}
+                            isFirst={idx === 0}
+                            isLast={idx === (data.sidebarSections?.length || 0) - 1}
+                            accentColor={designSettings.accentColor}
+                          />
+                        </div>
+                      </div>
                     );
                   } else {
                     content = (
@@ -439,6 +448,7 @@ export default function ResumeCanvasT1({
 
           <div
             ref={mainColRef}
+            data-col="main"
             className="flex-1 bg-white/95 flex flex-col relative transition-all"
             style={{
               paddingTop: `${32 * scale}px`,
@@ -473,8 +483,8 @@ export default function ResumeCanvasT1({
             {isDragActive && !isPreviewMode && (
               <div
                 className={`absolute inset-0 pointer-events-none transition-all duration-150 z-30 ${isMainDropOver
-                    ? 'border-2 border-dashed bg-emerald-500/10'
-                    : 'border border-dashed border-gray-300'
+                  ? 'border-2 border-dashed bg-emerald-500/10'
+                  : 'border border-dashed border-gray-300'
                   }`}
                 style={isMainDropOver ? { borderColor: accentColor, backgroundColor: `${accentColor}15` } : {}}
               >

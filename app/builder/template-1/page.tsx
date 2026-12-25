@@ -1,5 +1,7 @@
 'use client';
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { usePageSync } from './usePageSync';
+import PageOverlays from './components/PageOverlays';
 import { useHistory } from '../template-3/hooks/useHistory';
 import BuilderNavbar from '../template-3/components/ui/BuilderNavbar';
 import RightSidebar from '../template-3/components/ui/RightSidebar';
@@ -261,7 +263,9 @@ export default function Template1BuilderPage() {
   const [signaturePageCount, setSignaturePageCount] = useState(1);
   const [isDragActive, setIsDragActive] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-
+  const editorRef = useRef<HTMLDivElement>(null);
+  const sourceRef = useRef<HTMLDivElement>(null);
+  const layout = usePageSync(editorRef, sourceRef, data, design);
   useEffect(() => {
     const onDragStart = (e: DragEvent) => {
       if (e.dataTransfer?.types.includes('application/x-t1-section')) {
@@ -407,12 +411,12 @@ export default function Template1BuilderPage() {
       const el = (document.querySelector('#t1-export-source .t1-canvas-container') ||
         document.querySelector('.t1-canvas-container')) as HTMLElement;
       if (!el) return null;
-      return await generateT1PdfBlob(el, false);
+      return await generateT1PdfBlob(el, design.showBranding);
     } catch (e) {
       console.warn('preparePdf T1 failed', e);
       return null;
     }
-  }, []);
+  }, [design.showBranding]);
 
   useEffect(() => {
     if (!isLoaded || typeof window === 'undefined') return;
@@ -495,16 +499,19 @@ export default function Template1BuilderPage() {
             className={`t1-canvas-wrapper w-full max-w-[794px] overflow-visible ${isExporting ? 'pointer-events-none' : ''}`}
             style={{ transform: `scale(${zoom})`, transformOrigin: 'top center', transition: isPanning ? 'none' : 'transform 0.2s' }}
           >
-            <ResumeCanvasT1
-              data={data}
-              onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
-              designSettings={design}
-              isPreviewMode={false}
-              onOpenAddSection={handleOpenAddSection}
-              newAddedSectionId={newAddedSectionId}
-              isDragActive={isDragActive}
-              onDropSection={handleDropSection}
-            />
+            <div ref={editorRef} className="relative w-[794px]">
+              <ResumeCanvasT1
+                data={data}
+                onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
+                designSettings={design}
+                isPreviewMode={false}
+                onOpenAddSection={handleOpenAddSection}
+                newAddedSectionId={newAddedSectionId}
+                isDragActive={isDragActive}
+                onDropSection={handleDropSection}
+              />
+              <PageOverlays pageCount={layout?.pageCount ?? 1} showBranding={design.showBranding} />
+            </div>
           </div>
           {/* Footer lives inside the scroll area so it doesn't take viewport height */}
           <footer className="w-full border-t border-gray-200 bg-white/80 py-3 px-6 text-center text-[12px] text-gray-400 mt-8">
@@ -543,7 +550,7 @@ export default function Template1BuilderPage() {
       <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
 
       <div style={{ position: 'fixed', top: -99999, left: -99999, width: 794, pointerEvents: 'none', zIndex: -1 }}>
-        <div id="t1-export-source">
+        <div id="t1-export-source" ref={sourceRef}>
           <ResumeCanvasT1 data={data} onChange={() => { }} designSettings={design} isPreviewMode={true} />
         </div>
       </div>
