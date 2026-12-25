@@ -4,36 +4,36 @@ import React, { useRef } from 'react';
 // ─── Icons (same as ATS BuilderUI) ───────────────────────────────────────────
 export const PlusIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
   </svg>
 );
 export const TrashIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-    <path d="M10 11v6"/><path d="M14 11v6"/>
+    <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    <path d="M10 11v6" /><path d="M14 11v6" />
   </svg>
 );
 export const ChevUpIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="18 15 12 9 6 15"/>
+    <polyline points="18 15 12 9 6 15" />
   </svg>
 );
 export const ChevDownIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="6 9 12 15 18 9"/>
+    <polyline points="6 9 12 15 18 9" />
   </svg>
 );
 export const SettingsIcon = () => (
   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="3"/>
-    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    <circle cx="12" cy="12" r="3" />
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
   </svg>
 );
 const GripIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-    <circle cx="8" cy="6" r="1.4"/><circle cx="16" cy="6" r="1.4"/>
-    <circle cx="8" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/>
-    <circle cx="8" cy="18" r="1.4"/><circle cx="16" cy="18" r="1.4"/>
+    <circle cx="8" cy="6" r="1.4" /><circle cx="16" cy="6" r="1.4" />
+    <circle cx="8" cy="12" r="1.4" /><circle cx="16" cy="12" r="1.4" />
+    <circle cx="8" cy="18" r="1.4" /><circle cx="16" cy="18" r="1.4" />
   </svg>
 );
 
@@ -41,7 +41,7 @@ const GripIcon = () => (
 export const Toggle = ({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void; }) => (
   <button type="button" onClick={() => onChange(!checked)}
     className={`relative inline-flex items-center w-9 h-5 rounded-full transition-colors duration-200 focus:outline-none ${checked ? 'bg-brand-green' : 'bg-gray-300'}`}>
-    <span className={`inline-block w-3.5 h-3.5 bg-white rounded-full shadow-sm transform transition-transform duration-200 ${checked ? 'translate-x-4.5' : 'translate-x-1'}`}/>
+    <span className={`inline-block w-3.5 h-3.5 bg-white rounded-full shadow-sm transform transition-transform duration-200 ${checked ? 'translate-x-4.5' : 'translate-x-1'}`} />
   </button>
 );
 
@@ -94,12 +94,14 @@ export function EdLight({ value, onChange, placeholder, className = '', multilin
 // ─── Editable section heading (dark sidebar) ─────────────────────────────────
 export function SideSecHead({ label, onChange, isPreview }: { label: string; onChange: (v: string) => void; isPreview: boolean }) {
   return (
-    <div className="mb-2.5" data-page-breakable>
-      {isPreview
-        ? <h3 className="text-[13px] font-bold text-white tracking-wider uppercase">{label}</h3>
-        : <EdDark value={label} onChange={onChange} placeholder="Section Name"
+    <div className="mb-2.5" data-page-breakable data-keep-next>
+      <div className="h-6 flex items-center">
+        {isPreview
+          ? <h3 className="text-[13px] font-bold text-white tracking-wider uppercase">{label}</h3>
+          : <EdDark value={label} onChange={onChange} placeholder="Section Name"
             className="text-[13px] font-bold text-white tracking-wider uppercase" />
-      }
+        }
+      </div>
       <div className="mt-1 h-[2px] rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.25)' }} />
     </div>
   );
@@ -110,12 +112,14 @@ export function MainSecHead({ label, onChange, accentColor, isPreview }: {
   label: string; onChange: (v: string) => void; accentColor: string; isPreview: boolean;
 }) {
   return (
-    <div className="mb-2.5" data-page-breakable>
-      {isPreview
-        ? <h3 className="text-[13px] font-bold text-gray-800 tracking-wider uppercase">{label}</h3>
-        : <EdLight value={label} onChange={onChange} placeholder="Section Name"
+    <div className="mb-2.5" data-page-breakable data-keep-next>
+      <div className="h-6 flex items-center">
+        {isPreview
+          ? <h3 className="text-[13px] font-bold text-gray-800 tracking-wider uppercase">{label}</h3>
+          : <EdLight value={label} onChange={onChange} placeholder="Section Name"
             className="text-[13px] font-bold text-gray-800 tracking-wider uppercase" />
-      }
+        }
+      </div>
       <div className="mt-1 h-[2px] rounded-full w-full" style={{ backgroundColor: accentColor }} />
     </div>
   );
@@ -207,9 +211,8 @@ export function EntryToolbar({ onAddEntry, onMoveUp, onMoveDown, onDelete, isFir
 export function AddBtn({ onClick, label, dark = false }: { onClick: () => void; label: string; dark?: boolean }) {
   return (
     <button onClick={e => { e.stopPropagation(); onClick(); }}
-      className={`absolute -bottom-6 left-1 z-20 text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all flex items-center gap-1 opacity-0 group-hover:opacity-100 ${
-        dark ? 'border-white/30 text-white/70 hover:bg-white/10 bg-[#343e51]' : 'border-brand-green/40 text-brand-green hover:bg-brand-green/10 bg-white'
-      }`}>
+      className={`absolute -bottom-6 left-1 z-20 text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all flex items-center gap-1 opacity-0 group-hover:opacity-100 ${dark ? 'border-white/30 text-white/70 hover:bg-white/10 bg-[#343e51]' : 'border-brand-green/40 text-brand-green hover:bg-brand-green/10 bg-white'
+        }`}>
       + {label}
     </button>
   );
@@ -232,7 +235,7 @@ export function DraggableEntry({ index, arrKey, onReorder, children, isActive, i
     try {
       const d = JSON.parse(e.dataTransfer.getData('application/json'));
       if (d.arrKey === arrKey && d.index !== index) onReorder(d.index, index);
-    } catch {}
+    } catch { }
     (e.currentTarget as HTMLElement).style.opacity = '1';
   };
   return (
@@ -304,8 +307,8 @@ export function T1DatePeriodField({
       className={`relative shrink-0 flex items-center group/date ${pickerOpen ? 'z-[100]' : ''}`}
       data-picker-open={pickerOpen ? 'true' : undefined}
     >
-      <div 
-        className="cursor-pointer" 
+      <div
+        className="cursor-pointer"
         onClick={togglePicker}
       >
         <EdLight

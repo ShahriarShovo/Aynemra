@@ -48,7 +48,7 @@ function T1Slider({ pct, onChange, disabled, accentColor }: { pct: number; onCha
   const handleDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disabled) return;
     e.preventDefault(); e.stopPropagation();
-    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch {}
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { }
     setDragging(true); updateFromClientX(e.clientX);
   };
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -56,7 +56,7 @@ function T1Slider({ pct, onChange, disabled, accentColor }: { pct: number; onCha
   };
   const handleUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragging) return; e.stopPropagation(); setDragging(false);
-    try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch {}
+    try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch { }
   };
 
   return (
@@ -76,20 +76,20 @@ function reorder<T>(arr: T[], from: number, to: number): T[] {
 function moveArr<T>(arr: T[], from: number, dir: -1 | 1): T[] {
   const to = from + dir;
   if (to < 0 || to >= arr.length) return arr;
-  const n = [...arr]; [n[from], n[to]] = [n[to], n[from]]; return n;
+  const n = [...arr];[n[from], n[to]] = [n[to], n[from]]; return n;
 }
 
 // ─── Entry wrapper (same active border style as ATS) ─────────────────────────
 function EntryBlock({ id, index, arrKey, isActive, isPreview, onActivate, onMoveUp, onMoveDown, onDelete,
   isFirst, isLast, onAddEntry, onReorder, children }: {
-  id: string; index: number; arrKey: string;
-  isActive: boolean; isPreview: boolean;
-  onActivate: () => void; onMoveUp: () => void; onMoveDown: () => void;
-  onDelete: () => void; isFirst: boolean; isLast: boolean;
-  onAddEntry: () => void;
-  onReorder: (f: number, t: number) => void;
-  children: React.ReactNode;
-}) {
+    id: string; index: number; arrKey: string;
+    isActive: boolean; isPreview: boolean;
+    onActivate: () => void; onMoveUp: () => void; onMoveDown: () => void;
+    onDelete: () => void; isFirst: boolean; isLast: boolean;
+    onAddEntry: () => void;
+    onReorder: (f: number, t: number) => void;
+    children: React.ReactNode;
+  }) {
   return (
     <DraggableEntry index={index} arrKey={arrKey} onReorder={onReorder} isActive={isActive} isPreview={isPreview}>
       <div
@@ -119,13 +119,13 @@ function EntryBlock({ id, index, arrKey, isActive, isPreview, onActivate, onMove
 // ─── Experience Section ───────────────────────────────────────────────────────
 export function ExperienceSection({ entries, onChange, onDelete, onMoveSection, isFirst, isLast,
   accentColor, isPreview, activeSection, onActivateSection, activeEntry, onActivateEntry, label, onLabelChange }: {
-  entries: ExperienceEntry[]; onChange: (e: ExperienceEntry[]) => void;
-  onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
-  isFirst: boolean; isLast: boolean; accentColor: string; isPreview: boolean;
-  activeSection: boolean; onActivateSection: () => void;
-  activeEntry: string | null; onActivateEntry: (id: string | null) => void;
-  label: string; onLabelChange: (v: string) => void;
-}) {
+    entries: ExperienceEntry[]; onChange: (e: ExperienceEntry[]) => void;
+    onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
+    isFirst: boolean; isLast: boolean; accentColor: string; isPreview: boolean;
+    activeSection: boolean; onActivateSection: () => void;
+    activeEntry: string | null; onActivateEntry: (id: string | null) => void;
+    label: string; onLabelChange: (v: string) => void;
+  }) {
   const addNew = () => onChange([...entries, { id: nanoid(), company: 'Company Name', title: 'Job Title', datePeriod: 'Month Year – Present', bullets: ['Describe your achievement here.'] }]);
   const up = (i: number, p: Partial<ExperienceEntry>) => onChange(entries.map((e, j) => j === i ? { ...e, ...p } : e));
 
@@ -152,19 +152,19 @@ export function ExperienceSection({ entries, onChange, onDelete, onMoveSection, 
             <EdLight value={exp.company} onChange={v => up(i, { company: v })} placeholder="Company Name" className="text-[10px] font-semibold mb-1" style={{ color: accentColor }} />
           </div>
           {exp.bullets.map((b, bi) => (
-            <div key={bi} className="flex gap-1.5 items-start mt-0.5">
+            <div key={bi} className="relative flex gap-1.5 items-start mt-0.5">
               <span className="text-[10px] mt-0.5 shrink-0" style={{ color: accentColor }}>•</span>
               <EdLight value={b} onChange={v => { const bl = [...exp.bullets]; bl[bi] = v; up(i, { bullets: bl }); }}
                 multiline placeholder="Describe your achievement..." className="text-[10px] text-gray-600 flex-1 leading-relaxed" />
               {activeEntry === exp.id && !isPreview && (
                 <button onClick={e => { e.stopPropagation(); up(i, { bullets: exp.bullets.filter((_, k) => k !== bi) }); }}
-                  className="text-gray-300 hover:text-red-400 text-[10px] shrink-0 transition-colors">×</button>
+                  className="absolute -right-3 top-0 text-gray-300 hover:text-red-400 text-[10px] transition-colors">×</button>
               )}
             </div>
           ))}
           {activeEntry === exp.id && !isPreview && (
             <button onClick={e => { e.stopPropagation(); up(i, { bullets: [...exp.bullets, 'New accomplishment'] }); }}
-              className="text-[9px] text-gray-400 hover:text-gray-600 mt-1 ml-3 transition-colors">+ bullet</button>
+              className="absolute left-3 -bottom-4 z-20 text-[9px] text-gray-400 hover:text-gray-600 transition-colors">+ bullet</button>
           )}
         </EntryBlock>
       ))}
@@ -176,13 +176,13 @@ export function ExperienceSection({ entries, onChange, onDelete, onMoveSection, 
 // ─── Education Section ────────────────────────────────────────────────────────
 export function EducationSection({ entries, onChange, onDelete, onMoveSection, isFirst, isLast,
   accentColor, isPreview, activeSection, onActivateSection, activeEntry, onActivateEntry, label, onLabelChange }: {
-  entries: EducationEntry[]; onChange: (e: EducationEntry[]) => void;
-  onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
-  isFirst: boolean; isLast: boolean; accentColor: string; isPreview: boolean;
-  activeSection: boolean; onActivateSection: () => void;
-  activeEntry: string | null; onActivateEntry: (id: string | null) => void;
-  label: string; onLabelChange: (v: string) => void;
-}) {
+    entries: EducationEntry[]; onChange: (e: EducationEntry[]) => void;
+    onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
+    isFirst: boolean; isLast: boolean; accentColor: string; isPreview: boolean;
+    activeSection: boolean; onActivateSection: () => void;
+    activeEntry: string | null; onActivateEntry: (id: string | null) => void;
+    label: string; onLabelChange: (v: string) => void;
+  }) {
   const addNew = () => onChange([...entries, { id: nanoid(), school: 'Institution Name', degree: 'Degree & Field', datePeriod: 'Year – Year', bullets: [] }]);
   const up = (i: number, p: Partial<EducationEntry>) => onChange(entries.map((e, j) => j === i ? { ...e, ...p } : e));
 
@@ -209,19 +209,19 @@ export function EducationSection({ entries, onChange, onDelete, onMoveSection, i
             <EdLight value={edu.school} onChange={v => up(i, { school: v })} placeholder="Institution" className="text-[10px] font-semibold mb-1" style={{ color: accentColor }} />
           </div>
           {edu.bullets.map((b, bi) => (
-            <div key={bi} className="flex gap-1.5 items-start mt-0.5">
+            <div key={bi} className="relative flex gap-1.5 items-start mt-0.5">
               <span className="text-[10px] mt-0.5 shrink-0" style={{ color: accentColor }}>•</span>
               <EdLight value={b} onChange={v => { const bl = [...edu.bullets]; bl[bi] = v; up(i, { bullets: bl }); }}
                 multiline placeholder="Achievement" className="text-[10px] text-gray-600 flex-1 leading-relaxed" />
               {activeEntry === edu.id && !isPreview && (
                 <button onClick={e => { e.stopPropagation(); up(i, { bullets: edu.bullets.filter((_, k) => k !== bi) }); }}
-                  className="text-gray-300 hover:text-red-400 text-[10px] shrink-0 transition-colors">×</button>
+                  className="absolute -right-3 top-0 text-gray-300 hover:text-red-400 text-[10px] transition-colors">×</button>
               )}
             </div>
           ))}
           {activeEntry === edu.id && !isPreview && (
             <button onClick={e => { e.stopPropagation(); up(i, { bullets: [...edu.bullets, 'Achievement'] }); }}
-              className="text-[9px] text-gray-400 hover:text-gray-600 mt-1 ml-3 transition-colors">+ bullet</button>
+              className="absolute left-3 -bottom-4 z-20 text-[9px] text-gray-400 hover:text-gray-600 transition-colors">+ bullet</button>
           )}
         </EntryBlock>
       ))}
@@ -233,11 +233,11 @@ export function EducationSection({ entries, onChange, onDelete, onMoveSection, i
 // ─── Summary Section ──────────────────────────────────────────────────────────
 export function SummarySection({ value, onChange, accentColor, isPreview, activeSection, onActivateSection,
   onMoveSection, onDelete, isFirst, isLast, label, onLabelChange }: {
-  value: string; onChange: (v: string) => void; accentColor: string; isPreview: boolean;
-  activeSection: boolean; onActivateSection: () => void;
-  onMoveSection: (d: -1 | 1) => void; onDelete: () => void;
-  isFirst: boolean; isLast: boolean; label: string; onLabelChange: (v: string) => void;
-}) {
+    value: string; onChange: (v: string) => void; accentColor: string; isPreview: boolean;
+    activeSection: boolean; onActivateSection: () => void;
+    onMoveSection: (d: -1 | 1) => void; onDelete: () => void;
+    isFirst: boolean; isLast: boolean; label: string; onLabelChange: (v: string) => void;
+  }) {
   return (
     <SectionWrapper id="summary" isActive={activeSection} isPreview={isPreview} onClick={onActivateSection}>
       {activeSection && !isPreview && (
@@ -256,12 +256,12 @@ export function SummarySection({ value, onChange, accentColor, isPreview, active
 // ─── Custom Section ───────────────────────────────────────────────────────────
 export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection, isFirst, isLast,
   accentColor, isPreview, activeSection, onActivateSection, activeEntry, onActivateEntry }: {
-  section: CustomSection; onChange: (s: CustomSection) => void;
-  onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
-  isFirst: boolean; isLast: boolean; accentColor: string; isPreview: boolean;
-  activeSection: boolean; onActivateSection: () => void;
-  activeEntry: string | null; onActivateEntry: (id: string | null) => void;
-}) {
+    section: CustomSection; onChange: (s: CustomSection) => void;
+    onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
+    isFirst: boolean; isLast: boolean; accentColor: string; isPreview: boolean;
+    activeSection: boolean; onActivateSection: () => void;
+    activeEntry: string | null; onActivateEntry: (id: string | null) => void;
+  }) {
   const upEntries = (entries: CustomSectionEntry[]) => onChange({ ...section, entries });
   const addNew = () => upEntries([...section.entries, { id: nanoid(), title: 'Title', subtitle: 'Subtitle', datePeriod: 'Date', bullets: ['Detail here.'] }]);
 
@@ -272,7 +272,7 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete />
       )}
       <MainSecHead label={section.label} onChange={v => onChange({ ...section, label: v })} accentColor={accentColor} isPreview={isPreview} />
-      
+
       {section.id.includes('signature') ? (
         <div className="flex justify-end mt-2">
           <div className="flex flex-col items-center">
@@ -281,10 +281,10 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
                 <img src={section.entries[0].bullets[0]} alt="Signature" className="h-14 object-contain mix-blend-multiply" />
               ) : (
                 <div style={{ fontFamily: section.entries[0]?.subtitle === 'font-pacifico' ? '"Pacifico", cursive' : section.entries[0]?.subtitle === 'font-caveat' ? '"Caveat", cursive' : section.entries[0]?.subtitle === 'font-satisfy' ? '"Satisfy", cursive' : '"Dancing Script", cursive' }} className="text-2xl text-gray-800 break-words max-w-[200px] text-center">
-                  <EdLight 
-                    value={section.entries[0]?.title || 'Your Signature'} 
-                    onChange={v => onChange({ ...section, entries: [{ ...section.entries[0], id: section.entries[0]?.id || '1', title: v }] })} 
-                    placeholder="Signature" 
+                  <EdLight
+                    value={section.entries[0]?.title || 'Your Signature'}
+                    onChange={v => onChange({ ...section, entries: [{ ...section.entries[0], id: section.entries[0]?.id || '1', title: v }] })}
+                    placeholder="Signature"
                     className="block"
                   />
                 </div>
@@ -296,71 +296,71 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
         <>
           <div className="flex items-center mt-2">
             {(() => {
-               const count = Math.max(1, section.entries.length);
-               const R = 35;
-               const C = 2 * Math.PI * R;
-               const len = C / count;
-               const gap = 3;
-               const cx = 80, cy = 80;
-               const mid = Math.ceil(section.entries.length / 2);
-               const leftItems = section.entries.slice(0, mid);
-               const rightItems = section.entries.slice(mid);
-               
-               return (
-                 <>
-                   <svg width={160} height={160} viewBox="0 0 160 160" className="shrink-0 overflow-visible">
-                     {section.entries.map((it, i) => {
-                       const angleRad = (i + 0.5) * ((2 * Math.PI) / count) - Math.PI / 2;
-                       const labelRadius = 65;
-                       const lx = cx + labelRadius * Math.cos(angleRad);
-                       const ly = cy + labelRadius * Math.sin(angleRad);
-                       const lineX1 = cx + 45 * Math.cos(angleRad);
-                       const lineY1 = cy + 45 * Math.sin(angleRad);
-                       return (
-                         <g key={it.id}>
-                           <circle cx={cx} cy={cy} r={R} fill="none" stroke="#6b7280" strokeWidth={20} strokeDasharray={`${Math.max(0, len - gap)} ${C}`} strokeDashoffset={-(i * len)} transform={`rotate(-90 ${cx} ${cy})`} />
-                           <line x1={lineX1} y1={lineY1} x2={lx} y2={ly} stroke="#000" strokeWidth={1.5} />
-                           <circle cx={lx} cy={ly} r={9} fill="#000" />
-                           <text x={lx} y={ly} fill="#fff" fontSize="10" fontWeight="bold" textAnchor="middle" dy="3.5">{String.fromCharCode(65 + i)}</text>
-                         </g>
-                       );
-                     })}
-                     <circle cx={cx} cy={cy} r={22} fill="#fff" />
-                   </svg>
-                   <div className="flex-1 min-w-0 grid gap-x-6 gap-y-1 ml-6" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}>
-                     <div className="flex flex-col gap-1 min-w-0">
-                       {leftItems.map((en, idx) => {
-                          const i = idx;
-                          return (
-                            <EntryBlock key={en.id} id={en.id} index={i} arrKey={section.id} isActive={activeEntry===en.id} isPreview={isPreview} isFirst={i===0} isLast={i===section.entries.length-1} onActivate={()=>onActivateEntry(en.id)} onMoveUp={()=>upEntries(moveArr(section.entries, i, -1))} onMoveDown={()=>upEntries(moveArr(section.entries, i, 1))} onDelete={()=>{upEntries(section.entries.filter((_, j)=>j!==i)); onActivateEntry(null);}} onAddEntry={addNew} onReorder={(f, t)=>upEntries(reorder(section.entries, f, t))}>
-                              <div className="flex items-start gap-2 py-0.5 min-w-0 w-full">
-                                <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-[1px]">
-                                  {String.fromCharCode(65 + i)}
-                                </div>
-                                <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j===i ? {...x, title:v} : x))} placeholder="Activity / Initiative" className="text-[11px] text-gray-700 leading-tight flex-1 min-w-0 block" />
+              const count = Math.max(1, section.entries.length);
+              const R = 35;
+              const C = 2 * Math.PI * R;
+              const len = C / count;
+              const gap = 3;
+              const cx = 80, cy = 80;
+              const mid = Math.ceil(section.entries.length / 2);
+              const leftItems = section.entries.slice(0, mid);
+              const rightItems = section.entries.slice(mid);
+
+              return (
+                <>
+                  <svg width={160} height={160} viewBox="0 0 160 160" className="shrink-0 overflow-visible">
+                    {section.entries.map((it, i) => {
+                      const angleRad = (i + 0.5) * ((2 * Math.PI) / count) - Math.PI / 2;
+                      const labelRadius = 65;
+                      const lx = cx + labelRadius * Math.cos(angleRad);
+                      const ly = cy + labelRadius * Math.sin(angleRad);
+                      const lineX1 = cx + 45 * Math.cos(angleRad);
+                      const lineY1 = cy + 45 * Math.sin(angleRad);
+                      return (
+                        <g key={it.id}>
+                          <circle cx={cx} cy={cy} r={R} fill="none" stroke="#6b7280" strokeWidth={20} strokeDasharray={`${Math.max(0, len - gap)} ${C}`} strokeDashoffset={-(i * len)} transform={`rotate(-90 ${cx} ${cy})`} />
+                          <line x1={lineX1} y1={lineY1} x2={lx} y2={ly} stroke="#000" strokeWidth={1.5} />
+                          <circle cx={lx} cy={ly} r={9} fill="#000" />
+                          <text x={lx} y={ly} fill="#fff" fontSize="10" fontWeight="bold" textAnchor="middle" dy="3.5">{String.fromCharCode(65 + i)}</text>
+                        </g>
+                      );
+                    })}
+                    <circle cx={cx} cy={cy} r={22} fill="#fff" />
+                  </svg>
+                  <div className="flex-1 min-w-0 grid gap-x-6 gap-y-1 ml-6" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}>
+                    <div className="flex flex-col gap-1 min-w-0">
+                      {leftItems.map((en, idx) => {
+                        const i = idx;
+                        return (
+                          <EntryBlock key={en.id} id={en.id} index={i} arrKey={section.id} isActive={activeEntry === en.id} isPreview={isPreview} isFirst={i === 0} isLast={i === section.entries.length - 1} onActivate={() => onActivateEntry(en.id)} onMoveUp={() => upEntries(moveArr(section.entries, i, -1))} onMoveDown={() => upEntries(moveArr(section.entries, i, 1))} onDelete={() => { upEntries(section.entries.filter((_, j) => j !== i)); onActivateEntry(null); }} onAddEntry={addNew} onReorder={(f, t) => upEntries(reorder(section.entries, f, t))}>
+                            <div className="flex items-start gap-2 py-0.5 min-w-0 w-full">
+                              <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-[1px]">
+                                {String.fromCharCode(65 + i)}
                               </div>
-                            </EntryBlock>
-                          );
-                       })}
-                     </div>
-                     <div className="flex flex-col gap-1 min-w-0">
-                       {rightItems.map((en, idx) => {
-                          const i = mid + idx;
-                          return (
-                            <EntryBlock key={en.id} id={en.id} index={i} arrKey={section.id} isActive={activeEntry===en.id} isPreview={isPreview} isFirst={i===0} isLast={i===section.entries.length-1} onActivate={()=>onActivateEntry(en.id)} onMoveUp={()=>upEntries(moveArr(section.entries, i, -1))} onMoveDown={()=>upEntries(moveArr(section.entries, i, 1))} onDelete={()=>{upEntries(section.entries.filter((_, j)=>j!==i)); onActivateEntry(null);}} onAddEntry={addNew} onReorder={(f, t)=>upEntries(reorder(section.entries, f, t))}>
-                              <div className="flex items-start gap-2 py-0.5 min-w-0 w-full">
-                                <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-[1px]">
-                                  {String.fromCharCode(65 + i)}
-                                </div>
-                                <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j===i ? {...x, title:v} : x))} placeholder="Activity / Initiative" className="text-[11px] text-gray-700 leading-tight flex-1 min-w-0 block" />
+                              <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Activity / Initiative" className="text-[11px] text-gray-700 leading-tight flex-1 min-w-0 block" />
+                            </div>
+                          </EntryBlock>
+                        );
+                      })}
+                    </div>
+                    <div className="flex flex-col gap-1 min-w-0">
+                      {rightItems.map((en, idx) => {
+                        const i = mid + idx;
+                        return (
+                          <EntryBlock key={en.id} id={en.id} index={i} arrKey={section.id} isActive={activeEntry === en.id} isPreview={isPreview} isFirst={i === 0} isLast={i === section.entries.length - 1} onActivate={() => onActivateEntry(en.id)} onMoveUp={() => upEntries(moveArr(section.entries, i, -1))} onMoveDown={() => upEntries(moveArr(section.entries, i, 1))} onDelete={() => { upEntries(section.entries.filter((_, j) => j !== i)); onActivateEntry(null); }} onAddEntry={addNew} onReorder={(f, t) => upEntries(reorder(section.entries, f, t))}>
+                            <div className="flex items-start gap-2 py-0.5 min-w-0 w-full">
+                              <div className="w-[18px] h-[18px] rounded-full bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-[1px]">
+                                {String.fromCharCode(65 + i)}
                               </div>
-                            </EntryBlock>
-                          );
-                       })}
-                     </div>
-                   </div>
-                 </>
-               );
+                              <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Activity / Initiative" className="text-[11px] text-gray-700 leading-tight flex-1 min-w-0 block" />
+                            </div>
+                          </EntryBlock>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              );
             })()}
           </div>
           {!isPreview && <AddBtn onClick={addNew} label="Add Activity" />}
@@ -405,12 +405,12 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
                       <img src={en.bullets[0]} alt="cover" className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center relative">
-                         {/* Circle with plus on top-left edge */}
-                         <div className="w-10 h-10 rounded-full border-[2px] border-white/80 relative">
-                           <div className="absolute top-0 left-0 w-4 h-4 text-white/90 flex items-center justify-center font-bold text-[18px] bg-[#a8a8a8] -translate-x-1/2 -translate-y-1/2 leading-none pb-[2px]">+</div>
-                         </div>
-                         {/* Bookmark ribbon */}
-                         <div className="absolute top-[-1px] right-3 w-4 h-7" style={{ background: '#1c2e4a', clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%)' }} />
+                        {/* Circle with plus on top-left edge */}
+                        <div className="w-10 h-10 rounded-full border-[2px] border-white/80 relative">
+                          <div className="absolute top-0 left-0 w-4 h-4 text-white/90 flex items-center justify-center font-bold text-[18px] bg-[#a8a8a8] -translate-x-1/2 -translate-y-1/2 leading-none pb-[2px]">+</div>
+                        </div>
+                        {/* Bookmark ribbon */}
+                        <div className="absolute top-[-1px] right-3 w-4 h-7" style={{ background: '#1c2e4a', clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%)' }} />
                       </div>
                     )}
                     {!isPreview && (
@@ -420,7 +420,7 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
                           const reader = new FileReader();
                           reader.onload = ev => {
                             const bl = [...en.bullets]; bl[0] = ev.target?.result as string;
-                            upEntries(section.entries.map((x, j) => j===i ? {...x, bullets: bl} : x));
+                            upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: bl } : x));
                           };
                           reader.readAsDataURL(file);
                         }
@@ -428,8 +428,8 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
                     )}
                   </label>
                   <div className="flex flex-col min-w-0 mt-0.5">
-                    <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j===i ? {...x, title:v} : x))} placeholder="Title" className="text-[10px] font-bold text-gray-800 block" />
-                    <EdLight value={en.subtitle || ''} onChange={v => upEntries(section.entries.map((x, j) => j===i ? {...x, subtitle:v} : x))} placeholder="Author(s)" className="text-[9px] text-gray-400 block leading-tight mt-[1px]" />
+                    <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Title" className="text-[10px] font-bold text-gray-800 block" />
+                    <EdLight value={en.subtitle || ''} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, subtitle: v } : x))} placeholder="Author(s)" className="text-[9px] text-gray-400 block leading-tight mt-[1px]" />
                   </div>
                 </div>
               </EntryBlock>
@@ -478,9 +478,11 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
                     {!isPreview ? (
                       <T1Slider pct={pct} onChange={v => { const bl = [...en.bullets]; bl[0] = v.toString(); upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: bl } : x)); }} accentColor={accentColor} />
                     ) : (
-                      <div className="relative h-[2px] bg-gray-200 rounded-sm">
-                        <div className="h-[2px] rounded-sm pointer-events-none" style={{ width: `${pct}%`, backgroundColor: accentColor }} />
-                        <div className="absolute top-[-3px] w-2 h-2 rounded-full pointer-events-none" style={{ left: `calc(${pct}% - 4px)`, backgroundColor: accentColor }} />
+                      <div className="relative flex items-center h-4">
+                        <div className="relative w-full h-[2px] bg-gray-200 rounded-sm">
+                          <div className="h-[2px] rounded-sm pointer-events-none" style={{ width: `${pct}%`, backgroundColor: accentColor }} />
+                          <div className="absolute top-[-3px] w-2 h-2 rounded-full pointer-events-none" style={{ left: `calc(${pct}% - 4px)`, backgroundColor: accentColor }} />
+                        </div>
                       </div>
                     )}
                   </div>
@@ -540,30 +542,30 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
                 onDelete={() => { upEntries(section.entries.filter((_, j) => j !== i)); onActivateEntry(null); }}
                 onAddEntry={addNew} onReorder={(f, t) => upEntries(reorder(section.entries, f, t))}>
                 <div className={`flex gap-0 rounded-[3px] border overflow-hidden h-[80px] bg-white ${activeEntry === en.id && !isPreview ? 'border-brand-green/60' : 'border-gray-200'}`}>
-                   <label className="w-[45%] shrink-0 bg-gray-50 flex flex-col items-center justify-center relative cursor-pointer group/bk">
-                     {en.bullets[0] ? (
-                       <img src={en.bullets[0]} alt="cover" className="w-full h-full object-cover" />
-                     ) : (
-                        <svg className="w-5 h-5 text-gray-300 group-hover/bk:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                     )}
-                     {!isPreview && (
-                       <input type="file" accept="image/*" className="sr-only" onChange={e => {
-                         const file = e.target.files?.[0];
-                         if (file) {
-                           const reader = new FileReader();
-                           reader.onload = ev => {
-                             const bl = [...en.bullets]; bl[0] = ev.target?.result as string;
-                             upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: bl } : x));
-                           };
-                           reader.readAsDataURL(file);
-                         }
-                       }} />
-                     )}
-                   </label>
-                   <div className="flex-1 min-w-0 p-2 flex flex-col justify-center">
-                     <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Book Title" className="text-[10px] font-bold text-gray-800 block" />
-                     <EdLight value={en.subtitle || ''} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, subtitle: v } : x))} placeholder="Author/Year" className="text-[9px] text-gray-500 mt-0.5 block" />
-                   </div>
+                  <label className="w-[45%] shrink-0 bg-gray-50 flex flex-col items-center justify-center relative cursor-pointer group/bk">
+                    {en.bullets[0] ? (
+                      <img src={en.bullets[0]} alt="cover" className="w-full h-full object-cover" />
+                    ) : (
+                      <svg className="w-5 h-5 text-gray-300 group-hover/bk:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                    )}
+                    {!isPreview && (
+                      <input type="file" accept="image/*" className="sr-only" onChange={e => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onload = ev => {
+                            const bl = [...en.bullets]; bl[0] = ev.target?.result as string;
+                            upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: bl } : x));
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }} />
+                    )}
+                  </label>
+                  <div className="flex-1 min-w-0 p-2 flex flex-col justify-center">
+                    <EdLight value={en.title} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Book Title" className="text-[10px] font-bold text-gray-800 block" />
+                    <EdLight value={en.subtitle || ''} onChange={v => upEntries(section.entries.map((x, j) => j === i ? { ...x, subtitle: v } : x))} placeholder="Author/Year" className="text-[9px] text-gray-500 mt-0.5 block" />
+                  </div>
                 </div>
               </EntryBlock>
             ))}
@@ -615,19 +617,19 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
                 )}
               </div>
               {en.bullets.map((b, bi) => (
-                <div key={bi} className="flex gap-1.5 items-start mt-0.5">
+                <div key={bi} className="relative flex gap-1.5 items-start mt-0.5">
                   <span className="text-[10px] mt-0.5 shrink-0" style={{ color: accentColor }}>•</span>
                   <EdLight value={b} onChange={v => { const bl = [...en.bullets]; bl[bi] = v; upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: bl } : x)); }}
                     multiline placeholder="Detail" className="text-[10px] text-gray-600 flex-1 leading-relaxed" />
                   {activeEntry === en.id && !isPreview && (
                     <button onClick={e => { e.stopPropagation(); upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: en.bullets.filter((_, k) => k !== bi) } : x)); }}
-                      className="text-gray-300 hover:text-red-400 text-[10px] shrink-0 transition-colors">×</button>
+                      className="absolute -right-3 top-0 text-gray-300 hover:text-red-400 text-[10px] transition-colors">×</button>
                   )}
                 </div>
               ))}
               {activeEntry === en.id && !isPreview && (
                 <button onClick={e => { e.stopPropagation(); upEntries(section.entries.map((x, j) => j === i ? { ...x, bullets: [...en.bullets, 'New detail'] } : x)); }}
-                  className="text-[9px] text-gray-400 hover:text-gray-600 mt-1 ml-3 transition-colors">+ bullet</button>
+                  className="absolute left-3 -bottom-4 z-20 text-[9px] text-gray-400 hover:text-gray-600 transition-colors">+ bullet</button>
               )}
             </EntryBlock>
           ))}
@@ -641,13 +643,13 @@ export function CustomSectionBlock({ section, onChange, onDelete, onMoveSection,
 // ─── Key Achievements Section ───────────────────────────────────────────────────
 export function KeyAchievementsSection({ entries, onChange, onDelete, onMoveSection, isFirst, isLast,
   accentColor, isPreview, activeSection, onActivateSection, activeEntry, onActivateEntry, label, onLabelChange }: {
-  entries: { id: string; title: string; description: string }[]; onChange: (e: { id: string; title: string; description: string }[]) => void;
-  onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
-  isFirst: boolean; isLast: boolean; accentColor: string; isPreview: boolean;
-  activeSection: boolean; onActivateSection: () => void;
-  activeEntry: string | null; onActivateEntry: (id: string | null) => void;
-  label: string; onLabelChange: (v: string) => void;
-}) {
+    entries: { id: string; title: string; description: string }[]; onChange: (e: { id: string; title: string; description: string }[]) => void;
+    onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
+    isFirst: boolean; isLast: boolean; accentColor: string; isPreview: boolean;
+    activeSection: boolean; onActivateSection: () => void;
+    activeEntry: string | null; onActivateEntry: (id: string | null) => void;
+    label: string; onLabelChange: (v: string) => void;
+  }) {
   const addNew = () => onChange([...entries, { id: nanoid(), title: 'Achievement', description: 'Describe what you did.' }]);
   const up = (i: number, p: Partial<{ id: string; title: string; description: string }>) => onChange(entries.map((e, j) => j === i ? { ...e, ...p } : e));
 
@@ -680,13 +682,13 @@ export function KeyAchievementsSection({ entries, onChange, onDelete, onMoveSect
 // ─── Certification Section ────────────────────────────────────────────────────
 export function CertificationSection({ entries, onChange, onDelete, onMoveSection, isFirst, isLast,
   accentColor, isPreview, activeSection, onActivateSection, activeEntry, onActivateEntry, label, onLabelChange }: {
-  entries: { id: string; courseTitle: string; institution: string }[]; onChange: (e: { id: string; courseTitle: string; institution: string }[]) => void;
-  onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
-  isFirst: boolean; isLast: boolean; accentColor: string; isPreview: boolean;
-  activeSection: boolean; onActivateSection: () => void;
-  activeEntry: string | null; onActivateEntry: (id: string | null) => void;
-  label: string; onLabelChange: (v: string) => void;
-}) {
+    entries: { id: string; courseTitle: string; institution: string }[]; onChange: (e: { id: string; courseTitle: string; institution: string }[]) => void;
+    onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
+    isFirst: boolean; isLast: boolean; accentColor: string; isPreview: boolean;
+    activeSection: boolean; onActivateSection: () => void;
+    activeEntry: string | null; onActivateEntry: (id: string | null) => void;
+    label: string; onLabelChange: (v: string) => void;
+  }) {
   const addNew = () => onChange([...entries, { id: nanoid(), courseTitle: 'Course Title', institution: 'Institution' }]);
   const up = (i: number, p: Partial<{ id: string; courseTitle: string; institution: string }>) => onChange(entries.map((e, j) => j === i ? { ...e, ...p } : e));
 
@@ -723,23 +725,20 @@ export function CertificationSection({ entries, onChange, onDelete, onMoveSectio
 // ─── Signature Trace Block (Builder Mode Only) ────────────────────────────────
 export function SignatureTraceBlock({ section, onDelete, onMoveSection, isFirst, isLast,
   accentColor, activeSection, onActivateSection, isSidebar = false }: {
-  section: { id: string; label: string }; onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
-  isFirst: boolean; isLast: boolean; accentColor: string; 
-  activeSection: boolean; onActivateSection: () => void; isSidebar?: boolean;
-}) {
+    section: { id: string; label: string }; onDelete: () => void; onMoveSection: (d: -1 | 1) => void;
+    isFirst: boolean; isLast: boolean; accentColor: string;
+    activeSection: boolean; onActivateSection: () => void; isSidebar?: boolean;
+  }) {
   return (
-    <div className={`sec-wrapper group mt-3 relative rounded-lg border border-transparent transition-all duration-200 cursor-pointer ${activeSection ? 'bg-black/5 ring-1 ring-black/10' : 'hover:bg-black/5'}`} onClick={e => { e.stopPropagation(); onActivateSection(); }}>
+    <div className="group relative w-max ml-auto cursor-pointer" onClick={e => { e.stopPropagation(); onActivateSection(); }}>
       {activeSection && (
-        <SectionToolbar onMoveUp={() => {}} onMoveDown={() => {}}
+        <SectionToolbar onMoveUp={() => { }} onMoveDown={() => { }}
           onDelete={onDelete} isFirst={true} isLast={true} canDelete />
       )}
-      <div className="w-full py-2 flex items-center justify-center">
-        <div className="w-1/2 flex items-center justify-center gap-2 opacity-70 group-hover:opacity-100 transition-opacity">
-          <div className="flex-1 h-[3px] rounded-full" style={{ backgroundColor: isSidebar ? 'rgba(255,255,255,0.2)' : accentColor }} />
-          <span className={`text-[9px] font-bold tracking-widest uppercase ${isSidebar ? 'text-white/80' : 'text-gray-600'}`}>Signature attached here</span>
-          <div className="flex-1 h-[3px] rounded-full" style={{ backgroundColor: isSidebar ? 'rgba(255,255,255,0.2)' : accentColor }} />
-        </div>
-      </div>
+      <span className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase whitespace-nowrap shadow-sm ${isSidebar ? 'bg-[#343e51] border-white/30 text-white/80' : 'bg-white text-gray-600'}`}
+        style={isSidebar ? undefined : { borderColor: accentColor }}>
+        ✒ Signature attached
+      </span>
     </div>
   );
 }
