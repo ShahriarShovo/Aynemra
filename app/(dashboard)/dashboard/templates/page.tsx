@@ -13,9 +13,9 @@ import ResumeCanvasT3 from "@/app/builder/template-3/components/ResumeCanvas";
 import { defaultResumeData as defaultT3Data, defaultDesignSettings as defaultT3DesignSettings, defaultSections as defaultT3Sections } from "@/app/builder/template-3/defaults";
 
 const VISUAL_TEMPLATES = [
-  { visualId: 1, builderSlug: "template-1", defaultName: "The Professional", atsScore: 99, image: "/landing_page/templates/template-1.png", type: "Single-Column Executive" },
-  { visualId: 2, builderSlug: "template-2", defaultName: "Modern Tech", atsScore: 96, image: "/landing_page/templates/template-2.png", type: "Two-Column Minimal" },
-  { visualId: 3, builderSlug: "template-3", defaultName: "Executive Suite", atsScore: 98, image: "/landing_page/templates/template-3.png", type: "Multi-Section Leadership" },
+  { visualId: 1, builderSlug: "template-1", defaultName: "The Professional", image: "/landing_page/templates/template-1.png", type: "Single-Column Executive" },
+  { visualId: 2, builderSlug: "template-2", defaultName: "Modern Tech", image: "/landing_page/templates/template-2.png", type: "Two-Column Minimal" },
+  { visualId: 3, builderSlug: "template-3", defaultName: "Executive Suite", image: "/landing_page/templates/template-3.png", type: "Multi-Section Leadership" },
 ];
 
 const CheckIcon = () => (
@@ -161,7 +161,6 @@ export default function TemplatesPage() {
       builderSlug: visual.builderSlug,
       name: dynamicName,
       type: visual.type,
-      atsScore: visual.atsScore,
       image: visual.image,
       is_free: isFree,
       has_discount: hasDiscount,
@@ -244,12 +243,6 @@ export default function TemplatesPage() {
                       Sale
                     </span>
                   )}
-                </div>
-
-                <div className="absolute top-3 right-3 z-10">
-                  <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-slate-900 shadow-xs border border-slate-200">
-                    {template.atsScore}% ATS
-                  </span>
                 </div>
 
                 {/* Hover Overlay */}
