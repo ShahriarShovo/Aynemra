@@ -626,11 +626,8 @@ export default function BuilderPage() {
       )}
 
       {isExportingPdf && (
-        <div
-          className="fixed inset-0 z-100 flex flex-col items-center justify-center overflow-y-auto"
-          style={{ background: 'rgba(30,27,46,0.94)' }}
-        >
-          <span className="loader scale-150"></span>
+        <div className="fixed inset-0 z-100 flex flex-col items-center justify-center overflow-y-auto bg-transparent">
+          <span className="loader scale-[1.85]"></span>
         </div>
       )}
 

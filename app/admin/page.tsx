@@ -1018,7 +1018,7 @@ export default function AdminUnifiedDashboardPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {SYSTEM_SLOTS.map((slot) => {
+            {[...SYSTEM_SLOTS].reverse().map((slot) => {
               const detail = sortedDetails[slot.slot - 1];
               const isConfigured = Boolean(detail);
               const { name, isUnassigned } = resolveTemplateName(detail);
