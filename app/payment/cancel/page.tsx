@@ -88,7 +88,7 @@ function PaymentCancelContent() {
           {templateSlug ? (
             <Link
               href={`/builder/${templateSlug}`}
-              className="flex-1 flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
+              className="flex-1 flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-blue-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
             >
               <EditIcon />
               Back to {formatBuilderSlugLabel(templateSlug)}
@@ -96,7 +96,7 @@ function PaymentCancelContent() {
           ) : (
             <button
               onClick={() => router.push('/dashboard/templates')}
-              className="flex-1 flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
+              className="flex-1 flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-blue-hover text-white font-bold rounded-xl py-2.5 text-sm transition-colors shadow-md"
             >
               <TemplatesIcon />
               Browse Templates
@@ -114,7 +114,7 @@ function PaymentCancelContent() {
 
         <p className="text-[11px] text-gray-400 text-center">
           Questions? Reach us at{' '}
-          <a href="mailto:support@aynemra.com" className="underline hover:text-brand-purple transition-colors">
+          <a href="mailto:support@aynemra.com" className="underline hover:text-brand-blue transition-colors">
             support@aynemra.com
           </a>
         </p>

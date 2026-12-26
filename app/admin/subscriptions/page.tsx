@@ -128,14 +128,14 @@ export default function AdminSubscriptionsPage() {
           {plans.map((p) => (
             <div
               key={p.id}
-              className={`p-6 rounded-2xl bg-white border flex flex-col justify-between transition-shadow hover:shadow-lg ${p.isPopular ? "border-brand-purple shadow-purple-100 shadow-md ring-1 ring-brand-purple/20" : "border-slate-200"
+              className={`p-6 rounded-2xl bg-white border flex flex-col justify-between transition-shadow hover:shadow-lg ${p.isPopular ? "border-brand-blue shadow-blue- shadow-md ring-1 ring-brand-blue/20" : "border-slate-200"
                 }`}
             >
               <div>
                 <div className="flex items-center justify-between">
                   <h4 className="font-extrabold text-slate-900 text-base">{p.name}</h4>
                   {p.badge && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-purple/10 text-brand-purple border border-brand-purple/20">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue border border-brand-blue/20">
                       {p.badge}
                     </span>
                   )}
@@ -156,7 +156,7 @@ export default function AdminSubscriptionsPage() {
                 <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs">
                   <div className="flex items-center justify-between font-semibold text-slate-700">
                     <span>Resumes Allowed:</span>
-                    <span className="font-mono text-brand-purple">
+                    <span className="font-mono text-brand-blue">
                       {p.quotaResumes > 1000 ? "Unlimited" : p.quotaResumes}
                     </span>
                   </div>
@@ -182,7 +182,7 @@ export default function AdminSubscriptionsPage() {
               <div className="mt-6 pt-4 border-t border-slate-100">
                 <button
                   onClick={() => setEditingPlan({ ...p })}
-                  className="w-full py-2 px-3 rounded-xl border border-slate-200 hover:border-brand-purple text-slate-700 hover:text-brand-purple text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
+                  className="w-full py-2 px-3 rounded-xl border border-slate-200 hover:border-brand-blue text-slate-700 hover:text-brand-blue text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
                 >
                   <Edit className="w-3.5 h-3.5" /> Edit Tier Parameters
                 </button>
@@ -366,7 +366,7 @@ export default function AdminSubscriptionsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 font-bold bg-brand-purple text-white hover:bg-brand-purple-dark rounded-xl shadow-md"
+                  className="px-5 py-2 font-bold bg-brand-blue text-white hover:bg-brand-blue-dark rounded-xl shadow-md"
                 >
                   Save Tier
                 </button>

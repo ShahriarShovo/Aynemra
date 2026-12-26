@@ -256,7 +256,7 @@ export default function SettingsPage() {
                   setStatusMsg(null); // clear messages on tab switch
                 }}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${activeTab === tab.id
-                  ? "bg-brand-purple text-white shadow-md"
+                  ? "bg-brand-blue text-white shadow-md"
                   : "text-gray-600 hover:bg-gray-100"
                   }`}
               >
@@ -295,7 +295,7 @@ export default function SettingsPage() {
                       placeholder={isLoading ? "Loading..." : "Enter your full name"}
                       disabled={isLoading}
                       required
-                      className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm disabled:bg-gray-100 disabled:cursor-wait"
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-blue focus:border-transparent outline-none transition-all text-sm disabled:bg-gray-100 disabled:cursor-wait"
                     />
                   </div>
 
@@ -316,13 +316,13 @@ export default function SettingsPage() {
                         value={newEmail}
                         onChange={(e) => setNewEmail(e.target.value)}
                         placeholder="Enter new email address"
-                        className="flex-grow px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm"
+                        className="flex-grow px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-blue focus:border-transparent outline-none transition-all text-sm"
                       />
                       <button
                         type="button"
                         onClick={handleEmailChangeRequest}
                         disabled={isRequestingEmail || !newEmail}
-                        className="bg-brand-purple hover:bg-brand-purple-dark text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-md disabled:opacity-50 text-sm whitespace-nowrap"
+                        className="bg-brand-blue hover:bg-brand-blue-dark text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-md disabled:opacity-50 text-sm whitespace-nowrap"
                       >
                         {isRequestingEmail ? "Sending..." : "Request Change"}
                       </button>
@@ -337,11 +337,11 @@ export default function SettingsPage() {
 
                   {/* <div className="space-y-2">
                     <label className="text-sm font-semibold text-gray-700">Phone Number (Optional)</label>
-                    <input type="tel" placeholder="+1 (555) 000-0000" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm" />
+                    <input type="tel" placeholder="+1 (555) 000-0000" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-blue focus:border-transparent outline-none transition-all text-sm" />
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-semibold text-gray-700">Location</label>
-                    <input type="text" placeholder="San Francisco, CA" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none transition-all text-sm" />
+                    <input type="text" placeholder="San Francisco, CA" className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-blue focus:border-transparent outline-none transition-all text-sm" />
                   </div> */}
 
                   <div className="sm:col-span-2 flex justify-end mt-4">
@@ -366,7 +366,7 @@ export default function SettingsPage() {
 
                 <div className="p-6 sm:p-8 border-b border-gray-100">
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-blue- text-brand-blue flex items-center justify-center shrink-0">
                       <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                         <rect x="3" y="11" width="18" height="11" rx="2" />
@@ -389,8 +389,8 @@ export default function SettingsPage() {
 
                   {passwordStatusMsg && (
                     <div className={`mb-6 p-4 rounded-xl text-sm font-medium border flex items-start gap-3 ${passwordStatusMsg.type === "success"
-                        ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                        : "bg-red-50 border-red-200 text-red-800"
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                      : "bg-red-50 border-red-200 text-red-800"
                       }`}>
                       <span className="mt-0.5">
                         {passwordStatusMsg.type === "success" ? "✓" : "!"}
@@ -414,7 +414,7 @@ export default function SettingsPage() {
                             setShowForgotModal(true);
                             setForgotResetMsg(null);
                           }}
-                          className="text-xs font-semibold text-brand-purple hover:text-brand-purple-dark hover:underline"
+                          className="text-xs font-semibold text-brand-blue hover:text-brand-blue-dark hover:underline"
                         >
                           Forgot password?
                         </button>
@@ -428,7 +428,7 @@ export default function SettingsPage() {
                           placeholder="Enter current password"
                           required
                           autoComplete="current-password"
-                          className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-gray-50/50 hover:border-gray-300 focus:bg-white focus:border-brand-purple focus:ring-4 focus:ring-brand-purple/10 outline-none transition-all text-sm"
+                          className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-gray-50/50 hover:border-gray-300 focus:bg-white focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10 outline-none transition-all text-sm"
                         />
 
                         <button
@@ -466,7 +466,7 @@ export default function SettingsPage() {
                           placeholder="Enter new password"
                           required
                           autoComplete="new-password"
-                          className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-gray-50/50 hover:border-gray-300 focus:bg-white focus:border-brand-purple focus:ring-4 focus:ring-brand-purple/10 outline-none transition-all text-sm"
+                          className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-gray-50/50 hover:border-gray-300 focus:bg-white focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10 outline-none transition-all text-sm"
                         />
 
                         <button
@@ -504,7 +504,7 @@ export default function SettingsPage() {
                           placeholder="Re-enter new password"
                           required
                           autoComplete="new-password"
-                          className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-gray-50/50 hover:border-gray-300 focus:bg-white focus:border-brand-purple focus:ring-4 focus:ring-brand-purple/10 outline-none transition-all text-sm"
+                          className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-gray-50/50 hover:border-gray-300 focus:bg-white focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10 outline-none transition-all text-sm"
                         />
 
                         <button
@@ -536,7 +536,7 @@ export default function SettingsPage() {
                       <button
                         type="submit"
                         disabled={isUpdatingPassword}
-                        className="inline-flex items-center justify-center gap-2 bg-brand-purple hover:bg-brand-purple-dark text-white font-bold py-3 px-6 rounded-xl transition-all shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                        className="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-blue-dark text-white font-bold py-3 px-6 rounded-xl transition-all shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                       >
                         <SaveIcon />
                         {isUpdatingPassword ? "Updating..." : "Update Password"}
@@ -574,7 +574,7 @@ export default function SettingsPage() {
                       setShowForgotModal(true);
                       setForgotResetMsg(null);
                     }}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-gray-200 text-gray-700 hover:border-brand-purple hover:text-brand-purple hover:bg-purple-50/50 font-semibold text-sm transition-all shrink-0"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-gray-200 text-gray-700 hover:border-brand-blue hover:text-brand-blue hover:bg-blue-/50 font-semibold text-sm transition-all shrink-0"
                   >
                     Reset via Email
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -606,7 +606,7 @@ export default function SettingsPage() {
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
                         <input type="checkbox" className="sr-only peer" defaultChecked={idx === 0} />
-                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-purple/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-purple"></div>
+                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-blue/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-blue"></div>
                       </label>
                     </div>
                   ))}
@@ -629,7 +629,7 @@ export default function SettingsPage() {
             {/* Modal Header */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 text-brand-purple flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue- text-brand-blue flex items-center justify-center">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -711,7 +711,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={handleSendPasswordReset}
                     disabled={isSendingReset}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-purple hover:bg-brand-purple-dark text-white font-bold text-xs shadow-md transition-all disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-blue-dark text-white font-bold text-xs shadow-md transition-all disabled:opacity-50"
                   >
                     {isSendingReset ? (
                       <>

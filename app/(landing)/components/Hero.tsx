@@ -63,9 +63,9 @@ const slides = [
     name: "Emma Smith",
     role: "Chief Experience Officer",
     badge: "ATS 98%",
-    badgeBg: "bg-purple-100 text-brand-purple border-purple-300",
+    badgeBg: "bg-indigo- text-brand-blue border-blue-",
     avatarUrl: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80",
-    accentColor: "#5F4DC7",
+    accentColor: "#0E47CB",
     summary: "Executive leader specializing in customer journey mapping and digital transformation across Fintech.",
     experience: "Chief Experience Officer at NextGen Financial (2019 – Present). Scaled NPU by 140%.",
     type: "fonts",
@@ -75,7 +75,7 @@ const slides = [
     name: "Ethan Smith",
     role: "Director of Product Management",
     badge: "PRO TEMPLATES",
-    badgeBg: "bg-blue-100 text-blue-600 border-blue-300",
+    badgeBg: "bg-indigo-100 text-blue-600 border-blue-300",
     avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
     accentColor: "#2563EB",
     summary: "Product executive with track record of scaling consumer apps from zero to 5M DAU.",
@@ -142,7 +142,7 @@ function CardStack({ current }: { current: typeof slides[0] }) {
             <div className="text-xs font-bold text-blue-600 uppercase tracking-wider font-heading flex items-center gap-1">
               <SparklesIcon className="w-3.5 h-3.5" /> PRO TEMPLATES
             </div>
-            <div className="p-3 bg-blue-50 rounded-lg border border-blue-200 text-blue-800 space-y-1">
+            <div className="p-3 bg-indigo-50 rounded-lg border border-blue-200 text-blue-800 space-y-1">
               <div className="font-bold">Premium Designs</div>
               <p className="text-[11px] text-blue-700">
                 Stand out with recruiter-approved layouts.
@@ -183,6 +183,7 @@ function CardStack({ current }: { current: typeof slides[0] }) {
               src={current.avatarUrl}
               alt={current.name}
               className="w-full h-full object-cover"
+              draggable={false}
             />
           </div>
         </div>
@@ -192,7 +193,7 @@ function CardStack({ current }: { current: typeof slides[0] }) {
           <h2 className="text-lg font-bold text-brand-charcoal font-heading">
             {current.name}
           </h2>
-          <p className="text-xs font-semibold text-brand-purple">
+          <p className="text-xs font-semibold text-brand-blue">
             {current.role}
           </p>
           <p className="text-[11px] text-gray-500 mt-1.5 leading-relaxed max-w-xs">
@@ -233,19 +234,19 @@ function CardStack({ current }: { current: typeof slides[0] }) {
             </div>
 
             <div className="grid grid-cols-4 gap-2.5">
-              <span className="w-8 h-8 rounded-full bg-blue-600 cursor-pointer shadow-xs" />
+              <span className="w-8 h-8 rounded-full bg-indigo-600 cursor-pointer shadow-xs" />
               <span className="w-8 h-8 rounded-full bg-brand-green ring-2 ring-brand-green ring-offset-2 cursor-pointer shadow-xs" />
               <span className="w-8 h-8 rounded-full bg-amber-600 cursor-pointer shadow-xs" />
-              <span className="w-8 h-8 rounded-full bg-brand-purple cursor-pointer shadow-xs" />
+              <span className="w-8 h-8 rounded-full bg-brand-blue cursor-pointer shadow-xs" />
               <span className="w-8 h-8 rounded-full bg-rose-600 cursor-pointer shadow-xs" />
-              <span className="w-8 h-8 rounded-full bg-indigo-600 cursor-pointer shadow-xs" />
+              <span className="w-8 h-8 rounded-full bg-black cursor-pointer shadow-xs" />
               <span className="w-8 h-8 rounded-full bg-teal-600 cursor-pointer shadow-xs" />
               <span className="w-8 h-8 rounded-full bg-slate-800 cursor-pointer shadow-xs" />
             </div>
 
-            <button className="w-full bg-brand-purple hover:bg-brand-purple-dark text-white text-xs font-bold py-2 rounded-md transition shadow-xs">
+            <div className="w-full bg-brand-blue text-white text-xs font-bold py-2 rounded-md text-center shadow-xs">
               Use Custom Color
-            </button>
+            </div>
           </div>
         )}
 
@@ -261,25 +262,21 @@ function CardStack({ current }: { current: typeof slides[0] }) {
                   <span>PAGE MARGINS: 1</span>
                   <span className="text-brand-green">Wide</span>
                 </div>
-                <input
-                  type="range"
-                  readOnly
-                  value={45}
-                  className="w-full accent-brand-green h-1.5 bg-gray-200 rounded-lg cursor-pointer"
-                />
+                <div className="relative h-1.5 rounded-full bg-gray-200">
+                  <div className="h-full w-[45%] rounded-full bg-brand-green" />
+                  <div className="absolute top-1/2 left-[45%] h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-green shadow" />
+                </div>
               </div>
 
               <div>
                 <div className="flex justify-between text-[11px] font-bold text-brand-charcoal mb-1">
                   <span>SECTION SPACING: 3</span>
-                  <span className="text-brand-purple">Compact</span>
+                  <span className="text-brand-blue">Compact</span>
                 </div>
-                <input
-                  type="range"
-                  readOnly
-                  value={70}
-                  className="w-full accent-brand-purple h-1.5 bg-gray-200 rounded-lg cursor-pointer"
-                />
+                <div className="relative h-1.5 rounded-full bg-gray-200">
+                  <div className="h-full w-[70%] rounded-full bg-brand-blue" />
+                  <div className="absolute top-1/2 left-[70%] h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-blue shadow" />
+                </div>
               </div>
             </div>
           </div>
@@ -293,7 +290,7 @@ function CardStack({ current }: { current: typeof slides[0] }) {
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs bg-blue-50 text-blue-600 font-bold p-2.5 rounded-md border border-blue-200 flex items-center justify-between cursor-pointer">
+              <div className="text-xs bg-indigo-50 text-blue-600 font-bold p-2.5 rounded-md border border-blue-200 flex items-center justify-between cursor-pointer">
                 <span className="flex items-center gap-1.5"><ZapIcon /> Change Theme</span>
                 <ArrowRightIcon />
               </div>
@@ -304,9 +301,9 @@ function CardStack({ current }: { current: typeof slides[0] }) {
             </div>
 
             <div className="pt-1">
-              <button className="w-full text-xs font-bold bg-gray-900 text-white p-2 rounded-md transition hover:bg-gray-800">
+              <div className="w-full text-xs font-bold bg-gray-900 text-white p-2 rounded-md text-center">
                 Browse All Templates
-              </button>
+              </div>
             </div>
           </div>
         )}
@@ -544,7 +541,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative pt-28 pb-24 px-4 sm:px-8 overflow-hidden bg-gradient-to-br from-[#FAFBFD] via-[#F3F2FB]/70 to-emerald-50/40"
+      className="relative pt-28 pb-24 px-4 sm:px-8 overflow-hidden bg-gradient-to-br from-[#FAFBFD] via-[#EFF4FF]/70 to-emerald-50/40"
     >
       {/* Background Soft Dotted Grid */}
       <div
@@ -556,7 +553,7 @@ export default function Hero() {
       />
 
       {/* Light Glow Orbs */}
-      <div className="absolute w-[500px] h-[500px] -top-24 -left-32 rounded-full bg-purple-200/30 blur-[130px] pointer-events-none" />
+      <div className="absolute w-[500px] h-[500px] -top-24 -left-32 rounded-full bg-indigo-/30 blur-[130px] pointer-events-none" />
       <div className="absolute w-[550px] h-[550px] top-1/4 right-0 rounded-full bg-emerald-200/35 blur-[140px] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between min-h-[580px]">
@@ -570,7 +567,7 @@ export default function Hero() {
           </h1>
 
           <p className="text-base sm:text-lg text-brand-muted leading-relaxed max-w-xl">
-            Create a beautiful, ATS-friendly resume with our intuitive builder. Choose from professional templates, 
+            Create a beautiful, ATS-friendly resume with our intuitive builder. Choose from professional templates,
             customize your layout, and download a perfect PDF. It&apos;s the best way to make an impression.
           </p>
 
@@ -609,7 +606,11 @@ export default function Hero() {
         <div className="w-full lg:w-[50%] xl:w-[45%] relative flex justify-center lg:justify-end items-center py-6 mt-8 lg:mt-12 lg:pl-10 lg:pr-8 xl:pr-12">
 
           {/* Fan Stack Stage Container with 3D Perspective */}
-          <div className="relative w-full max-w-[480px] h-[500px] perspective-1000 flex items-center justify-center">
+          <div
+            inert
+            aria-hidden="true"
+            className="relative w-full max-w-[480px] h-[500px] perspective-1000 flex items-center justify-center select-none pointer-events-none [-webkit-touch-callout:none]"
+          >
 
             {/* FULL 360-DEGREE FLIPPING CONTAINER HOLDING ALL 3 CARDS */}
             <div

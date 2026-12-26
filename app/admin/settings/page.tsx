@@ -116,7 +116,7 @@ export default function AdminSettingsPage() {
       <form onSubmit={handleSaveSettings} className="space-y-6">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
           <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-            <Globe className="w-4 h-4 text-brand-purple" /> General Platform Configuration
+            <Globe className="w-4 h-4 text-brand-blue" /> General Platform Configuration
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -130,7 +130,7 @@ export default function AdminSettingsPage() {
                 onChange={(e) =>
                   setSettings({ ...settings, platformName: e.target.value })
                 }
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-purple/20 focus:border-brand-purple"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue"
               />
             </div>
 
@@ -144,7 +144,7 @@ export default function AdminSettingsPage() {
                 onChange={(e) =>
                   setSettings({ ...settings, supportEmail: e.target.value })
                 }
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-purple/20 focus:border-brand-purple"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue"
               />
             </div>
 
@@ -219,7 +219,7 @@ export default function AdminSettingsPage() {
                   onChange={(e) =>
                     setSettings({ ...settings, allowSignups: e.target.checked })
                   }
-                  className="mt-0.5 rounded text-brand-purple focus:ring-brand-purple"
+                  className="mt-0.5 rounded text-brand-blue focus:ring-brand-blue"
                 />
                 <div>
                   <span className="text-xs font-bold text-slate-900 block">
@@ -257,7 +257,7 @@ export default function AdminSettingsPage() {
                   onChange={(e) =>
                     setSettings({ ...settings, emailNotifications: e.target.checked })
                   }
-                  className="mt-0.5 rounded text-brand-purple focus:ring-brand-purple"
+                  className="mt-0.5 rounded text-brand-blue focus:ring-brand-blue"
                 />
                 <div>
                   <span className="text-xs font-bold text-slate-900 block">
@@ -276,7 +276,7 @@ export default function AdminSettingsPage() {
                   onChange={(e) =>
                     setSettings({ ...settings, autoApproveTemplates: e.target.checked })
                   }
-                  className="mt-0.5 rounded text-brand-purple focus:ring-brand-purple"
+                  className="mt-0.5 rounded text-brand-blue focus:ring-brand-blue"
                 />
                 <div>
                   <span className="text-xs font-bold text-slate-900 block">
@@ -301,7 +301,7 @@ export default function AdminSettingsPage() {
 
             <button
               type="submit"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-purple hover:bg-brand-purple-dark text-white text-xs font-bold shadow-md shadow-brand-purple/20 transition-all"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-blue-dark text-white text-xs font-bold shadow-md shadow-brand-blue/20 transition-all"
             >
               <Save className="w-4 h-4" /> Save Configuration
             </button>
@@ -314,7 +314,7 @@ export default function AdminSettingsPage() {
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
-              <History className="w-4 h-4 text-brand-purple" /> System Audit Trail
+              <History className="w-4 h-4 text-brand-blue" /> System Audit Trail
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
               Immutable log of administrative events and state alterations.
@@ -407,7 +407,7 @@ export default function AdminSettingsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold bg-brand-purple text-white hover:bg-brand-purple-dark rounded-xl shadow-md"
+                  className="px-5 py-2 text-xs font-bold bg-brand-blue text-white hover:bg-brand-blue-dark rounded-xl shadow-md"
                 >
                   Restore Backup
                 </button>

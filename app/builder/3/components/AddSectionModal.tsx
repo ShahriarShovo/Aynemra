@@ -50,7 +50,7 @@ export default function AddSectionModal({ isOpen, onClose, onAdd }: Props) {
             {SECTIONS.map((sec, i) => (
               <div 
                 key={i} 
-                className="group relative bg-white border border-gray-200 rounded-lg p-5 h-36 flex flex-col justify-between cursor-pointer hover:border-[#6B5EE1] hover:shadow-md transition-all overflow-hidden"
+                className="group relative bg-white border border-gray-200 rounded-lg p-5 h-36 flex flex-col justify-between cursor-pointer hover:border-[#0E47CB] hover:shadow-md transition-all overflow-hidden"
               >
                 {/* Visual placeholder background to simulate resume content */}
                 <div className="absolute inset-x-0 top-0 h-16 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+CjxwYXRoIGQ9Ik0wIDEwaDIwdjFIMHoiIGZpbGw9IiNlNWU3ZWIiLz4KPC9zdmc+')] [mask-image:linear-gradient(to_bottom,white,transparent)] opacity-50" />
@@ -61,14 +61,14 @@ export default function AddSectionModal({ isOpen, onClose, onAdd }: Props) {
                 </div>
                 
                 <div className="relative z-10 self-end">
-                  <span className="text-[10px] font-semibold text-gray-300 group-hover:text-[#6B5EE1] transition-colors">{sec.title}</span>
+                  <span className="text-[10px] font-semibold text-gray-300 group-hover:text-[#0E47CB] transition-colors">{sec.title}</span>
                 </div>
                 
                 {/* Hover overlay with button */}
-                <div className="absolute inset-0 bg-[#3a3556]/50 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20">
+                <div className="absolute inset-0 bg-[#172554]/50 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20">
                   <button 
                     onClick={(e) => { e.stopPropagation(); onAdd(sec.type, sec.title); }}
-                    className="bg-[#6B5EE1] hover:bg-[#5a4ec4] text-white px-5 py-2.5 rounded text-sm font-bold shadow-xl transform translate-y-2 group-hover:translate-y-0 transition-all"
+                    className="bg-[#0E47CB] hover:bg-[#0A3499] text-white px-5 py-2.5 rounded text-sm font-bold shadow-xl transform translate-y-2 group-hover:translate-y-0 transition-all"
                   >
                     Add to Resume
                   </button>
@@ -79,7 +79,7 @@ export default function AddSectionModal({ isOpen, onClose, onAdd }: Props) {
         </div>
         
         <div className="p-4 border-t border-gray-100 text-center bg-white rounded-b-lg">
-          <button className="text-[#6B5EE1] font-semibold text-sm hover:underline">Show used sections ⌄</button>
+          <button className="text-[#0E47CB] font-semibold text-sm hover:underline">Show used sections ⌄</button>
         </div>
       </div>
     </div>

@@ -114,9 +114,9 @@ export default function CustomSectionConfigModal({ isOpen, onClose, onConfirm }:
           <button
             onClick={() => onConfirm(fields)}
             className="px-8 py-3 rounded-md text-white font-semibold text-[15px] shadow-md transition-colors"
-            style={{ background: '#6B5EE1' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#5a4dd0')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = '#6B5EE1')}
+            style={{ background: '#0E47CB' }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = '#0A3499')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = '#0E47CB')}
           >
             Add Section
           </button>

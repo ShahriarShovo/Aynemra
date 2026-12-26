@@ -7,14 +7,14 @@ export default function Stats() {
   ];
 
   return (
-    <section className="py-20 px-4 sm:px-8 bg-[#F3F2FB] border-b border-[#E8ECF0]">
+    <section className="py-20 px-4 sm:px-8 bg-[#EFF4FF] border-b border-[#E8ECF0]">
       <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((s) => (
           <div
             key={s.label}
-            className="bg-white p-8 rounded-2xl border border-purple-100 shadow-sm text-center hover:shadow-md transition-all"
+            className="bg-white p-8 rounded-2xl border border-blue- shadow-sm text-center hover:shadow-md transition-all"
           >
-            <div className="text-[clamp(2.5rem,4.5vw,3.5rem)] font-extrabold text-[#5F4DC7] font-heading mb-1 leading-none">
+            <div className="text-[clamp(2.5rem,4.5vw,3.5rem)] font-extrabold text-[#0E47CB] font-heading mb-1 leading-none">
               {s.value}
             </div>
             <div className="text-base font-bold text-brand-charcoal font-heading mb-1">

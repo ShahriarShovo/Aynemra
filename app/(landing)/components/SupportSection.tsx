@@ -106,7 +106,7 @@ export default function SupportSection() {
 
           <Link
             href="/#templates"
-            className="w-full sm:w-auto min-w-[150px] inline-flex justify-center items-center bg-[#6B5AEE] hover:bg-[#5C4BD8] text-white px-6 py-3 rounded-lg font-medium text-[14px] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+            className="w-full sm:w-auto min-w-[150px] inline-flex justify-center items-center bg-[#0E47CB] hover:bg-[#0A3499] text-white px-6 py-3 rounded-lg font-medium text-[14px] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
           >
             Visit Templates
           </Link>

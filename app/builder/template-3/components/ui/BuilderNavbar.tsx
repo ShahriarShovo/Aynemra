@@ -142,11 +142,10 @@ const ProfileMenuItem = ({
   <Link
     href={href}
     onClick={onClick}
-    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all ${
-      active
+    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all ${active
         ? 'bg-[#F0FBF7] text-[#159A70]'
         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-    }`}
+      }`}
   >
     <span className={active ? 'text-[#159A70]' : 'text-gray-400'}>
       {icon}
@@ -274,15 +273,15 @@ export default function BuilderNavbar({
 
           <Link
             href={isLoggedIn ? '/dashboard/templates' : '/'}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-gray-200 hover:border-gray-300 bg-gray-50/80 hover:bg-gray-100 text-gray-700 hover:text-brand-purple transition-all group shadow-2xs shrink-0"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-gray-200 hover:border-gray-300 bg-gray-50/80 hover:bg-gray-100 text-gray-700 hover:text-brand-blue transition-all group shadow-2xs shrink-0"
             title={isLoggedIn ? 'Back to Templates' : 'Back to Home'}
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500 group-hover:text-brand-purple group-hover:-translate-x-0.5 transition-transform">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500 group-hover:text-brand-blue group-hover:-translate-x-0.5 transition-transform">
               <line x1="19" y1="12" x2="5" y2="12" />
               <polyline points="12 19 5 12 12 5" />
             </svg>
 
-            <span className="text-xs font-bold text-gray-700 group-hover:text-brand-purple whitespace-nowrap">
+            <span className="text-xs font-bold text-gray-700 group-hover:text-brand-blue whitespace-nowrap">
               {isLoggedIn ? 'Back to Templates' : 'Back to Home'}
             </span>
           </Link>
@@ -297,7 +296,7 @@ export default function BuilderNavbar({
             <AccoladeIcon className="h-5 w-5" />
 
             <span>
-              Aynem<span className="text-brand-purple">ra</span>
+              Aynem<span className="text-brand-blue">ra</span>
             </span>
           </Link>
         </div>
@@ -332,11 +331,10 @@ export default function BuilderNavbar({
             <button
               type="button"
               onClick={() => setIsProfileOpen((prev) => !prev)}
-              className={`group flex items-center gap-2 pl-1 pr-1.5 py-0.5 rounded-full border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DC08D]/40 ${
-                isProfileOpen
+              className={`group flex items-center gap-2 pl-1 pr-1.5 py-0.5 rounded-full border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DC08D]/40 ${isProfileOpen
                   ? 'border-[#2DC08D]/50 bg-[#F7FCFA] shadow-sm'
                   : 'border-transparent hover:border-gray-200 hover:bg-gray-50'
-              }`}
+                }`}
               aria-label="User profile"
               aria-expanded={isProfileOpen}
               aria-haspopup="true"
@@ -352,9 +350,8 @@ export default function BuilderNavbar({
               </span>
 
               <ChevronDownIcon
-                className={`hidden sm:block text-gray-400 transition-transform duration-200 ${
-                  isProfileOpen ? 'rotate-180 text-[#159A70]' : ''
-                }`}
+                className={`hidden sm:block text-gray-400 transition-transform duration-200 ${isProfileOpen ? 'rotate-180 text-[#159A70]' : ''
+                  }`}
               />
             </button>
 
@@ -458,11 +455,10 @@ export default function BuilderNavbar({
           <button
             onClick={onUndo}
             disabled={!canUndo}
-            className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${
-              canUndo
+            className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${canUndo
                 ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                 : 'text-gray-300 cursor-not-allowed'
-            }`}
+              }`}
             aria-label="Undo"
           >
             <UndoIcon />
@@ -471,11 +467,10 @@ export default function BuilderNavbar({
           <button
             onClick={onRedo}
             disabled={!canRedo}
-            className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${
-              canRedo
+            className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${canRedo
                 ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                 : 'text-gray-300 cursor-not-allowed'
-            }`}
+              }`}
             aria-label="Redo"
           >
             <RedoIcon />

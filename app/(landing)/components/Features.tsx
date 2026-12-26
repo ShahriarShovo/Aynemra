@@ -3,19 +3,19 @@ import React, { useEffect, useRef, useState } from "react";
 
 // Icons matching the reference image
 const ContactCardIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-[#5F4DC7]">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-[#0E47CB]">
     <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm5 12H7v-1.5c0-1.66 3.33-2.5 5-2.5s5 .84 5 2.5V18z"/>
   </svg>
 );
 
 const TreeIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-[#5F4DC7]">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-[#0E47CB]">
     <path d="M18 15h-3v-2h-6v2H6v4h3v-2h6v2h3v-4zm-1-6h-3V5h-4v4H7v4h3v-2h4v2h3V9z"/>
   </svg>
 );
 
 const RocketIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-[#5F4DC7]">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-[#0E47CB]">
     <path d="M13.13 2.13c-.4-.4-1.04-.4-1.44 0l-8.49 8.49c-.4.4-.4 1.04 0 1.44l1.75 1.76c.4.4 1.04.4 1.44 0l1.05-1.05 3.19 3.19-1.05 1.05c-.4.4-.4 1.04 0 1.44l1.76 1.75c.4.4 1.04.4 1.44 0l8.49-8.49c.4-.4.4-1.04 0-1.44l-1.75-1.76c-.4-.4-1.04-.4-1.44 0l-1.05 1.05-3.19-3.19 1.05-1.05c.4-.4.4-1.04 0-1.44l-1.76-1.75z"/>
   </svg>
 );
@@ -64,7 +64,7 @@ export default function Features() {
 
       {/* Ambient Glowing Orbs */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-[#5F4DC7] opacity-[0.2] blur-[120px] rounded-full"></div>
+        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-[#0E47CB] opacity-[0.2] blur-[120px] rounded-full"></div>
         <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-[#cf4578] opacity-[0.15] blur-[150px] rounded-full"></div>
       </div>
 

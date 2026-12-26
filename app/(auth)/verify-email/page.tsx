@@ -56,7 +56,7 @@ function VerifyEmailContent() {
 
         {status === "loading" && (
           <div className="animate-pulse flex flex-col items-center">
-            <div className="w-16 h-16 border-4 border-brand-purple border-t-transparent rounded-full animate-spin mb-6"></div>
+            <div className="w-16 h-16 border-4 border-brand-blue border-t-transparent rounded-full animate-spin mb-6"></div>
             <h2 className="text-xl font-bold text-gray-800 mb-2">Verifying Email</h2>
             <p className="text-gray-500 text-sm">{message}</p>
           </div>

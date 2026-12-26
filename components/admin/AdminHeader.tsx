@@ -40,7 +40,7 @@ const getActiveCurrencySnapshot = (): CurrencyCode => {
 // Server-side fallback
 const getServerCurrencySnapshot = (): CurrencyCode => "BDT";
 
-export default function AdminHeader({}: AdminHeaderProps = {}) {
+export default function AdminHeader({ }: AdminHeaderProps = {}) {
   const { toast } = useAdminToast();
 
   const activeCurrency = useSyncExternalStore(
@@ -90,10 +90,10 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
 
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-slate-900 text-xl tracking-tight font-heading">
-                Aynem<span className="text-brand-purple">ra</span>
+                Aynem<span className="text-brand-blue">ra</span>
               </span>
 
-              <span className="text-[10px] px-2 py-0.5 rounded-md bg-purple-50 text-brand-purple font-mono font-bold border border-purple-200">
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue- text-brand-blue font-mono font-bold border border-blue-">
                 ADMIN
               </span>
             </div>
@@ -127,11 +127,10 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
                   <button
                     key={c.code}
                     onClick={() => handleSelectCurrency(c.code)}
-                    className={`w-full text-left px-3 py-2 text-xs font-semibold flex items-center justify-between hover:bg-slate-50 transition-colors ${
-                      activeCurrency === c.code
-                        ? "text-brand-purple bg-purple-50 font-bold"
+                    className={`w-full text-left px-3 py-2 text-xs font-semibold flex items-center justify-between hover:bg-slate-50 transition-colors ${activeCurrency === c.code
+                        ? "text-brand-blue bg-blue- font-bold"
                         : "text-slate-700"
-                    }`}
+                      }`}
                   >
                     <span>{c.label}</span>
                     <span className="font-mono font-bold text-slate-500">
@@ -154,7 +153,7 @@ export default function AdminHeader({}: AdminHeaderProps = {}) {
 
           {/* User Profile & Sign out */}
           <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-            <div className="w-8 h-8 rounded-full bg-brand-purple/10 text-brand-purple flex items-center justify-center font-bold text-xs ring-1 ring-brand-purple/30">
+            <div className="w-8 h-8 rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center font-bold text-xs ring-1 ring-brand-blue/30">
               AD
             </div>
 
