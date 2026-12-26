@@ -129,18 +129,21 @@ export default function PaymentModal({
   useEffect(() => {
     if (!isOpen) return;
 
-    txLockRef.current = false;
-    setIsProcessing(false);
-    setErrorMessage(null);
-    setPriceDisplay(null);
-    setOriginalPriceDisplay(null);
-    setResolvedTemplateId(null);
-    setIsFreeTemplate(false);
     syncSessionCookiesIfAuthed();
+
+    let cancelled = false;
 
     const resolveBackendTemplate = async () => {
       try {
-        const details = await fetchClient<ApiTemplateHomeItem[]>('product/home/cv-templates/', {}, false, false);
+        const details = await fetchClient<ApiTemplateHomeItem[]>(
+          'product/home/cv-templates/',
+          {},
+          false,
+          false
+        );
+
+        if (cancelled) return;
+
         if (Array.isArray(details) && details.length > 0) {
           const sorted = [...details].sort((a, b) => a.id - b.id);
 
@@ -149,28 +152,40 @@ export default function PaymentModal({
           else if (builderSlug === 'template-3') slotIndex = 2;
 
           const item = sorted[slotIndex] || sorted[0];
+
           if (item) {
             setResolvedTemplateId(item.template);
 
-            const isFree = Boolean(item.is_free) || parseFloat(item.final_price || item.price || '0') <= 0;
+            const isFree =
+              Boolean(item.is_free) ||
+              parseFloat(item.final_price || item.price || '0') <= 0;
+
             setIsFreeTemplate(isFree);
 
             if (isFree) {
               setPriceDisplay('Free');
+              setOriginalPriceDisplay(null);
             } else if (item.has_discount && item.discount_price !== '0.00') {
               setPriceDisplay(`BDT ${item.discount_price}`);
               setOriginalPriceDisplay(`BDT ${item.price}`);
             } else {
               setPriceDisplay(`BDT ${item.price}`);
+              setOriginalPriceDisplay(null);
             }
           }
         }
       } catch (err) {
-        console.warn('Could not load live pricing for template', err);
+        if (!cancelled) {
+          console.warn('Could not load live pricing for template', err);
+        }
       }
     };
 
     resolveBackendTemplate();
+
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, builderSlug]);
 
   if (!isOpen) return null;
