@@ -1,8 +1,8 @@
 'use client';
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useHistory } from './hooks/useHistory';
 import BuilderNavbar from './components/ui/BuilderNavbar';
-import ResumeCanvas from './components/ResumeCanvas';
+import ResumeCanvas, { DEFAULT_SECTION_LABELS } from './components/ResumeCanvas';
 import RightSidebar from './components/ui/RightSidebar';
 import RearrangeModal from './components/modals/RearrangeModal';
 import PreviewModalT3 from './components/modals/PreviewModalT3';
@@ -18,6 +18,8 @@ import { defaultResumeData, defaultSections } from './defaults';
 import { A4_W } from './a4';
 import { waitForLayout } from './waitForLayout';
 import { preparePagedResume } from './preparePagedResume';
+import { T3_PAGE, T3_BRANDING } from './paginate';
+import { usePageSync, PageOverlays } from '../shared/paging';
 import SectionsPanelSidebar from '../template-1/components/SectionsPanelSidebar';
 import { nanoid } from 'nanoid';
 
@@ -40,6 +42,13 @@ export default function BuilderPage() {
   });
 
   const { resumeData, sections, designSettings } = appState;
+
+  // Editor ও preview canvas একই heading label ব্যবহার করে
+  const [sectionLabels, setSectionLabels] = useState<Record<string, string>>(DEFAULT_SECTION_LABELS);
+  // Editor canvas-এর page break (preview canvas থেকে কপি হয়)
+  const editorRef = useRef<HTMLDivElement>(null);
+  const sourceRef = useRef<HTMLDivElement>(null);
+  const layout = usePageSync(editorRef, sourceRef, T3_PAGE, resumeData, designSettings, sections, sectionLabels);
   const [isLoaded, setIsLoaded] = useState(false);
   const [showDesignSidebar, setShowDesignSidebar] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -88,6 +97,9 @@ export default function BuilderPage() {
 
       const ds = localStorage.getItem('t3-design-settings');
       if (ds) savedDesign = JSON.parse(ds);
+
+      const l = localStorage.getItem('t3-section-labels');
+      if (l) setSectionLabels({ ...DEFAULT_SECTION_LABELS, ...JSON.parse(l) });
     } catch {
       // ignore malformed stored data and keep defaults
     }
@@ -108,14 +120,17 @@ export default function BuilderPage() {
       localStorage.setItem('t3-resume-data', JSON.stringify(resumeData));
       localStorage.setItem('t3-sections', JSON.stringify(sections));
       localStorage.setItem('t3-design-settings', JSON.stringify(designSettings));
+      localStorage.setItem('t3-section-labels', JSON.stringify(sectionLabels));
       localStorage.setItem('active_builder_slug', 'template-3');
     }
-  }, [resumeData, sections, designSettings, isLoaded]);
+  }, [resumeData, sections, designSettings, sectionLabels, isLoaded]);
 
   const handleReset = useCallback(() => {
     localStorage.removeItem('t3-resume-data');
     localStorage.removeItem('t3-sections');
     localStorage.removeItem('t3-design-settings');
+    localStorage.removeItem('t3-section-labels');
+    setSectionLabels(DEFAULT_SECTION_LABELS);
     history.reset({
       resumeData: defaultResumeData,
       sections: defaultSections,
@@ -516,7 +531,10 @@ export default function BuilderPage() {
               style={{ width: A4_W, transform: `scale(${zoom})`, transformOrigin: 'top left', transition: isPanning ? 'none' : 'transform 0.2s' }}
               className={isExportingPdf ? 'pointer-events-none' : ''}
             >
-              <div className={`resume-canvas-wrapper w-full flex justify-center ${isExportingPdf ? 'exporting-pdf' : ''}`}>
+              <div
+                ref={editorRef}
+                className={`resume-canvas-wrapper relative w-full flex justify-center ${isExportingPdf ? 'exporting-pdf' : ''}`}
+              >
                 <ResumeCanvas
                   data={resumeData}
                   sectionOrder={sectionOrder}
@@ -528,7 +546,10 @@ export default function BuilderPage() {
                   designSettings={designSettings}
                   isDragActive={isDragActive}
                   onDropSection={handleDropSection}
+                  labels={sectionLabels}
+                  onLabelsChange={setSectionLabels}
                 />
+                <PageOverlays layout={layout} config={T3_PAGE} branding={designSettings.showBranding ? T3_BRANDING : null} />
               </div>
             </div>
           </div>
@@ -605,6 +626,7 @@ export default function BuilderPage() {
           (PDF export now uses the server-side Playwright API) */}
       <div
         id="t3-shared-canvas"
+        ref={sourceRef}
         aria-hidden
         style={{
           position: 'fixed',
@@ -626,7 +648,7 @@ export default function BuilderPage() {
           isAtsMode={isAtsMode}
           isPreviewMode={true}
           designSettings={designSettings}
-          hideBranding
+          labels={sectionLabels}
         />
       </div>
     </div>

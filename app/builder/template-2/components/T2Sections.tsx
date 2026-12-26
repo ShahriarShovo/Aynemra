@@ -149,7 +149,7 @@ export function T2ExperienceSection({ entries, onChange, label, onLabelChange, i
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete={true}
         />
       )}
-      <T2SectionHead label={label} onChange={onLabelChange} isPreview={isPreview} />
+      <T2SectionHead label={label} onChange={onLabelChange} />
 
       {entries.map((exp, ei) => {
         const isEntryActive = activeEntry === exp.id;
@@ -172,7 +172,7 @@ export function T2ExperienceSection({ entries, onChange, label, onLabelChange, i
                   />
                 )}
 
-                <div data-page-breakable>
+                <div data-page-breakable data-keep-next>
                   {/* Title row */}
                   <div className="flex justify-between items-start gap-2">
                     <Ed7 value={exp.title} onChange={v => upEntry(ei, { title: v })} placeholder="Your Designation"
@@ -199,11 +199,11 @@ export function T2ExperienceSection({ entries, onChange, label, onLabelChange, i
                 {/* Bullet sections (Achievements / Responsibilities) */}
                 {exp.bulletSections.map((bs, si) => (
                   <div key={si} className="mb-1">
-                    <div className="flex items-center gap-1 justify-between">
+                    <div className="relative flex items-center gap-1 justify-between" data-page-breakable data-keep-next>
                       <Ed7 value={bs.label} onChange={v => upBulletSection(ei, si, { label: v })} placeholder="Sub-section label"
                         className="text-[10px] font-bold text-black" />
                       {isEntryActive && !isPreview && (
-                        <div className="flex gap-1">
+                        <div className="absolute right-0 top-0 flex gap-1 bg-white">
                           <button type="button" onClick={e => { e.stopPropagation(); const newSections = [...exp.bulletSections, { label: 'New Sub-section:', bullets: [''] }]; upEntry(ei, { bulletSections: newSections }); }}
                             className="text-[9px] text-gray-400 hover:text-[var(--accent-color)] px-1 py-0.5 rounded transition-colors">
                             + sub
@@ -218,13 +218,13 @@ export function T2ExperienceSection({ entries, onChange, label, onLabelChange, i
                       )}
                     </div>
                     {bs.bullets.map((b, bi) => (
-                      <div key={bi} data-page-breakable className="flex gap-1.5 items-start">
+                      <div key={bi} data-page-breakable className="relative flex gap-1.5 items-start">
                         <span className="text-[10px] mt-px shrink-0">•</span>
                         <div className="flex-1 flex items-start gap-1">
                           <Ed7 value={b} onChange={v => upBullet(ei, si, bi, v)} placeholder="Bullet point" multiline
                             className="text-[10px] text-gray-700 flex-1 leading-relaxed" />
                           {isEntryActive && !isPreview && (
-                            <div className="flex shrink-0 gap-0.5 mt-0.5">
+                            <div className="absolute left-full top-0 ml-0.5 flex gap-0.5 bg-white rounded shadow-sm">
                               <button type="button" onClick={e => { e.stopPropagation(); const bullets = [...bs.bullets, '']; upBulletSection(ei, si, { bullets }); }}
                                 className="text-gray-300 hover:text-[var(--accent-color)] transition-colors p-0.5"><PlusIcon /></button>
                               {bs.bullets.length > 1 && (
@@ -272,7 +272,7 @@ export function T2EducationSection({ entries, onChange, label, onLabelChange, is
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete={true}
         />
       )}
-      <T2SectionHead label={label} onChange={onLabelChange} isPreview={isPreview} />
+      <T2SectionHead label={label} onChange={onLabelChange} />
 
       {entries.map((edu, i) => {
         const isEntryActive = activeEntry === edu.id;
@@ -285,7 +285,7 @@ export function T2EducationSection({ entries, onChange, label, onLabelChange, is
               <div className={`absolute -inset-x-1.5 -inset-y-1 rounded pointer-events-none transition-all z-0 ${isEntryActive ? 'border border-brand-green/30 bg-green-50/10' : 'border border-transparent group-hover:border-gray-100'}`} />
             )}
             {isEntryActive && !isPreview && (
-              <div className="relative w-full z-20">
+              <div className="absolute inset-x-0 top-0 z-20">
                 <T2EntryToolbar
                   onAddEntry={() => onChange([...entries.slice(0, i + 1), newEdu(), ...entries.slice(i + 1)])}
                   onMoveUp={() => { const a = [...entries];[a[i], a[i - 1]] = [a[i - 1], a[i]]; onChange(a); }}
@@ -332,18 +332,18 @@ export function T2CoreSkillsSection({ columns, onChange, label, onLabelChange, i
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete={true}
         />
       )}
-      <T2SectionHead label={label} onChange={onLabelChange} isPreview={isPreview} />
+      <T2SectionHead label={label} onChange={onLabelChange} />
       <div className="grid grid-cols-3 gap-2">
         {columns.map((col, ci) => (
           <div key={col.id}>
             {col.skills.map((sk, si) => (
-              <div key={si} className="flex gap-1 items-start">
+              <div key={si} className="relative group/row flex gap-1 items-start" data-page-breakable>
                 <span className="text-[10px] shrink-0 mt-px">•</span>
                 <div className="flex-1 flex items-start gap-1">
                   <Ed7 value={sk} onChange={v => { const s = [...col.skills]; s[si] = v; upCol(ci, s); }}
                     placeholder="Skill" multiline className="text-[10px] text-gray-700 flex-1 leading-relaxed" />
                   {isActive && !isPreview && (
-                    <div className="flex shrink-0 gap-0.5 mt-0.5">
+                    <div className="absolute right-0 bottom-full z-20 flex gap-0.5 bg-white border border-gray-200 rounded shadow-sm opacity-0 pointer-events-none group-hover/row:opacity-100 group-hover/row:pointer-events-auto">
                       <button type="button" onClick={e => { e.stopPropagation(); upCol(ci, [...col.skills, '']); }}
                         className="text-gray-300 hover:text-[var(--accent-color)] transition-colors p-0.5"><PlusIcon /></button>
                       {col.skills.length > 1 && (
@@ -392,15 +392,15 @@ export function T2TechnicalSkillsSection({ content, onChange, label, onLabelChan
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete={true}
         />
       )}
-      <T2SectionHead label={label} onChange={onLabelChange} isPreview={isPreview} />
+      <T2SectionHead label={label} onChange={onLabelChange} />
 
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 w-full text-[10px] text-gray-700 leading-relaxed">
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 w-full text-[10px] text-gray-700 leading-relaxed" data-page-breakable>
         {skills.map((sk, i) => (
           <React.Fragment key={i}>
-            <div className={`flex items-center gap-1 ${isActive && !isPreview ? 'bg-gray-50/50 hover:bg-gray-100 rounded px-1 -mx-1 transition-colors' : ''}`}>
+            <div className={`relative group/tech flex items-center gap-1 ${isActive && !isPreview ? 'bg-gray-50/50 hover:bg-gray-100 rounded px-1 -mx-1 transition-colors' : ''}`}>
               <Ed7 value={sk} onChange={v => upSkill(i, v)} placeholder="Skill" />
               {isActive && !isPreview && (
-                <div className="flex shrink-0 gap-0 ml-1">
+                <div className="absolute right-0 bottom-full z-20 flex bg-white border border-gray-200 rounded shadow-sm opacity-0 pointer-events-none group-hover/tech:opacity-100 group-hover/tech:pointer-events-auto">
                   <button type="button" onClick={e => { e.stopPropagation(); addSkill(i); }}
                     className="text-gray-300 hover:text-[var(--accent-color)] transition-colors p-0.5"><PlusIcon /></button>
                   {skills.length > 1 && (
@@ -442,7 +442,7 @@ export function T2LeadershipSection({ entries, onChange, label, onLabelChange, i
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete={true}
         />
       )}
-      <T2SectionHead label={label} onChange={onLabelChange} isPreview={isPreview} />
+      <T2SectionHead label={label} onChange={onLabelChange} />
 
       {entries.map((ld, i) => {
         const isEntryActive = activeEntry === ld.id;
@@ -540,10 +540,10 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
           onDelete={onDelete} isFirst={isFirst} isLast={isLast} canDelete={true}
         />
       )}
-      <T2SectionHead label={label} onChange={onLabelChange} isPreview={isPreview} />
+      <T2SectionHead label={label} onChange={onLabelChange} />
 
       {id.includes('signature') ? (
-        <div className="flex justify-end mt-2 mb-2">
+        <div className="flex justify-end mt-2 mb-2" data-page-breakable>
           <div className="flex flex-col items-center">
             <label className={isPreview ? 'block' : 'block cursor-pointer'} title="Click to upload a signature image">
               <div className="h-16 min-w-[160px] flex items-end justify-center mb-1">
@@ -588,7 +588,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
         </div>
       ) : id.includes('myTime') ? (
         <>
-          <div className="flex items-center mt-2">
+          <div className="flex items-center mt-2" data-page-breakable>
             {(() => {
               const count = Math.max(1, entries.length);
               const R = 35;
@@ -674,7 +674,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
         <>
           <div className="grid grid-cols-3 gap-2 mt-2">
             {entries.map((en, i) => (
-              <T2DraggableEntry key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
+              <T2DraggableEntry breakable key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
                 <div className={`relative h-full ${!isPreview ? 'group cursor-move' : ''}`} onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(en.id); }}>
                   {!isPreview && <div className={`absolute -inset-1.5 rounded pointer-events-none transition-all z-0 ${activeEntry === en.id ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent group-hover:border-gray-100'}`} />}
                   <div className={`relative h-full flex flex-col ${activeEntry === en.id ? 'z-50' : 'z-10'}`}>
@@ -699,7 +699,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
         <>
           <div className="grid grid-cols-3 gap-2 mt-2">
             {entries.map((en, i) => (
-              <T2DraggableEntry key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
+              <T2DraggableEntry breakable key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
                 <div className={`relative h-full ${!isPreview ? 'group cursor-move' : ''}`} onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(en.id); }}>
                   {!isPreview && <div className={`absolute -inset-1.5 rounded pointer-events-none transition-all z-0 ${activeEntry === en.id ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent group-hover:border-gray-100'}`} />}
                   <div className={`relative h-full flex flex-col ${activeEntry === en.id ? 'z-50' : 'z-10'}`}>
@@ -726,7 +726,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
               const pctMatch = (en.bullets[0] || '').match(/\d+/);
               const pct = pctMatch ? Math.min(100, Math.max(0, parseInt(pctMatch[0]))) : 50;
               return (
-                <T2DraggableEntry key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
+                <T2DraggableEntry breakable key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
                   <div className={`relative w-full pt-1 pb-1 ${!isPreview ? 'group cursor-move' : ''}`} onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(en.id); }}>
                     {!isPreview && <div className={`absolute -inset-1.5 rounded pointer-events-none transition-all z-0 ${activeEntry === en.id ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent group-hover:border-gray-100'}`} />}
                     <div className={`relative ${activeEntry === en.id ? 'z-50' : 'z-10'}`}>
@@ -734,14 +734,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
                         <T2EntryToolbar onAddEntry={() => upEntries([...entries.slice(0, i + 1), newCustomEntry(), ...entries.slice(i + 1)])} onMoveUp={() => upEntries(moveArr(entries, i, -1))} onMoveDown={() => upEntries(moveArr(entries, i, 1))} onDelete={() => { upEntries(entries.filter((_, j) => j !== i)); onActivateEntry(null); }} isFirst={i === 0} isLast={i === entries.length - 1} />
                       )}
                       <Ed7 value={en.title} onChange={v => upEntries(entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Skill" className="text-[11px] font-bold text-gray-900 block mb-1.5" />
-                      {!isPreview ? (
-                        <T2Slider pct={pct} onChange={v => { const bl = [...en.bullets]; bl[0] = v.toString(); upEntries(entries.map((x, j) => j === i ? { ...x, bullets: bl } : x)); }} />
-                      ) : (
-                        <div className="relative h-[2px] bg-gray-200 rounded-sm">
-                          <div className="h-[2px] rounded-sm pointer-events-none bg-black" style={{ width: `${pct}%` }} />
-                          <div className="absolute top-[-3px] w-2 h-2 rounded-full pointer-events-none bg-black" style={{ left: `calc(${pct}% - 4px)` }} />
-                        </div>
-                      )}
+                      <T2Slider pct={pct} disabled={isPreview} onChange={v => { const bl = [...en.bullets]; bl[0] = v.toString(); upEntries(entries.map((x, j) => j === i ? { ...x, bullets: bl } : x)); }} />
                     </div>
                   </div>
                 </T2DraggableEntry>
@@ -753,7 +746,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
         <>
           <div className="grid grid-cols-3 gap-3 mt-2">
             {entries.map((en, i) => (
-              <T2DraggableEntry key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
+              <T2DraggableEntry breakable key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
                 <div className={`relative flex gap-0 rounded-[3px] border overflow-hidden h-[80px] bg-white ${!isPreview ? 'group cursor-move' : ''} ${activeEntry === en.id && !isPreview ? 'border-brand-green/60 shadow-[0_0_0_2px_rgba(34,197,94,0.15)]' : 'border-gray-200'}`} onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(en.id); }}>
                   <div className="relative z-10 w-[45%] shrink-0">
                     {activeEntry === en.id && !isPreview && (
@@ -793,7 +786,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
         <>
           <div className="grid grid-cols-3 gap-2 mt-2">
             {entries.map((en, i) => (
-              <T2DraggableEntry key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
+              <T2DraggableEntry breakable key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={activeEntry === en.id} isPreview={isPreview}>
                 <div className={`relative flex gap-[5px] items-center px-2 py-[6px] border rounded-[3px] bg-white h-full ${!isPreview ? 'group cursor-move' : ''} ${activeEntry === en.id && !isPreview ? 'border-brand-green/60 shadow-[0_0_0_2px_rgba(34,197,94,0.15)]' : 'border-gray-200'}`} onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(en.id); }}>
                   <div className="relative z-10 flex gap-[5px] items-center w-full">
                     {activeEntry === en.id && !isPreview && (
@@ -816,7 +809,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
             {entries.map((en, i) => {
               const isEntryActive = activeEntry === en.id;
               return (
-                <T2DraggableEntry key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={isEntryActive} isPreview={isPreview}>
+                <T2DraggableEntry breakable key={en.id} index={i} arrKey="custom" onReorder={(f, t) => upEntries(reorder(entries, f, t))} isActive={isEntryActive} isPreview={isPreview}>
                   <div className={`relative flex items-start justify-between py-1.5 ${!isPreview ? 'group cursor-move' : ''}`} onClick={e => { e.stopPropagation(); if (!isPreview) onActivateEntry(en.id); }}>
                     {!isPreview && <div className={`absolute -inset-1.5 rounded pointer-events-none transition-all z-0 ${isEntryActive ? 'border border-brand-green/40 bg-green-50/20' : 'border border-transparent group-hover:border-gray-100'}`} />}
                     <div className="relative z-10 flex-1 min-w-0 pr-4">
@@ -835,7 +828,11 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
               );
             })}
           </div>
-          {!isPreview && <T2AddBtn onClick={addNew} label="Add Reference" />}
+          {!isPreview && isActive && (
+            <div className="absolute left-1/2 -translate-x-1/2 top-full -mt-2 z-50 bg-white rounded-full whitespace-nowrap">
+              <T2AddBtn onClick={addNew} label="Add Reference" />
+            </div>
+          )}
         </>
       ) : id.includes('additionalSkills') ? (
         <>
@@ -852,7 +849,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
                       )}
                       <div data-page-breakable>
                         <Ed7 value={en.title} onChange={v => upEntries(entries.map((x, j) => j === i ? { ...x, title: v } : x))} placeholder="Category (e.g. Frontend)" className="text-[9px] font-bold text-gray-900 block mb-1.5" />
-                        <div className="flex flex-wrap gap-1">
+                        <div className="relative flex flex-wrap gap-1">
                           {en.bullets.map((b, bi) => (
                             <div key={bi} className="relative group/skill flex items-center">
                               <div className="bg-gray-100 px-[5px] py-[2px] rounded-[3px]">
@@ -866,7 +863,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
                             </div>
                           ))}
                           {isEntryActive && !isPreview && (
-                            <button onClick={e => { e.stopPropagation(); upEntries(entries.map((x, j) => j === i ? { ...x, bullets: [...en.bullets, 'New Skill'] } : x)); }} className="text-[9px] text-gray-400 hover:text-[var(--accent-color)] transition-colors px-1 py-0.5 rounded">+ add skill</button>
+                            <button onClick={e => { e.stopPropagation(); upEntries(entries.map((x, j) => j === i ? { ...x, bullets: [...en.bullets, 'New Skill'] } : x)); }} className="absolute left-0 top-full z-20 bg-white border border-gray-200 shadow-sm text-[9px] text-gray-400 hover:text-[var(--accent-color)] transition-colors px-1 py-0.5 rounded">+ add skill</button>
                           )}
                         </div>
                       </div>
@@ -875,8 +872,12 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
                 </T2DraggableEntry>
               );
             })}
-            {!isPreview && <T2AddBtn onClick={addNew} label="Add Category" />}
           </div>
+          {!isPreview && isActive && (
+            <div className="absolute left-1/2 -translate-x-1/2 top-full -mt-2 z-50 bg-white rounded-full whitespace-nowrap">
+              <T2AddBtn onClick={addNew} label="Add Category" />
+            </div>
+          )}
         </>
       ) : (
         <>
@@ -892,7 +893,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
                       <T2EntryToolbar onAddEntry={() => upEntries([...entries.slice(0, i + 1), newCustomEntry(), ...entries.slice(i + 1)])} onMoveUp={() => upEntries(moveArr(entries, i, -1))} onMoveDown={() => upEntries(moveArr(entries, i, 1))} onDelete={() => { upEntries(entries.filter((_, j) => j !== i)); onActivateEntry(null); }} isFirst={i === 0} isLast={i === entries.length - 1} />
                     )}
                     <div data-page-breakable>
-                      <div className="flex justify-between items-baseline gap-2">
+                      <div className="flex justify-between items-baseline gap-2" data-page-breakable data-keep-next>
                         {(!fields || fields.title || fields.icon) && (
                           <div className="flex items-center gap-1.5 flex-1 min-w-0">
                             {fields?.icon && <T2IconPickerButton iconKey={en.icon || 'star'} onChange={v => upEntries(entries.map((x, j) => j === i ? { ...x, icon: v } : x))} isPreview={isPreview} size={11} />}
@@ -903,12 +904,12 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
                       </div>
                       {(!fields) && en.subtitle !== undefined && <Ed7 value={en.subtitle} onChange={v => upEntries(entries.map((x, j) => j === i ? { ...x, subtitle: v } : x))} placeholder="Subtitle" className="text-[10px] font-medium text-gray-800 mb-1 block" />}
                       {(!fields || fields.description) && en.bullets.map((b, bi) => (
-                        <div key={bi} data-page-breakable className="flex gap-1.5 items-start mt-0.5">
+                        <div key={bi} data-page-breakable className="relative flex gap-1.5 items-start mt-0.5">
                           <span className="text-[10px] mt-[1px] shrink-0 text-gray-800">•</span>
                           <div className="flex-1 flex items-start gap-1">
                             <Ed7 value={b} onChange={v => { const bl = [...en.bullets]; bl[bi] = v; upEntries(entries.map((x, j) => j === i ? { ...x, bullets: bl } : x)); }} multiline placeholder="Detail" className="text-[10px] text-gray-700 flex-1 leading-[1.6]" />
                             {isEntryActive && !isPreview && (
-                              <div className="flex shrink-0 gap-0.5 mt-0.5">
+                              <div className="absolute left-full top-0 ml-0.5 flex gap-0.5 bg-white rounded shadow-sm">
                                 <button type="button" onClick={e => { e.stopPropagation(); const bl = [...en.bullets]; bl.splice(bi + 1, 0, ''); upEntries(entries.map((x, j) => j === i ? { ...x, bullets: bl } : x)); }} className="text-gray-300 hover:text-[var(--accent-color)] transition-colors p-0.5"><PlusIcon /></button>
                                 {en.bullets.length > 1 && (
                                   <button type="button" onClick={e => { e.stopPropagation(); const bl = en.bullets.filter((_, j) => j !== bi); upEntries(entries.map((x, j) => j === i ? { ...x, bullets: bl } : x)); }} className="text-gray-300 hover:text-red-400 transition-colors p-0.5"><TrashIcon /></button>
@@ -920,7 +921,7 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
                       ))}
                       {isEntryActive && !isPreview && (!fields || fields.description) && (
                         <button onClick={e => { e.stopPropagation(); upEntries(entries.map((x, j) => j === i ? { ...x, bullets: [...en.bullets, 'New detail'] } : x)); }}
-                          className="text-[9px] text-gray-400 hover:text-[var(--accent-color)] mt-1 ml-3 transition-colors px-1 py-0.5 rounded">+ bullet</button>
+                          className="absolute left-3 top-full z-20 bg-white border border-gray-200 shadow-sm text-[9px] text-gray-400 hover:text-[var(--accent-color)] transition-colors px-1 py-0.5 rounded">+ bullet</button>
                       )}
                     </div>
                   </div>
@@ -928,7 +929,11 @@ export function T2CustomSection({ label, entries = [], id, onLabelChange, onEntr
               </T2DraggableEntry>
             );
           })}
-          {!isPreview && <T2AddBtn onClick={addNew} label="Add Entry" />}
+          {!isPreview && isActive && (
+            <div className="absolute left-1/2 -translate-x-1/2 top-full -mt-2 z-50 bg-white rounded-full whitespace-nowrap">
+              <T2AddBtn onClick={addNew} label="Add Entry" />
+            </div>
+          )}
         </>
       )}
     </T2SectionWrapper>

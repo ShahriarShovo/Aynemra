@@ -61,16 +61,14 @@ export function Ed7({ value, onChange, placeholder, className = '', multiline = 
 }
 
 // ─── Section Header (bordered box, centered, bold uppercase) ─────────────────
-export function T2SectionHead({ label, onChange, isPreview }: {
-  label: string; onChange: (v: string) => void; isPreview: boolean;
+export function T2SectionHead({ label, onChange }: {
+  label: string; onChange: (v: string) => void;
 }) {
   return (
-    <div className="t2-sec-head border border-black mb-2.5 py-1.5 text-center" data-page-breakable>
-      {isPreview
-        ? <h3 className="t2-sec-head-text text-[13px] font-black text-black tracking-wider uppercase">{label}</h3>
-        : <Ed7 value={label} onChange={onChange} placeholder="SECTION TITLE"
-            className="t2-sec-head-text text-[13px] font-black text-black tracking-wider uppercase" />
-      }
+    <div className="t2-sec-head border border-black mb-2.5 py-1.5 text-center" data-page-breakable data-keep-next>
+      {/* editor আর preview-এ একই element, তাই উচ্চতাও একই */}
+      <Ed7 value={label} onChange={onChange} placeholder="SECTION TITLE" style={{ display: 'block' }}
+        className="t2-sec-head-text text-[13px] font-black text-black tracking-wider uppercase" />
     </div>
   );
 }
@@ -159,9 +157,11 @@ export function T2EntryToolbar({ onAddEntry, onMoveUp, onMoveDown, onDelete, isF
 }
 
 // ─── Draggable Entry Wrapper ──────────────────────────────────────────────────
-export function T2DraggableEntry({ index, arrKey, onReorder, children, isActive, isPreview }: {
+export function T2DraggableEntry({ index, arrKey, onReorder, children, isActive, isPreview, breakable }: {
   index: number; arrKey: string; onReorder: (f: number, t: number) => void;
   children: React.ReactNode; isActive: boolean; isPreview: boolean;
+  /** পুরো entry এক page-এ রাখতে */
+  breakable?: boolean;
 }) {
   const onDragStart = (e: React.DragEvent) => {
     e.dataTransfer.setData('application/json', JSON.stringify({ index, arrKey }));
@@ -181,6 +181,7 @@ export function T2DraggableEntry({ index, arrKey, onReorder, children, isActive,
   };
   return (
     <div draggable={!isPreview} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragOver={onDragOver} onDrop={onDrop}
+      data-page-breakable={breakable ? '' : undefined}
       className={`relative ${!isPreview ? 'cursor-move' : ''}`}>
       {!isPreview && !isActive && (
         <span className="absolute right-0 top-2 text-gray-300 opacity-0 hover:opacity-100 transition-opacity pr-0.5">

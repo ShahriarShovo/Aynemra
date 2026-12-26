@@ -33,7 +33,33 @@ import { CustomSectionRenderer } from './sections/CustomSectionRenderer';
 import SectionDivider from './canvas/SectionDivider';
 import AddSectionModal from './modals/AddSectionModal';
 
+export const DEFAULT_SECTION_LABELS: Record<string, string> = {
+  summary: 'PROFESSIONAL SUMMARY',
+  experience: 'WORK EXPERIENCE',
+  education: 'EDUCATION',
+  keyAchievements: 'KEY ACHIEVEMENTS',
+  skills: 'SKILLS & COMPETENCIES',
+  certification: 'CERTIFICATION',
+  projects: 'PROJECTS',
+  languages: 'LANGUAGES',
+  strengths: 'STRENGTHS',
+  industryExpertise: 'INDUSTRY EXPERTISE',
+  volunteering: 'VOLUNTEERING',
+  interests: 'INTERESTS',
+  myTime: 'MY TIME',
+  awards: 'AWARDS',
+  references: 'REFERENCES',
+  myLifePhilosophy: 'MY LIFE PHILOSOPHY',
+  publications: 'PUBLICATIONS',
+  books: 'BOOKS',
+  additionalExperience: 'ADDITIONAL EXPERIENCE',
+  additionalSkills: 'ADDITIONAL SKILLS',
+  signature: 'SIGNATURE',
+};
+
 interface Props {
+  labels?: Record<string, string>;
+  onLabelsChange?: React.Dispatch<React.SetStateAction<Record<string, string>>>;
   data: ResumeData;
   sectionOrder: string[];
   activeSection: string | null;
@@ -58,7 +84,8 @@ export default function ResumeCanvas({
   isPreviewMode = false,
   isAtsMode = false,
   designSettings,
-  hideBranding = false,
+  labels: labelsProp,
+  onLabelsChange,
   isDragActive = false,
   onDropSection,
 }: Props) {
@@ -69,29 +96,10 @@ export default function ResumeCanvas({
   const [isCanvasDropOver, setIsCanvasDropOver] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
 
-  const [labels, setLabels] = useState<Record<string, string>>({
-    summary: 'PROFESSIONAL SUMMARY',
-    experience: 'WORK EXPERIENCE',
-    education: 'EDUCATION',
-    keyAchievements: 'KEY ACHIEVEMENTS',
-    skills: 'SKILLS & COMPETENCIES',
-    certification: 'CERTIFICATION',
-    projects: 'PROJECTS',
-    languages: 'LANGUAGES',
-    strengths: 'STRENGTHS',
-    industryExpertise: 'INDUSTRY EXPERTISE',
-    volunteering: 'VOLUNTEERING',
-    interests: 'INTERESTS',
-    myTime: 'MY TIME',
-    awards: 'AWARDS',
-    references: 'REFERENCES',
-    myLifePhilosophy: 'MY LIFE PHILOSOPHY',
-    publications: 'PUBLICATIONS',
-    books: 'BOOKS',
-    additionalExperience: 'ADDITIONAL EXPERIENCE',
-    additionalSkills: 'ADDITIONAL SKILLS',
-    signature: 'SIGNATURE',
-  });
+  // page.tsx থেকে labels এলে editor ও preview একই heading দেখায়
+  const [innerLabels, setInnerLabels] = useState<Record<string, string>>(DEFAULT_SECTION_LABELS);
+  const labels = labelsProp ?? innerLabels;
+  const setLabels = onLabelsChange ?? setInnerLabels;
 
   const liveLabels = React.useMemo(() => {
     const customMap = new Map((data.customSections || []).map(section => [section.id, section.label]));
@@ -121,7 +129,9 @@ export default function ResumeCanvas({
     onSectionsChange(sectionOrder.filter(s => s !== id));
     setLabels(prev => {
       const next = { ...prev };
-      delete next[id];
+      // আবার add করলে যেন heading ফাঁকা না থাকে
+      if (DEFAULT_SECTION_LABELS[id]) next[id] = DEFAULT_SECTION_LABELS[id];
+      else delete next[id];
       return next;
     });
     if (activeSection === id) onSectionClick('header');
@@ -371,7 +381,7 @@ export default function ResumeCanvas({
   return (
     <div
       ref={canvasRef}
-      className={`canvas-container bg-white shadow-xl w-full relative transition-all ${isPreviewMode ? 'pointer-events-none' : 'pointer-events-auto'
+      className={`canvas-container bg-white shadow-xl w-full relative ${isPreviewMode ? 't3-preview pointer-events-none' : 't3-editor pointer-events-auto'
         } ${isAtsMode ? 'ats-mode' : ''} text-gray-800 flex flex-col font-sans mb-10`}
       style={{
         width: A4_W,
@@ -446,9 +456,21 @@ export default function ResumeCanvas({
         .canvas-container .hover\:bg-green-50:hover { background-color: var(--theme-color-10) !important; }
         .canvas-container .hover\:text-brand-green:hover { color: var(--theme-color) !important; }
         .canvas-container p,
+        .canvas-container .t3-text,
         .canvas-container [contenteditable] {
           line-height: ${ds.lineHeight === 1 ? '1.3' : ds.lineHeight === 3 ? '1.65' : '1.45'} !important;
         }
+        /* Editor-এর section box কোনো জায়গা দখল করবে না — তাই layout preview/PDF-এর সমান */
+        .canvas-container.t3-editor .sec-wrapper {
+          padding: 0 !important;
+          border-width: 0 !important;
+          min-height: 0 !important;
+          box-shadow: none !important;
+          outline: 1px dashed #e5e7eb;
+          outline-offset: 4px;
+        }
+        .canvas-container.t3-editor .sec-wrapper:hover { outline-color: var(--theme-color-30); }
+        .canvas-container.t3-editor .sec-wrapper.border-brand-green { outline: 2px solid var(--theme-color); }
       `}</style>
       <div
         className="flex-1 w-full relative"
@@ -473,17 +495,31 @@ export default function ResumeCanvas({
             <React.Fragment key={id}>
               {Renderer ? Renderer() : null}
               {shouldShowDivider && nextSectionId && (
-                <SectionDivider
-                  accentColor={ds.themeColor || '#2DC08D'}
-                  isDragActive={isDragActive}
-                  onDropHere={(payload) => {
-                    if (onDropSection) {
-                      onDropSection(payload, idx);
-                    } else {
-                      handleAddSectionFromModal(payload.type, payload.label);
-                    }
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: `${40 * scale}px`,
+                    right: `${40 * scale}px`,
+                    height: 0,
+                    marginTop: 'calc(var(--section-spacing) / -2)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    zIndex: 20,
                   }}
-                />
+                >
+                  <SectionDivider
+                    accentColor={ds.themeColor || '#2DC08D'}
+                    isDragActive={isDragActive}
+                    onDropHere={(payload) => {
+                      if (onDropSection) {
+                        onDropSection(payload, idx);
+                      } else {
+                        handleAddSectionFromModal(payload.type, payload.label);
+                      }
+                    }}
+                  />
+                </div>
               )}
             </React.Fragment>
           );
@@ -491,15 +527,6 @@ export default function ResumeCanvas({
 
 
       </div>
-
-      {designSettings?.showBranding && !isPreviewMode && !hideBranding && (
-        <div className="border-t border-gray-100 px-10 py-3 flex justify-between items-center mt-6">
-          <span className="text-[9px] text-gray-400 font-medium">www.aynemra.site</span>
-          <span className="text-[9px] text-gray-400 font-medium tracking-wide">
-            POWERED BY AYNEMRA
-          </span>
-        </div>
-      )}
 
       <AddSectionModal
         isOpen={sectionModalOpen}

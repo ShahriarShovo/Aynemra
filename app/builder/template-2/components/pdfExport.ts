@@ -1,72 +1,58 @@
 import { toPng } from 'html-to-image';
 import jsPDF from 'jspdf';
-import { A4_W, A4_H, A4_MM_W, PAGE_CUT_MARGIN } from '../a4';
-import { computePageBreaks } from '../paginate';
+import { A4_W, A4_H, A4_MM_W, A4_MM_H } from '../a4';
+import { paginateT2, T2_BRANDING } from '../paginate';
+import { waitForAssets } from '../../shared/paging';
 
 async function renderT2PdfDocument(
   canvasEl: HTMLElement,
   onStatus?: (msg: string) => void
 ): Promise<jsPDF> {
   onStatus?.('Calculating layout...');
+  await waitForAssets(canvasEl);
 
-  // 1. Temporarily clear PagedEditorShell's dynamic marginTop mutations
-  //    so we capture a clean layout identical to the Preview Modal.
-  const breakables = Array.from(canvasEl.querySelectorAll<HTMLElement>('[data-page-breakable]'));
-  const originalMargins = breakables.map((el) => el.style.marginTop);
-  breakables.forEach((el) => {
-    el.style.marginTop = '0px';
-  });
+  // Editor ও Preview যে function ব্যবহার করে সেটাই
+  const { pageCount } = paginateT2(canvasEl);
+  const showBranding = canvasEl.dataset.branding === '1';
+
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+
+  // প্রতিটা page আলাদা A4 frame বানিয়ে ছবি তোলা হয় (Preview modal-এর মতো)
+  const host = document.createElement('div');
+  host.style.cssText = `position:fixed;top:0;left:-10000px;width:${A4_W}px;pointer-events:none;`;
+  document.body.appendChild(host);
 
   try {
-    // Wait until browser fonts are fully loaded
-    await document.fonts.ready;
+    for (let i = 0; i < pageCount; i++) {
+      onStatus?.(`Rendering page ${i + 1} of ${pageCount}...`);
 
-    const pageStarts = computePageBreaks(canvasEl);
+      const page = document.createElement('div');
+      page.style.cssText = `position:relative;width:${A4_W}px;height:${A4_H}px;overflow:hidden;background:#fff;`;
 
-    const pdf = new jsPDF({
-      unit: 'mm',
-      format: 'a4',
-      orientation: 'portrait',
-      compress: true,
-    });
+      const copy = canvasEl.cloneNode(true) as HTMLElement;
+      copy.style.marginTop = `-${i * A4_H}px`;
+      copy.style.boxShadow = 'none';
+      page.appendChild(copy);
+      if (showBranding) page.insertAdjacentHTML('beforeend', T2_BRANDING);
 
-    for (let i = 0; i < pageStarts.length; i++) {
-      onStatus?.(`Rendering page ${i + 1} of ${pageStarts.length}...`);
-      const startY = pageStarts[i];
-      const endY = pageStarts[i + 1] ?? canvasEl.scrollHeight;
-      const sliceH = Math.min(A4_H, endY - startY);
+      host.replaceChildren(page);
+      await waitForAssets(page);
 
-      const png = await toPng(canvasEl, {
+      const png = await toPng(page, {
         width: A4_W,
-        height: sliceH,
+        height: A4_H,
         pixelRatio: 2,
         backgroundColor: '#ffffff',
-
         // Prevent cross-origin CSSStyleSheet access
         skipFonts: true,
-
-        style: {
-          transform: `translateY(-${startY}px)`,
-          transformOrigin: 'top left',
-          margin: '0',
-          boxShadow: 'none',
-          borderRadius: '0',
-        },
       });
 
       if (i > 0) pdf.addPage();
-
-      const sliceH_MM = (sliceH / A4_W) * A4_MM_W;
-      const marginY_MM = i === 0 ? 0 : (PAGE_CUT_MARGIN / A4_W) * A4_MM_W;
-      pdf.addImage(png, 'PNG', 0, marginY_MM, A4_MM_W, sliceH_MM, undefined, 'FAST');
+      pdf.addImage(png, 'PNG', 0, 0, A4_MM_W, A4_MM_H, undefined, 'FAST');
     }
-
     return pdf;
   } finally {
-    // Always restore original dynamic margins even if an error occurs
-    breakables.forEach((el, idx) => {
-      el.style.marginTop = originalMargins[idx] || '';
-    });
+    host.remove();
   }
 }
 

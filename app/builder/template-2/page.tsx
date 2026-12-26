@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useHistory } from '../template-3/hooks/useHistory';
 import { useRouter } from 'next/navigation';
 import BuilderNavbar from '../template-3/components/ui/BuilderNavbar';
@@ -22,6 +22,8 @@ import { defaultT2Data, defaultT2DesignSettings } from './defaults';
 import { DesignSettings, CustomSectionFields } from '../template-3/types';
 import { exportResumePDF, generateT2PdfBlob } from './components/pdfExport';
 import { A4_W } from './a4';
+import { usePageSync, PageOverlays } from '../shared/paging';
+import { T2_PAGE, T2_BRANDING } from './paginate';
 
 // ─── Type bridge between T2 and shared DesignSidebar ──────────────────────────
 function t2ToAts(d: T2DesignSettings): DesignSettings {
@@ -180,6 +182,11 @@ export default function Template7BuilderPage() {
     design: defaultT2DesignSettings,
   });
   const { data, design } = appState;
+
+  // Editor canvas-এর page break (preview canvas থেকে কপি হয়)
+  const editorRef = useRef<HTMLDivElement>(null);
+  const sourceRef = useRef<HTMLDivElement>(null);
+  const layout = usePageSync(editorRef, sourceRef, T2_PAGE, data, design);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
@@ -448,18 +455,19 @@ export default function Template7BuilderPage() {
           {/* wrapper exposes the scaled footprint; inner has the true A4 layout */}
           <div style={{ width: A4_W * zoom, transition: isPanning ? 'none' : 'width 0.2s' }}>
             <div
+              ref={editorRef}
               style={{ width: A4_W, transform: `scale(${zoom})`, transformOrigin: 'top left', transition: isPanning ? 'none' : 'transform 0.2s' }}
-              className={isExporting ? 'pointer-events-none' : ''}
+              className={`relative ${isExporting ? 'pointer-events-none' : ''}`}
             >
               <ResumeCanvasT2
                 data={data}
                 onChange={(d) => setAppState(prev => ({ ...prev, data: d }))}
                 designSettings={design}
-                isPreviewMode={isExporting}
                 onOpenAddSection={handleOpenAddSection}
                 isDragActive={isDragActive}
                 onDropSection={handleDropSection}
               />
+              <PageOverlays layout={layout} config={T2_PAGE} branding={design.showBranding ? T2_BRANDING : null} />
             </div>
           </div>
         </main>
@@ -491,7 +499,7 @@ export default function Template7BuilderPage() {
       <ShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
 
       <div style={{ position: 'fixed', top: -99999, left: -99999, width: 794, pointerEvents: 'none', zIndex: -1 }}>
-        <div id="t2-export-source">
+        <div id="t2-export-source" ref={sourceRef}>
           <ResumeCanvasT2 data={data} onChange={() => { }} designSettings={design} isPreviewMode={true} />
         </div>
       </div>

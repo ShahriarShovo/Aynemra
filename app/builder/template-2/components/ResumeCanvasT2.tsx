@@ -261,6 +261,9 @@ export default function ResumeCanvasT2({
           page-break-inside: avoid;
         }
 
+        /* Preview/PDF-এ খালি field-এর placeholder দেখা যাবে না, কিন্তু জায়গা একই থাকবে */
+        .t2-canvas-container.t2-preview [contenteditable]:empty::before { color: transparent !important; }
+
         /* Line-height override (unchanged behaviour) */
         ${
           lineHeight !== 2
@@ -304,7 +307,8 @@ export default function ResumeCanvasT2({
       ────────────────────────────────────────────────────────────── */}
       <div
         ref={canvasRef}
-        className="t2-canvas-container bg-white shadow-xl relative transition-all"
+        className={`t2-canvas-container bg-white shadow-xl relative ${isPreviewMode ? 't2-preview' : ''}`}
+        data-branding={designSettings.showBranding ? '1' : '0'}
         style={{
           width: A4_W,
           minHeight: A4_H,
@@ -385,7 +389,7 @@ export default function ResumeCanvasT2({
             </div>
           )}
 
-          <div className="flex justify-between items-start gap-3">
+          <div className="flex justify-between items-start gap-3" data-page-breakable>
             <div className="flex-1 flex flex-col">
               {/* Name — block with bottom margin to separate from role */}
               <Ed7 value={data.name} onChange={v => up({ name: v })} placeholder="YOUR NAME"
@@ -455,12 +459,14 @@ export default function ResumeCanvasT2({
           <div className="border-b border-gray-300 mt-2.5" />
 
           {/* Summary */}
-          <Ed7 value={data.summary} onChange={v => up({ summary: v })} placeholder="Write a brief professional summary..."
-            multiline className="text-[10px] text-gray-700 leading-relaxed mt-2 block w-full" />
+          <div data-page-breakable>
+            <Ed7 value={data.summary} onChange={v => up({ summary: v })} placeholder="Write a brief professional summary..."
+              multiline className="text-[10px] text-gray-700 leading-relaxed mt-2 block w-full" />
+          </div>
         </div>
 
         {/* ── SECTIONS ─────────────────────────────────────────────────────── */}
-        <div onClick={e => e.stopPropagation()}>
+        <div className="relative" onClick={e => e.stopPropagation()}>
           {/* Divider after header/summary */}
           <T2SectionDivider
             afterIndex={-1}
@@ -495,7 +501,7 @@ export default function ResumeCanvasT2({
 
         {/* Signature */}
         {designSettings.signatureUrl && (
-          <div className="mt-10 flex justify-end">
+          <div className="mt-10 flex justify-end" data-page-breakable>
             <div className="flex flex-col items-center">
               <img src={designSettings.signatureUrl} alt="Signature" className="h-14 object-contain mix-blend-multiply" />
               <div className="w-40 h-px bg-gray-300 mt-1 mb-1" />
@@ -505,13 +511,6 @@ export default function ResumeCanvasT2({
         )}
       </div>
 
-      {/* Branding */}
-      {designSettings.showBranding && (
-        <div className="border-t border-gray-200 bg-gray-50 px-8 py-2 flex justify-between opacity-60">
-          <span className="text-[8px] text-gray-500 font-medium">www.aynemra.site</span>
-          <span className="text-[8px] text-gray-500 font-medium tracking-wide">POWERED BY AYNEMRA</span>
-        </div>
-      )}
     </div>
     </>
   );

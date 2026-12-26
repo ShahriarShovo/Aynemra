@@ -26,7 +26,7 @@ export default function T2SectionDivider(props: Props) {
 
   return (
     <div
-      className="relative flex items-center justify-center w-full group/divider z-20"
+      className="absolute inset-x-0 group/divider z-20"
       style={{ height: 0 }}
     >
       <div
