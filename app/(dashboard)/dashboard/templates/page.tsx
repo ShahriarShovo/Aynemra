@@ -506,7 +506,7 @@ export default function TemplatesPage() {
                       <span
                         className={`block text-[19px] font-black leading-none ${template.is_free
                             ? "text-brand-blue"
-                            : "text-[#2DC08D]"
+                            : "text-brand-blue"
                           }`}
                       >
                         {template.is_free
