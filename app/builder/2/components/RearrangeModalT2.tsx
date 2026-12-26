@@ -88,7 +88,7 @@ export default function RearrangeModalT2({ sections, onReorder, onClose }: Props
 
         <div className="sticky bottom-0 p-6 pt-8 bg-gradient-to-t from-white via-white/95 to-transparent flex justify-center rounded-b-lg pointer-events-none">
           <div className="pointer-events-auto">
-            <button onClick={handleSave} className="bg-[#2DC08D] hover:bg-[#25a578] text-white px-8 py-3 rounded text-[15px] font-bold shadow-lg transition-colors">
+            <button onClick={handleSave} className="bg-[#0E47CB] hover:bg-[#0A3499] text-white px-8 py-3 rounded text-[15px] font-bold shadow-lg transition-colors">
               Continue Editing
             </button>
           </div>

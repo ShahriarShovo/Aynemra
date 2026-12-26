@@ -249,10 +249,10 @@ export default function SectionsPanelSidebar({
 
       {/* ── Active Target Indicator Banner ── */}
       {targetInfo && !isCustomConfigMode && (
-        <div className="mx-4 mt-3 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-between text-xs animate-fadeIn shrink-0">
+        <div className="mx-4 mt-3 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200/80 flex items-center justify-between text-xs animate-fadeIn shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <span className="text-emerald-900 truncate">
+            <span className="w-2 h-2 rounded-full bg-[#0E47CB] animate-pulse shrink-0" />
+            <span className="text-blue-950 truncate">
               Insert into: <strong>{targetInfo.column === 'main' ? 'Main Column' : 'Sidebar Column'}</strong>
               {targetInfo.sectionLabel ? ` (after ${targetInfo.sectionLabel})` : ''}
             </span>
@@ -260,7 +260,7 @@ export default function SectionsPanelSidebar({
           {onClearTarget && (
             <button
               onClick={onClearTarget}
-              className="text-emerald-600 hover:text-emerald-950 font-bold text-xs ml-2 shrink-0 px-1"
+              className="text-[#0E47CB] hover:text-blue-950 font-bold text-xs ml-2 shrink-0 px-1"
               title="Clear target divider"
             >
               ✕

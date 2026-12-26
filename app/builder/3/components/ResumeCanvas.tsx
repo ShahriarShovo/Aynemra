@@ -860,7 +860,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             <button
               type="button"
               onMouseDown={e => { e.preventDefault(); addSkillEntry(); }}
-              className="flex items-center gap-1.5 h-full bg-[#2DC08D] hover:bg-[#25A175] text-white font-bold text-[13px] px-4 transition-colors whitespace-nowrap"
+              className="flex items-center gap-1.5 h-full bg-[#0E47CB] hover:bg-[#0A3499] text-white font-bold text-[13px] px-4 transition-colors whitespace-nowrap"
             >
               <Ic.Plus /> Skill
             </button>
@@ -887,7 +887,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
               type="button"
               title="Rearrange Skills"
               onMouseDown={e => { e.preventDefault(); setSkillsRearrangeMode(!skillsRearrangeMode); }}
-              className={`px-3 h-full flex items-center transition-colors ${skillsRearrangeMode ? 'bg-gray-100 text-[#2DC08D]' : 'hover:bg-gray-50 text-gray-700'}`}
+              className={`px-3 h-full flex items-center transition-colors ${skillsRearrangeMode ? 'bg-blue-50 text-[#0E47CB]' : 'hover:bg-gray-50 text-gray-700'}`}
             >
               <Ic.Grip />
             </button>

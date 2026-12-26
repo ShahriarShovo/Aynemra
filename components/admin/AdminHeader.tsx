@@ -93,7 +93,7 @@ export default function AdminHeader({ }: AdminHeaderProps = {}) {
                 Aynem<span className="text-brand-blue">ra</span>
               </span>
 
-              <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue- text-brand-blue font-mono font-bold border border-blue-">
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue-50 text-brand-blue font-mono font-bold border border-blue-200">
                 ADMIN
               </span>
             </div>
@@ -128,7 +128,7 @@ export default function AdminHeader({ }: AdminHeaderProps = {}) {
                     key={c.code}
                     onClick={() => handleSelectCurrency(c.code)}
                     className={`w-full text-left px-3 py-2 text-xs font-semibold flex items-center justify-between hover:bg-slate-50 transition-colors ${activeCurrency === c.code
-                        ? "text-brand-blue bg-blue- font-bold"
+                        ? "text-brand-blue bg-blue-50 font-bold"
                         : "text-slate-700"
                       }`}
                   >

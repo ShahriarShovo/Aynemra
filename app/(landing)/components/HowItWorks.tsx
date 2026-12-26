@@ -152,7 +152,7 @@ export default function HowItWorks() {
                 "Additional sections include Certifications, Awards, Achievements, Languages, and Projects."
               ].map((item, i) => (
                 <li key={i} className="flex items-start gap-3 text-[#4B5563] text-[15px] leading-normal">
-                  <div className="mt-[4px] flex-shrink-0 w-[18px] h-[18px] rounded-full bg-[#2DC08D] flex items-center justify-center text-white">
+                  <div className="mt-[4px] flex-shrink-0 w-[18px] h-[18px] rounded-full bg-brand-blue flex items-center justify-center text-white">
                     <svg
                       className="w-[10px] h-[10px]"
                       fill="none"

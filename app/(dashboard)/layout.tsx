@@ -151,7 +151,7 @@ export default function DashboardLayout({
                   className="flex items-center gap-2 rounded-full border border-gray-200 bg-white p-1 transition-colors duration-200 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 sm:gap-2.5 sm:pr-3"
                 >
                   {/* Avatar */}
-                  <span className="flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-br from-brand-green to-emerald-600 text-xs font-bold text-white">
+                  <span className="flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-br from-[#0E47CB] to-blue-600 text-xs font-bold text-white">
                     {getInitials(userName)}
                   </span>
 
@@ -184,7 +184,7 @@ export default function DashboardLayout({
                     {/* User Information */}
                     <div className="border-b border-gray-200 bg-gray-50 px-4 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-green to-emerald-600 text-sm font-bold text-white">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0E47CB] to-blue-600 text-sm font-bold text-white">
                           {getInitials(userName)}
                         </div>
 
@@ -205,9 +205,9 @@ export default function DashboardLayout({
                       <Link
                         href="/dashboard/settings"
                         onClick={() => setIsProfileOpen(false)}
-                        className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-blue- hover:text-brand-blue"
+                        className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-blue-50 hover:text-brand-blue"
                       >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-colors group-hover:bg-blue- group-hover:text-brand-blue">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-colors group-hover:bg-blue-100 group-hover:text-brand-blue">
                           <svg
                             width="18"
                             height="18"

@@ -47,7 +47,7 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
 
         {/* Discount Badge */}
         {t.discount && (
-          <div className="absolute top-7 left-7 z-20 bg-gradient-to-r from-[#2DC08D] to-[#25A175] text-white text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-md backdrop-blur-sm pointer-events-none">
+          <div className={`absolute top-7 left-7 z-20 text-white text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-md backdrop-blur-sm pointer-events-none ${t.discount === "FREE" ? "bg-gradient-to-r from-emerald-600 to-emerald-500" : "bg-gradient-to-r from-[#0E47CB] to-[#1D5CE5]"}`}>
             {t.discount}
           </div>
         )}
@@ -104,7 +104,7 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
           <button
             onClick={handleClick}
             disabled={isNavigating}
-            className="mt-5 w-full rounded-2xl bg-[#111827] px-4 py-3.5 text-[14px] font-bold text-white shadow-md transition-all duration-300 hover:bg-brand-blue hover:shadow-[0_8px_20px_rgb(45,192,141,0.3)] hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:transform-none flex items-center justify-center gap-2"
+            className="mt-5 w-full rounded-2xl bg-[#111827] px-4 py-3.5 text-[14px] font-bold text-white shadow-md transition-all duration-300 hover:bg-brand-blue hover:shadow-[0_8px_20px_rgba(14,71,203,0.3)] hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:transform-none flex items-center justify-center gap-2"
           >
             {isNavigating ? "Starting..." : "Get This Template"}
           </button>

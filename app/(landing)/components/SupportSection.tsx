@@ -22,11 +22,11 @@ const CoffeeSVG = () => (
 const PenSVG = () => (
   <svg viewBox="0 0 200 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto drop-shadow-xl">
     {/* Body */}
-    <rect x="30" y="4" width="160" height="12" rx="2" fill="#2DC08D" />
+    <rect x="30" y="4" width="160" height="12" rx="2" fill="#0E47CB" />
     {/* Detail lines on body */}
-    <rect x="30" y="4" width="160" height="3" fill="#34D399" opacity="0.5" />
+    <rect x="30" y="4" width="160" height="3" fill="#60A5FA" opacity="0.5" />
     {/* Cap / End */}
-    <rect x="190" y="4" width="10" height="12" rx="2" fill="#1A8F65" />
+    <rect x="190" y="4" width="10" height="12" rx="2" fill="#0A3499" />
     {/* Tip base */}
     <polygon points="30,4 30,16 10,12 10,8" fill="#CBD5E1" />
     {/* Nib */}

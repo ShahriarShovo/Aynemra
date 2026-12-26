@@ -93,8 +93,9 @@
 }
 
 /* ── Gradient text utility ── */
-.text-gradient-purple {
-  background: linear-gradient(270deg, #0E47CB, #0A3499);
+.text-gradient-purple,
+.text-gradient-blue {
+  background: linear-gradient(135deg, #0E47CB 0%, #2563EB 55%, #0284C7 100%);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -102,7 +103,7 @@
 }
 
 .text-gradient-green {
-  background: linear-gradient(135deg, #2DC08D, #00D4AA);
+  background: linear-gradient(135deg, #0E47CB 0%, #3B82F6 100%);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -121,8 +122,8 @@
 }
 
 .loader {
-  --color-1: rgba(45, 192, 141, 0.2);
-  --color-2: #2DC08D;
+  --color-1: rgba(14, 71, 203, 0.2);
+  --color-2: #0E47CB;
   --size: 1.15px;
 
   width: calc(48 * var(--size));

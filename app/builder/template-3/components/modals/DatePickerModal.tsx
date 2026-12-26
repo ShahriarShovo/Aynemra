@@ -178,7 +178,7 @@ export default function DatePickerModal({ onConfirm, onClose, align = 'right', i
           Cancel
         </button>
         <button onClick={confirm} 
-          className="flex-1 py-1.5 bg-brand-green text-white rounded-lg text-[12px] font-bold hover:bg-[#25A87A] transition-colors">
+          className="flex-1 py-1.5 bg-brand-blue text-white rounded-lg text-[12px] font-bold hover:bg-brand-blue-hover transition-colors">
           Apply
         </button>
       </div>

@@ -93,11 +93,11 @@ export default function AuthModal({ isOpen, onClose, onLogin }: AuthModalProps) 
             value={emailInput}
             onChange={(e) => setEmailInput(e.target.value)}
             placeholder="Your email address" 
-            className="w-full border border-gray-200 rounded-lg px-4 py-3 text-[14px] text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#2DC08D] focus:ring-1 focus:ring-[#2DC08D] transition-all"
+            className="w-full border border-gray-200 rounded-lg px-4 py-3 text-[14px] text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#0E47CB] focus:ring-1 focus:ring-[#0E47CB] transition-all"
           />
           <button
             type="submit"
-            className="w-full bg-[#2DC08D] hover:bg-[#25a578] text-white font-bold rounded-lg py-3 text-[15px] transition-colors shadow-[0_4px_14px_rgba(45,192,141,0.39)]"
+            className="w-full bg-[#0E47CB] hover:bg-[#0A3499] text-white font-bold rounded-lg py-3 text-[15px] transition-colors shadow-[0_4px_14px_rgba(14,71,203,0.35)]"
           >
             Continue
           </button>

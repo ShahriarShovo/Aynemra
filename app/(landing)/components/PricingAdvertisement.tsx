@@ -40,7 +40,7 @@ function buildFallbackPricing(): AdPricingState {
 
 const CheckIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="flex-shrink-0">
-    <circle cx="12" cy="12" r="12" fill="#2DC08D"/>
+    <circle cx="12" cy="12" r="12" fill="#0E47CB"/>
     <path d="M16.5 8L10 14.5L7.5 12" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
@@ -151,13 +151,13 @@ export default function PricingAdvertisement() {
               {pricing.oldPrice}
             </span>
           )}
-          <span className="text-[#2DC08D] text-6xl md:text-7xl font-extrabold font-heading leading-none transition-opacity duration-300">
+          <span className="text-[#3B82F6] text-6xl md:text-7xl font-extrabold font-heading leading-none transition-opacity duration-300">
             {pricing.newPrice}
           </span>
         </div>
 
         {/* Save Badge */}
-        <div className="bg-[#2DC08D] text-white font-bold text-sm px-6 py-2 rounded-full mb-12 shadow-[0_0_15px_rgba(45,192,141,0.4)]">
+        <div className="bg-[#0E47CB] text-white font-bold text-sm px-6 py-2 rounded-full mb-12 shadow-[0_0_15px_rgba(14,71,203,0.45)]">
           {pricing.saveBadge}
         </div>
       </div>
@@ -213,7 +213,7 @@ export default function PricingAdvertisement() {
         {/* CTA Button */}
         <a 
           href="#templates"
-          className="bg-[#2DC08D] hover:bg-[#25A277] text-white px-10 py-4 rounded-full text-lg font-bold transition-all shadow-[0_8px_30px_rgba(45,192,141,0.3)] hover:shadow-[0_10px_40px_rgba(45,192,141,0.5)] hover:-translate-y-1 transform transform-gpu"
+          className="bg-[#0E47CB] hover:bg-[#1D5CE5] text-white px-10 py-4 rounded-full text-lg font-bold transition-all shadow-[0_8px_30px_rgba(14,71,203,0.35)] hover:shadow-[0_10px_40px_rgba(14,71,203,0.55)] hover:-translate-y-1 transform transform-gpu"
         >
           GET THE DEAL NOW
         </a>

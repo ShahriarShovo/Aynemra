@@ -143,7 +143,7 @@ export default function DashboardPage() {
             Total resumes:
           </span>
 
-          <span className="px-3 py-1.5 rounded-lg bg-blue- text-brand-blue font-bold text-sm">
+          <span className="px-3 py-1.5 rounded-lg bg-blue-50 text-brand-blue font-bold text-sm">
             {resumes.length}
           </span>
         </div>
@@ -179,7 +179,7 @@ export default function DashboardPage() {
       {/* Empty State */}
       {!isLoading && !errorMsg && resumes.length === 0 && (
         <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center">
-          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-blue- flex items-center justify-center text-brand-blue text-2xl">
+          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-blue-50 flex items-center justify-center text-brand-blue text-2xl">
             📄
           </div>
 

@@ -114,7 +114,7 @@ export default function RearrangeModal({ sections, onReorder, onClose }: Rearran
           <div className="pointer-events-auto">
           <button 
             onClick={handleSave} 
-            className="bg-[#2DC08D] hover:bg-[#25a578] text-white px-8 py-3 rounded text-[15px] font-bold shadow-lg transition-colors"
+            className="bg-[#0E47CB] hover:bg-[#0A3499] text-white px-8 py-3 rounded text-[15px] font-bold shadow-lg transition-colors"
           >
             Continue Editing
           </button>

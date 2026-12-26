@@ -51,7 +51,7 @@ const slides = [
     name: "Erin Schaefer",
     role: "Principal Project Manager",
     badge: "HIRED",
-    badgeBg: "bg-emerald-100 text-brand-green border-emerald-300",
+    badgeBg: "bg-emerald-100 text-emerald-700 border-emerald-300",
     avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80",
     accentColor: "#007C52",
     summary: "Senior PMP-certified project manager with 10+ years delivering $10M+ enterprise SaaS initiatives.",
@@ -63,7 +63,7 @@ const slides = [
     name: "Emma Smith",
     role: "Chief Experience Officer",
     badge: "ATS 98%",
-    badgeBg: "bg-indigo- text-brand-blue border-blue-",
+    badgeBg: "bg-blue-100 text-brand-blue border-blue-300",
     avatarUrl: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80",
     accentColor: "#0E47CB",
     summary: "Executive leader specializing in customer journey mapping and digital transformation across Fintech.",
@@ -75,7 +75,7 @@ const slides = [
     name: "Ethan Smith",
     role: "Director of Product Management",
     badge: "PRO TEMPLATES",
-    badgeBg: "bg-indigo-100 text-blue-600 border-blue-300",
+    badgeBg: "bg-blue-100 text-blue-700 border-blue-300",
     avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
     accentColor: "#2563EB",
     summary: "Product executive with track record of scaling consumer apps from zero to 5M DAU.",
@@ -87,7 +87,7 @@ const slides = [
     name: "Julian Rivera",
     role: "Staff Software Architect",
     badge: "PASSED ATS",
-    badgeBg: "bg-emerald-100 text-brand-green border-emerald-300",
+    badgeBg: "bg-emerald-100 text-emerald-700 border-emerald-300",
     avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
     accentColor: "#2DC08D",
     summary: "Distributed systems architect with expertise in Kubernetes, Go, and high-throughput microservices.",
@@ -235,7 +235,7 @@ function CardStack({ current }: { current: typeof slides[0] }) {
 
             <div className="grid grid-cols-4 gap-2.5">
               <span className="w-8 h-8 rounded-full bg-indigo-600 cursor-pointer shadow-xs" />
-              <span className="w-8 h-8 rounded-full bg-brand-green ring-2 ring-brand-green ring-offset-2 cursor-pointer shadow-xs" />
+              <span className="w-8 h-8 rounded-full bg-emerald-600 ring-2 ring-emerald-500 ring-offset-2 cursor-pointer shadow-xs" />
               <span className="w-8 h-8 rounded-full bg-amber-600 cursor-pointer shadow-xs" />
               <span className="w-8 h-8 rounded-full bg-brand-blue cursor-pointer shadow-xs" />
               <span className="w-8 h-8 rounded-full bg-rose-600 cursor-pointer shadow-xs" />
@@ -541,7 +541,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative pt-28 pb-24 px-4 sm:px-8 overflow-hidden bg-gradient-to-br from-[#FAFBFD] via-[#EFF4FF]/70 to-emerald-50/40"
+      className="relative pt-28 pb-24 px-4 sm:px-8 overflow-hidden bg-gradient-to-br from-[#FAFBFD] via-[#EFF4FF]/80 to-sky-50/50"
     >
       {/* Background Soft Dotted Grid */}
       <div
@@ -553,8 +553,8 @@ export default function Hero() {
       />
 
       {/* Light Glow Orbs */}
-      <div className="absolute w-[500px] h-[500px] -top-24 -left-32 rounded-full bg-indigo-/30 blur-[130px] pointer-events-none" />
-      <div className="absolute w-[550px] h-[550px] top-1/4 right-0 rounded-full bg-emerald-200/35 blur-[140px] pointer-events-none" />
+      <div className="absolute w-[500px] h-[500px] -top-24 -left-32 rounded-full bg-blue-200/35 blur-[130px] pointer-events-none" />
+      <div className="absolute w-[550px] h-[550px] top-1/4 right-0 rounded-full bg-sky-200/35 blur-[140px] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between min-h-[580px]">
 

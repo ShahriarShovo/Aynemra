@@ -134,7 +134,7 @@ export default function AdminSupportPage() {
                   key={t.id}
                   onClick={() => setSelectedTicketId(t.id)}
                   className={`p-4 cursor-pointer transition-all ${isSelected
-                    ? "bg-blue-/60 border-l-4 border-brand-blue"
+                    ? "bg-blue-50/60 border-l-4 border-brand-blue"
                     : "hover:bg-slate-50/80"
                     }`}
                 >

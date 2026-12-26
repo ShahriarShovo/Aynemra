@@ -309,13 +309,13 @@ export default function TemplatesPage() {
         /* Empty State */
         <div className="min-h-[360px] flex flex-col items-center justify-center text-center px-6 py-16 bg-white rounded-2xl border border-gray-200 shadow-xs">
           <div className="relative mb-6">
-            <div className="w-20 h-20 rounded-2xl bg-emerald-50 flex items-center justify-center">
+            <div className="w-20 h-20 rounded-2xl bg-blue-50 flex items-center justify-center">
               <svg
                 width="38"
                 height="38"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#2DC08D"
+                stroke="#0E47CB"
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -328,7 +328,7 @@ export default function TemplatesPage() {
             </div>
 
             <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center">
-              <span className="w-2 h-2 rounded-full bg-[#2DC08D]" />
+              <span className="w-2 h-2 rounded-full bg-[#0E47CB]" />
             </span>
           </div>
 
@@ -344,7 +344,7 @@ export default function TemplatesPage() {
             <button
               type="button"
               onClick={() => setFilterType("All")}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2DC08D] hover:bg-[#25ad7e] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all duration-200 active:scale-[0.98]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0E47CB] hover:bg-[#0A3499] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all duration-200 active:scale-[0.98]"
             >
               View All Templates
 
@@ -424,7 +424,7 @@ export default function TemplatesPage() {
                       bg-brand-blue hover:bg-brand-blue-hover
                       text-white text-sm font-bold
                       py-3 px-4
-                      shadow-lg shadow-emerald-950/20
+                      shadow-lg shadow-blue-950/20
                       transition-all duration-200
                       hover:-translate-y-0.5 hover:shadow-xl
                       active:scale-[0.98]

@@ -12,7 +12,7 @@ export default function Stats() {
         {stats.map((s) => (
           <div
             key={s.label}
-            className="bg-white p-8 rounded-2xl border border-blue- shadow-sm text-center hover:shadow-md transition-all"
+            className="bg-white p-8 rounded-2xl border border-blue-100 shadow-sm text-center hover:shadow-md transition-all"
           >
             <div className="text-[clamp(2.5rem,4.5vw,3.5rem)] font-extrabold text-[#0E47CB] font-heading mb-1 leading-none">
               {s.value}
