@@ -29,15 +29,9 @@ const LockIcon = () => (
 );
 
 const LoadingSpinner = () => (
-  <svg className="animate-spin w-6 h-6 text-brand-green" fill="none" viewBox="0 0 24 24">
+  <svg className="animate-spin w-7 h-7 text-brand-green" fill="none" viewBox="0 0 24 24">
     <circle className="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3.5" />
     <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-  </svg>
-);
-
-const CheckIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="20 6 9 17 4 12" />
   </svg>
 );
 
@@ -98,12 +92,9 @@ export default function PaymentModal({
 }: PaymentModalProps) {
   const router = useRouter();
   const [isProcessing, setIsProcessing] = useState(false);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [priceDisplay, setPriceDisplay] = useState<string | null>(null);
   const [originalPriceDisplay, setOriginalPriceDisplay] = useState<string | null>(null);
-  const [templateLabel, setTemplateLabel] = useState<string | null>(null);
   const [resolvedTemplateId, setResolvedTemplateId] = useState<number | null>(null);
   const [isFreeTemplate, setIsFreeTemplate] = useState<boolean>(false);
   const txLockRef = useRef(false);
@@ -118,7 +109,6 @@ export default function PaymentModal({
       if (e.persisted) {
         txLockRef.current = false;
         setIsProcessing(false);
-        setStatusMessage(null);
       }
     };
     window.addEventListener('pageshow', onPageShow);
@@ -139,12 +129,13 @@ export default function PaymentModal({
   useEffect(() => {
     if (!isOpen) return;
 
-    // txLockRef.current = false;
-    // setIsProcessing(false);
-    // setStepIndex(0);
-    // setStatusMessage(null);
-    // setErrorMessage(null);
-    // setOriginalPriceDisplay(null);
+    txLockRef.current = false;
+    setIsProcessing(false);
+    setErrorMessage(null);
+    setPriceDisplay(null);
+    setOriginalPriceDisplay(null);
+    setResolvedTemplateId(null);
+    setIsFreeTemplate(false);
     syncSessionCookiesIfAuthed();
 
     const resolveBackendTemplate = async () => {
@@ -160,7 +151,6 @@ export default function PaymentModal({
           const item = sorted[slotIndex] || sorted[0];
           if (item) {
             setResolvedTemplateId(item.template);
-            setTemplateLabel(item.template_name || null);
 
             const isFree = Boolean(item.is_free) || parseFloat(item.final_price || item.price || '0') <= 0;
             setIsFreeTemplate(isFree);
@@ -206,79 +196,34 @@ export default function PaymentModal({
     }, 250);
   };
 
+  const prepareAndCompleteFreeExport = async (activeSlug: string, txId: string) => {
+    if (!onPreparePdf) {
+      throw new Error('PDF generator is not available.');
+    }
+    const pdfBlob = await onPreparePdf();
+    if (!pdfBlob || pdfBlob.size === 0) {
+      throw new Error('PDF generation returned an empty file.');
+    }
+    await savePendingPdf(pdfBlob, activeSlug, txId).catch(() => false);
+    updateExportTransaction({ phase: 'PREPARED' });
+    completeFreeExportTransaction(activeSlug, pdfBlob);
+  };
+
   const handlePay = async () => {
     if (txLockRef.current) return;
     txLockRef.current = true;
 
     setIsProcessing(true);
-    setStepIndex(0);
-    setStatusMessage('Preparing your CV document…');
     setErrorMessage(null);
 
     const activeSlug = builderSlug || 'template-3';
     syncSessionCookiesIfAuthed();
     const tx = beginExportTransaction(activeSlug);
 
-    // ── Phase 1: Prepare & Atomically Persist PDF ───────────────────────────
-    let preparedBlob: Blob | null = null;
     try {
-      if (!onPreparePdf) {
-        throw new Error('PDF generator is not available.');
-      }
-
-      setStepIndex(1);
-      setStatusMessage('Generating PDF…');
-
-      const pdfBlob = await onPreparePdf();
-
-      if (!pdfBlob || pdfBlob.size === 0) {
-        throw new Error('PDF generation returned an empty file.');
-      }
-
-      const persisted = await savePendingPdf(pdfBlob, activeSlug, tx.txId);
-      if (!persisted) {
-        console.warn('[PaymentModal] Local binary cache unavailable; state fallback remains active.');
-      }
-
-      preparedBlob = pdfBlob;
-      updateExportTransaction({ phase: 'PREPARED' });
-    } catch (err) {
-      console.error('[PaymentModal] PDF preparation failed:', err);
-      updateExportTransaction({ phase: 'FAILED' });
-      const detail = err instanceof Error ? err.message : '';
-      setErrorMessage(
-        detail ? `PDF generation failed: ${detail}` : 'Failed to generate PDF. Please try again.'
-      );
-      setIsProcessing(false);
-      setStatusMessage(null);
-      txLockRef.current = false;
-      return;
-    }
-
-    // ── Phase 2a: Free Template Flow ($0.00 / is_free) ──────────────────────
-    if (isFreeTemplate && preparedBlob) {
-      setStepIndex(2);
-      setStatusMessage('Starting download & opening confirmation…');
-      completeFreeExportTransaction(activeSlug, preparedBlob);
-      return;
-    }
-
-    // ── Phase 2b: Paid Template Flow (UddoktaPay Gateway) ─────────────────────
-    setStepIndex(2);
-    setStatusMessage('Connecting to Payment Gateway…');
-
-    try {
-      const authState = await ensureValidAccessTokenWithStatus();
-      if (authState.status === 'invalid') {
-        throw new Error('Your session has expired. Please sign in again before payment.');
-      }
-      if (authState.status === 'transient_error') {
-        throw new Error('Temporary network issue verifying your session. Please try again.');
-      }
-      let accessToken = authState.access;
-
+      // ── Phase 1: Verify live template price / free status before generating any PDF ──
       let targetId = resolvedTemplateId;
-      let isServerFree = false;
+      let isServerFree = isFreeTemplate;
 
       if (!targetId) {
         const details = await fetchClient<ApiTemplateHomeItem[]>('product/home/cv-templates/', {}, false, false);
@@ -287,18 +232,29 @@ export default function PaymentModal({
         if (builderSlug === 'template-2') slotIndex = 1;
         else if (builderSlug === 'template-3') slotIndex = 2;
         const item = sorted[slotIndex] || sorted[0];
-        targetId = item?.template;
+        targetId = item?.template ?? null;
         isServerFree = Boolean(item?.is_free) || parseFloat(item?.final_price || item?.price || '0') <= 0;
       }
 
-      if (isServerFree && preparedBlob) {
-        completeFreeExportTransaction(activeSlug, preparedBlob);
+      // Free templates generate & download directly; paid templates redirect BEFORE any PDF export
+      if (isServerFree) {
+        await prepareAndCompleteFreeExport(activeSlug, tx.txId);
         return;
       }
 
       if (!targetId) {
         throw new Error('Template pricing information not found in database.');
       }
+
+      // ── Phase 2: Paid Template Flow (UddoktaPay Gateway) ────────────────────
+      const authState = await ensureValidAccessTokenWithStatus();
+      if (authState.status === 'invalid') {
+        throw new Error('Your session has expired. Please sign in again before payment.');
+      }
+      if (authState.status === 'transient_error') {
+        throw new Error('Temporary network issue verifying your session. Please try again.');
+      }
+      let accessToken = authState.access;
 
       const callInit = (token: string) =>
         fetch('/api/payment/uddoktapay/init', {
@@ -315,7 +271,6 @@ export default function PaymentModal({
 
       let res = await callInit(accessToken);
 
-      // Refresh expired JWT token once on 401 and retry
       if (res.status === 401) {
         const refreshed = await refreshAccessToken();
         if (refreshed) {
@@ -334,11 +289,10 @@ export default function PaymentModal({
 
       const errStr = Array.isArray(data?.error) ? data.error.join(' ') : String(data?.error || '');
       if (
-        (errStr.toLowerCase().includes('free template') ||
-          errStr.toLowerCase().includes('payment is not required')) &&
-        preparedBlob
+        errStr.toLowerCase().includes('free template') ||
+        errStr.toLowerCase().includes('payment is not required')
       ) {
-        completeFreeExportTransaction(activeSlug, preparedBlob);
+        await prepareAndCompleteFreeExport(activeSlug, tx.txId);
         return;
       }
 
@@ -365,18 +319,15 @@ export default function PaymentModal({
           gatewayTxnId: transaction_id,
           paymentId: payment_id,
         });
-        setStatusMessage('Redirecting to Payment Secure Checkout…');
-        await new Promise((r) => setTimeout(r, 350));
         window.location.href = payment_url;
-      } else if (preparedBlob) {
-        completeFreeExportTransaction(activeSlug, preparedBlob);
+      } else {
+        await prepareAndCompleteFreeExport(activeSlug, tx.txId);
       }
     } catch (err: unknown) {
       updateExportTransaction({ phase: 'FAILED' });
       const msg = err instanceof Error ? formatApiError(err.message) : 'An unexpected error occurred.';
       setErrorMessage(msg);
       setIsProcessing(false);
-      setStatusMessage(null);
       txLockRef.current = false;
     }
   };
@@ -393,29 +344,20 @@ export default function PaymentModal({
         className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.30)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          type="button"
-          onClick={handleSafeClose}
-          disabled={isProcessing}
-          aria-label="Close modal"
-          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:pointer-events-none disabled:opacity-40"
-        >
-          <CloseIcon />
-        </button>
+        {!isProcessing && (
+          <button
+            type="button"
+            onClick={handleSafeClose}
+            aria-label="Close modal"
+            className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+          >
+            <CloseIcon />
+          </button>
+        )}
 
         {isProcessing ? (
-          <div className="flex flex-col items-center px-6 py-12 text-center sm:px-8">
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50">
-              <LoadingSpinner />
-            </div>
-
-            <h3 className="text-lg font-semibold tracking-tight text-slate-900">
-              {statusMessage || 'Processing your request…'}
-            </h3>
-
-            <p className="mt-2 max-w-[280px] text-sm leading-5 text-slate-500">
-              Please keep this window open while your PDF is being prepared.
-            </p>
+          <div className="flex items-center justify-center py-16">
+            <LoadingSpinner />
           </div>
         ) : (
           <div className="px-6 pb-6 pt-7 sm:px-8 sm:pb-7">

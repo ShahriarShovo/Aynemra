@@ -12,6 +12,78 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const maxDuration = 60; // seconds — Vercel Pro allows up to 300
 
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+
+function cleanBase(url: string) {
+  return url.endsWith('/') ? url.slice(0, -1) : url;
+}
+
+async function authorizeExportRequest(
+  req: NextRequest,
+  cvDocumentId?: unknown,
+  transactionId?: unknown
+): Promise<NextResponse | null> {
+  const authHeader = req.headers.get('authorization') || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    return NextResponse.json(
+      { error: 'Authentication credentials were not provided.' },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const profileRes = await fetch(`${cleanBase(BACKEND_URL)}/accounts/profile/`, {
+      headers: { Authorization: authHeader, Accept: 'application/json' },
+    });
+    if (!profileRes.ok) {
+      return NextResponse.json(
+        { error: 'Invalid or expired session.' },
+        { status: 401 }
+      );
+    }
+
+    const tplRes = await fetch(`${cleanBase(BACKEND_URL)}/product/home/cv-templates/`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (tplRes.ok) {
+      const items = (await tplRes.json()) as Array<{
+        id: number;
+        is_free?: boolean;
+        price?: string | number;
+        final_price?: string | number;
+      }>;
+      if (Array.isArray(items) && items.length > 0) {
+        const sorted = [...items].sort((a, b) => a.id - b.id);
+        const atsItem = sorted[2] || sorted[0];
+        const isFree =
+          Boolean(atsItem?.is_free) ||
+          parseFloat(String(atsItem?.final_price ?? atsItem?.price ?? '0')) <= 0;
+        const docIdNum = Number(cvDocumentId);
+        const hasPaymentReceipt =
+          Number.isFinite(docIdNum) &&
+          docIdNum > 0 &&
+          typeof transactionId === 'string' &&
+          transactionId.trim().length > 0;
+
+        if (!isFree && !hasPaymentReceipt) {
+          return NextResponse.json(
+            { error: 'Payment required before exporting PDF.' },
+            { status: 402 }
+          );
+        }
+      }
+    }
+  } catch (err) {
+    console.error('[Export Auth Verification Error]', err);
+    return NextResponse.json(
+      { error: 'Unable to verify export authorization.' },
+      { status: 502 }
+    );
+  }
+
+  return null;
+}
+
 async function getBrowser() {
   if (process.env.NODE_ENV === 'production') {
     const chromium = (await import('@sparticuz/chromium-min')).default;
@@ -38,7 +110,17 @@ async function getBrowser() {
 export async function POST(req: NextRequest) {
   let browser;
   try {
-    const { preparedHtml, pageCount, showBranding, format = 'pdf' } = await req.json();
+    const {
+      preparedHtml,
+      pageCount,
+      showBranding,
+      format = 'pdf',
+      cv_document_id,
+      transaction_id,
+    } = await req.json();
+
+    const authError = await authorizeExportRequest(req, cv_document_id, transaction_id);
+    if (authError) return authError;
 
     if (!preparedHtml || !pageCount) {
       return NextResponse.json({ error: 'Missing paginated HTML' }, { status: 400 });

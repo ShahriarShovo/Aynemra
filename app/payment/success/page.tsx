@@ -434,7 +434,6 @@ function PaymentSuccessContent() {
 
           // Tier 2 (Zero Network Dependency): Regenerate offscreen from localStorage edits
           if (localSlug && triggerOffscreenFallback(localSlug)) {
-            setStatusText('Generating your resume PDF from your saved edits…');
             return;
           }
 
@@ -478,7 +477,6 @@ function PaymentSuccessContent() {
           });
 
           if (triggerOffscreenFallback(resolvedSlug)) {
-            setStatusText('Generating your resume PDF from your saved edits…');
             return;
           }
 
@@ -531,7 +529,6 @@ function PaymentSuccessContent() {
         }
 
         if (detectedSlug && triggerOffscreenFallback(detectedSlug)) {
-          setStatusText('Generating your PDF from your saved edits…');
           return;
         }
 
@@ -567,15 +564,27 @@ function PaymentSuccessContent() {
         } else if (fallbackSlug === 'template-2') {
           const el = document.querySelector('#success-t2-source .t2-canvas-container') as HTMLElement | null;
           if (el) blob = await generateT2PdfBlob(el);
-        } else if (fallbackSlug === 'template-3') {
+          } else if (fallbackSlug === 'template-3') {
           const shared = document.querySelector('#success-t3-source .canvas-container') as HTMLElement | null;
           if (shared) {
             await waitForLayout(shared);
             const { pageCount, preparedHtml } = preparePagedResume(shared);
+            const authState = await ensureValidAccessTokenWithStatus();
+            const token = authState.status === 'ok' ? authState.access : '';
             const response = await fetch('/api/export', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ preparedHtml, pageCount, showBranding: false, format: 'pdf' }),
+              headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify({
+                preparedHtml,
+                pageCount,
+                showBranding: false,
+                format: 'pdf',
+                ...(cv_document_id ? { cv_document_id: Number(cv_document_id) } : {}),
+                ...(transaction_id ? { transaction_id } : {}),
+              }),
             });
             if (response.ok) blob = await response.blob();
           }
@@ -637,25 +646,12 @@ function PaymentSuccessContent() {
     <div className="min-h-screen bg-gradient-to-br from-emerald-50/60 via-slate-50 to-purple-50/40 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-xl border border-gray-100/80 w-full max-w-[500px] p-8 flex flex-col items-center gap-6">
 
-        {/* ── Processing State ──────────────────────────────────────────────── */}
+        {/* ── Processing State: Loader only ───────────────────────────────── */}
         {stage === 'processing' && (
-          <div className="flex flex-col items-center justify-center py-10 gap-5 text-center">
+          <div className="flex flex-col items-center justify-center py-14 text-center">
             <div className="w-16 h-16 rounded-full bg-purple-50 flex items-center justify-center ring-4 ring-purple-100">
               <LoadingSpinner />
             </div>
-            <div className="space-y-1.5">
-              <h2 className="text-xl font-bold text-gray-900 font-heading">
-                {isFreeExport ? 'Preparing Your Free PDF' : 'Finalizing Your Purchase'}
-              </h2>
-              <p className="text-sm text-gray-500 max-w-[340px]">
-                {statusText}
-              </p>
-            </div>
-            {transaction_id && !isFreeExport && (
-              <span className="text-xs text-gray-400 font-mono bg-gray-50 border border-gray-100 px-3 py-1 rounded-full">
-                Txn: {transaction_id}
-              </span>
-            )}
           </div>
         )}
 

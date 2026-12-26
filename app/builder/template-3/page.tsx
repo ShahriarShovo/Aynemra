@@ -22,6 +22,8 @@ import { T3_PAGE, T3_BRANDING } from './paginate';
 import { usePageSync, PageOverlays } from '../shared/paging';
 import SectionsPanelSidebar from '../template-1/components/SectionsPanelSidebar';
 import { nanoid } from 'nanoid';
+import { ensureValidAccessToken } from '@/lib/apiClient';
+import { getActiveExportTransaction } from '@/lib/paymentClient';
 
 const defaultDesignSettings: DesignSettings = {
   pageMargins: 3,
@@ -208,16 +210,22 @@ export default function BuilderPage() {
         throw new Error('Template 3 pagination produced empty HTML.');
       }
 
+      const token = await ensureValidAccessToken();
+      const tx = getActiveExportTransaction();
+
       const response = await fetch('/api/export', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           preparedHtml,
           pageCount,
           showBranding: false,
           format: 'pdf',
+          ...(tx?.cvDocumentId ? { cv_document_id: tx.cvDocumentId } : {}),
+          ...(tx?.gatewayTxnId ? { transaction_id: tx.gatewayTxnId } : {}),
         }),
       });
 
@@ -270,11 +278,10 @@ export default function BuilderPage() {
 
   const executeDownload = useCallback(() => {
     setShowPayment(false);
-    showStatus('Preparing PDF download…');
     setActiveSection(null);
     setIsExportingPdf(true);
     setExportRequested(true);
-  }, [showStatus]);
+  }, []);
 
   useEffect(() => {
     if (!isLoaded || typeof window === 'undefined') return;
@@ -317,14 +324,22 @@ export default function BuilderPage() {
         const { pageCount, preparedHtml } = preparePagedResume(shared);
         if (cancelled) return;
 
+        const token = await ensureValidAccessToken();
+        const tx = getActiveExportTransaction();
+
         const response = await fetch('/api/export', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
           body: JSON.stringify({
             preparedHtml,
             pageCount,
             showBranding: designSettings.showBranding,
             format: 'pdf',
+            ...(tx?.cvDocumentId ? { cv_document_id: tx.cvDocumentId } : {}),
+            ...(tx?.gatewayTxnId ? { transaction_id: tx.gatewayTxnId } : {}),
           }),
         });
 
@@ -616,9 +631,6 @@ export default function BuilderPage() {
           style={{ background: 'rgba(30,27,46,0.94)' }}
         >
           <span className="loader scale-150"></span>
-          <p className="mt-8 text-sm font-medium text-[#9B92C9] tracking-widest uppercase animate-pulse">
-            Generating PDF...
-          </p>
         </div>
       )}
 

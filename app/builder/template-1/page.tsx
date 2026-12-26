@@ -380,7 +380,6 @@ export default function Template1BuilderPage() {
     setShowAuth(false);
     setShowPayment(false);
     setIsExporting(true);
-    showMsg('Preparing PDF download…');
 
     // Wait for fonts, then two animation frames for layout to settle
     await document.fonts.ready;
@@ -391,7 +390,7 @@ export default function Template1BuilderPage() {
     try {
       const el = document.querySelector('#t1-export-source .t1-canvas-container') as HTMLElement;
       if (!el) throw new Error('Export canvas not found');
-      await exportToPdf(el, 'Resume_Executive_Pro.pdf', (m) => showMsg(m), design.showBranding);
+      await exportToPdf(el, 'Resume_Executive_Pro.pdf', undefined, design.showBranding);
       showMsg('✓ Download complete!');
     } catch (e) {
       console.error('[export] Failed:', e);
@@ -539,6 +538,15 @@ export default function Template1BuilderPage() {
       {status && (
         <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full border border-brand-green/15 bg-white/95 px-5 py-2 text-[12px] font-medium text-brand-charcoal shadow-lg backdrop-blur-sm whitespace-nowrap">
           {status}
+        </div>
+      )}
+
+      {isExporting && (
+        <div
+          className="fixed inset-0 z-100 flex items-center justify-center"
+          style={{ background: 'rgba(30,27,46,0.94)' }}
+        >
+          <span className="loader scale-150"></span>
         </div>
       )}
 
