@@ -493,11 +493,8 @@ export default function Template7BuilderPage() {
       )}
 
       {isExporting && (
-        <div
-          className="fixed inset-0 z-100 flex items-center justify-center"
-          style={{ background: 'rgba(30,27,46,0.94)' }}
-        >
-          <span className="loader scale-150"></span>
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-transparent">
+          <span className="loader scale-[1.85]"></span>
         </div>
       )}
 
