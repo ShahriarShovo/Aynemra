@@ -78,7 +78,7 @@ const TemplatesIcon = () => (
   </svg>
 );
 const LoadingSpinner = () => (
-  <svg className="animate-spin text-brand-purple" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg className="animate-spin text-brand-blue" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M21 12a9 9 0 1 1-6.219-8.56" />
   </svg>
 );
@@ -434,7 +434,6 @@ function PaymentSuccessContent() {
 
           // Tier 2 (Zero Network Dependency): Regenerate offscreen from localStorage edits
           if (localSlug && triggerOffscreenFallback(localSlug)) {
-            setStatusText('Generating your resume PDF from your saved edits…');
             return;
           }
 
@@ -478,7 +477,6 @@ function PaymentSuccessContent() {
           });
 
           if (triggerOffscreenFallback(resolvedSlug)) {
-            setStatusText('Generating your resume PDF from your saved edits…');
             return;
           }
 
@@ -531,7 +529,6 @@ function PaymentSuccessContent() {
         }
 
         if (detectedSlug && triggerOffscreenFallback(detectedSlug)) {
-          setStatusText('Generating your PDF from your saved edits…');
           return;
         }
 
@@ -572,10 +569,22 @@ function PaymentSuccessContent() {
           if (shared) {
             await waitForLayout(shared);
             const { pageCount, preparedHtml } = preparePagedResume(shared);
+            const authState = await ensureValidAccessTokenWithStatus();
+            const token = authState.status === 'ok' ? authState.access : '';
             const response = await fetch('/api/export', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ preparedHtml, pageCount, showBranding: false, format: 'pdf' }),
+              headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify({
+                preparedHtml,
+                pageCount,
+                showBranding: false,
+                format: 'pdf',
+                ...(cv_document_id ? { cv_document_id: Number(cv_document_id) } : {}),
+                ...(transaction_id ? { transaction_id } : {}),
+              }),
             });
             if (response.ok) blob = await response.blob();
           }
@@ -634,28 +643,15 @@ function PaymentSuccessContent() {
       : '/payment/success';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50/60 via-slate-50 to-purple-50/40 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50/60 via-slate-50 to-blue-/40 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-xl border border-gray-100/80 w-full max-w-[500px] p-8 flex flex-col items-center gap-6">
 
-        {/* ── Processing State ──────────────────────────────────────────────── */}
+        {/* ── Processing State: Loader only ───────────────────────────────── */}
         {stage === 'processing' && (
-          <div className="flex flex-col items-center justify-center py-10 gap-5 text-center">
-            <div className="w-16 h-16 rounded-full bg-purple-50 flex items-center justify-center ring-4 ring-purple-100">
+          <div className="flex flex-col items-center justify-center py-14 text-center">
+            <div className="w-16 h-16 rounded-full bg-blue- flex items-center justify-center ring-4 ring-blue-">
               <LoadingSpinner />
             </div>
-            <div className="space-y-1.5">
-              <h2 className="text-xl font-bold text-gray-900 font-heading">
-                {isFreeExport ? 'Preparing Your Free PDF' : 'Finalizing Your Purchase'}
-              </h2>
-              <p className="text-sm text-gray-500 max-w-[340px]">
-                {statusText}
-              </p>
-            </div>
-            {transaction_id && !isFreeExport && (
-              <span className="text-xs text-gray-400 font-mono bg-gray-50 border border-gray-100 px-3 py-1 rounded-full">
-                Txn: {transaction_id}
-              </span>
-            )}
           </div>
         )}
 
@@ -676,7 +672,7 @@ function PaymentSuccessContent() {
               </p>
             </div>
 
-            <div className="w-full bg-gradient-to-r from-emerald-50/60 to-purple-50/40 border border-emerald-100 rounded-2xl p-4 flex flex-col gap-2.5">
+            <div className="w-full bg-gradient-to-r from-emerald-50/60 to-blue-/40 border border-emerald-100 rounded-2xl p-4 flex flex-col gap-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-gray-500 uppercase tracking-wider">Status</span>
                 <span className="font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full">
@@ -700,8 +696,8 @@ function PaymentSuccessContent() {
                 </div>
               )}
               {cloudStatus === 'uploading' && (
-                <div className="flex items-center gap-2 text-xs text-purple-700 border-t border-emerald-100/60 pt-2 font-medium">
-                  <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
+                <div className="flex items-center gap-2 text-xs text-blue- border-t border-emerald-100/60 pt-2 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-blue- animate-pulse" />
                   <span>Syncing PDF backup to Cloud…</span>
                 </div>
               )}
@@ -781,11 +777,10 @@ function PaymentSuccessContent() {
           <>
             <div className="flex flex-col items-center gap-3 text-center">
               <div
-                className={`w-20 h-20 rounded-full flex items-center justify-center ring-8 ${
-                  errorDetail
+                className={`w-20 h-20 rounded-full flex items-center justify-center ring-8 ${errorDetail
                     ? 'bg-amber-50 ring-amber-50/60'
                     : 'bg-emerald-50 ring-emerald-50/60'
-                }`}
+                  }`}
               >
                 {errorDetail ? <AlertIcon /> : <CheckCircleIcon />}
               </div>
@@ -817,7 +812,7 @@ function PaymentSuccessContent() {
                 <button
                   type="button"
                   onClick={handleRetryCommit}
-                  className="w-full flex items-center justify-center gap-2 border border-purple-200 bg-purple-50 hover:bg-purple-100 text-brand-purple font-bold rounded-2xl py-3 text-sm transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 border border-blue- bg-blue- hover:bg-blue- text-brand-blue font-bold rounded-2xl py-3 text-sm transition-colors cursor-pointer"
                 >
                   <DownloadIcon />
                   <span>Retry Automatic Download</span>
@@ -826,7 +821,7 @@ function PaymentSuccessContent() {
               {!hasClientAuth ? (
                 <Link
                   href={`/login?next=${encodeURIComponent(cv_document_id ? currentSuccessReturnUrl : (templateSlug ? `/builder/${templateSlug}?auto_download=1` : '/dashboard/templates'))}`}
-                  className="w-full flex items-center justify-center gap-2.5 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg"
+                  className="w-full flex items-center justify-center gap-2.5 bg-brand-blue hover:bg-brand-blue-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg"
                 >
                   <DownloadIcon />
                   <span>Sign In to Download Resume</span>
@@ -835,7 +830,7 @@ function PaymentSuccessContent() {
                 <Link
                   href={`/builder/${templateSlug}?auto_download=1`}
                   onClick={() => syncSessionCookiesIfAuthed()}
-                  className="w-full flex items-center justify-center gap-2.5 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg"
+                  className="w-full flex items-center justify-center gap-2.5 bg-brand-blue hover:bg-brand-blue-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg"
                 >
                   <DownloadIcon />
                   <span>Download from {formatBuilderSlugLabel(templateSlug)}</span>
@@ -844,7 +839,7 @@ function PaymentSuccessContent() {
                 <Link
                   href="/dashboard/templates"
                   onClick={() => syncSessionCookiesIfAuthed()}
-                  className="w-full flex items-center justify-center gap-2.5 bg-brand-purple hover:bg-brand-purple-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg"
+                  className="w-full flex items-center justify-center gap-2.5 bg-brand-blue hover:bg-brand-blue-hover text-white font-bold rounded-2xl py-3.5 text-sm transition-all shadow-md hover:shadow-lg"
                 >
                   <TemplatesIcon />
                   <span>Go to Template Gallery</span>
@@ -867,7 +862,7 @@ function PaymentSuccessContent() {
 
         {/* Footer info */}
         <p className="text-[11px] text-gray-400 text-center leading-relaxed">
-          Need assistance with your purchase? Reach us at <a href="mailto:support@aynemra.com" className="underline hover:text-brand-purple transition-colors">support@aynemra.com</a>
+          Need assistance with your purchase? Reach us at <a href="mailto:support@aynemra.com" className="underline hover:text-brand-blue transition-colors">support@aynemra.com</a>
         </p>
       </div>
 

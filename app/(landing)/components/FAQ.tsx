@@ -99,7 +99,7 @@ export default function FAQ() {
                 transition-all duration-300 ease-out
                 ${
                   isOpen
-                    ? "border-[#C9C0F0] shadow-[0_8px_30px_rgba(95,77,199,0.08)]"
+                    ? "border-[#BFD1FA] shadow-[0_8px_30px_rgba(14, 71, 203,0.08)]"
                     : "border-[#E8ECF0] shadow-sm hover:border-[#D8D0F5] hover:shadow-md"
                 }`}
             >
@@ -115,8 +115,8 @@ export default function FAQ() {
                   transition-colors duration-300
                   ${
                     isOpen
-                      ? "text-[#5F4DC7]"
-                      : "text-brand-charcoal hover:text-[#5F4DC7]"
+                      ? "text-[#0E47CB]"
+                      : "text-brand-charcoal hover:text-[#0E47CB]"
                   }`}
               >
                 <span className="pr-4">{f.q}</span>
@@ -126,8 +126,8 @@ export default function FAQ() {
                     transition-all duration-300 ease-out
                     ${
                       isOpen
-                        ? "bg-[#5F4DC7] text-white rotate-45 scale-105"
-                        : "bg-purple-50 text-[#5F4DC7] group-hover:bg-purple-100"
+                        ? "bg-[#0E47CB] text-white rotate-45 scale-105"
+                        : "bg-blue- text-[#0E47CB] group-hover:bg-blue-"
                     }`}
                 >
                   +

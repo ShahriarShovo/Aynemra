@@ -158,7 +158,7 @@ export default function SignatureModal({ isOpen, onClose, onSave, pageCount = 1,
                 {/* Floating Signature Preview Box */}
                 <div
                   onPointerDown={handlePointerDownDrag}
-                  className={`absolute border flex items-center justify-center bg-white cursor-move ${isDragging ? 'border-indigo-600 shadow-md' : 'border-[#5c5cff]'}`}
+                  className={`absolute border flex items-center justify-center bg-white cursor-move ${isDragging ? 'border-blue- shadow-md' : 'border-[#0E47CB]'}`}
                   style={{ left: pos.x, top: pos.y, width: size.width, height: size.height, touchAction: 'none' }}
                 >
                   {/* Delete Icon */}
@@ -179,7 +179,7 @@ export default function SignatureModal({ isOpen, onClose, onSave, pageCount = 1,
                   {/* Resize Handle */}
                   <div
                     onPointerDown={handlePointerDownResize}
-                    className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 border-r-[2.5px] border-b-[2.5px] border-[#5c5cff] cursor-nwse-resize no-drag"
+                    className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 border-r-[2.5px] border-b-[2.5px] border-[#0E47CB] cursor-nwse-resize no-drag"
                   />
 
                   {sigType === 'image' && imageContent ? (
@@ -215,7 +215,7 @@ export default function SignatureModal({ isOpen, onClose, onSave, pageCount = 1,
             {/* Add Signature */}
             <div className="flex items-center justify-between">
               <span className="text-gray-700 font-medium text-[15px]">Add Signature:</span>
-              <button onClick={handleUploadClick} className={`px-4 py-2 rounded font-medium text-[14px] transition-colors flex items-center gap-2 ${sigType === 'image' ? 'bg-[#6b5cd8] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+              <button onClick={handleUploadClick} className={`px-4 py-2 rounded font-medium text-[14px] transition-colors flex items-center gap-2 ${sigType === 'image' ? 'bg-[#0E47CB] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                 <span>+</span> Upload Image
               </button>
               <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
@@ -224,7 +224,7 @@ export default function SignatureModal({ isOpen, onClose, onSave, pageCount = 1,
             {/* Type Signature */}
             <div className="flex items-center justify-between">
               <span className="text-gray-700 font-medium text-[15px]">Type Signature:</span>
-              <button onClick={() => setSigType('text')} className={`px-4 py-2 rounded font-medium text-[14px] transition-colors flex items-center gap-2 ${sigType === 'text' ? 'bg-[#6b5cd8] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+              <button onClick={() => setSigType('text')} className={`px-4 py-2 rounded font-medium text-[14px] transition-colors flex items-center gap-2 ${sigType === 'text' ? 'bg-[#0E47CB] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                 <span className="font-serif">T</span> Type
               </button>
             </div>
@@ -237,7 +237,7 @@ export default function SignatureModal({ isOpen, onClose, onSave, pageCount = 1,
                   value={textContent}
                   onChange={e => setTextContent(e.target.value)}
                   placeholder="Your signature"
-                  className="w-full border border-gray-300 rounded px-3 py-2.5 text-[15px] outline-none focus:border-[#6b5cd8] transition-colors"
+                  className="w-full border border-gray-300 rounded px-3 py-2.5 text-[15px] outline-none focus:border-[#0E47CB] transition-colors"
                 />
                 <div className="grid grid-cols-2 gap-3">
                   {fonts.map(f => (

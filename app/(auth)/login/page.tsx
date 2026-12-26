@@ -199,7 +199,7 @@ function LoginContent() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-purple focus:border-transparent transition-all text-sm placeholder:text-gray-400"
+            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition-all text-sm placeholder:text-gray-400"
             placeholder="you@company.com"
             required
           />
@@ -208,14 +208,14 @@ function LoginContent() {
         <div>
           <div className="flex justify-between items-center mb-1.5">
             <label className="block text-sm font-semibold text-gray-700">Password</label>
-            <Link href="/forgot-password" className="text-sm font-semibold text-brand-purple hover:text-brand-purple-dark transition-colors">Forgot password?</Link>
+            <Link href="/forgot-password" className="text-sm font-semibold text-brand-blue hover:text-brand-blue-dark transition-colors">Forgot password?</Link>
           </div>
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-purple focus:border-transparent transition-all text-sm placeholder:text-gray-400 pr-12"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition-all text-sm placeholder:text-gray-400 pr-12"
               placeholder="••••••••"
               required
             />
@@ -244,7 +244,7 @@ function LoginContent() {
 
       <p className="text-center text-sm text-gray-600 mt-6">
         Don&apos;t have an account?{" "}
-        <Link href="/signup" className="font-bold text-brand-purple hover:text-brand-purple-dark transition-colors">
+        <Link href="/signup" className="font-bold text-brand-blue hover:text-brand-blue-dark transition-colors">
           Sign up
         </Link>
       </p>
@@ -254,7 +254,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center"><div className="w-8 h-8 border-4 border-brand-purple border-t-transparent rounded-full animate-spin" /></div>}>
+    <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center"><div className="w-8 h-8 border-4 border-brand-blue border-t-transparent rounded-full animate-spin" /></div>}>
       <LoginContent />
     </Suspense>
   );

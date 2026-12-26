@@ -14,7 +14,7 @@ interface TemplateCardProps {
 export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
   const router = useRouter();
   const [isNavigating, setIsNavigating] = React.useState(false);
-  
+
   const handleClick = () => {
     setIsNavigating(true);
     router.push(`/builder/template-${t.id}`);
@@ -80,7 +80,6 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
                 </svg>
                 Preview Template
               </button>
-              <span className="text-white text-[11px] font-semibold opacity-90 drop-shadow">Click to inspect</span>
             </div>
           </div>
         </div>
@@ -96,7 +95,7 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
               {pricing.originalPrice && (pricing.price !== pricing.originalPrice) && (
                 <span className="block text-gray-400 text-[11px] font-bold line-through mb-0.5">{pricing.originalPrice}</span>
               )}
-              <span className={`block text-[19px] font-black leading-none ${pricing.price === "FREE" ? "text-brand-purple" : "text-[#2DC08D]"}`}>
+              <span className={`block text-[19px] font-black leading-none ${pricing.price === "FREE" ? "text-brand-blue" : "text-[#2DC08D]"}`}>
                 {pricing.price}
               </span>
             </div>

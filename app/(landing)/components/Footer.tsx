@@ -84,7 +84,7 @@ export default function Footer() {
             >
               <AccoladeIcon className="h-6 w-6" />
               <span>
-                Aynem<span className="text-brand-purple">ra</span>
+                Aynem<span className="text-brand-blue">ra</span>
               </span>
             </Link>
             <p className="mt-1 text-[11px] text-gray-500">
@@ -101,7 +101,7 @@ export default function Footer() {
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="text-[13px] font-medium text-gray-600 transition-colors hover:text-brand-purple"
+                  className="text-[13px] font-medium text-gray-600 transition-colors hover:text-brand-blue"
                 >
                   {item.label}
                 </Link>
@@ -117,7 +117,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={name}
-                  className="flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-brand-purple"
+                  className="flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-brand-blue"
                 >
                   <span className="h-3.5 w-3.5">
                     <Icon />
@@ -136,7 +136,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
           <p className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-gray-500 sm:justify-start">
             Made with care
-            <AccoladeIcon className="h-3 w-3 text-brand-purple" />
+            <AccoladeIcon className="h-3 w-3 text-brand-blue" />
             <span>
               © {new Date().getFullYear()} Aynemra. All rights reserved.
             </span>

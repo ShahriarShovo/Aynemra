@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {AccoladeIcon} from "@/app/(landing)/components/LogoIcon";
+import { AccoladeIcon } from "@/app/(landing)/components/LogoIcon";
 
 type AuthLayoutProps = {
   children: React.ReactNode;
@@ -29,14 +29,14 @@ function BrandLogo({ mobile = false }: { mobile?: boolean }) {
     <Link
       href="/"
       className={`relative z-10 flex w-fit items-center gap-2.5 font-extrabold tracking-tight no-underline transition-opacity hover:opacity-80 ${mobile
-          ? "text-xl text-brand-charcoal lg:hidden"
-          : "text-2xl text-white"
+        ? "text-xl text-brand-charcoal lg:hidden"
+        : "text-2xl text-white"
         }`}
     >
       <AccoladeIcon className="h-6 w-6" />
 
       <span>
-        Aynem<span className="text-brand-purple">ra</span>
+        Aynem<span className="text-brand-blue">ra</span>
       </span>
     </Link>
   );
@@ -72,7 +72,7 @@ function ResumePreview() {
       {/* Decorative layers behind the resume */}
       <div
         aria-hidden="true"
-        className="auth-layer auth-layer-back absolute inset-x-9 -top-5 h-full rounded-[26px] border border-white/15 bg-gradient-to-br from-violet-400/30 to-fuchsia-500/10 shadow-2xl"
+        className="auth-layer auth-layer-back absolute inset-x-9 -top-5 h-full rounded-[26px] border border-white/15 bg-gradient-to-br from-blue-/30 to-sky-/10 shadow-2xl"
       />
       <div
         aria-hidden="true"
@@ -246,7 +246,7 @@ function ResumePreview() {
       </div>
 
       <div className="auth-float-mini absolute -left-3 top-7 z-20 flex items-center gap-2 rounded-xl border border-white/70 bg-white/95 px-3 py-2 shadow-xl sm:-left-6">
-        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-violet-100 text-violet-600">
+        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue- text-blue-">
           <svg
             width="14"
             height="14"
@@ -283,10 +283,10 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
       {/* LEFT SIDE */}
       <section
         className={`relative hidden min-h-screen overflow-hidden px-12 py-10 text-white lg:flex lg:w-1/2 lg:flex-col lg:justify-between xl:px-16 ${isSignup
-            ? "bg-[#0F172A]"
-            : isForgot
-              ? "bg-[#134E4A]"
-              : "bg-[#171923]"
+          ? "bg-[#0F172A]"
+          : isForgot
+            ? "bg-[#134E4A]"
+            : "bg-[#171923]"
           }`}
         onCopy={(event) => event.preventDefault()}
         onCut={(event) => event.preventDefault()}
@@ -294,7 +294,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
       >
         {/* Animated background decoration */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div className="auth-orb auth-orb-one absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-brand-purple/20 blur-[120px]" />
+          <div className="auth-orb auth-orb-one absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-brand-blue/20 blur-[120px]" />
           <div className="auth-orb auth-orb-two absolute -bottom-40 -right-32 h-[550px] w-[550px] rounded-full bg-brand-green/20 blur-[130px]" />
           <div
             className="absolute inset-0 opacity-[0.035]"

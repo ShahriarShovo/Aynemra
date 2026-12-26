@@ -50,7 +50,7 @@ export default function AuthModal({ isOpen, onClose, onLogin }: AuthModalProps) 
             Already have an account?{' '}
             <button
               onClick={() => redirectToAuth('/login')}
-              className="text-brand-charcoal hover:underline font-bold text-[#6B5EE1]"
+              className="text-brand-charcoal hover:underline font-bold text-[#0E47CB]"
             >
               Log in
             </button>
@@ -104,7 +104,7 @@ export default function AuthModal({ isOpen, onClose, onLogin }: AuthModalProps) 
         </form>
 
         <p className="text-[11px] text-gray-500 text-center mt-6 px-4 leading-relaxed">
-          By signing up, you agree with our <a href="/terms" className="text-[#6B5EE1] hover:underline decoration-[#6B5EE1]/40 underline-offset-2">terms of service</a> and <a href="/privacy" className="text-[#6B5EE1] hover:underline decoration-[#6B5EE1]/40 underline-offset-2">privacy policy</a>.
+          By signing up, you agree with our <a href="/terms" className="text-[#0E47CB] hover:underline decoration-[#0E47CB]/40 underline-offset-2">terms of service</a> and <a href="/privacy" className="text-[#0E47CB] hover:underline decoration-[#0E47CB]/40 underline-offset-2">privacy policy</a>.
         </p>
       </div>
     </div>

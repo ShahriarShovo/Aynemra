@@ -4,13 +4,14 @@
   /* ── Enhancv Exact Tokens ── */
   --color-brand-green: #2DC08D;
   --color-brand-green-hover: #25A87A;
-  --color-brand-purple: #5F4DC7;
-  --color-brand-purple-dark: #44327B;
+  --color-brand-blue: #0E47CB;
+  --color-brand-blue-dark: #0A3499;
+  --color-brand-blue-hover: #0A3499;
   --color-brand-charcoal: #2D3639;
   --color-brand-slate: #384347;
   --color-brand-bg: #FAFBFD;
   --color-brand-card: #FFFFFF;
-  --color-brand-lilac: #F3F2FB;
+  --color-brand-lilac: #EFF4FF;
   --color-brand-muted: #6B7B82;
   --color-brand-border: #E8ECF0;
   --color-brand-dark-navy: #0B0F19;
@@ -93,7 +94,7 @@
 
 /* ── Gradient text utility ── */
 .text-gradient-purple {
-  background: linear-gradient(270deg, #604CC7, #44327B);
+  background: linear-gradient(270deg, #0E47CB, #0A3499);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;

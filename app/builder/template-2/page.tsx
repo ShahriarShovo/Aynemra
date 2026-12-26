@@ -270,14 +270,13 @@ export default function Template7BuilderPage() {
   const handleDownload = useCallback(async () => {
     setShowAuth(false);
     setShowPayment(false);
-    showMsg('Preparing PDF download…');
     setIsExporting(true);
     setTimeout(async () => {
       try {
         const el = (document.querySelector('#t2-export-source .t2-canvas-container') ||
           document.querySelector('.t2-canvas-container')) as HTMLElement;
         if (!el) throw new Error('Canvas not found');
-        await exportResumePDF(el, 'Resume_ClassicPro.pdf', (msg) => showMsg(msg));
+        await exportResumePDF(el, 'Resume_ClassicPro.pdf');
         showMsg('✓ Download complete!');
       } catch (err) {
         console.error(err);
@@ -490,6 +489,15 @@ export default function Template7BuilderPage() {
       {status && (
         <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full border border-brand-green/15 bg-white/95 px-5 py-2 text-[12px] font-medium text-brand-charcoal shadow-lg backdrop-blur-sm whitespace-nowrap">
           {status}
+        </div>
+      )}
+
+      {isExporting && (
+        <div
+          className="fixed inset-0 z-100 flex items-center justify-center"
+          style={{ background: 'rgba(30,27,46,0.94)' }}
+        >
+          <span className="loader scale-150"></span>
         </div>
       )}
 

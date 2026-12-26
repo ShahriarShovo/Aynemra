@@ -33,9 +33,9 @@ export const HeaderSection = ({
   };
 
   const secCls = (id: string) => `sec-wrapper transition-all duration-200 ${!isPreviewMode
-      ? `rounded-lg border border-transparent ${activeSection === id ? 'active-section-style border-brand-green/30 bg-green-50/10' : 'hover:border-gray-200'
-      } ${isAtsMode ? 'px-1' : ''}`
-      : ''
+    ? `rounded-lg border border-transparent ${activeSection === id ? 'active-section-style border-brand-green/30 bg-green-50/10' : 'hover:border-gray-200'
+    } ${isAtsMode ? 'px-1' : ''}`
+    : ''
     }`;
 
   const metadata = [
@@ -105,7 +105,7 @@ export const HeaderSection = ({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-green/20 to-brand-purple/10 text-[18px] font-bold text-brand-charcoal uppercase">
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-green/20 to-brand-blue/10 text-[18px] font-bold text-brand-charcoal uppercase">
                   {data.header.name ? data.header.name.trim().slice(0, 2) : 'NA'}
                 </div>
               )}

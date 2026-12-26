@@ -62,7 +62,7 @@ export default function HowItWorks() {
             <div
               className="absolute left-[-15%] top-[15%] w-[65%] aspect-square rounded-full pointer-events-none z-0 opacity-80"
               style={{
-                background: "radial-gradient(50% 50% at 50% 50%, #EAD6F1 0%, #D8E5F8 60%, transparent 100%)"
+                background: "radial-gradient(50% 50% at 50% 50%, #D6E4FF 0%, #D8E5F8 60%, transparent 100%)"
               }}
             />
 
@@ -71,7 +71,7 @@ export default function HowItWorks() {
               <div
                 className="w-full h-full animate-grid-scale origin-center opacity-100 transform-gpu will-change-transform"
                 style={{
-                  backgroundImage: "radial-gradient(circle, #D4BCE0 2px, transparent 2px)",
+                  backgroundImage: "radial-gradient(circle, #BFD1FA 2px, transparent 2px)",
                   backgroundSize: "32px 32px",
                   WebkitMaskImage: "radial-gradient(ellipse at center, black 50%, transparent 80%)",
                   maskImage: "radial-gradient(ellipse at center, black 50%, transparent 80%)"
@@ -178,7 +178,7 @@ export default function HowItWorks() {
             <div
               className="absolute right-[-15%] top-[15%] w-[65%] aspect-square rounded-full pointer-events-none z-0 opacity-80"
               style={{
-                background: "radial-gradient(50% 50% at 50% 50%, #EAD6F1 0%, #D8E5F8 60%, transparent 100%)"
+                background: "radial-gradient(50% 50% at 50% 50%, #D6E4FF 0%, #D8E5F8 60%, transparent 100%)"
               }}
             />
 
@@ -187,7 +187,7 @@ export default function HowItWorks() {
               <div
                 className="w-full h-full animate-grid-scale origin-center opacity-100 transform-gpu will-change-transform"
                 style={{
-                  backgroundImage: "radial-gradient(circle, #D4BCE0 2px, transparent 2px)",
+                  backgroundImage: "radial-gradient(circle, #BFD1FA 2px, transparent 2px)",
                   backgroundSize: "32px 32px",
                   WebkitMaskImage: "radial-gradient(ellipse at center, black 50%, transparent 80%)",
                   maskImage: "radial-gradient(ellipse at center, black 50%, transparent 80%)"

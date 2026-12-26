@@ -71,7 +71,7 @@ export default function PreviewModalT1({ isOpen, onClose, data, designSettings }
       <button
         onClick={onClose}
         className="fixed right-6 top-6 z-[110] w-10 h-10 rounded-full flex items-center justify-center text-xl font-light shadow-lg hover:scale-105 transition-all"
-        style={{ background: '#6B5EE1', color: '#fff' }}
+        style={{ background: '#0E47CB', color: '#fff' }}
       >✕</button>
 
       {pageCount > 1 && (

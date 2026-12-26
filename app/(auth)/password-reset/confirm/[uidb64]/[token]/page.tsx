@@ -109,7 +109,7 @@ export default function ConfirmPasswordResetPage() {
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-purple focus:border-transparent transition-all text-sm placeholder:text-gray-400"
+            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition-all text-sm placeholder:text-gray-400"
             placeholder="••••••••"
             required
             minLength={8}
@@ -122,7 +122,7 @@ export default function ConfirmPasswordResetPage() {
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-purple focus:border-transparent transition-all text-sm placeholder:text-gray-400"
+            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition-all text-sm placeholder:text-gray-400"
             placeholder="••••••••"
             required
             minLength={8}
@@ -132,7 +132,7 @@ export default function ConfirmPasswordResetPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-brand-purple hover:bg-brand-purple-dark text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-lg mt-2 disabled:opacity-50"
+          className="w-full bg-brand-blue hover:bg-brand-blue-dark text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-lg mt-2 disabled:opacity-50"
         >
           {isLoading ? "Resetting..." : "Reset Password"}
         </button>

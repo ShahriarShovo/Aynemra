@@ -17,7 +17,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   }, [toast]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans selection:bg-brand-purple/20 selection:text-brand-purple">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans selection:bg-brand-blue/20 selection:text-brand-blue">
       {/* Modern Top Navigation Bar */}
       <AdminHeader />
 

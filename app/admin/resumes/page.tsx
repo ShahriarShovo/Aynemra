@@ -105,7 +105,7 @@ export default function AdminResumesPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by resume title, candidate name, or email..."
-            className="w-full h-9 pl-9 pr-4 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-purple/20 focus:border-brand-purple"
+            className="w-full h-9 pl-9 pr-4 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue"
           />
         </div>
 
@@ -144,7 +144,7 @@ export default function AdminResumesPage() {
                 <tr key={res.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="px-4 py-3.5 align-middle">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-brand-purple shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-blue- flex items-center justify-center text-brand-blue shrink-0">
                         <FileText className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
@@ -182,10 +182,10 @@ export default function AdminResumesPage() {
                   <td className="px-4 py-3.5 align-middle">
                     <span
                       className={`inline-flex items-center gap-1 font-mono font-bold px-2 py-0.5 rounded-full text-[11px] ${res.atsScore >= 90
-                          ? "bg-emerald-50 text-emerald-700"
-                          : res.atsScore >= 70
-                            ? "bg-amber-50 text-amber-700"
-                            : "bg-rose-50 text-rose-700"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : res.atsScore >= 70
+                          ? "bg-amber-50 text-amber-700"
+                          : "bg-rose-50 text-rose-700"
                         }`}
                     >
                       {res.atsScore}%
@@ -194,10 +194,10 @@ export default function AdminResumesPage() {
                   <td className="px-4 py-3.5 align-middle">
                     <span
                       className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${res.status === "published"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : res.status === "flagged"
-                            ? "bg-rose-100 text-rose-800 border border-rose-200"
-                            : "bg-slate-100 text-slate-500"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : res.status === "flagged"
+                          ? "bg-rose-100 text-rose-800 border border-rose-200"
+                          : "bg-slate-100 text-slate-500"
                         }`}
                     >
                       {res.status === "flagged" && <AlertTriangle className="w-3 h-3 text-rose-600" />}
@@ -211,7 +211,7 @@ export default function AdminResumesPage() {
                     <div className="inline-flex items-center gap-1">
                       <button
                         onClick={() => setSelectedResume(res)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-brand-purple hover:bg-slate-100 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-brand-blue hover:bg-slate-100 transition-colors"
                         title="View Resume Summary"
                       >
                         <Eye className="w-4 h-4" />
@@ -219,8 +219,8 @@ export default function AdminResumesPage() {
                       <button
                         onClick={() => handleToggleFlag(res.id, res.title)}
                         className={`p-1.5 rounded-lg transition-colors ${res.status === "flagged"
-                            ? "text-rose-600 hover:bg-rose-100"
-                            : "text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                          ? "text-rose-600 hover:bg-rose-100"
+                          : "text-slate-400 hover:text-rose-600 hover:bg-rose-50"
                           }`}
                         title={res.status === "flagged" ? "Unflag & Approve" : "Flag Inappropriate"}
                       >
@@ -285,7 +285,7 @@ export default function AdminResumesPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 rounded-xl border border-slate-200 bg-white">
                   <span className="text-slate-400 uppercase tracking-wider font-bold text-[10px]">ATS Rating</span>
-                  <p className="text-lg font-bold text-brand-purple font-mono mt-1">{selectedResume.atsScore}% Compatible</p>
+                  <p className="text-lg font-bold text-brand-blue font-mono mt-1">{selectedResume.atsScore}% Compatible</p>
                 </div>
                 <div className="p-3 rounded-xl border border-slate-200 bg-white">
                   <span className="text-slate-400 uppercase tracking-wider font-bold text-[10px]">Completeness</span>
@@ -311,8 +311,8 @@ export default function AdminResumesPage() {
                     setSelectedResume(null);
                   }}
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${selectedResume.status === "flagged"
-                      ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                      : "bg-rose-600 hover:bg-rose-700 text-white"
+                    ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                    : "bg-rose-600 hover:bg-rose-700 text-white"
                     }`}
                 >
                   {selectedResume.status === "flagged" ? "Approve Document" : "Flag for Review"}

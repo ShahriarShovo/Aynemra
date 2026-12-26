@@ -91,13 +91,13 @@ export default function PreviewModalT3({
       <button
         onClick={onClose}
         className="fixed right-6 top-6 z-[110] w-10 h-10 rounded-full flex items-center justify-center text-xl font-light shadow-lg hover:scale-105 transition-all"
-        style={{ background: '#6B5EE1', color: '#fff' }}
+        style={{ background: '#0E47CB', color: '#fff' }}
       >✕</button>
 
       {isLoading && (
         <div className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none z-50">
           <span className="loader scale-150"></span>
-          <p className="mt-8 text-sm font-medium text-[#9B92C9] tracking-widest uppercase animate-pulse">
+          <p className="mt-8 text-sm font-medium text-[#93B4FA] tracking-widest uppercase animate-pulse">
             Rendering preview...
           </p>
         </div>
@@ -153,7 +153,7 @@ export default function PreviewModalT3({
                     )}
                   </div>
                   <div style={{
-                    textAlign: 'center', color: '#9B92C9',
+                    textAlign: 'center', color: '#93B4FA',
                     fontSize: 11, letterSpacing: 2,
                     marginTop: 10, textTransform: 'uppercase',
                   }}>

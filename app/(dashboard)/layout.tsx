@@ -5,7 +5,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/lib/apiClient";
-import {AccoladeIcon} from "@/app/(landing)/components/LogoIcon";
+import { AccoladeIcon } from "@/app/(landing)/components/LogoIcon";
 
 function getInitials(name: string): string {
   return (
@@ -109,7 +109,7 @@ export default function DashboardLayout({
                 <AccoladeIcon className="h-6 w-6" />
 
                 <span>
-                  Aynem<span className="text-brand-purple">ra</span>
+                  Aynem<span className="text-brand-blue">ra</span>
                 </span>
               </Link>
 
@@ -121,17 +121,16 @@ export default function DashboardLayout({
                       link.href === "/dashboard"
                         ? pathname === "/dashboard"
                         : pathname === link.href ||
-                          pathname.startsWith(`${link.href}/`);
+                        pathname.startsWith(`${link.href}/`);
 
                     return (
                       <Link
                         key={link.name}
                         href={link.href}
-                        className={`relative flex h-16 w-full items-center justify-center whitespace-nowrap border-b-2 text-sm font-semibold transition-colors duration-200 ${
-  isActive
-    ? "border-brand-green text-brand-green"
-    : "border-transparent text-gray-500 hover:border-gray-200 hover:text-gray-900"
-}`}
+                        className={`relative flex h-16 w-full items-center justify-center whitespace-nowrap border-b-2 text-sm font-semibold transition-colors duration-200 ${isActive
+                            ? "border-brand-green text-brand-green"
+                            : "border-transparent text-gray-500 hover:border-gray-200 hover:text-gray-900"
+                          }`}
                       >
                         {link.name}
                       </Link>
@@ -171,9 +170,8 @@ export default function DashboardLayout({
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className={`hidden text-gray-400 transition-transform duration-200 sm:block ${
-                      isProfileOpen ? "rotate-180" : ""
-                    }`}
+                    className={`hidden text-gray-400 transition-transform duration-200 sm:block ${isProfileOpen ? "rotate-180" : ""
+                      }`}
                   >
                     <path d="m6 9 6 6 6-6" />
                   </svg>
@@ -207,9 +205,9 @@ export default function DashboardLayout({
                       <Link
                         href="/dashboard/settings"
                         onClick={() => setIsProfileOpen(false)}
-                        className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-purple-50 hover:text-brand-purple"
+                        className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-blue- hover:text-brand-blue"
                       >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-colors group-hover:bg-purple-100 group-hover:text-brand-purple">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-colors group-hover:bg-blue- group-hover:text-brand-blue">
                           <svg
                             width="18"
                             height="18"

@@ -9,15 +9,15 @@ import DatePickerModal from './DatePickerModal';
 import AddSectionModal from './AddSectionModal';
 
 const Ic = {
-  Camera: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,
-  Plus: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
-  Trash: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>,
-  Text: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>,
-  Cal: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
-  List: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>,
-  ChevDown: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>,
-  ChevUp: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15"/></svg>,
-  Grip: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="6" r="1.4"/><circle cx="16" cy="6" r="1.4"/><circle cx="8" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/><circle cx="8" cy="18" r="1.4"/><circle cx="16" cy="18" r="1.4"/></svg>,
+  Camera: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg>,
+  Plus: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>,
+  Trash: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /></svg>,
+  Text: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 7 4 4 20 4 20 7" /><line x1="9" y1="20" x2="15" y2="20" /><line x1="12" y1="4" x2="12" y2="20" /></svg>,
+  Cal: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>,
+  List: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>,
+  ChevDown: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>,
+  ChevUp: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15" /></svg>,
+  Grip: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="6" r="1.4" /><circle cx="16" cy="6" r="1.4" /><circle cx="8" cy="12" r="1.4" /><circle cx="16" cy="12" r="1.4" /><circle cx="8" cy="18" r="1.4" /><circle cx="16" cy="18" r="1.4" /></svg>,
 };
 
 interface ToolbarProps {
@@ -89,9 +89,8 @@ const Toolbar = ({ onAdd, onDeleteSection, onSettings, onCalendar, onAddBullet, 
         type="button"
         title={hasActiveEntry ? 'Add bullet point' : 'Select an entry first'}
         onMouseDown={e => { e.preventDefault(); if (hasActiveEntry) onAddBullet?.(); }}
-        className={`px-2.5 py-1.5 transition-colors ${
-          hasActiveEntry ? 'text-gray-600 hover:bg-gray-50' : 'text-gray-300 cursor-default'
-        }`}
+        className={`px-2.5 py-1.5 transition-colors ${hasActiveEntry ? 'text-gray-600 hover:bg-gray-50' : 'text-gray-300 cursor-default'
+          }`}
       >
         <Ic.List />
       </button>
@@ -119,12 +118,12 @@ const Toolbar = ({ onAdd, onDeleteSection, onSettings, onCalendar, onAddBullet, 
   </div>
 );
 
-const SecHead = ({ label, onChange }: { label:string; onChange:(v:string)=>void }) => (
+const SecHead = ({ label, onChange }: { label: string; onChange: (v: string) => void }) => (
   <div className="mb-2" data-page-breakable>
     <div className="text-center">
-      <Editable value={label} onChange={onChange} className="text-[11px] font-bold text-gray-700 tracking-widest uppercase"/>
+      <Editable value={label} onChange={onChange} className="text-[11px] font-bold text-gray-700 tracking-widest uppercase" />
     </div>
-    <div className="border-b border-gray-400"/>
+    <div className="border-b border-gray-400" />
   </div>
 );
 
@@ -178,7 +177,7 @@ const Entry = ({ id, index, active, onActivate, children, onMoveUp, onMoveDown, 
           if (payload.arrKey === arrKey && payload.index !== index) {
             onReorder(payload.index, index!);
           }
-        } catch (err) {}
+        } catch (err) { }
       }
       (e.currentTarget as HTMLElement).style.opacity = '1';
     }
@@ -264,8 +263,8 @@ const DatePeriodField = ({
 }) => (
   <div className="relative shrink-0">
     {/* Removed stopPropagation so clicking date activates the entry */}
-    <div 
-      className="group/date flex items-center justify-end cursor-pointer" 
+    <div
+      className="group/date flex items-center justify-end cursor-pointer"
       onClick={onOpenPicker}
     >
       <Editable
@@ -276,26 +275,26 @@ const DatePeriodField = ({
         className="text-[10px] text-gray-500 shrink-0 text-right"
       />
     </div>
-    
+
     {pickerOpen && (
       <DatePickerModal
         align="right"
         initialValue={value}
-        onConfirm={v => { 
-          onConfirm(v); 
-          onClosePicker(); 
+        onConfirm={v => {
+          onConfirm(v);
+          onClosePicker();
         }}
         onClose={onClosePicker}
       />
     )}
   </div>
 );
-interface Props { data:ResumeData; sectionOrder:string[]; activeSection:string|null; onSectionClick:(id:string)=>void; onChange:(d:ResumeData)=>void; onSectionsChange:(s:string[])=>void; isAtsMode?: boolean; isPreviewMode?: boolean; designSettings?: DesignSettings; }
+interface Props { data: ResumeData; sectionOrder: string[]; activeSection: string | null; onSectionClick: (id: string) => void; onChange: (d: ResumeData) => void; onSectionsChange: (s: string[]) => void; isAtsMode?: boolean; isPreviewMode?: boolean; designSettings?: DesignSettings; }
 
 export default function ResumeCanvas({ data, sectionOrder, activeSection, onSectionClick, onChange, onSectionsChange, isAtsMode = true, isPreviewMode = false, designSettings }: Props) {
   const [showHdrSettings, setShowHdrSettings] = useState(false);
-  const [activeEntry, setActiveEntry] = useState<string|null>(null);
-  const [labels, setLabels] = useState<Record<string,string>>({ summary:'Summary', experience:'Experience', education:'Education', keyAchievements:'Key Achievements', skills:'Skills', certification:'Certification', projects:'Projects' });
+  const [activeEntry, setActiveEntry] = useState<string | null>(null);
+  const [labels, setLabels] = useState<Record<string, string>>({ summary: 'Summary', experience: 'Experience', education: 'Education', keyAchievements: 'Key Achievements', skills: 'Skills', certification: 'Certification', projects: 'Projects' });
   const [datePickerId, setDatePickerId] = useState<string | null>(null);
 
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
@@ -313,14 +312,14 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     if (type === 'custom' || sectionOrder.includes(type)) {
       id = `custom-${nanoid(6)}`;
     }
-    
+
     const idx = insertIndex !== null ? insertIndex : sectionOrder.length;
-    
+
     const nextOrder = [...sectionOrder];
     nextOrder.splice(idx, 0, id);
     onSectionsChange(nextOrder);
     setLabels(p => ({ ...p, [id]: title }));
-    
+
     setSectionModalOpen(false);
     setInsertIndex(null);
   };
@@ -330,10 +329,10 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
 
   const REQUIRED_SECTION_IDS = new Set(['header', 'summary', 'experience', 'education', 'keyAchievements', 'skills', 'certification', 'projects']);
 
-  const up = useCallback((p:Partial<ResumeData>) => onChange({ ...data, ...p }), [data, onChange]);
-  const upH = (p:Partial<ResumeData['header']>) => up({ header: { ...data.header, ...p } });
-  const upHS = (k:keyof ResumeData['headerSettings'], v:boolean) => up({ headerSettings: { ...data.headerSettings, [k]: v } });
-  const setLabel = (id:string, v:string) => setLabels(p => ({ ...p, [id]: v }));
+  const up = useCallback((p: Partial<ResumeData>) => onChange({ ...data, ...p }), [data, onChange]);
+  const upH = (p: Partial<ResumeData['header']>) => up({ header: { ...data.header, ...p } });
+  const upHS = (k: keyof ResumeData['headerSettings'], v: boolean) => up({ headerSettings: { ...data.headerSettings, [k]: v } });
+  const setLabel = (id: string, v: string) => setLabels(p => ({ ...p, [id]: v }));
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -356,7 +355,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   const [sectionToolbarOpen, setSectionToolbarOpen] = useState<string | null>(null);
   const [sectionSettingsOpen, setSectionSettingsOpen] = useState<Record<string, boolean>>({});
 
-  const clickSection = (id:string) => {
+  const clickSection = (id: string) => {
     onSectionClick(id);
     setSectionToolbarOpen(id);
     if (activeSection !== id) setActiveEntry(null);
@@ -394,13 +393,13 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     );
   };
 
-  const secCls = (id:string) => `sec-wrapper rounded-lg border border-transparent transition-all duration-200 ${!isPreviewMode && activeSection===id ? 'active-section-style border-brand-green/30 bg-green-50/10' : (!isPreviewMode ? 'hover:border-gray-200' : '')} ${isAtsMode ? 'px-1' : ''}`;
+  const secCls = (id: string) => `sec-wrapper rounded-lg border border-transparent transition-all duration-200 ${!isPreviewMode && activeSection === id ? 'active-section-style border-brand-green/30 bg-green-50/10' : (!isPreviewMode ? 'hover:border-gray-200' : '')} ${isAtsMode ? 'px-1' : ''}`;
 
-  const expUp = (i:number, p:Partial<ExperienceEntry>) => up({ experience: data.experience.map((e,j) => j === i ? { ...e, ...p } : e) });
-  const eduUp = (i:number, p:Partial<EducationEntry>) => up({ education: data.education.map((e,j) => j === i ? { ...e, ...p } : e) });
-  const achUp = (i:number, p:Partial<AchievementEntry>) => up({ keyAchievements: data.keyAchievements.map((a,j) => j === i ? { ...a, ...p } : a) });
-  const certUp = (i:number, p:Partial<CertificationEntry>) => up({ certification: data.certification.map((c,j) => j === i ? { ...c, ...p } : c) });
-  const projUp = (i:number, p:Partial<ProjectEntry>) => up({ projects: data.projects.map((p2,j) => j === i ? { ...p2, ...p } : p2) });
+  const expUp = (i: number, p: Partial<ExperienceEntry>) => up({ experience: data.experience.map((e, j) => j === i ? { ...e, ...p } : e) });
+  const eduUp = (i: number, p: Partial<EducationEntry>) => up({ education: data.education.map((e, j) => j === i ? { ...e, ...p } : e) });
+  const achUp = (i: number, p: Partial<AchievementEntry>) => up({ keyAchievements: data.keyAchievements.map((a, j) => j === i ? { ...a, ...p } : a) });
+  const certUp = (i: number, p: Partial<CertificationEntry>) => up({ certification: data.certification.map((c, j) => j === i ? { ...c, ...p } : c) });
+  const projUp = (i: number, p: Partial<ProjectEntry>) => up({ projects: data.projects.map((p2, j) => j === i ? { ...p2, ...p } : p2) });
 
   const skillGroups = data.skillGroups ?? [];
   const skillsAreGrouped = skillGroups.length > 0;
@@ -413,7 +412,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     if (skillsAreGrouped) {
       const groups = [...skillGroups];
       let idx = groups.length - 1;
-      
+
       if (targetGroupId) {
         idx = groups.findIndex(g => g.id === targetGroupId);
       } else if (activeEntry) {
@@ -423,13 +422,13 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
         } else if (activeEntry.startsWith('sk-grp-')) {
           activeGroupId = activeEntry.split('-')[2];
         }
-        
+
         if (activeGroupId) {
           const foundIdx = groups.findIndex(g => g.id === activeGroupId);
           if (foundIdx >= 0) idx = foundIdx;
         }
       }
-      
+
       if (idx >= 0 && idx < groups.length) {
         groups[idx] = { ...groups[idx], skills: [...groups[idx].skills, 'New Skill'] };
         syncSkillGroups(groups);
@@ -497,11 +496,11 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     }));
   };
 
-  const delEntry = (arr:string, id:string) => up({
+  const delEntry = (arr: string, id: string) => up({
     [arr]: (data[arr as keyof ResumeData] as { id: string }[]).filter(e => e.id !== id),
   } as Partial<ResumeData>);
 
-  const deleteActive = (arr:string) => {
+  const deleteActive = (arr: string) => {
     if (activeEntry) delEntry(arr, activeEntry);
   };
 
@@ -582,7 +581,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
                 {data.header.photoUrl ? (
                   <img src={data.header.photoUrl} alt="Profile" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-green/20 to-brand-purple/10 text-[18px] font-bold text-brand-charcoal uppercase">
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-green/20 to-brand-blue/10 text-[18px] font-bold text-brand-charcoal uppercase">
                     {data.header.name ? data.header.name.trim().slice(0, 2) : 'NA'}
                   </div>
                 )}
@@ -620,7 +619,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
     return (
       <div className={secCls('summary')} onClick={() => clickSection('summary')}>
         <SecHead data-page-breakable label={labels.summary} onChange={v => setLabel('summary', v)} />
-        {activeSection === 'summary' && !isPreviewMode && <Toolbar onAdd={() => {}} onSettings={() => {}} showCal={false} onMoveUp={() => moveSection('summary', -1)} onMoveDown={() => moveSection('summary', 1)} isFirst={sectionOrder.indexOf('summary') === 0} isLast={sectionOrder.indexOf('summary') === sectionOrder.length - 1} />}
+        {activeSection === 'summary' && !isPreviewMode && <Toolbar onAdd={() => { }} onSettings={() => { }} showCal={false} onMoveUp={() => moveSection('summary', -1)} onMoveDown={() => moveSection('summary', 1)} isFirst={sectionOrder.indexOf('summary') === 0} isLast={sectionOrder.indexOf('summary') === sectionOrder.length - 1} />}
 
         <div data-page-breakable className={`${isPreviewMode ? '' : `border rounded-md min-h-[50px] ${isAtsMode ? 'border-gray-200 bg-gray-50/60' : 'border-brand-green/40 bg-white'}`} px-3 py-2 mt-1`}>
           {isPreviewMode ? (
@@ -628,12 +627,12 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
               {data.summary}
             </div>
           ) : (
-            <Editable 
-              value={data.summary} 
-              onChange={v => up({ summary: v })} 
-              multiline 
-              placeholder="Write a concise professional summary tailored to the job you're applying for..." 
-              className="block text-[10px] text-gray-600 leading-relaxed w-full min-h-[40px]" 
+            <Editable
+              value={data.summary}
+              onChange={v => up({ summary: v })}
+              multiline
+              placeholder="Write a concise professional summary tailored to the job you're applying for..."
+              className="block text-[10px] text-gray-600 leading-relaxed w-full min-h-[40px]"
             />
           )}
         </div>
@@ -654,7 +653,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
               expUp(i, { bullets: bl });
             }
           }}
-          onSettings={() => {}}
+          onSettings={() => { }}
           hasActiveEntry={!!activeEntry}
           showCal={false}
           onMoveUp={() => moveSection('experience', -1)}
@@ -725,7 +724,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       {activeSection === 'education' && (
         <Toolbar
           onAdd={() => up({ education: [...data.education, { id: nanoid(), school: 'School or University', degree: 'Degree and Field of Study', location: 'Location', datePeriod: 'Date period' }] })}
-          onSettings={() => {}}
+          onSettings={() => { }}
           hasActiveEntry={!!activeEntry}
           showCal={false}
           onMoveUp={() => moveSection('education', -1)}
@@ -777,7 +776,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   const renderKeyAchievements = () => (
     <div className={secCls('keyAchievements')} onClick={() => clickSection('keyAchievements')}>
       <SecHead label={labels.keyAchievements} onChange={v => setLabel('keyAchievements', v)} />
-      {activeSection === 'keyAchievements' && <Toolbar onAdd={() => up({ keyAchievements: [...data.keyAchievements, { id: nanoid(), title: 'Your Achievement', description: 'Describe what you did and the impact it had.' }] })} onSettings={() => {}} showCal={false} onMoveUp={() => moveSection('keyAchievements', -1)} onMoveDown={() => moveSection('keyAchievements', 1)} isFirst={sectionOrder.indexOf('keyAchievements') === 0} isLast={sectionOrder.indexOf('keyAchievements') === sectionOrder.length - 1} />}
+      {activeSection === 'keyAchievements' && <Toolbar onAdd={() => up({ keyAchievements: [...data.keyAchievements, { id: nanoid(), title: 'Your Achievement', description: 'Describe what you did and the impact it had.' }] })} onSettings={() => { }} showCal={false} onMoveUp={() => moveSection('keyAchievements', -1)} onMoveDown={() => moveSection('keyAchievements', 1)} isFirst={sectionOrder.indexOf('keyAchievements') === 0} isLast={sectionOrder.indexOf('keyAchievements') === sectionOrder.length - 1} />}
       <div className="grid grid-cols-3 gap-2">
         {data.keyAchievements.map((a, i) => (
           <Entry
@@ -868,7 +867,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
             <button
               type="button"
               onMouseDown={e => { e.preventDefault(); addSkillGroup(); }}
-              className="flex items-center gap-1.5 h-full bg-[#6B5EE1] hover:bg-[#5A4ED0] text-white font-bold text-[13px] px-4 transition-colors whitespace-nowrap"
+              className="flex items-center gap-1.5 h-full bg-[#0E47CB] hover:bg-[#0A3499] text-white font-bold text-[13px] px-4 transition-colors whitespace-nowrap"
             >
               <Ic.Plus /> Group
             </button>
@@ -914,8 +913,8 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       <div className="flex flex-col gap-2 py-1 px-1">
         {skillsAreGrouped ? (
           skillGroups.map((g, gIdx) => (
-            <div 
-              key={g.id} 
+            <div
+              key={g.id}
               className="flex flex-wrap items-center gap-1.5"
               draggable={skillsRearrangeMode}
               onDragStart={(e) => handleDragStart(e, 'group', gIdx)}
@@ -926,9 +925,9 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
               {skillsRearrangeMode && (
                 <div className="cursor-move text-gray-400 hover:text-gray-700 pr-1 select-none flex items-center"><Ic.Grip /></div>
               )}
-              <div 
+              <div
                 onClick={(e) => { e.stopPropagation(); setActiveEntry(`grp-${g.id}`); }}
-                className={`font-semibold text-[11px] text-gray-800 mr-1 border-b-2 transition-colors ${activeEntry === `grp-${g.id}` ? 'border-[#6B5EE1]' : 'border-transparent'}`}
+                className={`font-semibold text-[11px] text-gray-800 mr-1 border-b-2 transition-colors ${activeEntry === `grp-${g.id}` ? 'border-[#0E47CB]' : 'border-transparent'}`}
               >
                 <Editable value={g.label} onChange={v => updateSkillGroup(g.id, { label: v })} placeholder="Group Name" className="text-[11px] font-bold" />
                 <span className="ml-1">:</span>
@@ -937,8 +936,8 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
                 const key = `sk-grp-${g.id}-${i}`;
                 const isActive = activeEntry === key;
                 return (
-                  <div 
-                    key={key} 
+                  <div
+                    key={key}
                     className={`flex items-center gap-1 ${skillsRearrangeMode ? 'cursor-move' : ''}`}
                     draggable={skillsRearrangeMode}
                     onDragStart={(e) => { e.stopPropagation(); handleDragStart(e, 'skill', i, g.id); }}
@@ -971,8 +970,8 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
               const key = `sk-flat-${i}`;
               const isActive = activeEntry === key;
               return (
-                <div 
-                  key={key} 
+                <div
+                  key={key}
                   className={`flex items-center gap-1 ${skillsRearrangeMode ? 'cursor-move' : ''}`}
                   draggable={skillsRearrangeMode}
                   onDragStart={(e) => handleDragStart(e, 'skill', i)}
@@ -996,7 +995,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
   const renderCertification = () => (
     <div className={secCls('certification')} onClick={() => clickSection('certification')}>
       <SecHead label={labels.certification} onChange={v => setLabel('certification', v)} />
-      {activeSection === 'certification' && <Toolbar onAdd={() => up({ certification: [...data.certification, { id: nanoid(), courseTitle: 'Course Title', institution: 'Which institution provided the course?' }] })} onSettings={() => {}} showCal={false} onMoveUp={() => moveSection('certification', -1)} onMoveDown={() => moveSection('certification', 1)} isFirst={sectionOrder.indexOf('certification') === 0} isLast={sectionOrder.indexOf('certification') === sectionOrder.length - 1} />}
+      {activeSection === 'certification' && <Toolbar onAdd={() => up({ certification: [...data.certification, { id: nanoid(), courseTitle: 'Course Title', institution: 'Which institution provided the course?' }] })} onSettings={() => { }} showCal={false} onMoveUp={() => moveSection('certification', -1)} onMoveDown={() => moveSection('certification', 1)} isFirst={sectionOrder.indexOf('certification') === 0} isLast={sectionOrder.indexOf('certification') === sectionOrder.length - 1} />}
       {data.certification.map((c, i) => (
         <Entry
           key={c.id}
@@ -1031,7 +1030,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
       {activeSection === 'projects' && (
         <Toolbar
           onAdd={() => up({ projects: [...data.projects, { id: nanoid(), name: 'Project Name', location: 'Location', datePeriod: 'Date period', outcome: 'What was a successful outcome of your work?' }] })}
-          onSettings={() => {}}
+          onSettings={() => { }}
           showCal={false}
           onMoveUp={() => moveSection('projects', -1)}
           onMoveDown={() => moveSection('projects', 1)}
@@ -1143,7 +1142,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
         addSectionAtIndex('summary', index);
       } else {
         onSectionClick('summary');
-        
+
       }
       return;
     }
@@ -1204,11 +1203,11 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
 
   const scale = ds.pageMargins / 3;
   const secSpacingMap: Record<number, string> = { 1: '8px', 2: '12px', 3: '16px', 4: '24px', 5: '32px' };
-  
+
   return (
-    <div 
-      className="canvas-container bg-white shadow-xl w-full relative" 
-      style={{ 
+    <div
+      className="canvas-container bg-white shadow-xl w-full relative"
+      style={{
         minHeight: `${Math.round(794 * 297 / 210)}px`,
         fontFamily: `"${ds.fontFamily}", sans-serif`,
         backgroundImage: ds.backgroundPattern !== 'none' ? `url('/patterns/${ds.backgroundPattern}.svg')` : 'none',
@@ -1263,7 +1262,7 @@ export default function ResumeCanvas({ data, sectionOrder, activeSection, onSect
                 {render ? <div>{render()}</div> : (
                   <div className={secCls(id)} onClick={() => clickSection(id)}>
                     <SecHead label={labels[id] || 'New Section'} onChange={v => setLabel(id, v)} />
-                    {activeSection === id && <Toolbar onAdd={() => {}} onDeleteSection={() => removeSection(id)} onSettings={() => {}} showCal={false} onMoveUp={() => moveSection(id, -1)} onMoveDown={() => moveSection(id, 1)} isFirst={sectionOrder.indexOf(id) === 0} isLast={sectionOrder.indexOf(id) === sectionOrder.length - 1} />}
+                    {activeSection === id && <Toolbar onAdd={() => { }} onDeleteSection={() => removeSection(id)} onSettings={() => { }} showCal={false} onMoveUp={() => moveSection(id, -1)} onMoveDown={() => moveSection(id, 1)} isFirst={sectionOrder.indexOf(id) === 0} isLast={sectionOrder.indexOf(id) === sectionOrder.length - 1} />}
                     <p className="text-[10px] text-gray-400 text-center py-2">Click &quot;+ Entry&quot; to add content</p>
                   </div>
                 )}

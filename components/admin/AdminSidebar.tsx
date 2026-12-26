@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation"; 
+import { usePathname } from "next/navigation";
 import { logout } from '@/lib/apiClient';
 import {
   LayoutTemplate,
@@ -68,7 +68,7 @@ export default function AdminSidebar({
         {/* Brand */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-slate-800">
           <Link href="/admin" className="flex items-center gap-2.5 overflow-hidden group">
-            <div className="w-9 h-9 rounded-xl bg-brand-purple flex items-center justify-center text-white shadow-sm shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-brand-blue flex items-center justify-center text-white shadow-sm shrink-0">
               <ShieldCheck className="w-5 h-5 text-white" />
             </div>
             {!collapsed && (
@@ -90,7 +90,7 @@ export default function AdminSidebar({
         </div>
 
         {/* Navigation */}
-         <nav className="flex-1 p-3 space-y-1.5">
+        <nav className="flex-1 p-3 space-y-1.5">
           {navItems.map((item) => {
             const isActive = item.exact
               ? pathname === item.href
@@ -103,7 +103,7 @@ export default function AdminSidebar({
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${isActive
-                  ? "bg-brand-purple text-white shadow-sm"
+                  ? "bg-brand-blue text-white shadow-sm"
                   : "text-slate-400 hover:text-slate-100 hover:bg-slate-900"
                   }`}
                 title={collapsed ? item.title : undefined}

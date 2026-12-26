@@ -108,7 +108,7 @@ function VerifyEmailChangeContent() {
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl border border-gray-100 text-center animate-in fade-in zoom-in duration-300">
         {status === "loading" && (
           <div className="flex flex-col items-center py-4">
-            <div className="w-14 h-14 border-4 border-brand-purple border-t-transparent rounded-full animate-spin mb-6"></div>
+            <div className="w-14 h-14 border-4 border-brand-blue border-t-transparent rounded-full animate-spin mb-6"></div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Verifying New Email</h2>
             <p className="text-gray-500 text-sm leading-relaxed max-w-sm">{message}</p>
           </div>
@@ -129,11 +129,11 @@ function VerifyEmailChangeContent() {
               </div>
             )}
             <p className="text-xs text-gray-400 mb-6">
-              Redirecting you in <span className="font-bold text-brand-purple">{countdown}</span> seconds...
+              Redirecting you in <span className="font-bold text-brand-blue">{countdown}</span> seconds...
             </p>
             <Link
               href={isLoggedIn ? "/dashboard/settings" : "/login"}
-              className="w-full inline-flex items-center justify-center bg-brand-purple hover:bg-brand-purple-dark text-white font-bold py-3 px-6 rounded-xl transition-all shadow-md hover:shadow-lg text-sm"
+              className="w-full inline-flex items-center justify-center bg-brand-blue hover:bg-brand-blue-dark text-white font-bold py-3 px-6 rounded-xl transition-all shadow-md hover:shadow-lg text-sm"
             >
               {isLoggedIn ? "Go to Account Settings" : "Proceed to Login"}
             </Link>
@@ -180,7 +180,7 @@ export default function VerifyEmailChangePage() {
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-gray-50/80 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl border border-gray-100 text-center">
-            <div className="w-14 h-14 border-4 border-brand-purple border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <div className="w-14 h-14 border-4 border-brand-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
             <p className="text-gray-500 text-sm font-medium">Loading verification...</p>
           </div>
         </div>

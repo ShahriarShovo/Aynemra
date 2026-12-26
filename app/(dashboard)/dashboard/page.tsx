@@ -143,7 +143,7 @@ export default function DashboardPage() {
             Total resumes:
           </span>
 
-          <span className="px-3 py-1.5 rounded-lg bg-purple-50 text-brand-purple font-bold text-sm">
+          <span className="px-3 py-1.5 rounded-lg bg-blue- text-brand-blue font-bold text-sm">
             {resumes.length}
           </span>
         </div>
@@ -152,7 +152,7 @@ export default function DashboardPage() {
       {/* Loading */}
       {isLoading && (
         <div className="bg-white border border-gray-200 rounded-2xl p-16 text-center">
-          <div className="animate-spin rounded-full h-9 w-9 border-b-2 border-brand-purple mx-auto mb-4" />
+          <div className="animate-spin rounded-full h-9 w-9 border-b-2 border-brand-blue mx-auto mb-4" />
 
           <p className="text-sm text-gray-500">
             Loading your resumes...
@@ -169,7 +169,7 @@ export default function DashboardPage() {
 
           <button
             onClick={loadResumes}
-            className="px-5 py-2.5 rounded-lg bg-brand-purple text-white text-sm font-bold hover:opacity-90"
+            className="px-5 py-2.5 rounded-lg bg-brand-blue text-white text-sm font-bold hover:opacity-90"
           >
             Try Again
           </button>
@@ -179,7 +179,7 @@ export default function DashboardPage() {
       {/* Empty State */}
       {!isLoading && !errorMsg && resumes.length === 0 && (
         <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center">
-          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-purple-50 flex items-center justify-center text-brand-purple text-2xl">
+          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-blue- flex items-center justify-center text-brand-blue text-2xl">
             📄
           </div>
 
@@ -290,7 +290,7 @@ export default function DashboardPage() {
                         <button
                           onClick={() => handleDownload(cv)}
                           disabled={downloadingId !== null}
-                          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-brand-purple text-white text-xs font-bold hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-brand-blue text-white text-xs font-bold hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                           title="Download PDF"
                         >
 
@@ -355,8 +355,8 @@ export default function DashboardPage() {
                     onClick={() => setCurrentPage(index + 1)}
                     aria-current={currentPage === index + 1 ? "page" : undefined}
                     className={`w-9 h-9 rounded-lg text-sm font-semibold ${currentPage === index + 1
-                        ? "bg-brand-purple text-white"
-                        : "border border-gray-200 text-gray-600 hover:bg-white"
+                      ? "bg-brand-blue text-white"
+                      : "border border-gray-200 text-gray-600 hover:bg-white"
                       }`}
                   >
                     {index + 1}

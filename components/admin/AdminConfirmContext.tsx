@@ -74,21 +74,20 @@ export function AdminConfirmProvider({ children }: { children: React.ReactNode }
     <AdminConfirmContext.Provider value={{ confirm }}>
       {children}
       {modalState.open && (
-        <div 
+        <div
           className="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
           onClick={() => handleResolve(false)}
         >
-          <div 
+          <div
             className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-150 p-6 space-y-4 border border-slate-100"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3">
               <div
-                className={`p-2.5 rounded-xl shrink-0 ${
-                  modalState.isDestructive
+                className={`p-2.5 rounded-xl shrink-0 ${modalState.isDestructive
                     ? "bg-rose-50 text-rose-600"
-                    : "bg-purple-50 text-brand-purple"
-                }`}
+                    : "bg-blue- text-brand-blue"
+                  }`}
               >
                 {modalState.isDestructive ? (
                   <Trash2 className="w-5 h-5" />
@@ -113,11 +112,10 @@ export function AdminConfirmProvider({ children }: { children: React.ReactNode }
               <button
                 type="button"
                 onClick={() => handleResolve(true)}
-                className={`px-4 py-2 font-bold text-white rounded-xl text-xs shadow-md transition-colors ${
-                  modalState.isDestructive
+                className={`px-4 py-2 font-bold text-white rounded-xl text-xs shadow-md transition-colors ${modalState.isDestructive
                     ? "bg-rose-600 hover:bg-rose-700"
-                    : "bg-brand-purple hover:bg-brand-purple-dark"
-                }`}
+                    : "bg-brand-blue hover:bg-brand-blue-dark"
+                  }`}
               >
                 {modalState.confirmText}
               </button>
