@@ -57,14 +57,14 @@ export function AdminToastProvider({ children }: { children: React.ReactNode }) 
                   ? "bg-slate-900 border-rose-500/40 text-rose-300 shadow-rose-950/20"
                   : isWarning
                   ? "bg-slate-900 border-amber-500/40 text-amber-300 shadow-amber-950/20"
-                  : "bg-slate-900 border-blue-/40 text-blue- shadow-blue-/20"
+                  : "bg-slate-900 border-blue-500/40 text-blue-300 shadow-blue-950/20"
               }`}
             >
               <div className="mt-0.5 shrink-0">
                 {isSuccess && <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
                 {isError && <AlertCircle className="w-5 h-5 text-rose-400" />}
                 {isWarning && <AlertTriangle className="w-5 h-5 text-amber-400" />}
-                {!isSuccess && !isError && !isWarning && <Info className="w-5 h-5 text-blue-" />}
+                {!isSuccess && !isError && !isWarning && <Info className="w-5 h-5 text-blue-400" />}
               </div>
               <div className="flex-1 pr-1 text-slate-100 font-medium leading-relaxed">
                 {t.message}

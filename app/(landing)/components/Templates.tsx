@@ -171,20 +171,20 @@ export default function Templates() {
 
       <div className="max-w-3xl mx-auto text-center space-y-4 pt-7 px-4">
         <div className="flex justify-center items-center gap-6 sm:gap-10 text-xs sm:text-sm font-semibold text-brand-slate flex-wrap">
-          <span className="flex items-center gap-1.5 text-brand-green">
-            <span className="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+          <span className="flex items-center gap-1.5 text-brand-blue">
+            <span className="w-5 h-5 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center">
               <CheckIcon />
             </span>
             100% ATS-Friendly
           </span>
-          <span className="flex items-center gap-1.5 text-brand-green">
-            <span className="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+          <span className="flex items-center gap-1.5 text-brand-blue">
+            <span className="w-5 h-5 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center">
               <CheckIcon />
             </span>
             Fully Customizable
           </span>
-          <span className="flex items-center gap-1.5 text-brand-green">
-            <span className="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+          <span className="flex items-center gap-1.5 text-brand-blue">
+            <span className="w-5 h-5 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center">
               <CheckIcon />
             </span>
             Single & Multi-Column

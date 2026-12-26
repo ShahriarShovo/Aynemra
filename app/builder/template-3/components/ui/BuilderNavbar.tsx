@@ -143,17 +143,17 @@ const ProfileMenuItem = ({
     href={href}
     onClick={onClick}
     className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all ${active
-        ? 'bg-[#F0FBF7] text-[#159A70]'
+        ? 'bg-[#EFF4FF] text-[#0E47CB]'
         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
       }`}
   >
-    <span className={active ? 'text-[#159A70]' : 'text-gray-400'}>
+    <span className={active ? 'text-[#0E47CB]' : 'text-gray-400'}>
       {icon}
     </span>
     <span>{label}</span>
 
     {active && (
-      <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#2DC08D]" />
+      <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#0E47CB]" />
     )}
   </Link>
 );
@@ -331,8 +331,8 @@ export default function BuilderNavbar({
             <button
               type="button"
               onClick={() => setIsProfileOpen((prev) => !prev)}
-              className={`group flex items-center gap-2 pl-1 pr-1.5 py-0.5 rounded-full border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DC08D]/40 ${isProfileOpen
-                  ? 'border-[#2DC08D]/50 bg-[#F7FCFA] shadow-sm'
+              className={`group flex items-center gap-2 pl-1 pr-1.5 py-0.5 rounded-full border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E47CB]/40 ${isProfileOpen
+                  ? 'border-[#0E47CB]/50 bg-[#EFF4FF] shadow-sm'
                   : 'border-transparent hover:border-gray-200 hover:bg-gray-50'
                 }`}
               aria-label="User profile"
@@ -340,7 +340,7 @@ export default function BuilderNavbar({
               aria-haspopup="true"
             >
               {/* Avatar */}
-              <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-[#36C99B] to-[#159A70] text-white text-[11px] font-bold tracking-wide shadow-[0_2px_5px_rgba(21,154,112,0.25)] ring-2 ring-white shrink-0">
+              <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-[#3B82F6] to-[#0E47CB] text-white text-[11px] font-bold tracking-wide shadow-[0_2px_5px_rgba(14,71,203,0.25)] ring-2 ring-white shrink-0">
                 {getInitials(userName)}
               </div>
 
@@ -350,7 +350,7 @@ export default function BuilderNavbar({
               </span>
 
               <ChevronDownIcon
-                className={`hidden sm:block text-gray-400 transition-transform duration-200 ${isProfileOpen ? 'rotate-180 text-[#159A70]' : ''
+                className={`hidden sm:block text-gray-400 transition-transform duration-200 ${isProfileOpen ? 'rotate-180 text-[#0E47CB]' : ''
                   }`}
               />
             </button>
@@ -360,10 +360,10 @@ export default function BuilderNavbar({
               <div className="absolute right-0 top-full mt-2.5 w-[280px] max-w-[calc(100vw-24px)] bg-white rounded-2xl border border-gray-100 shadow-[0_12px_40px_rgba(15,23,42,0.13)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
 
                 {/* Profile Header */}
-                <div className="p-4 bg-gradient-to-br from-[#F0FBF7] via-white to-white">
+                <div className="p-4 bg-gradient-to-br from-[#EFF4FF] via-white to-white">
                   <div className="flex items-center gap-3">
 
-                    <div className="relative flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-[#36C99B] to-[#159A70] text-white text-sm font-bold shadow-[0_3px_8px_rgba(21,154,112,0.2)] ring-4 ring-white shrink-0">
+                    <div className="relative flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-[#3B82F6] to-[#0E47CB] text-white text-sm font-bold shadow-[0_3px_8px_rgba(14,71,203,0.2)] ring-4 ring-white shrink-0">
                       {getInitials(userName)}
                     </div>
 

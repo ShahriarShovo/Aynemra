@@ -86,7 +86,7 @@ export function T2SectionToolbar({ onAddEntry, onMoveUp, onMoveDown, onDelete, o
       <div className="inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden">
         {onAddEntry && (
           <button type="button" onMouseDown={e => { e.preventDefault(); onAddEntry(); }}
-            className="flex items-center gap-1.5 bg-brand-green hover:bg-[#25A87A] text-white font-bold text-[12px] px-3.5 py-1.5 transition-colors whitespace-nowrap">
+            className="flex items-center gap-1.5 bg-brand-blue hover:bg-brand-blue-hover text-white font-bold text-[12px] px-3.5 py-1.5 transition-colors whitespace-nowrap">
             <PlusIcon /> Entry
           </button>
         )}
@@ -130,7 +130,7 @@ export function T2EntryToolbar({ onAddEntry, onMoveUp, onMoveDown, onDelete, isF
       <div className="pointer-events-auto inline-flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden h-8">
         {onAddEntry && (
           <button type="button" onMouseDown={e => { e.preventDefault(); e.stopPropagation(); onAddEntry(); }}
-            className="flex items-center gap-1.5 h-full bg-brand-green hover:bg-[#25A87A] text-white font-bold text-[12px] px-3.5 transition-colors whitespace-nowrap">
+            className="flex items-center gap-1.5 h-full bg-brand-blue hover:bg-brand-blue-hover text-white font-bold text-[12px] px-3.5 transition-colors whitespace-nowrap">
             <PlusIcon /> Entry
           </button>
         )}

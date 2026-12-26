@@ -643,13 +643,13 @@ function PaymentSuccessContent() {
       : '/payment/success';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50/60 via-slate-50 to-blue-/40 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50/60 via-slate-50 to-blue-50/40 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-xl border border-gray-100/80 w-full max-w-[500px] p-8 flex flex-col items-center gap-6">
 
         {/* ── Processing State: Loader only ───────────────────────────────── */}
         {stage === 'processing' && (
           <div className="flex flex-col items-center justify-center py-14 text-center">
-            <div className="w-16 h-16 rounded-full bg-blue- flex items-center justify-center ring-4 ring-blue-">
+            <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center ring-4 ring-blue-100">
               <LoadingSpinner />
             </div>
           </div>
@@ -672,7 +672,7 @@ function PaymentSuccessContent() {
               </p>
             </div>
 
-            <div className="w-full bg-gradient-to-r from-emerald-50/60 to-blue-/40 border border-emerald-100 rounded-2xl p-4 flex flex-col gap-2.5">
+            <div className="w-full bg-gradient-to-r from-emerald-50/60 to-blue-50/40 border border-emerald-100 rounded-2xl p-4 flex flex-col gap-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-gray-500 uppercase tracking-wider">Status</span>
                 <span className="font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full">
@@ -696,8 +696,8 @@ function PaymentSuccessContent() {
                 </div>
               )}
               {cloudStatus === 'uploading' && (
-                <div className="flex items-center gap-2 text-xs text-blue- border-t border-emerald-100/60 pt-2 font-medium">
-                  <span className="w-2 h-2 rounded-full bg-blue- animate-pulse" />
+                <div className="flex items-center gap-2 text-xs text-blue-700 border-t border-emerald-100/60 pt-2 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
                   <span>Syncing PDF backup to Cloud…</span>
                 </div>
               )}
@@ -812,7 +812,7 @@ function PaymentSuccessContent() {
                 <button
                   type="button"
                   onClick={handleRetryCommit}
-                  className="w-full flex items-center justify-center gap-2 border border-blue- bg-blue- hover:bg-blue- text-brand-blue font-bold rounded-2xl py-3 text-sm transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 border border-blue-200 bg-blue-50 hover:bg-blue-100 text-brand-blue font-bold rounded-2xl py-3 text-sm transition-colors cursor-pointer"
                 >
                   <DownloadIcon />
                   <span>Retry Automatic Download</span>

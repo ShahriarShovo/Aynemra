@@ -158,7 +158,7 @@ export default function SignatureModal({ isOpen, onClose, onSave, pageCount = 1,
                 {/* Floating Signature Preview Box */}
                 <div
                   onPointerDown={handlePointerDownDrag}
-                  className={`absolute border flex items-center justify-center bg-white cursor-move ${isDragging ? 'border-blue- shadow-md' : 'border-[#0E47CB]'}`}
+                  className={`absolute border flex items-center justify-center bg-white cursor-move ${isDragging ? 'border-blue-600 shadow-md' : 'border-[#0E47CB]'}`}
                   style={{ left: pos.x, top: pos.y, width: size.width, height: size.height, touchAction: 'none' }}
                 >
                   {/* Delete Icon */}
@@ -206,7 +206,7 @@ export default function SignatureModal({ isOpen, onClose, onSave, pageCount = 1,
               <span className="text-gray-700 font-medium text-[15px]">Resume preview</span>
               <button
                 onClick={() => setShowPreview(!showPreview)}
-                className={`w-11 h-6 rounded-full transition-colors relative ${showPreview ? 'bg-emerald-400' : 'bg-gray-300'}`}
+                className={`w-11 h-6 rounded-full transition-colors relative ${showPreview ? 'bg-[#0E47CB]' : 'bg-gray-300'}`}
               >
                 <div className={`w-5 h-5 bg-white rounded-full absolute top-0.5 transition-transform ${showPreview ? 'left-[22px]' : 'left-0.5'}`} />
               </button>
@@ -244,7 +244,7 @@ export default function SignatureModal({ isOpen, onClose, onSave, pageCount = 1,
                     <button
                       key={f.id}
                       onClick={() => setSelectedFont(f.id)}
-                      className={`h-16 flex items-center justify-center border rounded transition-all overflow-hidden ${selectedFont === f.id ? 'border-emerald-400 border-2 bg-emerald-50/20' : 'border-gray-200 hover:border-gray-300'}`}
+                      className={`h-16 flex items-center justify-center border rounded transition-all overflow-hidden ${selectedFont === f.id ? 'border-[#0E47CB] border-2 bg-blue-50/30' : 'border-gray-200 hover:border-gray-300'}`}
                     >
                       <span style={{ fontFamily: f.family }} className="text-xl text-gray-800 break-words px-2 leading-tight">
                         {textContent || 'Signature'}

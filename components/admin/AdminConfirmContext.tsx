@@ -86,7 +86,7 @@ export function AdminConfirmProvider({ children }: { children: React.ReactNode }
               <div
                 className={`p-2.5 rounded-xl shrink-0 ${modalState.isDestructive
                     ? "bg-rose-50 text-rose-600"
-                    : "bg-blue- text-brand-blue"
+                    : "bg-blue-50 text-brand-blue"
                   }`}
               >
                 {modalState.isDestructive ? (

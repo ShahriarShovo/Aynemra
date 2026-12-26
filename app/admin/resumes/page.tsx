@@ -144,7 +144,7 @@ export default function AdminResumesPage() {
                 <tr key={res.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="px-4 py-3.5 align-middle">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-blue- flex items-center justify-center text-brand-blue shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-brand-blue shrink-0">
                         <FileText className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">

@@ -146,7 +146,7 @@ export default function AdminUsersPage() {
           <h2 className="text-2xl font-extrabold text-slate-900 font-heading flex items-center gap-2.5">
             <Users className="w-6 h-6 text-brand-blue" />
             <span>Registered Users</span>
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue- text-brand-blue border border-blue-">
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-brand-blue border border-blue-200">
               {usersData.count}
             </span>
           </h2>
@@ -263,7 +263,7 @@ export default function AdminUsersPage() {
                       <td className="p-4 font-mono font-semibold text-slate-500">#{u.id}</td>
                       <td className="p-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-blue- text-brand-blue border border-blue- flex items-center justify-center font-bold text-xs shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-blue-100 text-brand-blue border border-blue-200 flex items-center justify-center font-bold text-xs shrink-0">
                             {initial}
                           </div>
                           <p className="font-bold text-slate-900">{displayName}</p>
@@ -273,7 +273,7 @@ export default function AdminUsersPage() {
                       <td className="p-4">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.is_staff
-                            ? "bg-blue- text-brand-blue border border-blue-"
+                            ? "bg-blue-50 text-brand-blue border border-blue-200"
                             : "bg-slate-100 text-slate-600 border border-slate-200"
                             }`}
                         >

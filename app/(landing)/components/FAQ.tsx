@@ -99,8 +99,8 @@ export default function FAQ() {
                 transition-all duration-300 ease-out
                 ${
                   isOpen
-                    ? "border-[#BFD1FA] shadow-[0_8px_30px_rgba(14, 71, 203,0.08)]"
-                    : "border-[#E8ECF0] shadow-sm hover:border-[#D8D0F5] hover:shadow-md"
+                    ? "border-[#BFD1FA] shadow-[0_8px_30px_rgba(14,71,203,0.08)]"
+                    : "border-[#E8ECF0] shadow-sm hover:border-[#BFD1FA] hover:shadow-md"
                 }`}
             >
               <button
@@ -127,7 +127,7 @@ export default function FAQ() {
                     ${
                       isOpen
                         ? "bg-[#0E47CB] text-white rotate-45 scale-105"
-                        : "bg-blue- text-[#0E47CB] group-hover:bg-blue-"
+                        : "bg-blue-50 text-[#0E47CB] group-hover:bg-blue-100"
                     }`}
                 >
                   +

@@ -72,7 +72,7 @@ function ResumePreview() {
       {/* Decorative layers behind the resume */}
       <div
         aria-hidden="true"
-        className="auth-layer auth-layer-back absolute inset-x-9 -top-5 h-full rounded-[26px] border border-white/15 bg-gradient-to-br from-blue-/30 to-sky-/10 shadow-2xl"
+        className="auth-layer auth-layer-back absolute inset-x-9 -top-5 h-full rounded-[26px] border border-white/15 bg-gradient-to-br from-blue-500/30 to-sky-400/10 shadow-2xl"
       />
       <div
         aria-hidden="true"
@@ -81,7 +81,7 @@ function ResumePreview() {
 
       {/* Main resume sheet */}
       <div className="auth-resume-card group relative z-10 overflow-hidden rounded-[24px] border border-white/70 bg-[#FCFDFE] p-5 text-gray-800 shadow-[0_28px_80px_-25px_rgba(0,0,0,0.65)] sm:p-6">
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0E47CB] via-blue-500 to-sky-400" />
 
         <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-4">
           <div className="flex min-w-0 items-center gap-3">
@@ -246,7 +246,7 @@ function ResumePreview() {
       </div>
 
       <div className="auth-float-mini absolute -left-3 top-7 z-20 flex items-center gap-2 rounded-xl border border-white/70 bg-white/95 px-3 py-2 shadow-xl sm:-left-6">
-        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue- text-blue-">
+        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
           <svg
             width="14"
             height="14"
@@ -285,7 +285,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         className={`relative hidden min-h-screen overflow-hidden px-12 py-10 text-white lg:flex lg:w-1/2 lg:flex-col lg:justify-between xl:px-16 ${isSignup
           ? "bg-[#0F172A]"
           : isForgot
-            ? "bg-[#134E4A]"
+            ? "bg-[#0B2249]"
             : "bg-[#171923]"
           }`}
         onCopy={(event) => event.preventDefault()}

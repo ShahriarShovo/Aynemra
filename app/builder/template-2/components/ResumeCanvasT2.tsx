@@ -342,7 +342,7 @@ export default function ResumeCanvasT2({
           <div
             className={`absolute inset-0 pointer-events-none transition-all duration-150 z-30 ${
               isCanvasDropOver
-                ? 'border-2 border-dashed bg-emerald-500/10'
+                ? 'border-2 border-dashed bg-blue-500/10'
                 : 'border border-dashed border-gray-300'
             }`}
             style={isCanvasDropOver ? { borderColor: accentColor, backgroundColor: `${accentColor}15` } : {}}

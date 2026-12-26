@@ -128,7 +128,7 @@ export default function AdminSubscriptionsPage() {
           {plans.map((p) => (
             <div
               key={p.id}
-              className={`p-6 rounded-2xl bg-white border flex flex-col justify-between transition-shadow hover:shadow-lg ${p.isPopular ? "border-brand-blue shadow-blue- shadow-md ring-1 ring-brand-blue/20" : "border-slate-200"
+              className={`p-6 rounded-2xl bg-white border flex flex-col justify-between transition-shadow hover:shadow-lg ${p.isPopular ? "border-brand-blue shadow-blue-100 shadow-md ring-1 ring-brand-blue/20" : "border-slate-200"
                 }`}
             >
               <div>

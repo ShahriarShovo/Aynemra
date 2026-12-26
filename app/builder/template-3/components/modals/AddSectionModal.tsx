@@ -195,7 +195,7 @@ export default function AddSectionModal({
         {/* Drawer Header */}
         <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#2DC08D]/15 text-[#2DC08D] flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-[#0E47CB]/10 text-[#0E47CB] flex items-center justify-center font-bold">
               <svg
                 width="18"
                 height="18"
@@ -239,7 +239,7 @@ export default function AddSectionModal({
             <div className="space-y-5">
               <button
                 onClick={() => setIsCustomConfigMode(false)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2DC08D] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E47CB] hover:underline"
               >
                 ← Back to all sections
               </button>
@@ -254,7 +254,7 @@ export default function AddSectionModal({
                   value={customTitleInput}
                   onChange={(e) => setCustomTitleInput(e.target.value)}
                   placeholder="e.g. Certifications, Key Projects..."
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#2DC08D]/20 focus:border-[#2DC08D]"
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#0E47CB]/20 focus:border-[#0E47CB]"
                 />
               </div>
 
@@ -270,7 +270,7 @@ export default function AddSectionModal({
                       type="checkbox"
                       checked
                       disabled
-                      className="rounded text-[#2DC08D]"
+                      className="rounded text-[#0E47CB]"
                     />
                   </label>
 
@@ -285,7 +285,7 @@ export default function AddSectionModal({
                           description: e.target.checked,
                         }))
                       }
-                      className="rounded text-[#2DC08D]"
+                      className="rounded text-[#0E47CB]"
                     />
                   </label>
 
@@ -300,7 +300,7 @@ export default function AddSectionModal({
                           date: e.target.checked,
                         }))
                       }
-                      className="rounded text-[#2DC08D]"
+                      className="rounded text-[#0E47CB]"
                     />
                   </label>
 
@@ -315,7 +315,7 @@ export default function AddSectionModal({
                           icon: e.target.checked,
                         }))
                       }
-                      className="rounded text-[#2DC08D]"
+                      className="rounded text-[#0E47CB]"
                     />
                   </label>
                 </div>
@@ -363,7 +363,7 @@ export default function AddSectionModal({
 
               <button
                 onClick={handleCustomConfirm}
-                className="flex-1 py-2.5 px-3 bg-[#2DC08D] hover:bg-[#25a87a] text-white rounded-xl text-xs font-bold shadow-sm transition-colors"
+                className="flex-1 py-2.5 px-3 bg-[#0E47CB] hover:bg-[#0A3499] text-white rounded-xl text-xs font-bold shadow-sm transition-colors"
               >
                 Add Section
               </button>
@@ -379,7 +379,7 @@ export default function AddSectionModal({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sections..."
-                  className="w-full pl-8 pr-7 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#2DC08D] focus:border-[#2DC08D]"
+                  className="w-full pl-8 pr-7 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0E47CB] focus:border-[#0E47CB]"
                 />
 
                 <svg
@@ -409,10 +409,10 @@ export default function AddSectionModal({
                 <div
                   key={sec.id}
                   onClick={() => handleCardClick(sec)}
-                  className="group relative bg-white rounded-xl border border-gray-200 hover:border-[#2DC08D] hover:shadow-md transition-all duration-200 p-3 cursor-pointer text-left"
+                  className="group relative bg-white rounded-xl border border-gray-200 hover:border-[#0E47CB] hover:shadow-md transition-all duration-200 p-3 cursor-pointer text-left"
                 >
                   <div className="flex items-center justify-end mb-2">
-                    <span className="text-[11px] font-semibold text-[#2DC08D] bg-[#2DC08D]/10 px-2.5 py-0.5 rounded-full group-hover:bg-[#2DC08D] group-hover:text-white transition-colors">
+                    <span className="text-[11px] font-semibold text-[#0E47CB] bg-[#0E47CB]/10 px-2.5 py-0.5 rounded-full group-hover:bg-[#0E47CB] group-hover:text-white transition-colors">
                       + Add
                     </span>
                   </div>

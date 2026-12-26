@@ -66,8 +66,8 @@ export default function Features() {
 
       {/* Ambient Glowing Orbs */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-[#0E47CB] opacity-[0.2] blur-[120px] rounded-full"></div>
-        <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-[#cf4578] opacity-[0.15] blur-[150px] rounded-full"></div>
+        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-[#2563EB] opacity-[0.22] blur-[120px] rounded-full"></div>
+        <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-[#0EA5E9] opacity-[0.15] blur-[150px] rounded-full"></div>
       </div>
 
       {/* 3D Moving Ray Background */}
@@ -101,7 +101,7 @@ export default function Features() {
           <div className="pt-4">
             <a
               href="#templates"
-              className="inline-block bg-[#2DC08D] hover:bg-[#25A175] text-white font-bold py-3.5 px-8 rounded-md shadow-[0_4px_14px_rgba(45,192,141,0.4)] transition-all"
+              className="inline-block bg-brand-blue hover:bg-brand-blue-hover text-white font-bold py-3.5 px-8 rounded-md border border-blue-400/25 shadow-[0_4px_14px_rgba(14,71,203,0.45)] transition-all"
             >
               Build an ATS-Friendly Resume
             </a>

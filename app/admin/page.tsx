@@ -826,7 +826,7 @@ export default function AdminUnifiedDashboardPage() {
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Total Revenue ({activeCurrency})
             </span>
-            <div className="w-8 h-8 rounded-xl bg-blue- text-brand-blue flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
@@ -847,7 +847,7 @@ export default function AdminUnifiedDashboardPage() {
         <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between h-full">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Payments Status</span>
-            <div className="w-8 h-8 rounded-xl bg-blue- text-brand-blue flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">
               <CreditCard className="w-4 h-4" />
             </div>
           </div>
@@ -876,7 +876,7 @@ export default function AdminUnifiedDashboardPage() {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Registered Users</span>
-            <div className="w-8 h-8 rounded-xl bg-blue- text-brand-blue flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -898,7 +898,7 @@ export default function AdminUnifiedDashboardPage() {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Templates & Names</span>
-            <div className="w-8 h-8 rounded-xl bg-blue- text-brand-blue flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <Tags className="w-4 h-4" />
             </div>
           </div>
@@ -958,7 +958,7 @@ export default function AdminUnifiedDashboardPage() {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-blue-/50 border border-blue-">
+          <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-100">
             <div className="flex items-center justify-between text-xs text-brand-blue font-semibold mb-1">
               <span>All-Time Total Revenue</span>
               <DollarSign className="w-3.5 h-3.5 text-brand-blue" />
@@ -1176,7 +1176,7 @@ export default function AdminUnifiedDashboardPage() {
                             onClick={() => handleOpenDetailModal(detail, slot.slot)}
                             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs ${isUnassigned
                               ? "bg-amber-500 hover:bg-amber-600 text-white"
-                              : "bg-blue- hover:bg-blue-/70 border border-blue- text-brand-blue"
+                              : "bg-blue-50 hover:bg-blue-100/70 border border-blue-200 text-brand-blue"
                               }`}
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -1244,7 +1244,7 @@ export default function AdminUnifiedDashboardPage() {
             <h3 className="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
               <Users className="w-5 h-5 text-brand-blue" />
               Registered Users
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue- text-brand-blue border border-blue-">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-brand-blue border border-blue-200">
                 {usersData.count}
               </span>
             </h3>
@@ -1331,7 +1331,7 @@ export default function AdminUnifiedDashboardPage() {
                         </td>
                         <td className="px-4 py-3.5 align-middle">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-full bg-blue- text-brand-blue border border-blue- flex items-center justify-center font-bold text-xs shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-blue-100 text-brand-blue border border-blue-200 flex items-center justify-center font-bold text-xs shrink-0">
                               {initial}
                             </div>
                             <span className="font-bold text-slate-900">{displayName}</span>
@@ -1343,7 +1343,7 @@ export default function AdminUnifiedDashboardPage() {
                         <td className="px-4 py-3.5 align-middle">
                           <span
                             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.is_staff
-                              ? "bg-blue- text-brand-blue border border-blue-"
+                              ? "bg-blue-50 text-brand-blue border border-blue-200"
                               : "bg-slate-100 text-slate-600 border border-slate-200"
                               }`}
                           >
@@ -1482,7 +1482,7 @@ export default function AdminUnifiedDashboardPage() {
                 <>
                   <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-blue- text-brand-blue flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center">
                         <DollarSign className="w-4 h-4" />
                       </div>
                       <div>
@@ -1503,8 +1503,8 @@ export default function AdminUnifiedDashboardPage() {
                   <form onSubmit={handleSaveDetail} className="p-6 space-y-5 text-sm max-h-[85vh] overflow-y-auto">
 
                     {/* Visual Design Info Banner */}
-                    <div className="flex items-center gap-3.5 p-3 bg-blue-/70 rounded-2xl border border-blue-">
-                      <div className="relative w-16 h-12 rounded-xl overflow-hidden border border-blue- shrink-0 bg-slate-100">
+                    <div className="flex items-center gap-3.5 p-3 bg-blue-50/70 rounded-2xl border border-blue-100">
+                      <div className="relative w-16 h-12 rounded-xl overflow-hidden border border-blue-200 shrink-0 bg-slate-100">
                         <Image
                           src={activeSlot.image}
                           alt={activeSlot.title}
@@ -1758,7 +1758,7 @@ export default function AdminUnifiedDashboardPage() {
             {/* Modal Header */}
             <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue- text-brand-blue flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center">
                   <Tags className="w-4 h-4" />
                 </div>
                 <div>
@@ -1812,13 +1812,13 @@ export default function AdminUnifiedDashboardPage() {
               </div>
 
               {/* SECTION B: Quick Select Dropdown */}
-              <div className="p-4 bg-blue-/50 rounded-2xl border border-blue- space-y-3">
+              <div className="p-4 bg-blue-50/50 rounded-2xl border border-blue-100 space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
                     <ListFilter className="w-3.5 h-3.5 text-brand-blue" />
                     Select from Existing Registered Names
                   </label>
-                  <span className="text-[10px] font-bold text-brand-blue bg-blue-/70 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-bold text-brand-blue bg-blue-100/70 px-2 py-0.5 rounded-full">
                     {filteredRegistryNames.length} Available
                   </span>
                 </div>
@@ -1848,7 +1848,7 @@ export default function AdminUnifiedDashboardPage() {
                   if (!sel) return null;
                   const linkedTemplates = apiDetails.filter(d => d.template === sel.id);
                   return (
-                    <div className="p-3 bg-white rounded-xl border border-blue- flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="p-3 bg-white rounded-xl border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-slate-900 text-xs">{sel.name}</span>
@@ -1958,7 +1958,7 @@ export default function AdminUnifiedDashboardPage() {
                             return (
                               <tr
                                 key={item.id}
-                                className={`transition-colors ${isSelected ? "bg-blue-/60" : "hover:bg-slate-50/80"
+                                className={`transition-colors ${isSelected ? "bg-blue-50/60" : "hover:bg-slate-50/80"
                                   }`}
                               >
                                 <td className="px-3.5 py-2.5 font-mono text-slate-400 text-[11px] align-middle">
@@ -2002,7 +2002,7 @@ export default function AdminUnifiedDashboardPage() {
                                       <Tags className="w-3.5 h-3.5 text-brand-blue shrink-0" />
                                       <span className="font-bold text-slate-900">{item.name}</span>
                                       {isSelected && (
-                                        <span className="text-[9px] font-bold text-brand-blue bg-blue- px-1.5 py-0.2 rounded-full">
+                                        <span className="text-[9px] font-bold text-brand-blue bg-blue-100 px-1.5 py-0.2 rounded-full">
                                           Selected
                                         </span>
                                       )}
