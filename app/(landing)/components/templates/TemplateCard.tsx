@@ -95,7 +95,7 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
               {pricing.originalPrice && (pricing.price !== pricing.originalPrice) && (
                 <span className="block text-gray-400 text-[11px] font-bold line-through mb-0.5">{pricing.originalPrice}</span>
               )}
-              <span className={`block text-[19px] font-black leading-none ${pricing.price === "FREE" ? "text-brand-blue" : "text-[#2DC08D]"}`}>
+              <span className={`block text-[19px] font-black leading-none ${pricing.price === "FREE" ? "text-brand-blue" : "text-brand-blue"}`}>
                 {pricing.price}
               </span>
             </div>
@@ -104,7 +104,7 @@ export default function TemplateCard({ t, onPreview }: TemplateCardProps) {
           <button
             onClick={handleClick}
             disabled={isNavigating}
-            className="mt-5 w-full rounded-2xl bg-[#111827] px-4 py-3.5 text-[14px] font-bold text-white shadow-md transition-all duration-300 hover:bg-[#2DC08D] hover:shadow-[0_8px_20px_rgb(45,192,141,0.3)] hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:transform-none flex items-center justify-center gap-2"
+            className="mt-5 w-full rounded-2xl bg-[#111827] px-4 py-3.5 text-[14px] font-bold text-white shadow-md transition-all duration-300 hover:bg-brand-blue hover:shadow-[0_8px_20px_rgb(45,192,141,0.3)] hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:transform-none flex items-center justify-center gap-2"
           >
             {isNavigating ? "Starting..." : "Get This Template"}
           </button>

@@ -315,7 +315,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
               <h1 className="mb-5 text-4xl font-bold leading-[1.15] tracking-tight xl:text-5xl">
                 Build a resume
                 <br />
-                that will <span className="auth-gradient-text">opens doors.</span>
+                that will <span className="text-brand-blue">opens doors.</span>
               </h1>
               <ResumePreview />
             </div>
