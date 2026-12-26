@@ -68,10 +68,11 @@ export const SummarySection = ({
 
       <div
         data-page-breakable
-        className={`${isPreviewMode ? "" : `border rounded-md min-h-[50px] ${isAtsMode ? 'border-gray-200 bg-gray-50/60' : 'border-brand-green/40 bg-white'}`} px-3 py-2 mt-1`}
+        // ring = box-shadow, তাই editor-এর box preview-এর চেয়ে বড় হয় না
+        className={`rounded-md px-3 py-2 mt-1 ${isPreviewMode ? '' : `ring-1 ring-inset ${isAtsMode ? 'ring-gray-200 bg-gray-50/60' : 'ring-brand-green/40 bg-white'}`}`}
       >
         {isPreviewMode ? (
-          <div className="block text-[12px] text-gray-700 leading-relaxed w-full whitespace-pre-wrap">
+          <div className="t3-text block text-[12px] text-gray-700 leading-relaxed w-full whitespace-pre-wrap">
             {data.summary}
           </div>
         ) : (
@@ -80,7 +81,7 @@ export const SummarySection = ({
             onChange={v => up({ summary: v })}
             multiline
             placeholder="Write a concise professional summary tailored to the job you're applying for..."
-            className="block text-[12px] text-gray-700 leading-relaxed w-full min-h-[40px]"
+            className="block text-[12px] text-gray-700 leading-relaxed w-full whitespace-pre-wrap"
           />
         )}
       </div>
