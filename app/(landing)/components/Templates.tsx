@@ -32,7 +32,7 @@ interface ApiTemplateName {
 
 export default function Templates() {
   const [previewId, setPreviewId] = useState<number | null>(null);
-  const [liveTemplates, setLiveTemplates] = useState(originalTemplates);
+  const [liveTemplates, setLiveTemplates] = useState(() => [...originalTemplates].reverse());
 
   useEffect(() => {
     const fetchHomeTemplates = async () => {
@@ -135,7 +135,7 @@ export default function Templates() {
             return localTpl;
           });
 
-          setLiveTemplates(merged);
+          setLiveTemplates([...merged].reverse());
         }
       } catch (error) {
         console.warn("Using fallback static templates due to API error", error);

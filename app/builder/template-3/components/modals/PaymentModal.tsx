@@ -28,13 +28,6 @@ const LockIcon = () => (
   </svg>
 );
 
-const LoadingSpinner = () => (
-  <svg className="animate-spin w-7 h-7 text-brand-green" fill="none" viewBox="0 0 24 24">
-    <circle className="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3.5" />
-    <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-  </svg>
-);
-
 const CardIcon = () => (
   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
@@ -349,17 +342,27 @@ export default function PaymentModal({
 
   return (
     <div
-      role="dialog"
+      role={isProcessing ? 'status' : 'dialog'}
       aria-modal="true"
-      aria-labelledby="payment-modal-title"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 print:hidden"
+      aria-labelledby={isProcessing ? undefined : 'payment-modal-title'}
+      aria-label={isProcessing ? 'Processing payment' : undefined}
+      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 print:hidden ${
+        isProcessing ? 'bg-transparent' : 'bg-slate-950/50'
+      }`}
       onClick={handleSafeClose}
     >
-      <div
-        className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.30)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {!isProcessing && (
+      {isProcessing ? (
+        <div
+          className="flex items-center justify-center bg-transparent"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <span className="loader scale-[1.85]" />
+        </div>
+      ) : (
+        <div
+          className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.30)]"
+          onClick={(e) => e.stopPropagation()}
+        >
           <button
             type="button"
             onClick={handleSafeClose}
@@ -368,13 +371,7 @@ export default function PaymentModal({
           >
             <CloseIcon />
           </button>
-        )}
 
-        {isProcessing ? (
-          <div className="flex items-center justify-center py-16">
-            <LoadingSpinner />
-          </div>
-        ) : (
           <div className="px-6 pb-6 pt-7 sm:px-8 sm:pb-7">
             <div className="pr-8">
               <p className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-700">
@@ -480,8 +477,8 @@ export default function PaymentModal({
               <span>Secure payment · Powered by UddoktaPay</span>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

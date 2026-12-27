@@ -249,7 +249,9 @@ export default function TemplatesPage() {
     };
   });
 
-  const filteredTemplates = mergedTemplates.filter((template) => {
+  const orderedTemplates = [...mergedTemplates].reverse();
+
+  const filteredTemplates = orderedTemplates.filter((template) => {
     if (filterType === "Free") return template.is_free;
     if (filterType === "Pro") return !template.is_free;
     return true;
